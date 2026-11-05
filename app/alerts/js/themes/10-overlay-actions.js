@@ -55,11 +55,16 @@ function buildSceneCardHtml(rawS) {
 
       <!-- Selector Interactivo de Estilo Visual -->
       <div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(87, 214, 196, 0.25); padding: 8px 10px; border-radius: 4px; margin: 8px 0;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 6px; flex-wrap: wrap;">
           <span style="font-size: 11px; color: var(--color-text-dim);">${cardAssignedStyle}</span>
-          <button type="button" class="btn-action-test" style="font-size: 10px; padding: 2px 8px; border-color: var(--color-accent-cyan); color: var(--color-accent-cyan); cursor: pointer;" onclick="openThemeEditorByThemeId('${assignedThemeId}')" title="${cardEditStyle}">
-            ${cardEditStyle}
-          </button>
+          <div style="display: inline-flex; gap: 5px; align-items: center;">
+            <button type="button" class="btn-stage-preset" style="font-size: 10px; padding: 2px 8px; border-color: #FF783F; color: #FF783F; cursor: pointer;" onclick="openSceneAppearanceEditor('${sceneKey}')" title="Personalizar Tema, Forma y Colores independientes de esta escena">
+              🎨 Colores y Forma
+            </button>
+            <button type="button" class="btn-action-test" style="font-size: 10px; padding: 2px 8px; border-color: var(--color-accent-cyan); color: var(--color-accent-cyan); cursor: pointer;" onclick="openThemeEditorByThemeId('${assignedThemeId}')" title="${cardEditStyle}">
+              ${cardEditStyle}
+            </button>
+          </div>
         </div>
         <div style="display: flex; gap: 6px; align-items: stretch;">
           <select id="scene-theme-select-${sceneKey}" class="form-select" style="flex: 1; min-width: 0; font-size: 11px; padding: 5px 8px; background: #0E1216; color: #FFFFFF; border: 1px solid ${isModified ? 'rgba(255,120,63,0.5)' : 'rgba(87,214,196,0.35)'}; border-radius: 4px;" onchange="previewOverlayThemeChange('${sceneKey}', this.value)">
@@ -168,9 +173,16 @@ async function restoreOverlayTheme(sceneKey) {
   if (shapeSel) shapeSel.value = 'auto';
 
   try {
-    await API.setOverlayTheme(sceneKey, defaultThemeId, 'auto');
+    if (window.API && typeof API.resetTargetAppearance === 'function') {
+      const resetRes = await API.resetTargetAppearance('scene:' + sceneKey);
+      if (resetRes && resetRes.appearanceState && window.OSSAppearance) {
+        OSSAppearance.setState(resetRes.appearanceState);
+      }
+    } else {
+      await API.setOverlayTheme(sceneKey, defaultThemeId, 'auto');
+    }
     if (window.OverlayTexts && OverlayTexts.showToast) {
-      OverlayTexts.showToast(`↺ Estilo original "${themeObj.name}" y forma física restaurados`, 'success');
+      OverlayTexts.showToast(`↺ Estilo original "${themeObj.name}", forma física y colores restaurados`, 'success');
     }
   } catch (err) {
     console.error('Error restaurando estilo de overlay:', err);

@@ -219,34 +219,16 @@ window.buildGoalTargetTabHtml = function(g, selectedGoal, selId, selGoalColor, t
               </span>
             </div>
 
-            ${selectedGoal.syncStyleWithChat ? `
-              <div style="background: rgba(87,214,196,0.08); border: 1px solid rgba(87,214,196,0.3); border-radius: 6px; padding: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                <div style="font-size: 11px; color: #CBD5E1; line-height: 1.4;">
-                  🔗 <strong>Estilo Anclado al Chat en Directo</strong><br>
-                  <span style="font-size: 10px; color: var(--color-text-dim);">Esta meta hereda automáticamente el color de acento y gradiente del Chat en vivo.</span>
-                </div>
-                <button type="button" class="btn-action-primary" style="font-size: 11px; padding: 6px 12px; display: flex; align-items: center; gap: 6px;" onclick="customizeGoalFromChat('${selectedGoal.id}')" title="Copia el estilo del chat a esta meta y desbloquea sus colores para editarlos">
-                  <span>🎨</span>
-                  <span>Personalizar (Desvincular y Editar)</span>
-                </button>
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--color-border-dim); border-radius: 6px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <div style="font-size: 11px; color: var(--color-text-dim);">
+                🎨 <strong>Colores Propios Editables por Meta</strong> (Independientes de cada objetivo).
               </div>
-            ` : `
-              <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--color-border-dim); border-radius: 6px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                <div style="font-size: 11px; color: var(--color-text-dim);">
-                  🎨 <strong>Colores Propios Editables</strong> (No se modifican si cambias el Chat).
-                </div>
-                <div style="display: flex; gap: 6px;">
-                  <button type="button" class="btn-stage-preset" style="font-size: 10px; padding: 4px 10px; color: #57D6C4; border-color: rgba(87,214,196,0.4);" onclick="copyStylesFromChatToOneGoal('${selectedGoal.id}')" title="Copia los colores actuales del chat manteniendo la edición libre">
-                    📥 Re-importar del Chat
-                  </button>
-                  <button type="button" class="btn-stage-preset" style="font-size: 10px; padding: 4px 10px; color: #A78BFA; border-color: rgba(167,139,250,0.4);" onclick="toggleGoalItemChatSync('${selectedGoal.id}', true)" title="Vuelve a anclar esta meta al Chat en vivo">
-                    🔗 Volver a Anclar al Chat
-                  </button>
-                </div>
-              </div>
-            `}
+              <button type="button" class="btn-stage-preset" style="font-size: 10px; padding: 4px 10px; color: #57D6C4; border-color: rgba(87,214,196,0.4);" onclick="switchMiniAppTab('theme')">
+                🎨 Inspector del Widget
+              </button>
+            </div>
 
-            <div id="box-goal-item-colors" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; opacity: ${selectedGoal.syncStyleWithChat ? '0.45' : '1'}; pointer-events: ${selectedGoal.syncStyleWithChat ? 'none' : 'auto'};">
+            <div id="box-goal-item-colors" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
               <div class="form-group" style="margin-bottom: 0;">
                 <label style="font-size: 10px;">Color Acento / Texto:</label>
                 <input type="color" id="cfg-goal-item-color" value="${selectedGoal.color || '#57D6C4'}" style="height: 30px; width: 100%; border: 1px solid var(--color-border-dim); border-radius: 4px; background: transparent; cursor: pointer;" oninput="updateGoalPipPreview()">

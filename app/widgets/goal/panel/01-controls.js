@@ -7,7 +7,6 @@ function renderGoalControls(container) {
   const tr = (k, fb) => (window.i18n && window.i18n.tr(k)) || fb;
   const g = cachedWidgetsConfig.goal || {};
   const gs = g.styles || {};
-  const sameAsChat = g.sameStyleAsChat === true;
   const activeTab = window.activeGoalTab || 'target';
 
   // Asegurar estructura multi-metas
@@ -50,7 +49,7 @@ function renderGoalControls(container) {
     </div>
 
     ${typeof window.buildGoalTargetTabHtml === 'function' ? window.buildGoalTargetTabHtml(g, selectedGoal, selId, selGoalColor, tr, activeTab) : ''}
-    ${typeof window.buildGoalStylesTabHtml === 'function' ? window.buildGoalStylesTabHtml(g, gs, sameAsChat, tr, activeTab) : ''}
+    ${typeof window.buildGoalStylesTabHtml === 'function' ? window.buildGoalStylesTabHtml(g, gs, tr, activeTab) : ''}
     ${typeof window.buildGoalPresetsTabHtml === 'function' ? window.buildGoalPresetsTabHtml(g, tr, activeTab) : ''}
   `;
 

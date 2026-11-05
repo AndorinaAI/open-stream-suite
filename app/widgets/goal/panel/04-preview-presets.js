@@ -60,9 +60,6 @@ function updateGoalPipPreview() {
   if (customCSSVal !== undefined) s.customCSS = customCSSVal;
   if (rotAnimVal) g.rotationAnimation = rotAnimVal;
 
-  const sameAsChat = document.getElementById('cfg-goal-same-as-chat')?.checked === true;
-  g.sameStyleAsChat = sameAsChat;
-
   const liveConfig = {
     displayMode: g.displayMode || 'stacked',
     rotationInterval: g.rotationInterval || 10,
@@ -71,9 +68,7 @@ function updateGoalPipPreview() {
     goals: g.goals,
     celebrateOnFinish: document.getElementById('cfg-goal-celebrate-finish')?.checked !== false,
     celebrateSound: document.getElementById('cfg-goal-celebrate-sound')?.checked !== false,
-    sameStyleAsChat: sameAsChat,
-    styles: s,
-    chat: cachedWidgetsConfig.chat || {}
+    styles: s
   };
 
   try {
@@ -88,88 +83,6 @@ function updateGoalPipPreview() {
   } catch (err) {
     console.warn('PiP preview iframe error:', err);
   }
-}
-
-async function toggleGoalSameStyleAsChat(checked) {
-  if (!cachedWidgetsConfig || !cachedWidgetsConfig.goal) return;
-  cachedWidgetsConfig.goal.sameStyleAsChat = checked;
-
-  const badge = document.getElementById('badge-goal-chat-synced');
-  const controlsWrapper = document.getElementById('goal-style-controls-wrapper');
-
-  if (badge) badge.style.display = checked ? 'inline-block' : 'none';
-  if (controlsWrapper) {
-    controlsWrapper.style.opacity = checked ? '0.45' : '1';
-    controlsWrapper.style.pointerEvents = checked ? 'none' : 'auto';
-  }
-
-  if (checked) {
-    await copyStylesFromChatToGoal(false);
-  }
-
-  updateGoalPipPreview();
-}
-
-async function copyStylesFromChatToGoal(showAlert = true) {
-  if (!cachedWidgetsConfig) return;
-  const chat = cachedWidgetsConfig.chat;
-  if (!chat || !chat.styles) {
-    if (showAlert) alert('No hay estilos de Chat configurados.');
-    return;
-  }
-
-  if (!cachedWidgetsConfig.goal) cachedWidgetsConfig.goal = {};
-  if (!cachedWidgetsConfig.goal.styles) cachedWidgetsConfig.goal.styles = {};
-
-  const cs = chat.styles;
-  const gs = cachedWidgetsConfig.goal.styles;
-
-  if (cs.shape) gs.shape = cs.shape;
-  if (cs.bgType) gs.bgType = cs.bgType;
-  if (cs.bgColor) gs.bgColor = cs.bgColor;
-  if (cs.bgGradient) gs.bgGradient = cs.bgGradient;
-  if (cs.borderStyle) gs.borderStyle = cs.borderStyle;
-  if (cs.borderColor) {
-    gs.borderColor = cs.borderColor;
-    gs.accentColor = cs.borderColor;
-    gs.barColorStart = cs.borderColor;
-  }
-  if (cs.glowIntensity !== undefined) gs.glowIntensity = cs.glowIntensity;
-  if (cs.fontFamily) gs.fontFamily = cs.fontFamily;
-
-  // Si fue importación manual (no anclaje), desbloqueamos los controles
-  if (showAlert) {
-    cachedWidgetsConfig.goal.sameStyleAsChat = false;
-    const sameBox = document.getElementById('cfg-goal-same-as-chat');
-    if (sameBox) sameBox.checked = false;
-    const badge = document.getElementById('badge-goal-chat-synced');
-    if (badge) badge.style.display = 'none';
-    const controlsWrapper = document.getElementById('goal-style-controls-wrapper');
-    if (controlsWrapper) {
-      controlsWrapper.style.opacity = '1';
-      controlsWrapper.style.pointerEvents = 'auto';
-    }
-  }
-
-  // Reflejar en DOM
-  const shapeInput = document.getElementById('cfg-goal-shape');
-  if (shapeInput) shapeInput.value = gs.shape;
-  const bgTypeInput = document.getElementById('cfg-goal-bg-type');
-  if (bgTypeInput) bgTypeInput.value = gs.bgType;
-  const bgColorInput = document.getElementById('cfg-goal-bg-color');
-  if (bgColorInput) bgColorInput.value = gs.bgColor;
-  const borderStyleInput = document.getElementById('cfg-goal-border-style');
-  if (borderStyleInput) borderStyleInput.value = gs.borderStyle;
-  const borderColorInput = document.getElementById('cfg-goal-border-color');
-  if (borderColorInput) borderColorInput.value = gs.borderColor;
-  const glowInput = document.getElementById('cfg-goal-glow-intensity');
-  if (glowInput) glowInput.value = gs.glowIntensity;
-  const fontInput = document.getElementById('cfg-goal-font-family');
-  if (fontInput) fontInput.value = gs.fontFamily;
-
-  await API.saveWidgetsConfig(cachedWidgetsConfig);
-  updateGoalPipPreview();
-  if (showAlert) alert('✓ ¡Estilos del Chat importados con éxito! Ahora puedes editar cualquier color o propiedad individualmente.');
 }
 
 function onGoalPresetChange(presetId) {

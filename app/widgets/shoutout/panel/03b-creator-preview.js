@@ -70,7 +70,7 @@ function updatePromoPipPreview() {
 
   let shapeCss = 'border-radius: 12px;';
   if (shape === 'scifi') shapeCss = 'clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); border-radius: 0;';
-  else if (shape === 'arcade') shapeCss = 'border: 3px solid #FFFFFF !important; box-shadow: 4px 4px 0px rgba(0,0,0,0.85); border-radius: 0;';
+  else if (shape === 'arcade') shapeCss = 'border: 3px solid #FFFFFF; box-shadow: 4px 4px 0px rgba(0,0,0,0.85); border-radius: 0;';
   else if (shape === 'pill') shapeCss = 'border-radius: 9999px;';
   else if (shape === 'slant') shapeCss = 'transform: skewX(-4deg);';
   else if (shape === 'soft_card') shapeCss = 'border-radius: 20px;';

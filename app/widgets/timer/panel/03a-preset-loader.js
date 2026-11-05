@@ -113,9 +113,7 @@ function onTimerPresetChange(presetId) {
   if (preset.subtitle && typeof preset.subtitle === 'object') s.subtitle = Object.assign({}, preset.subtitle);
   if (preset.progressBar) s.progressBar = Object.assign({}, preset.progressBar);
 
-  if (cachedWidgetsConfig.timer.sameStyleAsChat !== true) {
-    syncTimerDomFromStyles(s);
-  }
+  syncTimerDomFromStyles(s);
 
   const sel = document.getElementById('cfg-timer-preset-select');
   if (sel && sel.value !== presetId) sel.value = presetId;

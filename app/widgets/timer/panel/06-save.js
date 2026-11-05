@@ -7,7 +7,6 @@ async function saveTimerControls() {
     const t = cachedWidgetsConfig.timer;
     const activePresetId = document.getElementById('cfg-timer-preset-select')?.value || 'maker_glass';
     t.activePreset = activePresetId;
-    t.sameStyleAsChat = document.getElementById('cfg-timer-same-as-chat')?.checked === true;
 
     t.mode = document.getElementById('cfg-timer-mode')?.value || 'down';
     t.initialSeconds = parseInt(document.getElementById('cfg-timer-initial-sec')?.value, 10) || 300;

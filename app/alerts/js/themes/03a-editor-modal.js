@@ -40,20 +40,7 @@ function openThemeEditor(packId, themeId) {
   if (glowSlider) glowSlider.value = theme.glowIntensity || 60;
   if (glowLbl) glowLbl.textContent = `${theme.glowIntensity || 60}%`;
 
-  // 2. Chat Anchoring
-  const chatAnchoredCheckbox = document.getElementById('edit-theme-chat-anchored');
-  const isAnchored = theme.chatAnchored !== false;
-  if (chatAnchoredCheckbox) chatAnchoredCheckbox.checked = isAnchored;
-  onChatAnchorCheckboxChange(isAnchored);
-
-  if (theme.chatDerivative) {
-    const shapeSel = document.getElementById('edit-chat-shape');
-    const opSlider = document.getElementById('edit-chat-opacity');
-    if (shapeSel) shapeSel.value = theme.chatDerivative.shape || 'rounded';
-    if (opSlider) opSlider.value = theme.chatDerivative.bgOpacity || 90;
-  }
-
-  // 3. Cargar Código Directo
+  // 2. Cargar Código Directo
   const cssArea = document.getElementById('theme-code-css-textarea');
   const jsonArea = document.getElementById('theme-code-json-textarea');
   if (cssArea) cssArea.value = theme.css || '';

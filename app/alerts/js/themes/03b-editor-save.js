@@ -1,46 +1,6 @@
 // ====================================================================
-// EDITOR DE TEMA - PARTE B: ANCLAJE DE CHAT, GUARDADO Y RESTAURACIÓN
+// EDITOR DE TEMA - PARTE B: GUARDADO Y RESTAURACIÓN DE FÁBRICA
 // ====================================================================
-
-function onChatAnchorCheckboxChange(anchored) {
-  const info = document.getElementById('chat-anchored-info');
-  const panel = document.getElementById('chat-derivative-panel');
-  const lbl = document.getElementById('lbl-chat-anchor-state');
-
-  if (anchored) {
-    if (info) info.style.display = 'block';
-    if (panel) panel.style.display = 'none';
-    if (lbl) lbl.textContent = '🔗 Anclado al tema';
-  } else {
-    if (info) info.style.display = 'none';
-    if (panel) panel.style.display = 'block';
-    if (lbl) lbl.textContent = '✨ Derivado personalizado';
-  }
-}
-
-function onDerivativeChange() {
-  if (!currentEditingTheme) return;
-  const shape = document.getElementById('edit-chat-shape').value;
-  const opacity = document.getElementById('edit-chat-opacity').value;
-
-  currentEditingTheme.chatDerivative = {
-    name: `Derivado (${currentEditingTheme.name})`,
-    shape: shape,
-    bgOpacity: parseInt(opacity, 10),
-    borderColor: document.getElementById('edit-theme-orange-hex').value,
-    bgColor: document.getElementById('edit-theme-bg-hex').value
-  };
-}
-
-async function reAnchorChat() {
-  const cb = document.getElementById('edit-theme-chat-anchored');
-  if (cb) cb.checked = true;
-  onChatAnchorCheckboxChange(true);
-  if (currentEditingTheme) {
-    currentEditingTheme.chatAnchored = true;
-    currentEditingTheme.chatDerivative = null;
-  }
-}
 
 async function saveCurrentThemeChanges() {
   if (!currentEditingTheme || !currentEditingPackId) return;
@@ -53,7 +13,6 @@ async function saveCurrentThemeChanges() {
   const text = document.getElementById('edit-theme-text-hex').value.trim();
   const border = document.getElementById('edit-theme-border-style').value;
   const glow = parseInt(document.getElementById('edit-theme-glow').value, 10);
-  const isAnchored = document.getElementById('edit-theme-chat-anchored').checked;
   const css = document.getElementById('theme-code-css-textarea').value;
 
   const payload = {
@@ -67,8 +26,6 @@ async function saveCurrentThemeChanges() {
     textLight: text,
     borderStyle: border,
     glowIntensity: glow,
-    chatAnchored: isAnchored,
-    chatDerivative: isAnchored ? null : currentEditingTheme.chatDerivative,
     css: css
   };
 

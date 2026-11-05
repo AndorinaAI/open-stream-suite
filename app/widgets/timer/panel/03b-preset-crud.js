@@ -118,29 +118,3 @@ async function deleteCurrentTimerPreset() {
   alert('✓ Preset eliminado.');
 }
 window.deleteCurrentTimerPreset = deleteCurrentTimerPreset;
-
-async function toggleSameStyleAsChat(checked) {
-  if (!cachedWidgetsConfig || !cachedWidgetsConfig.timer) return;
-  cachedWidgetsConfig.timer.sameStyleAsChat = checked === true;
-
-  const styleControls = document.getElementById('timer-style-controls-wrapper');
-  const badge = document.getElementById('badge-chat-synced');
-
-  if (checked) {
-    if (styleControls) {
-      styleControls.style.opacity = '0.45';
-      styleControls.style.pointerEvents = 'none';
-    }
-    if (badge) badge.style.display = 'inline-block';
-    if (typeof copyStylesFromChatToTimer === 'function') await copyStylesFromChatToTimer(false);
-  } else {
-    if (styleControls) {
-      styleControls.style.opacity = '1';
-      styleControls.style.pointerEvents = 'auto';
-    }
-    if (badge) badge.style.display = 'none';
-    await API.saveWidgetsConfig(cachedWidgetsConfig);
-    if (typeof updateTimerPipPreview === 'function') updateTimerPipPreview();
-  }
-}
-window.toggleSameStyleAsChat = toggleSameStyleAsChat;

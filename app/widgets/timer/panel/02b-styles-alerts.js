@@ -1,7 +1,6 @@
 // widgets/timer/panel/02b-styles-alerts.js - Generador HTML de presets, atajos y apariencia visual
 
 function buildTimerStylesPresetsHtml(t, s, presets, activePresetId) {
-  const sameAsChat = t.sameStyleAsChat === true;
   const titleVal = t.title || 'EN BREVE COMENZAMOS';
   const targetSec = t.targetSeconds || 0;
 
@@ -110,19 +109,19 @@ function buildTimerStylesPresetsHtml(t, s, presets, activePresetId) {
         </div>
       </div>
 
-      <!-- CASILLA: MISMO ESTILO QUE EL CHAT -->
-      <div style="background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(87,214,196,0.12)); border: 1px solid rgba(139,92,246,0.4); border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
-        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 700; color: #fff;">
-          <input type="checkbox" id="cfg-timer-same-as-chat" ${sameAsChat ? 'checked' : ''} onchange="toggleSameStyleAsChat(this.checked)">
-          <span>🔗 Mismo estilo que el Chat (Heredar silueta, colores, fuentes y fondo automáticamente)</span>
-        </label>
-        <span id="badge-chat-synced" style="font-size: 10px; font-family: var(--font-tech); padding: 4px 10px; border-radius: 4px; background: rgba(87,214,196,0.2); color: #57D6C4; font-weight: 700; display: ${sameAsChat ? 'inline-block' : 'none'};">
-          🟢 ENLAZADO AL CHAT
-        </span>
+      <!-- ACCESO DIRECTO AL INSPECTOR UNIFICADO DE APARIENCIA -->
+      <div style="background: rgba(87,214,196,0.08); border: 1px solid rgba(87,214,196,0.35); border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+        <div style="font-size: 12px; color: #CBD5E1; line-height: 1.45;">
+          <strong style="color: #57D6C4;">🎨 Cascada de Apariencia Unificada (Tema × Forma × Overrides)</strong><br>
+          <span>Asigna tema, forma artesanal y colores granulares independientes desde la pestaña <strong>🎨 Tema</strong>.</span>
+        </div>
+        <button type="button" class="btn-action-primary" style="font-size: 11px; padding: 6px 12px; white-space: nowrap;" onclick="switchMiniAppTab('theme')">
+          🎨 Abrir Inspector de Tema, Forma y Colores
+        </button>
       </div>
 
       <!-- CONTROLES VISUALES -->
-      <div id="timer-style-controls-wrapper" style="opacity: ${sameAsChat ? '0.45' : '1'}; pointer-events: ${sameAsChat ? 'none' : 'auto'}; transition: opacity 0.2s ease;">
+      <div id="timer-style-controls-wrapper">
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 12px;">
           <div class="form-group" style="margin-bottom: 0;">
             <label style="font-size: 12px; font-weight: 600; color: #fff; margin-bottom: 6px; display: block;">Silueta / Forma:</label>

@@ -119,61 +119,6 @@ function insertGoalToken(token) {
   updateGoalPipPreview();
 }
 
-async function customizeGoalFromChat(goalId) {
-  if (!cachedWidgetsConfig || !cachedWidgetsConfig.goal) return;
-  const g = cachedWidgetsConfig.goal;
-  const goal = (g.goals || []).find(it => it.id === goalId);
-  if (!goal) return;
-
-  const chatStyles = (cachedWidgetsConfig.chat && cachedWidgetsConfig.chat.styles) || {};
-  const accent = chatStyles.borderColor || '#57D6C4';
-  const grad = chatStyles.bgGradient || '#38BDF8';
-
-  // Copia editable del estilo del chat
-  goal.syncStyleWithChat = false;
-  goal.color = accent;
-  goal.barColorStart = accent;
-  goal.barColorEnd = grad;
-
-  renderMiniAppControls();
-  updateGoalPipPreview();
-  renderGoalShortcuts();
-  alert(`✓ Estilo del Chat copiado a "${goal.title}". Ahora puedes modificar individualmente cualquier color.`);
-}
-
-async function copyStylesFromChatToOneGoal(goalId) {
-  if (!cachedWidgetsConfig) return;
-  const g = cachedWidgetsConfig.goal;
-  const goal = (g.goals || []).find(it => it.id === goalId);
-  if (!goal) return;
-
-  const chatStyles = (cachedWidgetsConfig.chat && cachedWidgetsConfig.chat.styles) || {};
-  const accent = chatStyles.borderColor || '#57D6C4';
-  const grad = chatStyles.bgGradient || '#38BDF8';
-
-  goal.syncStyleWithChat = false;
-  goal.color = accent;
-  goal.barColorStart = accent;
-  goal.barColorEnd = grad;
-
-  renderMiniAppControls();
-  updateGoalPipPreview();
-  renderGoalShortcuts();
-  alert(`✓ Estilo del Chat importado a "${goal.title}". Ahora puedes editar sus colores libremente.`);
-}
-
-function toggleGoalItemChatSync(goalId, checked) {
-  if (!cachedWidgetsConfig || !cachedWidgetsConfig.goal) return;
-  const g = cachedWidgetsConfig.goal;
-  const goal = (g.goals || []).find(it => it.id === goalId);
-  if (!goal) return;
-
-  goal.syncStyleWithChat = checked;
-  renderMiniAppControls();
-  updateGoalPipPreview();
-  renderGoalShortcuts();
-}
-
 async function addNewGoal() {
   if (!cachedWidgetsConfig || !cachedWidgetsConfig.goal) return;
   const g = cachedWidgetsConfig.goal;

@@ -47,3 +47,4 @@
     ]).then(init).catch(err => console.error('Error cargando submódulos de Promo:', err));
   }
 })();
+

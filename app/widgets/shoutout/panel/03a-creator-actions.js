@@ -70,11 +70,11 @@ async function searchTwitchUserForPromo() {
 window.searchTwitchUserForPromo = searchTwitchUserForPromo;
 
 async function launchCurrentPromoToOBS() {
+  const activeKey = typeof getActivePromoWidgetKey === 'function' ? getActivePromoWidgetKey() : 'promo';
   const mode = document.getElementById('cfg-promo-current-mode')?.value || 'shoutout';
   const durationSec = parseInt(document.getElementById('cfg-promo-duration')?.value, 10) || 8;
   const soundChime = document.getElementById('cfg-promo-sound')?.checked !== false;
   const color = document.getElementById('cfg-promo-color')?.value || '#57D6C4';
-  const sameAsChat = document.getElementById('cfg-promo-same-as-chat')?.checked === true;
 
   const shape = document.getElementById('cfg-promo-shape')?.value || 'rounded';
   const bgType = document.getElementById('cfg-promo-bgtype')?.value || 'glass';
@@ -92,7 +92,6 @@ async function launchCurrentPromoToOBS() {
     duration: durationSec * 1000,
     soundChime,
     animation: anim,
-    inherit_chat_styles: sameAsChat,
     styles: {
       shape,
       bgType,
@@ -155,17 +154,19 @@ async function launchCurrentPromoToOBS() {
   else if (payload.qr_type === 'email') payload.qr_label = '✉️ ENVIAR CORREO';
   else payload.qr_label = '📱 ESCANEAR';
 
-  if (!cachedWidgetsConfig.promo) cachedWidgetsConfig.promo = {};
-  if (!cachedWidgetsConfig.promo.history) cachedWidgetsConfig.promo.history = [];
+  const targetCfg = typeof getActivePromoConfig === 'function'
+    ? getActivePromoConfig(true)
+    : (cachedWidgetsConfig.promo = cachedWidgetsConfig.promo || {});
+  if (!targetCfg.history) targetCfg.history = [];
   const now = new Date();
   const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
 
   const histEntry = Object.assign({ timestamp: timeStr }, payload);
-  cachedWidgetsConfig.promo.history.unshift(histEntry);
-  if (cachedWidgetsConfig.promo.history.length > 25) cachedWidgetsConfig.promo.history.pop();
-  window.cachedPromoHistory = cachedWidgetsConfig.promo.history;
+  targetCfg.history.unshift(histEntry);
+  if (targetCfg.history.length > 25) targetCfg.history.pop();
+  window.cachedPromoHistory = targetCfg.history;
 
-  await API.triggerWidgetAction('promo', 'promote', payload);
+  await API.triggerWidgetAction(activeKey, 'promote', payload);
   if (typeof renderMiniAppControls === 'function') renderMiniAppControls();
 
   alert(`🚀 ¡Promoción "${payload.title || payload.streamer}" lanzada a OBS Studio durante ${durationSec}s!`);

@@ -92,9 +92,6 @@ function onChatPresetChange(presetId) {
   }
 
   updateChatPipPreview();
-  if (cachedWidgetsConfig.timer && cachedWidgetsConfig.timer.sameStyleAsChat) {
-    copyStylesFromChatToTimer(false);
-  }
 }
 
 async function saveCurrentChatPreset() {

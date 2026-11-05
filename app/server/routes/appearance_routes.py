@@ -153,3 +153,4 @@ def register_appearance_routes(app: web.Application) -> None:
     app.router.add_post("/api/appearance/bulk", handle_post_target_appearance_bulk)
     app.router.add_post("/api/appearance/reset-target", handle_post_reset_target)
     app.router.add_post("/api/appearance/reset-override", handle_post_reset_override)
+

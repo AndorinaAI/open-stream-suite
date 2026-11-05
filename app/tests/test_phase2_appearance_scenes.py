@@ -218,3 +218,4 @@ class Phase2AppearanceRoutesTests(AioHTTPTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

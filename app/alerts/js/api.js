@@ -488,6 +488,78 @@ const API = {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status} al restaurar`);
     return data;
+  },
+
+  // ====================================================================
+  // MOTOR UNIFICADO DE APARIENCIA (TEMA × FORMA × OVERRIDES GRANULARES)
+  // ====================================================================
+  async getAppearanceState() {
+    const res = await fetch('/api/appearance/state');
+    if (!res.ok) throw new Error(`HTTP ${res.status} al cargar estado de apariencia`);
+    return res.json();
+  },
+
+  async saveGlobalAppearance(payload) {
+    const res = await fetch('/api/appearance/global', {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {})
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status} al guardar apariencia global`);
+    return data;
+  },
+
+  async saveTargetAppearance(payload) {
+    const res = await fetch('/api/appearance/target', {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {})
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status} al guardar apariencia de ${payload && payload.targetId}`);
+    return data;
+  },
+
+  async saveTargetAppearanceBulk(assignments) {
+    const res = await fetch('/api/appearance/bulk', {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ assignments: assignments || [] })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status} al guardar apariencias en lote`);
+    return data;
+  },
+
+  async resetAppearanceOverride(targetId, key = null) {
+    const body = { targetId };
+    if (key) body.key = key;
+    const res = await fetch('/api/appearance/reset-override', {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(body)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status} al restaurar override`);
+    return data;
+  },
+
+  async resetTargetAppearance(targetId) {
+    const res = await fetch('/api/appearance/reset-target', {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ targetId })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status} al restaurar elemento`);
+    return data;
+  },
+
+  async getThemePalettes() {
+    const res = await fetch('/api/themes/palette');
+    if (!res.ok) return { palette: {} };
+    return res.json();
   }
 };
 

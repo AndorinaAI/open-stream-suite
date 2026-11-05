@@ -60,10 +60,14 @@ Object.assign(AlertsStudio, {
         <div class="component-themes-accordion__body">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
             <div style="font-size:11px; color:var(--color-text-dim); line-height:1.5;">
-              Asigna un <strong>tema de pack</strong> y una <strong>forma</strong> a la tarjeta y al banner.
+              Asigna un <strong>tema de pack</strong>, una <strong>forma</strong> y <strong>overrides de color independientes</strong> a la tarjeta y al banner.
               Manda sobre «Estilo de la alerta» cuando está asignado.
             </div>
-            <button type="button" class="btn-action-test" style="font-size:10px; padding:3px 8px;" onclick="ComponentThemes.load({ force: true })" data-i18n="common.refresh">↻ Actualizar</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn-stage-preset" style="font-size:10px; padding:4px 10px; color:#57D6C4; border-color:rgba(87,214,196,0.4);" onclick="ComponentThemes.openColors('alert:card', 'Tarjeta de Alerta')">🎨 Personalizar Colores Tarjeta</button>
+              <button type="button" class="btn-stage-preset" style="font-size:10px; padding:4px 10px; color:#FF783F; border-color:rgba(255,120,63,0.4);" onclick="ComponentThemes.openColors('alert:banner', 'Banner Procedural')">🎨 Personalizar Colores Banner</button>
+              <button type="button" class="btn-action-test" style="font-size:10px; padding:3px 8px;" onclick="ComponentThemes.load({ force: true })" data-i18n="common.refresh">↻ Actualizar</button>
+            </div>
           </div>
           <div id="alert-themes-panel" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>

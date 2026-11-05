@@ -6,11 +6,10 @@
 function renderPromoControls(container) {
   if (!container || !cachedWidgetsConfig) return;
   const tr = (k, fb) => (window.i18n && window.i18n.tr(k)) || fb;
-  const p = cachedWidgetsConfig.promo || {};
+  const p = typeof getActivePromoConfig === 'function' ? getActivePromoConfig(false) : (cachedWidgetsConfig.promo || {});
   const presets = p.presets || [];
   const activePresetId = p.activePreset || 'streamer_neon';
   const s = p.styles || {};
-  const sameAsChat = p.sameStyleAsChat === true;
   const history = p.history || (window.cachedPromoHistory || []);
 
   let presetsOptionsHtml = '';
@@ -87,14 +86,14 @@ function renderPromoControls(container) {
         ${tr('widgets.promo_subtab_history', '📜 Historial')} (${(history || []).length})
       </button>
       <button type="button" id="promo-subtab-btn-styles" class="btn-stage-preset ${activeTab === 'styles' ? 'active' : ''}" style="flex: 1; min-width: 140px; font-size: 12px; padding: 8px 12px; font-weight: 700; ${activeTab === 'styles' ? 'border-color: #57D6C4; color: #57D6C4; background: rgba(87,214,196,0.15);' : ''}" onclick="switchPromoSubTab('styles')">
-        ${tr('widgets.promo_subtab_styles', '🎨 Estilos & Chat Sync')}
+        ${tr('widgets.promo_subtab_styles', '🎨 Estilos Base')}
       </button>
     </div>
 
     ${typeof window.buildPromoCreatorTabHtml === 'function' ? window.buildPromoCreatorTabHtml(activeTab, presetsOptionsHtml, isStreamerMode, activePreset, p, tr) : ''}
     ${typeof window.buildPromoQRTabHtml === 'function' ? window.buildPromoQRTabHtml(activeTab) : ''}
     ${typeof window.buildPromoHistoryTabHtml === 'function' ? window.buildPromoHistoryTabHtml(activeTab, historyHtml) : ''}
-    ${typeof window.buildPromoStylesTabHtml === 'function' ? window.buildPromoStylesTabHtml(activeTab, sameAsChat, s) : ''}
+    ${typeof window.buildPromoStylesTabHtml === 'function' ? window.buildPromoStylesTabHtml(activeTab, s) : ''}
   `;
 
   setTimeout(() => {

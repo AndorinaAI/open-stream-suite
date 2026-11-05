@@ -1,7 +1,11 @@
 
 function updateModalMiniPreview(themeId) {
   if (!currentEditingScene) return;
-  const tId = themeId || (cachedOverlayThemes[currentEditingScene.key]) || currentActiveThemeId;
+  const eff = (window.OSSAppearance && typeof OSSAppearance.resolveEffective === 'function')
+    ? OSSAppearance.resolveEffective('scene:' + currentEditingScene.key)
+    : null;
+  const ov = (eff && eff.overrides) || {};
+  const tId = themeId || (eff && eff.theme) || (cachedOverlayThemes[currentEditingScene.key]) || currentActiveThemeId;
   const theme = getThemeObjectById(tId);
 
   const frame = document.getElementById('scene-modal-preview-frame');
@@ -12,17 +16,25 @@ function updateModalMiniPreview(themeId) {
   const isSquare = theme.borderStyle === 'square' && !isCozy;
   const bRadius = isCozy ? '16px' : (isRounded ? '8px' : (isSquare ? '0px' : '4px'));
   const camRadius = isCozy ? '14px' : (isRounded ? '6px' : (isSquare ? '0px' : '3px'));
-  const glow = Math.round((theme.glowIntensity || 50) * 0.3);
+  const glowVal = ov.glowIntensity !== undefined ? Number(ov.glowIntensity) : (theme.glowIntensity || 50);
+  const glow = Math.round(glowVal * 0.3);
 
-  frame.style.background = theme.bgDark;
-  frame.style.borderColor = theme.accentCyan;
-  frame.style.boxShadow = `0 0 ${glow}px ${theme.accentCyan}70`;
+  const effBg = ov.bgCanvas || ov.panelBg || theme.bgDark;
+  const effAccent1 = ov.accentPrimary || theme.accentCyan;
+  const effAccent2 = ov.accentSecondary || theme.accentOrange;
+  const effBorder = ov.borderColor || effAccent1;
+  const effText1 = ov.textPrimary || theme.textLight;
+  const effText2 = ov.textMuted || theme.textDim;
+
+  frame.style.background = effBg;
+  frame.style.borderColor = effBorder;
+  frame.style.boxShadow = glowVal === 0 ? 'none' : `0 0 ${glow}px ${effAccent1}70`;
   frame.style.borderRadius = bRadius;
 
   const cam = document.getElementById('preview-frame-camera');
   if (cam) {
-    cam.style.borderColor = theme.accentCyan;
-    cam.style.boxShadow = `0 0 10px ${theme.accentCyan}40`;
+    cam.style.borderColor = effBorder;
+    cam.style.boxShadow = glowVal === 0 ? 'none' : `0 0 10px ${effAccent1}40`;
     cam.style.borderRadius = camRadius;
   }
 
@@ -73,16 +85,16 @@ function updateModalMiniPreview(themeId) {
   const packTagEl = document.getElementById('preview-frame-pack-tag');
   const botProjectEl = document.getElementById('preview-frame-bottom-project');
 
-  if (brandEl) { brandEl.textContent = brandVal; brandEl.style.color = theme.textLight; }
-  if (tagEl) { tagEl.textContent = tagVal; tagEl.style.color = theme.textDim; }
-  if (liveEl) { liveEl.innerHTML = `<span style="font-size: 8px;">●</span> ${liveVal}`; liveEl.style.color = theme.accentOrange; }
-  if (camLabelEl) { camLabelEl.style.color = theme.accentCyan; }
-  if (badgeEl) { badgeEl.textContent = currentEditingScene.badge; badgeEl.style.color = theme.accentCyan; }
-  if (titleEl) { titleEl.textContent = titleVal; titleEl.style.color = theme.textLight; }
-  if (subEl) { subEl.textContent = subtitleVal; subEl.style.color = theme.textDim; }
-  if (themeTagEl) { themeTagEl.textContent = theme.name; themeTagEl.style.color = theme.accentCyan; }
-  if (packTagEl) { packTagEl.textContent = (theme.pack || 'PACK').toUpperCase(); packTagEl.style.color = theme.accentOrange; }
-  if (botProjectEl) { botProjectEl.textContent = titleVal; botProjectEl.style.color = theme.accentCyan; }
+  if (brandEl) { brandEl.textContent = brandVal; brandEl.style.color = effText1; }
+  if (tagEl) { tagEl.textContent = tagVal; tagEl.style.color = effText2; }
+  if (liveEl) { liveEl.innerHTML = `<span style="font-size: 8px;">●</span> ${liveVal}`; liveEl.style.color = effAccent2; }
+  if (camLabelEl) { camLabelEl.style.color = effAccent1; }
+  if (badgeEl) { badgeEl.textContent = currentEditingScene.badge; badgeEl.style.color = effAccent1; }
+  if (titleEl) { titleEl.textContent = titleVal; titleEl.style.color = effText1; }
+  if (subEl) { subEl.textContent = subtitleVal; subEl.style.color = effText2; }
+  if (themeTagEl) { themeTagEl.textContent = theme.name; themeTagEl.style.color = effAccent1; }
+  if (packTagEl) { packTagEl.textContent = (theme.pack || 'PACK').toUpperCase(); packTagEl.style.color = effAccent2; }
+  if (botProjectEl) { botProjectEl.textContent = titleVal; botProjectEl.style.color = effAccent1; }
 }
 
 async function openSceneEditor(sceneKey) {
@@ -279,7 +291,14 @@ async function restoreOverlayThemeFromModal() {
   delete window.cachedOverlayShapes[currentEditingScene.key];
   cachedOverlayThemes[currentEditingScene.key] = defaultThemeId;
   try {
-    await API.setOverlayTheme(currentEditingScene.key, defaultThemeId, 'auto');
+    if (window.API && typeof API.resetTargetAppearance === 'function') {
+      const resetRes = await API.resetTargetAppearance('scene:' + currentEditingScene.key);
+      if (resetRes && resetRes.appearanceState && window.OSSAppearance) {
+        OSSAppearance.setState(resetRes.appearanceState);
+      }
+    } else {
+      await API.setOverlayTheme(currentEditingScene.key, defaultThemeId, 'auto');
+    }
   } catch (e) {}
   const defaultInfo = getThemeDisplayNameById(defaultThemeId);
   const defaultHintEl = document.getElementById('scene-modal-default-theme-hint');
@@ -287,16 +306,51 @@ async function restoreOverlayThemeFromModal() {
     defaultHintEl.innerHTML = `⭐ Original de fábrica: <b>${themeEscapeHtml(defaultInfo.name)}</b>`;
   }
   updateModalMiniPreview(defaultThemeId);
+  if (currentSceneModalSubTab === 'appearance') {
+    mountSceneModalAppearanceInspector();
+  }
   if (window.OverlayTexts && OverlayTexts.showToast) {
-    OverlayTexts.showToast(`↺ Estilo original "${defaultInfo.name}" y forma física restaurados`, 'success');
+    OverlayTexts.showToast(`↺ Estilo original "${defaultInfo.name}", forma física y colores restaurados`, 'success');
   }
 }
 
 function goToThemeEditorFromModal() {
+  switchSceneModalSubTab('appearance');
+}
+
+function editUnderlyingPackThemeFromModal() {
   const themeSelect = document.getElementById('scene-modal-theme-select');
   const themeId = (themeSelect && themeSelect.value) ? themeSelect.value : (currentEditingScene && cachedOverlayThemes[currentEditingScene.key]) || currentActiveThemeId;
   closeSceneEditor();
   openThemeEditorByThemeId(themeId);
+}
+window.editUnderlyingPackThemeFromModal = editUnderlyingPackThemeFromModal;
+
+async function openSceneAppearanceEditor(sceneKey) {
+  await openSceneEditor(sceneKey);
+  switchSceneModalSubTab('appearance');
+}
+window.openSceneAppearanceEditor = openSceneAppearanceEditor;
+
+function mountSceneModalAppearanceInspector() {
+  if (!currentEditingScene) return;
+  const mountEl = document.getElementById('scene-appearance-inspector-mount');
+  if (!mountEl || !window.AppearanceInspector) return;
+  AppearanceInspector.mount(mountEl, {
+    targetId: 'scene:' + currentEditingScene.key,
+    onUpdated: (draft) => {
+      if (draft && draft.theme) {
+        const themeSel = document.getElementById('scene-modal-theme-select');
+        if (themeSel) themeSel.value = draft.theme;
+      }
+      if (draft && draft.shape) {
+        const shapeSel = document.getElementById('scene-modal-shape-select');
+        if (shapeSel) shapeSel.value = draft.shape === 'original' ? 'auto' : draft.shape;
+      }
+      updateModalMiniPreview(draft && draft.theme ? draft.theme : undefined);
+      if (typeof renderThemeScenes === 'function') renderThemeScenes();
+    }
+  });
 }
 
 function openSceneEditorFromTheme(themeOrSceneKey) {
@@ -328,12 +382,15 @@ function closeSceneEditor() {
 
 function switchSceneModalSubTab(tab) {
   currentSceneModalSubTab = tab;
-  ['texts', 'channel', 'obs'].forEach(t => {
+  ['texts', 'appearance', 'channel', 'obs'].forEach(t => {
     const btn = document.getElementById(`scene-subtab-${t}`);
     const pane = document.getElementById(`scene-view-${t}-pane`);
     if (btn) btn.classList.toggle('active', t === tab);
     if (pane) pane.style.display = (t === tab) ? 'block' : 'none';
   });
+  if (tab === 'appearance') {
+    mountSceneModalAppearanceInspector();
+  }
 }
 
 function openCurrentSceneFullscreen() {

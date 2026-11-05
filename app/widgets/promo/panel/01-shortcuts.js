@@ -2,12 +2,31 @@
 // MÓDULO WIDGET: PROMO Y SHOUTOUT (VISUAL STUDIO, QR Y PRESETS)
 // ====================================================================
 
+function getActivePromoWidgetKey() {
+  return currentMiniAppWidget === 'shoutout' ? 'shoutout' : 'promo';
+}
+
+function getActivePromoConfig(ensureObj = false) {
+  if (!cachedWidgetsConfig) return {};
+  const key = getActivePromoWidgetKey();
+  if (!cachedWidgetsConfig[key] && ensureObj) {
+    cachedWidgetsConfig[key] = JSON.parse(JSON.stringify(cachedWidgetsConfig.promo || cachedWidgetsConfig.shoutout || {}));
+  }
+  return cachedWidgetsConfig[key] || cachedWidgetsConfig.promo || cachedWidgetsConfig.shoutout || {};
+}
+
+window.getActivePromoWidgetKey = getActivePromoWidgetKey;
+window.getActivePromoConfig = getActivePromoConfig;
+
 function renderPromoShortcuts() {
   const container = document.getElementById('promo-shortcuts-container');
-  if (!container || !cachedWidgetsConfig || !cachedWidgetsConfig.promo) return;
+  if (!container || !cachedWidgetsConfig) return;
+  const promoShortcuts = ((cachedWidgetsConfig.promo && cachedWidgetsConfig.promo.shortcuts) || []).filter(s => s.pinned !== false);
+  const soShortcuts = ((cachedWidgetsConfig.shoutout && cachedWidgetsConfig.shoutout.shortcuts) || [])
+    .filter(s => s.pinned !== false && !promoShortcuts.some(p => p.id === s.id));
+  const shortcuts = promoShortcuts.concat(soShortcuts);
 
   const tr = (k, fb) => (window.i18n && window.i18n.has && window.i18n.has(k) ? window.i18n.tr(k) : fb) || fb;
-  const shortcuts = (cachedWidgetsConfig.promo.shortcuts || []).filter(s => s.pinned !== false);
   container.innerHTML = '';
 
   shortcuts.forEach(s => {
@@ -30,9 +49,16 @@ function renderPromoShortcuts() {
 
 
 async function triggerPromoShortcut(shortcutId) {
-  const sc = (cachedWidgetsConfig?.promo?.shortcuts || []).find(s => s.id === shortcutId);
+  const promoList = cachedWidgetsConfig?.promo?.shortcuts || [];
+  const soList = cachedWidgetsConfig?.shoutout?.shortcuts || [];
+  let targetWidget = 'promo';
+  let sc = promoList.find(s => s.id === shortcutId);
+  if (!sc) {
+    sc = soList.find(s => s.id === shortcutId);
+    if (sc) targetWidget = 'shoutout';
+  }
   if (!sc) return;
-  await API.triggerWidgetAction('promo', 'promote', {
+  await API.triggerWidgetAction(targetWidget, 'promote', {
     type: sc.type,
     streamer: sc.streamer || document.getElementById('shoutout-username')?.value.trim() || 'andorina',
     title: sc.title || sc.label,

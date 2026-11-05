@@ -77,9 +77,6 @@ async function saveChatControls() {
       curP.roleColors = s.roleColors;
       curP.customCSS = s.customCSS;
     }
-    if (cachedWidgetsConfig.timer && cachedWidgetsConfig.timer.sameStyleAsChat) {
-      await copyStylesFromChatToTimer(false);
-    }
 
 }
 

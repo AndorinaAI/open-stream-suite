@@ -163,7 +163,6 @@ async function saveGoalControls() {
   g.activeGoalId = selId;
   g.celebrateOnFinish = document.getElementById('cfg-goal-celebrate-finish')?.checked !== false;
   g.celebrateSound = document.getElementById('cfg-goal-celebrate-sound')?.checked !== false;
-  g.sameStyleAsChat = document.getElementById('cfg-goal-same-as-chat')?.checked === true;
   const rotAnim = document.getElementById('cfg-goal-rotation-anim')?.value;
   if (rotAnim) g.rotationAnimation = rotAnim;
 
@@ -195,10 +194,6 @@ async function saveGoalControls() {
   gs.fontFamily = document.getElementById('cfg-goal-font-family')?.value || gs.fontFamily || 'outfit';
   gs.customCSS = document.getElementById('cfg-goal-custom-css')?.value || '';
 
-  if (g.sameStyleAsChat) {
-    await copyStylesFromChatToGoal(false);
-  }
-
   // Notificar al backend para broadcast WebSocket inmediato
   await API.triggerWidgetAction('goal', 'update', {
     displayMode: g.displayMode,
@@ -215,7 +210,6 @@ async function saveGoalControls() {
     category: g.category,
     type: g.type,
     color: gs.borderColor,
-    sameStyleAsChat: g.sameStyleAsChat,
     celebrateOnFinish: g.celebrateOnFinish,
     celebrateSound: g.celebrateSound,
     styles: gs
@@ -235,9 +229,6 @@ window.setGoalDisplayMode = setGoalDisplayMode;
 window.onGoalRotationIntervalChange = onGoalRotationIntervalChange;
 window.onGoalRotationAnimationChange = onGoalRotationAnimationChange;
 window.insertGoalToken = insertGoalToken;
-window.customizeGoalFromChat = customizeGoalFromChat;
-window.copyStylesFromChatToOneGoal = copyStylesFromChatToOneGoal;
-window.toggleGoalItemChatSync = toggleGoalItemChatSync;
 window.addNewGoal = addNewGoal;
 window.deleteGoalItem = deleteGoalItem;
 window.setCustomGoalPreset = setCustomGoalPreset;
@@ -249,8 +240,6 @@ window.deleteGoalQuickAction = deleteGoalQuickAction;
 window.triggerGoalCustomShortcut = triggerGoalCustomShortcut;
 window.testGoalCelebration = testGoalCelebration;
 window.updateGoalPipPreview = updateGoalPipPreview;
-window.toggleGoalSameStyleAsChat = toggleGoalSameStyleAsChat;
-window.copyStylesFromChatToGoal = copyStylesFromChatToGoal;
 window.onGoalPresetChange = onGoalPresetChange;
 window.saveCurrentGoalPreset = saveCurrentGoalPreset;
 window.exportGoalPresetJson = exportGoalPresetJson;

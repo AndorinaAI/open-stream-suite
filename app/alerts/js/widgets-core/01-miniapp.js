@@ -67,11 +67,12 @@ async function openWidgetMiniApp(widgetId, initialTab = 'controls') {
   const titles = {
     timer: tr('widgets.timer_drawer_title', '⏱️ TEMPORIZADOR'),
     promo: tr('widgets.promo_drawer_title', '📢 GESTOR DE PROMOCIONES, PRODUCTOS Y QR'),
+    shoutout: tr('widgets.shoutout_drawer_title', '📣 SHOUTOUT DE STREAMERS & QR'),
     chat: tr('widgets.chat_drawer_title', '💬 CHAT, PARTÍCULAS Y PERSONALIZACIÓN CSS'),
     goal: tr('widgets.goal_drawer_title', '🎯 BARRA DE METAS Y OBJETIVOS'),
     ticker: tr('widgets.ticker_drawer_title', '📰 MARQUESINA DE EVENTOS Y NOTICIAS')
   };
-  document.getElementById('miniapp-title').textContent = titles[widgetId] || tr('widgets.drawer_title', 'MINI-APP DE WIDGET');
+  document.getElementById('miniapp-title').textContent = titles[widgetId] || (`🧩 ${String(widgetId || '').toUpperCase()}`);
 
   // Configurar iframe de previsualización (modo preview=true para auto-escalado responsive)
   const iframes = {
@@ -83,7 +84,7 @@ async function openWidgetMiniApp(widgetId, initialTab = 'controls') {
     ticker: '/widgets/ticker/index.html?t=' + Date.now()
   };
   const pip = document.getElementById('miniapp-live-iframe');
-  if (pip) pip.src = iframes[widgetId] || ('/widgets/timer/index.html?t=' + Date.now());
+  if (pip) pip.src = iframes[widgetId] || (`/widgets/${encodeURIComponent(widgetId)}/index.html?preview=true&t=` + Date.now());
 
   if (widgetId === 'chat') {
     setTimeout(() => {
@@ -96,7 +97,7 @@ async function openWidgetMiniApp(widgetId, initialTab = 'controls') {
     setTimeout(() => {
       if (typeof updateTimerPipPreview === 'function') updateTimerPipPreview();
     }, 400);
-  } else if (widgetId === 'promo') {
+  } else if (widgetId === 'promo' || widgetId === 'shoutout') {
     setTimeout(() => {
       if (typeof updatePromoPipPreview === 'function') updatePromoPipPreview();
       if (typeof updateQRGeneratorPreview === 'function') updateQRGeneratorPreview();
@@ -155,11 +156,25 @@ function switchMiniAppTab(tabName) {
   }
 }
 
-// 1. Pestaña de Controles Sencillos (Delegación al módulo del widget activo)
+// 1. Pestaña de Apariencia Unificada (Tema × Forma × Overrides Granulares)
 function renderMiniAppTheme() {
   const container = document.getElementById('miniapp-theme-content');
   if (!container || !currentMiniAppWidget) return;
   const w = currentMiniAppWidget;
+
+  if (window.AppearanceInspector && typeof AppearanceInspector.mount === 'function') {
+    AppearanceInspector.mount(container, {
+      targetId: 'widget:' + w,
+      previewIframe: () => document.getElementById('miniapp-live-iframe'),
+      onUpdated: () => {
+        if (window.ComponentThemes && typeof ComponentThemes.paintStatusChips === 'function') {
+          try { ComponentThemes.paintStatusChips(); } catch (_) {}
+        }
+      }
+    });
+    return;
+  }
+
   const cfg = (cachedWidgetsConfig && cachedWidgetsConfig[w]) || {};
   const state = (window.ComponentThemes && ComponentThemes.themeStateFor)
     ? ComponentThemes.themeStateFor('widget:' + w)

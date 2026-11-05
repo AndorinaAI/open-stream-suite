@@ -13,6 +13,12 @@ async function loadThemePacks() {
     if (data.overlayShapes) {
       window.cachedOverlayShapes = Object.assign({}, window.cachedOverlayShapes || {}, data.overlayShapes);
     }
+    if (data.appearanceState && window.OSSAppearance && typeof OSSAppearance.setState === 'function') {
+      OSSAppearance.setState(data.appearanceState);
+    }
+    if (data.activeShape) {
+      window.cachedActiveShape = data.activeShape;
+    }
     // Sincronización de estado escenas<->temas: normaliza alias de clave y
     // descarta claves que no son escenas (estado huérfano del servidor:
     // 'starting', 'maker', 'print', ...). Queda constancia para diagnóstico.
@@ -218,7 +224,7 @@ function openThemePack(packId) {
       if (shapesBadge) shapesBadge.textContent = `${shapes.length} FORMAS`;
       if (shapesGrid) {
         shapesGrid.innerHTML = shapes.map(s => {
-          const shapeVal = s.archetype || s.id;
+          const shapeVal = s.id;
           const isLive = (window.cachedActiveShape === shapeVal);
           const safeIcon = themeEscapeHtml(s.icon || '📐');
           const safeName = themeEscapeHtml(s.name || '');
@@ -266,7 +272,6 @@ function openThemePack(packId) {
 
   container.innerHTML = themes.map(t => {
     const isCurrentActive = t.id === currentActiveThemeId;
-    const isChatAnchored = t.chatAnchored !== false;
     const cyan = themeColor(t.accentCyan, '#57D6C4');
     const orange = themeColor(t.accentOrange, '#FF783F');
     const bg = themeColor(t.bgDark, '#191D21');
@@ -302,10 +307,10 @@ function openThemePack(packId) {
           <div class="theme-swatch-block" style="background: ${txt};" title="Texto: ${txt}"></div>
         </div>
 
-        <!-- Estado de Chat -->
+        <!-- Metadatos de Paleta y Glow -->
         <div style="display: flex; justify-content: space-between; align-items: center; font-family: var(--font-tech); font-size: 11px; margin-top: 4px;">
-          <span style="color: ${isChatAnchored ? 'var(--color-accent-cyan)' : 'var(--color-accent-orange)'};">
-            ${themeEscapeHtml(isChatAnchored ? tr('themes.chat_anchored', '🔗 Chat Anclado') : tr('themes.chat_derivative', '✨ Chat Derivado'))}
+          <span style="color: var(--color-accent-cyan);">
+            🎨 Paleta Modular · Tema × Forma
           </span>
           <span style="color: var(--color-text-dim); font-size: 10px;">
             Glow: ${glow}%

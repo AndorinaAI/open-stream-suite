@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="../common/components.css">
   <link rel="stylesheet" href="../common/themes.css?v=42">
   <link rel="stylesheet" href="css/panel.css">
+  <link rel="stylesheet" href="css/panel/appearance-inspector.css?v=1">
   <link rel="stylesheet" href="css/alerts-themes.css?v=3">
   <link rel="stylesheet" href="../common/oss-skin.css">
   <script src="/common/i18n.js"></script>
@@ -1299,8 +1300,9 @@
               <div id="promo-shortcuts-container" class="widget-actions-deck">
                 <!-- Atajos cargados dinámicamente -->
               </div>
-              <div style="display: flex; gap: 6px; margin-top: 10px; border-top: 1px dashed var(--color-border-dim); padding-top: 8px;">
-                <button type="button" class="btn-action-primary" style="font-size: 11px; padding: 4px 10px;" onclick="openWidgetMiniApp('promo', 'controls')" data-i18n="widgets.chat.btn_options">⚙️ Opciones Mini-App</button>
+              <div style="display: flex; gap: 6px; margin-top: 10px; border-top: 1px dashed var(--color-border-dim); padding-top: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn-action-primary" style="font-size: 11px; padding: 4px 10px;" onclick="openWidgetMiniApp('promo', 'controls')" data-i18n="widgets.chat.btn_options">⚙️ Promo / QR</button>
+                <button type="button" class="btn-stage-preset" style="font-size: 11px; padding: 4px 10px;" onclick="openWidgetMiniApp('shoutout', 'controls')">📣 Shoutout</button>
                 <button type="button" class="btn-stage-preset" style="font-size: 11px; padding: 4px 10px;" onclick="openWidgetMiniApp('promo', 'shortcuts')" data-i18n="widgets.chat.btn_shortcuts">✏️ Gestionar Atajos</button>
                 <button type="button" class="btn-stage-preset" style="font-size: 11px; padding: 4px 10px;" onclick="openWidgetMiniApp('promo', 'code')" data-i18n="widgets.chat.btn_css">💻 CSS / JSON</button>
               </div>
@@ -2118,50 +2120,7 @@
               </div>
             </div>
 
-            <!-- 2. CONTROL Y ANCLAJE DE ESTILOS DE CHAT -->
-            <div class="chat-anchor-box">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div style="font-family: var(--font-tech); font-size: 11px; font-weight: 800; color: var(--color-accent-orange-text, var(--color-accent-orange));" data-i18n="themes.chat_anchor">
-                  💬 ANCLAJE DE ESTILOS DE CHAT
-                </div>
-                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 11px;">
-                  <input type="checkbox" id="edit-theme-chat-anchored" checked style="accent-color: var(--color-accent-cyan);" onchange="onChatAnchorCheckboxChange(this.checked)">
-                  <span id="lbl-chat-anchor-state" data-i18n="themes.label_anchored">🔗 Anclado al tema</span>
-                </label>
-              </div>
-
-              <div id="chat-anchored-info" style="font-size: 11px; color: var(--color-text-dim); margin-top: 6px;" data-i18n="themes.chat_anchored_info">
-                ✓ El widget de chat hereda automáticamente los colores, tipografía y estilo de este tema en OBS.
-              </div>
-
-              <!-- Opciones de Derivado cuando se desancla -->
-              <div id="chat-derivative-panel" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255, 255, 255, 0.1);">
-                <div style="font-size: 11px; color: var(--color-accent-cyan); margin-bottom: 6px; font-weight: 700;" data-i18n="themes.chat_derivative">
-                  ✨ Personalización Derivada para el Chat:
-                </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                  <div>
-                    <label style="font-size: 10px; color: var(--color-text-dim);" data-i18n="themes.label_shape" for="edit-chat-shape">Forma de Burbuja:</label>
-                    <select id="edit-chat-shape" class="form-select" style="font-size: 11px; padding: 4px;" onchange="onDerivativeChange()">
-                      <option value="rounded" data-i18n="themes.border_rounded">Redondeada</option>
-                      <option value="arcade" data-i18n="themes.border_arcade">8-Bit Arcade</option>
-                      <option value="bubble" data-i18n="themes.border_bubble">Burbuja Cómic</option>
-                      <option value="scifi" data-i18n="themes.border_scifi">Cyberpunk 2077</option>
-                      <option value="tag" data-i18n="themes.border_tag">Etiqueta Maker</option>
-                      <option value="glass" data-i18n="themes.border_glass">Cristal Flotante</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label style="font-size: 10px; color: var(--color-text-dim);" data-i18n="themes.label_opacity" for="edit-chat-opacity">Opacidad Fondo (%):</label>
-                    <input type="range" id="edit-chat-opacity" min="0" max="100" value="90" style="width: 100%; accent-color: var(--color-accent-orange);" oninput="onDerivativeChange()">
-                  </div>
-                <button type="button" class="btn-action-test" style="width: 100%; margin-top: 8px; font-size: 10px; padding: 4px;" onclick="reAnchorChat()" data-i18n="themes.btn_reanchor">
-                  🔗 Descartar derivado y volver a anclar al tema
-                </button>
-              </div>
-            </div>
-
-            <!-- 3. OVERLAYS Y TEXTOS ENLAZADOS A ESTE ESTILO -->
+            <!-- 2. OVERLAYS Y TEXTOS ENLAZADOS A ESTE ESTILO -->
             <div style="background: rgba(14, 18, 22, 0.7); border: 1px solid rgba(87, 214, 196, 0.25); border-radius: 6px; padding: 12px 14px;">
               <div style="font-family: var(--font-tech); font-size: 11px; font-weight: 800; color: var(--color-accent-cyan);" data-i18n="themes.overlays_linked">
                 🎬 OVERLAYS Y TEXTOS ENLAZADOS A ESTE ESTILO:
@@ -2516,6 +2475,9 @@
           <div class="media-toolbar-group" style="flex-wrap: wrap;">
             <button id="scene-subtab-texts" class="media-btn-tool active" onclick="switchSceneModalSubTab('texts')" data-i18n="themes.subtab_texts">
               📝 Textos de esta Escena
+            </button>
+            <button id="scene-subtab-appearance" class="media-btn-tool" onclick="switchSceneModalSubTab('appearance')">
+              🎨 Apariencia y Colores
             </button>
             <button id="scene-subtab-channel" class="media-btn-tool" onclick="switchSceneModalSubTab('channel')" data-i18n="themes.subtab_channel">
               🏷️ Identidad del Canal
@@ -3016,6 +2978,24 @@
             </div>
           </div>
 
+          <!-- Subtab Apariencia y Colores Granulares de la Escena -->
+          <div id="scene-view-appearance-pane" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+              <div style="font-size: 12px; color: var(--color-text-dim);">
+                Combina cualquier <strong>Tema × Forma Física</strong> y sobrescribe colores o fuentes solo para esta escena sin alterar el resto del pack.
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn-action-primary" style="font-size: 11px; padding: 5px 12px;" onclick="if(currentEditingScene) AppearanceInspector.openModal({ targetId: 'scene:' + currentEditingScene.key, title: '🎨 Vista en Vivo 1080p · ' + currentEditingScene.name })">
+                  📺 Abrir Inspector con Vista 1080p en Vivo
+                </button>
+                <button type="button" class="btn-action-test" style="font-size: 11px; padding: 5px 10px;" onclick="editUnderlyingPackThemeFromModal()">
+                  🛠️ Editar CSS del Tema Base ↗
+                </button>
+              </div>
+            </div>
+            <div id="scene-appearance-inspector-mount"></div>
+          </div>
+
           <!-- Subtab 2: Identidad del Canal -->
           <div id="scene-view-channel-pane" style="display: none;">
             <div class="text-card-grid">
@@ -3187,7 +3167,7 @@
   <!-- SCRIPTS MODULARES DE LA SUITE (API, AUDIO, TRIGGERS, ROLES...)  -->
   <!-- ================================================================ -->
   <script src="/api/local-token.js"></script>
-  <script src="js/api.js?v=42"></script>
+  <script src="js/api.js?v=43"></script>
   <script src="js/audio.js"></script>
   <script src="js/rewards/01-state-colors.js?v=50"></script>
   <script src="js/rewards/02-drawer-render.js?v=50"></script>
@@ -3209,6 +3189,7 @@
   <script src="../common/oss-shape.js"></script>
   <script src="../common/oss-skin.js"></script>
   <script src="../common/oss-appearance.js"></script>
+  <script src="js/appearance-inspector.js?v=1"></script>
   <script src="js/alerts-studio/01-state-data.js?v=51"></script>
   <script src="js/alerts-studio/02a-layout-dom.js?v=53"></script>
   <script src="js/alerts-studio/02b-gallery-toast.js?v=51"></script>
@@ -3218,53 +3199,53 @@
   <script src="js/alerts-studio/05-donations.js?v=51"></script>
   <script src="js/alerts-studio/06-preview-test.js?v=54"></script>
   <!-- Módulos de Widgets (Centralizados en /widgets/[nombre]/) -->
-  <script src="js/widgets-core/01-miniapp.js?v=52"></script>
+  <script src="js/widgets-core/01-miniapp.js?v=53"></script>
   <script src="js/widgets-core/02-dev-guide.js?v=50"></script>
   <script src="js/widgets-core/03-css-guide.js?v=50"></script>
   <script src="js/widgets-core/04-pip-zoom.js?v=50"></script>
   <script src="js/widgets-core/05-donations-modal.js?v=50"></script>
   <script src="js/widgets-core/06-donations-actions.js?v=50"></script>
   <script src="js/widgets-shortcuts.js?v=7"></script>
-  <script src="/widgets/timer/panel/01-shortcuts.js?v=50"></script>
-  <script src="/widgets/timer/panel/02a-time-setup.js?v=50"></script>
-  <script src="/widgets/timer/panel/02b-styles-alerts.js?v=50"></script>
-  <script src="/widgets/timer/panel/02-controls.js?v=50"></script>
-  <script src="/widgets/timer/panel/03a-preset-loader.js?v=50"></script>
-  <script src="/widgets/timer/panel/03b-preset-crud.js?v=50"></script>
-  <script src="/widgets/timer/panel/03-presets.js?v=50"></script>
-  <script src="/widgets/timer/panel/04-save-as.js?v=50"></script>
-  <script src="/widgets/timer/panel/05-preview-actions.js?v=50"></script>
-  <script src="/widgets/timer/panel/06-save.js?v=50"></script>
-  <script src="/widgets/shoutout/panel/01-shortcuts.js?v=50"></script>
-  <script src="/widgets/shoutout/panel/02a-creator-tab.js?v=50"></script>
-  <script src="/widgets/shoutout/panel/02b-styles-tab.js?v=50"></script>
-  <script src="/widgets/shoutout/panel/02-controls.js?v=50"></script>
-  <script src="/widgets/shoutout/panel/03a-creator-actions.js?v=50"></script>
-  <script src="/widgets/shoutout/panel/03b-creator-preview.js?v=50"></script>
-  <script src="/widgets/shoutout/panel/03-creator.js?v=50"></script>
-  <script src="/widgets/shoutout/panel/04-history.js?v=50"></script>
-  <script src="/widgets/shoutout/panel/05-presets.js?v=50"></script>
-  <script src="/widgets/shoutout/panel/06-style-sync.js?v=50"></script>
-  <script src="/widgets/shoutout/panel/07-qr.js?v=50"></script>
-  <script src="/widgets/shoutout/panel/08-save.js?v=50"></script>
-  <script src="/widgets/chat/panel/01-shortcuts.js?v=50"></script>
+  <script src="/widgets/timer/panel/01-shortcuts.js?v=51"></script>
+  <script src="/widgets/timer/panel/02a-time-setup.js?v=51"></script>
+  <script src="/widgets/timer/panel/02b-styles-alerts.js?v=51"></script>
+  <script src="/widgets/timer/panel/02-controls.js?v=51"></script>
+  <script src="/widgets/timer/panel/03a-preset-loader.js?v=51"></script>
+  <script src="/widgets/timer/panel/03b-preset-crud.js?v=51"></script>
+  <script src="/widgets/timer/panel/03-presets.js?v=51"></script>
+  <script src="/widgets/timer/panel/04-save-as.js?v=51"></script>
+  <script src="/widgets/timer/panel/05-preview-actions.js?v=51"></script>
+  <script src="/widgets/timer/panel/06-save.js?v=51"></script>
+  <script src="/widgets/shoutout/panel/01-shortcuts.js?v=51"></script>
+  <script src="/widgets/shoutout/panel/02a-creator-tab.js?v=51"></script>
+  <script src="/widgets/shoutout/panel/02b-styles-tab.js?v=51"></script>
+  <script src="/widgets/shoutout/panel/02-controls.js?v=51"></script>
+  <script src="/widgets/shoutout/panel/03a-creator-actions.js?v=51"></script>
+  <script src="/widgets/shoutout/panel/03b-creator-preview.js?v=51"></script>
+  <script src="/widgets/shoutout/panel/03-creator.js?v=51"></script>
+  <script src="/widgets/shoutout/panel/04-history.js?v=51"></script>
+  <script src="/widgets/shoutout/panel/05-presets.js?v=51"></script>
+  <script src="/widgets/shoutout/panel/06-style-sync.js?v=51"></script>
+  <script src="/widgets/shoutout/panel/07-qr.js?v=51"></script>
+  <script src="/widgets/shoutout/panel/08-save.js?v=51"></script>
+  <script src="/widgets/chat/panel/01-shortcuts.js?v=51"></script>
   <script src="/widgets/chat/panel/02a-styles-presets.js?v=51"></script>
-  <script src="/widgets/chat/panel/02b-spotlight-timers.js?v=50"></script>
-  <script src="/widgets/chat/panel/02-controls.js?v=50"></script>
-  <script src="/widgets/chat/panel/03-presets.js?v=50"></script>
-  <script src="/widgets/chat/panel/04-preview-feed.js?v=50"></script>
-  <script src="/widgets/chat/panel/05-bot-timers.js?v=50"></script>
-  <script src="/widgets/chat/panel/06-particles.js?v=50"></script>
-  <script src="/widgets/chat/panel/07-css-guide.js?v=50"></script>
-  <script src="/widgets/chat/panel/08-simulate-save.js?v=50"></script>
-  <script src="/widgets/chat/panel/09-profiles-links.js?v=50"></script>
-  <script src="/widgets/goal/panel/01a-target-tab.js?v=50"></script>
-  <script src="/widgets/goal/panel/01b-styles-tab.js?v=50"></script>
-  <script src="/widgets/goal/panel/01-controls.js?v=50"></script>
-  <script src="/widgets/goal/panel/02-items-state.js?v=50"></script>
-  <script src="/widgets/goal/panel/03-presets-actions.js?v=50"></script>
-  <script src="/widgets/goal/panel/04-preview-presets.js?v=50"></script>
-  <script src="/widgets/goal/panel/05-shortcuts-save.js?v=50"></script>
+  <script src="/widgets/chat/panel/02b-spotlight-timers.js?v=51"></script>
+  <script src="/widgets/chat/panel/02-controls.js?v=51"></script>
+  <script src="/widgets/chat/panel/03-presets.js?v=51"></script>
+  <script src="/widgets/chat/panel/04-preview-feed.js?v=51"></script>
+  <script src="/widgets/chat/panel/05-bot-timers.js?v=51"></script>
+  <script src="/widgets/chat/panel/06-particles.js?v=51"></script>
+  <script src="/widgets/chat/panel/07-css-guide.js?v=51"></script>
+  <script src="/widgets/chat/panel/08-simulate-save.js?v=51"></script>
+  <script src="/widgets/chat/panel/09-profiles-links.js?v=51"></script>
+  <script src="/widgets/goal/panel/01a-target-tab.js?v=51"></script>
+  <script src="/widgets/goal/panel/01b-styles-tab.js?v=51"></script>
+  <script src="/widgets/goal/panel/01-controls.js?v=51"></script>
+  <script src="/widgets/goal/panel/02-items-state.js?v=51"></script>
+  <script src="/widgets/goal/panel/03-presets-actions.js?v=51"></script>
+  <script src="/widgets/goal/panel/04-preview-presets.js?v=51"></script>
+  <script src="/widgets/goal/panel/05-shortcuts-save.js?v=51"></script>
   <script src="/widgets/ticker/panel/01a-content-tab.js?v=50"></script>
   <script src="/widgets/ticker/panel/01b-styles-tab.js?v=50"></script>
   <script src="/widgets/ticker/panel/01-controls.js?v=50"></script>
@@ -3274,9 +3255,9 @@
   <script src="js/widgets.js?v=41"></script>
   <script src="/config.js"></script>
   <script src="js/themes/01-state.js?v=50"></script>
-  <script src="js/themes/02-packs.js?v=50"></script>
-  <script src="js/themes/03a-editor-modal.js?v=50"></script>
-  <script src="js/themes/03b-editor-save.js?v=50"></script>
+  <script src="js/themes/02-packs.js?v=51"></script>
+  <script src="js/themes/03a-editor-modal.js?v=51"></script>
+  <script src="js/themes/03b-editor-save.js?v=51"></script>
   <script src="js/themes/03-editor.js?v=50"></script>
   <script src="js/themes/04-modals.js?v=50"></script>
   <script src="js/themes/05-scenes-data.js?v=50"></script>
@@ -3284,8 +3265,8 @@
   <script src="js/themes/07-overlay-folders-data.js?v=50"></script>
   <script src="js/themes/08-overlay-folders.js?v=50"></script>
   <script src="js/themes/09-overlay-folders-render.js?v=50"></script>
-  <script src="js/themes/10-overlay-actions.js?v=50"></script>
-  <script src="js/themes/11-scene-editor.js?v=50"></script>
+  <script src="js/themes/10-overlay-actions.js?v=51"></script>
+  <script src="js/themes/11-scene-editor.js?v=51"></script>
   <script src="js/themes/13-fusions.js?v=50"></script>
   <script src="js/themes/12-exports-init.js?v=50"></script>
   <script src="js/overlay-texts/01-core.js?v=50"></script>
@@ -3293,7 +3274,7 @@
   <script src="js/overlay-texts/03-api.js?v=50"></script>
   <script src="../common/shortcut-actions.js?v=2"></script>
   <script src="../common/widget-overrides.js?v=9"></script>
-  <script src="js/component-themes.js?v=4"></script>
+  <script src="js/component-themes.js?v=5"></script>
   <script src="js/ui-feedback.js?v=2"></script>
   <script src="js/main.js?v=43"></script>
 </body>

@@ -1,11 +1,13 @@
 
 function onPromoPresetChange(presetId) {
-  if (!cachedWidgetsConfig || !cachedWidgetsConfig.promo) return;
-  const presets = cachedWidgetsConfig.promo.presets || [];
+  if (!cachedWidgetsConfig) return;
+  const targetCfg = typeof getActivePromoConfig === 'function' ? getActivePromoConfig(true) : cachedWidgetsConfig.promo;
+  if (!targetCfg) return;
+  const presets = targetCfg.presets || [];
   const preset = presets.find(p => p.id === presetId);
   if (!preset) return;
 
-  cachedWidgetsConfig.promo.activePreset = presetId;
+  targetCfg.activePreset = presetId;
   const mode = (preset.type === 'product' || preset.type === 'custom' || preset.type === 'social') ? 'custom' : 'shoutout';
   setPromoMode(mode);
 
@@ -48,8 +50,8 @@ function onPromoPresetChange(presetId) {
   }
 
   // Estilos
-  if (!cachedWidgetsConfig.promo.styles) cachedWidgetsConfig.promo.styles = {};
-  const s = cachedWidgetsConfig.promo.styles;
+  if (!targetCfg.styles) targetCfg.styles = {};
+  const s = targetCfg.styles;
   s.shape = preset.shape || 'rounded';
   s.bgType = preset.bgType || 'glass';
   s.bgColor = preset.bgColor || '#191D21';
@@ -93,9 +95,11 @@ function onPromoPresetChange(presetId) {
 }
 
 async function saveCurrentPromoPreset() {
-  if (!cachedWidgetsConfig || !cachedWidgetsConfig.promo) return;
-  const activePresetId = cachedWidgetsConfig.promo.activePreset || 'streamer_neon';
-  const presets = cachedWidgetsConfig.promo.presets || [];
+  if (!cachedWidgetsConfig) return;
+  const targetCfg = typeof getActivePromoConfig === 'function' ? getActivePromoConfig(true) : cachedWidgetsConfig.promo;
+  if (!targetCfg) return;
+  const activePresetId = targetCfg.activePreset || 'streamer_neon';
+  const presets = targetCfg.presets || [];
   const preset = presets.find(p => p.id === activePresetId);
   if (!preset) return;
 
@@ -139,9 +143,11 @@ async function saveCurrentPromoPreset() {
 }
 
 async function renameCurrentPromoPreset() {
-  if (!cachedWidgetsConfig || !cachedWidgetsConfig.promo) return;
-  const activePresetId = cachedWidgetsConfig.promo.activePreset || 'streamer_neon';
-  const presets = cachedWidgetsConfig.promo.presets || [];
+  if (!cachedWidgetsConfig) return;
+  const targetCfg = typeof getActivePromoConfig === 'function' ? getActivePromoConfig(true) : cachedWidgetsConfig.promo;
+  if (!targetCfg) return;
+  const activePresetId = targetCfg.activePreset || 'streamer_neon';
+  const presets = targetCfg.presets || [];
   const preset = presets.find(p => p.id === activePresetId);
   if (!preset) return;
 
@@ -155,7 +161,9 @@ async function renameCurrentPromoPreset() {
 }
 
 async function saveCurrentPromoAsPreset() {
-  if (!cachedWidgetsConfig || !cachedWidgetsConfig.promo) return;
+  if (!cachedWidgetsConfig) return;
+  const targetCfg = typeof getActivePromoConfig === 'function' ? getActivePromoConfig(true) : cachedWidgetsConfig.promo;
+  if (!targetCfg) return;
 
   const mode = document.getElementById('cfg-promo-current-mode')?.value || 'shoutout';
   const defaultName = mode === 'shoutout' ? `📢 Promo ${document.getElementById('cfg-promo-display-name')?.value || 'Canal'}` : `📦 ${document.getElementById('cfg-promo-title')?.value || 'Producto'}`;
@@ -201,9 +209,9 @@ async function saveCurrentPromoAsPreset() {
     newPreset.image_url = document.getElementById('cfg-promo-image-url')?.value.trim() || '';
   }
 
-  if (!cachedWidgetsConfig.promo.presets) cachedWidgetsConfig.promo.presets = [];
-  cachedWidgetsConfig.promo.presets.push(newPreset);
-  cachedWidgetsConfig.promo.activePreset = newId;
+  if (!targetCfg.presets) targetCfg.presets = [];
+  targetCfg.presets.push(newPreset);
+  targetCfg.activePreset = newId;
 
   await API.saveWidgetsConfig(cachedWidgetsConfig);
   renderMiniAppControls();
@@ -211,9 +219,11 @@ async function saveCurrentPromoAsPreset() {
 }
 
 async function deleteCurrentPromoPreset() {
-  if (!cachedWidgetsConfig || !cachedWidgetsConfig.promo) return;
-  const activePresetId = cachedWidgetsConfig.promo.activePreset || 'streamer_neon';
-  const presets = cachedWidgetsConfig.promo.presets || [];
+  if (!cachedWidgetsConfig) return;
+  const targetCfg = typeof getActivePromoConfig === 'function' ? getActivePromoConfig(true) : cachedWidgetsConfig.promo;
+  if (!targetCfg) return;
+  const activePresetId = targetCfg.activePreset || 'streamer_neon';
+  const presets = targetCfg.presets || [];
   const preset = presets.find(p => p.id === activePresetId);
   if (!preset) return;
 
@@ -224,8 +234,8 @@ async function deleteCurrentPromoPreset() {
 
   if (!confirm(`¿Eliminar definitivamente el preset "${preset.name}"?`)) return;
 
-  cachedWidgetsConfig.promo.presets = presets.filter(p => p.id !== activePresetId);
-  cachedWidgetsConfig.promo.activePreset = cachedWidgetsConfig.promo.presets[0]?.id || 'streamer_neon';
+  targetCfg.presets = presets.filter(p => p.id !== activePresetId);
+  targetCfg.activePreset = targetCfg.presets[0]?.id || 'streamer_neon';
 
   await API.saveWidgetsConfig(cachedWidgetsConfig);
   renderMiniAppControls();

@@ -76,11 +76,12 @@ window.ComponentThemes = (function () {
     const shapeCell = shapes && shapes.length
       ? `<select data-role="shape" data-key="${key}" aria-label="${ariaShape}" onchange="ComponentThemes.apply('${key}')" style="font-size:11px;padding:3px 6px;">${shapeOptions(shapes, shape)}</select>`
       : `<span style="font-size:10px;color:var(--color-text-dim);" title="${tr('widgets.shape_unsupported', 'Este componente no admite formas')}">${tr('widgets.shape_unsupported_short', 'no aplica')}</span>`;
-    return `<div data-ct-key="${key}" style="display:grid;grid-template-columns:200px 1fr 130px auto auto auto;gap:8px;align-items:center;background:rgba(255,255,255,0.03);padding:7px 10px;border-radius:5px;">
+    return `<div data-ct-key="${key}" style="display:grid;grid-template-columns:200px 1fr 130px auto auto auto auto;gap:8px;align-items:center;background:rgba(255,255,255,0.03);padding:7px 10px;border-radius:5px;">
       <span style="font-size:12px;font-weight:700;color:var(--color-text-light);">${label}</span>
       <select data-role="theme" data-key="${key}" aria-label="${ariaTheme}" onchange="ComponentThemes.apply('${key}')" style="font-size:11px;padding:3px 6px;">${themeOptions(theme)}</select>
       ${shapeCell}
       <button type="button" class="btn-action-primary" style="font-size:10px;padding:3px 9px;" aria-label="${esc(`${tr('widgets.btn_apply_theme', 'Aplicar')}: ${fullName}`)}" onclick="ComponentThemes.apply('${key}')">${tr('widgets.btn_apply_theme', 'Aplicar')}</button>
+      <button type="button" class="btn-stage-preset" style="font-size:10px;padding:3px 9px;color:#57D6C4;border-color:rgba(87,214,196,0.4);" aria-label="${esc(`Editar colores: ${fullName}`)}" onclick="ComponentThemes.openColors('${key}', '${esc(shortName)}')">🎨 Colores</button>
       <button type="button" class="btn-action-test" style="font-size:10px;padding:3px 9px;" aria-label="${esc(`${tr('widgets.btn_reset_theme', '↺ Reset')}: ${fullName}`)}" onclick="ComponentThemes.reset('${key}')">${tr('widgets.btn_reset_theme', '↺ Reset')}</button>
       <span style="display:inline-flex;gap:4px;align-items:center;">
         <select data-role="fusion" data-key="${key}" aria-label="${ariaFusion}" style="font-size:10px;padding:2px 4px;">${fusionOptions()}</select>
@@ -92,11 +93,12 @@ window.ComponentThemes = (function () {
   // V3-02: cabecera de columnas para que se vea qué select es tema y cuál forma.
   function headerRow() {
     const cell = 'font-size:10px;font-weight:700;color:var(--color-text-dim);text-transform:uppercase;letter-spacing:0.4px;';
-    return `<div style="display:grid;grid-template-columns:200px 1fr 130px auto auto auto;gap:8px;align-items:center;padding:0 10px 2px 10px;">
+    return `<div style="display:grid;grid-template-columns:200px 1fr 130px auto auto auto auto;gap:8px;align-items:center;padding:0 10px 2px 10px;">
       <span style="${cell}">${esc(tr('widgets.col_component', 'Componente'))}</span>
       <span style="${cell}">${esc(tr('widgets.col_theme', 'Tema'))}</span>
       <span style="${cell}">${esc(tr('widgets.col_shape', 'Forma'))}</span>
       <span style="${cell}">${esc(tr('widgets.btn_apply_theme', 'Aplicar'))}</span>
+      <span style="${cell}">Colores</span>
       <span style="${cell}">${esc(tr('widgets.btn_reset_theme', '↺ Reset'))}</span>
       <span style="${cell}">${esc(tr('widgets.col_fusion', 'Fusión'))}</span>
     </div>`;
@@ -287,13 +289,35 @@ window.ComponentThemes = (function () {
 
   async function reset(key) {
     try {
-      await API.resetComponent(key);
+      if (window.API && typeof API.resetTargetAppearance === 'function') {
+        await API.resetTargetAppearance(key);
+      } else {
+        await API.resetComponent(key);
+      }
       delete state.overlayThemes[key];
       delete state.overlayShapes[key];
-      await load();
+      await load({ force: true });
+      if (window.AlertsStudio && typeof AlertsStudio.updatePreview === 'function') {
+        try { AlertsStudio.updatePreview(false); } catch (_) {}
+      }
       if (window.OverlayTexts && OverlayTexts.showToast) OverlayTexts.showToast(tr('widgets.toast_theme_reset', '↺ Componente restaurado'), 'success');
     } catch (e) {
       alert(tr('widgets.theme_reset_error', 'No se pudo restaurar: ') + e.message);
+    }
+  }
+
+  function openColors(key, labelText) {
+    if (window.AppearanceInspector && typeof AppearanceInspector.openModal === 'function') {
+      AppearanceInspector.openModal({
+        targetId: key,
+        title: `🎨 Apariencia y Colores · ${labelText || key}`,
+        onUpdated: () => {
+          load({ force: true });
+          if (window.AlertsStudio && typeof AlertsStudio.updatePreview === 'function') {
+            try { AlertsStudio.updatePreview(false); } catch (_) {}
+          }
+        }
+      });
     }
   }
 
@@ -303,7 +327,7 @@ window.ComponentThemes = (function () {
   if (window.i18n && window.i18n.onLoad) window.i18n.onLoad(load);
   window.addEventListener('oss-lang-change', load);
   return {
-    load, apply, reset, addToFusion,
+    load, apply, reset, addToFusion, openColors,
     expandFor, bindAccordionOnce, paintStatusChips,
     themeStateFor(key) {
       let eff = null;

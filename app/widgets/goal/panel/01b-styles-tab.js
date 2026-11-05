@@ -2,28 +2,20 @@
 // GOAL PANEL - SUB-PESTAÑA 2 Y 3: ESTILOS VISUALES Y PRESETS/ATAJOS
 // ====================================================================
 
-window.buildGoalStylesTabHtml = function(g, gs, sameAsChat, tr, activeTab) {
+window.buildGoalStylesTabHtml = function(g, gs, tr, activeTab) {
   return `
     <div id="goal-tab-styles" style="display: ${activeTab === 'styles' ? 'block' : 'none'};">
 
-      <!-- AVISO: el aspecto lo define el tema del pack -->
-      <div style="background: rgba(87,214,196,0.08); border: 1px solid rgba(87,214,196,0.35); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px;">
-        <div style="font-size: 12px; font-weight: 700; color: #57D6C4;">🎨 El aspecto lo define el tema del pack</div>
-        <div style="font-size: 11px; color: var(--color-text-dim); line-height: 1.5; margin-top: 4px;">
-          Elige el tema en la pestaña <strong>🎨 Tema</strong>. Los ajustes de aquí
-          (silueta, borde, fondo, tipografía) se aplican <strong>encima</strong> del tema
-          como personalización. El catálogo de metas es contenido y sigue en «Presets».
+      <!-- ACCESO DIRECTO AL INSPECTOR UNIFICADO DE APARIENCIA -->
+      <div style="background: rgba(87,214,196,0.08); border: 1px solid rgba(87,214,196,0.35); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+        <div>
+          <div style="font-size: 12px; font-weight: 700; color: #57D6C4;">🎨 Cascada de Apariencia Unificada (Tema × Forma × Overrides)</div>
+          <div style="font-size: 11px; color: var(--color-text-dim); line-height: 1.5; margin-top: 4px;">
+            Elige el tema, la forma artesanal y los colores granulares en la pestaña <strong>🎨 Tema</strong>. Los ajustes de aquí personalizan la barra y contenedor interno.
+          </div>
         </div>
-      </div>
-
-      <!-- BARRA DE ACCIÓN: IMPORTAR SILUETA Y FONDO DEL CHAT -->
-      <div style="background: rgba(25, 29, 33, 0.5); border: 1px solid var(--color-border-dim); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-        <div style="font-size: 12px; color: #CBD5E1; display: flex; align-items: center; gap: 8px;">
-          <span>🎨</span>
-          <span><strong>Estilos del Contenedor de Metas</strong> (Silueta, Bordes, Fondo y Tipografía)</span>
-        </div>
-        <button type="button" class="btn-stage-preset" style="font-size: 11px; padding: 5px 12px; color: #57D6C4; border-color: rgba(87,214,196,0.5); background: rgba(87,214,196,0.08);" onclick="copyStylesFromChatToGoal(true)" title="Copia la silueta, fondo y tipografía del Chat como base sin bloquear la edición">
-          📥 Importar forma y fondo del Chat
+        <button type="button" class="btn-action-primary" style="font-size: 11px; padding: 6px 12px; white-space: nowrap;" onclick="switchMiniAppTab('theme')">
+          🎨 Abrir Inspector de Tema, Forma y Colores
         </button>
       </div>
 

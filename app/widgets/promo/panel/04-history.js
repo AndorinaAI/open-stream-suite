@@ -1,10 +1,12 @@
 
 async function repeatPromoFromHistory(idx) {
-  const history = cachedWidgetsConfig?.promo?.history || window.cachedPromoHistory || [];
+  const activeKey = typeof getActivePromoWidgetKey === 'function' ? getActivePromoWidgetKey() : 'promo';
+  const cfg = typeof getActivePromoConfig === 'function' ? getActivePromoConfig(false) : (cachedWidgetsConfig?.promo || {});
+  const history = cfg.history || window.cachedPromoHistory || [];
   const item = history[idx];
   if (!item) return;
 
-  await API.triggerWidgetAction('promo', 'promote', Object.assign({}, item, {
+  await API.triggerWidgetAction(activeKey, 'promote', Object.assign({}, item, {
     duration: (parseInt(document.getElementById('cfg-promo-duration')?.value, 10) || 8) * 1000
   }));
 
@@ -12,7 +14,8 @@ async function repeatPromoFromHistory(idx) {
 }
 
 function loadPromoIntoCreator(idx) {
-  const history = cachedWidgetsConfig?.promo?.history || window.cachedPromoHistory || [];
+  const cfg = typeof getActivePromoConfig === 'function' ? getActivePromoConfig(false) : (cachedWidgetsConfig?.promo || {});
+  const history = cfg.history || window.cachedPromoHistory || [];
   const item = history[idx];
   if (!item) return;
 
@@ -69,12 +72,12 @@ function loadPromoIntoCreator(idx) {
 
 async function clearPromoHistory() {
   if (!confirm('¿Deseas vaciar el historial de promociones de esta sesión?')) return;
-  if (cachedWidgetsConfig?.promo) {
-    cachedWidgetsConfig.promo.history = [];
-  }
+  const activeKey = typeof getActivePromoWidgetKey === 'function' ? getActivePromoWidgetKey() : 'promo';
+  const cfg = typeof getActivePromoConfig === 'function' ? getActivePromoConfig(true) : (cachedWidgetsConfig?.promo || {});
+  cfg.history = [];
   window.cachedPromoHistory = [];
   try {
-    await API.triggerWidgetAction('promo', 'clear_history', {});
+    await API.triggerWidgetAction(activeKey, 'clear_history', {});
   } catch (e) {}
   renderMiniAppControls();
 }

@@ -1,6 +1,8 @@
 
 async function saveCurrentPromoAsShortcut() {
-  if (!cachedWidgetsConfig || !cachedWidgetsConfig.promo) return;
+  if (!cachedWidgetsConfig) return;
+  const targetCfg = typeof getActivePromoConfig === 'function' ? getActivePromoConfig(true) : cachedWidgetsConfig.promo;
+  if (!targetCfg) return;
 
   const mode = document.getElementById('cfg-promo-current-mode')?.value || 'shoutout';
   const color = document.getElementById('cfg-promo-color')?.value || '#57D6C4';
@@ -43,65 +45,14 @@ async function saveCurrentPromoAsShortcut() {
     pinned: true
   };
 
-  if (!cachedWidgetsConfig.promo.shortcuts) cachedWidgetsConfig.promo.shortcuts = [];
-  cachedWidgetsConfig.promo.shortcuts.push(newSc);
+  if (!targetCfg.shortcuts) targetCfg.shortcuts = [];
+  targetCfg.shortcuts.push(newSc);
 
   await API.saveWidgetsConfig(cachedWidgetsConfig);
   renderWidgetsGrid();
   renderMiniAppShortcutsManager();
 
   alert(`✓ ¡Acción Rápida "${promptLabel.trim()}" creada con éxito! Visible en el panel exterior.`);
-}
-
-async function togglePromoSameStyleAsChat(checked) {
-  if (!cachedWidgetsConfig || !cachedWidgetsConfig.promo) return;
-  cachedWidgetsConfig.promo.sameStyleAsChat = checked;
-
-  const controlsWrapper = document.getElementById('promo-style-controls-wrapper');
-  const badge = document.getElementById('badge-promo-chat-synced');
-
-  if (controlsWrapper) {
-    controlsWrapper.style.opacity = checked ? '0.45' : '1';
-    controlsWrapper.style.pointerEvents = checked ? 'none' : 'auto';
-  }
-  if (badge) {
-    badge.style.display = checked ? 'inline-block' : 'none';
-  }
-
-  if (checked) {
-    await copyStylesFromChatToPromo(true);
-  } else {
-    await API.saveWidgetsConfig(cachedWidgetsConfig);
-    updatePromoPipPreview();
-  }
-}
-
-async function copyStylesFromChatToPromo(showAlert = true) {
-  if (!cachedWidgetsConfig || !cachedWidgetsConfig.chat || !cachedWidgetsConfig.promo) return;
-  const chatStyles = cachedWidgetsConfig.chat.styles || {};
-
-  if (!cachedWidgetsConfig.promo.styles) cachedWidgetsConfig.promo.styles = {};
-  const ps = cachedWidgetsConfig.promo.styles;
-
-  ps.shape = chatStyles.shape || 'rounded';
-  ps.bgType = chatStyles.bgType || 'glass';
-  ps.bgColor = chatStyles.bgColor || '#191D21';
-  ps.bgGradient = chatStyles.bgGradient || '#0B0D0F';
-  ps.borderStyle = chatStyles.borderStyle || 'left_neon';
-  ps.borderWidth = chatStyles.borderWidth !== undefined ? chatStyles.borderWidth : 4;
-  ps.borderColor = chatStyles.borderColor || '#57D6C4';
-  ps.accentColor = ps.borderColor;
-  ps.glowIntensity = chatStyles.glowIntensity !== undefined ? chatStyles.glowIntensity : 45;
-  ps.fontFamily = chatStyles.fontFamily || 'outfit';
-  ps.customCSS = chatStyles.customCSS || '';
-
-  await API.saveWidgetsConfig(cachedWidgetsConfig);
-  renderMiniAppControls();
-  updatePromoPipPreview();
-
-  if (showAlert) {
-    alert(`✓ ¡Estilos de Chat sincronizados con la Promoción!\nSilueta: ${ps.shape} | Fondo: ${ps.bgType} | Color: ${ps.borderColor}`);
-  }
 }
 
 // ----------------------------------------------------------------------
