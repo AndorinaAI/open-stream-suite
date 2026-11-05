@@ -119,76 +119,41 @@ Object.assign(AlertsStudio, {
           </div>
 
           <!-- ============================================================== -->
-          <!-- SECCIÓN: SISTEMA Y MOTOR DE TEMAS DE ALERTAS                   -->
+          <!-- SECCIÓN: TEMAS DE ALERTAS, ANIMACIÓN Y OVERRIDE POR DISPARADOR -->
           <!-- ============================================================== -->
           <div id="panel-banner-options" style="background: rgba(0,0,0,0.25); border: 1px solid var(--color-border-dim); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 14px;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
               <div>
                 <span style="font-family: var(--font-tech); font-size: 12px; font-weight: 800; color: #57D6C4;" data-i18n="alerts.themes_title">
-                  🎭 ESTILO DE LA ALERTA (sin tema del pack)
+                  🎭 ESTILO DE LA ALERTA (ANIMACIÓN Y EVENTO)
                 </span>
                 <div style="font-size: 10px; color: var(--color-text-dim); margin-top: 2px;">
-                  Aspecto propio de esta alerta. Se usa cuando <strong>no</strong> hay un tema del pack asignado (arriba).
-                  Elige uno, edita sus valores, o guárdalo como nuevo.
+                  El diseño base (Tema × Forma × Overrides) se gobierna arriba para todas tus alertas. Aquí eliges la animación de entrada de este evento y, si quieres, un color exclusivo solo para él.
                 </div>
-              </div>
-              
-              <div style="display: flex; gap: 6px; align-items: center;">
-                <button type="button" class="btn-action-test" style="padding: 4px 10px; font-size: 10px; border-color: #A855F7; color: #D8B4FE;" onclick="AlertsStudio.applyThemeToAll()" title="Aplica este tema a TODAS las alertas de tu canal" data-i18n="alerts.btn_apply_all">
-                  🌐 Aplicar a TODAS
-                </button>
-                <button type="button" class="btn-action-test" id="btn-chat-link" style="padding: 4px 10px; font-size: 10px;" onclick="AlertsStudio.toggleChatLink()">
-                  🔗 Linkear con Chat
-                </button>
               </div>
             </div>
 
-            <!-- Galería de Temas con Previews Visuales -->
-            <!-- OCULTA: los temas vienen del pack (acordeón de arriba). El
-                 sistema de 9 estilos predefinidos se retira en el paso 9 del
-                 plan; aquí solo se deja de mostrar para no ofrecer dos
-                 catálogos que se contradicen. -->
-            <div id="themes-preset-gallery" style="display: none;" aria-hidden="true">
-              <!-- Inyectado por renderThemesGallery() -->
-            </div>
-
-            <!-- EDITOR COMPLETO DEL TEMA: EDICIÓN, SUSTITUCIÓN Y NUEVOS TEMAS -->
-            <div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(87, 214, 196, 0.3); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 12px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <span style="font-size: 11px; font-weight: 800; color: #57D6C4;">🛠️ EDITOR DEL TEMA:</span>
-                  <span id="lbl-editing-theme-name" class="badge-pill" style="font-size: 10px; background: rgba(87, 214, 196, 0.15); border: 1px solid #57D6C4; color: #57D6C4;">Cyberpunk HUD</span>
-                </div>
-                
-                <div style="display: flex; gap: 6px;">
-                  <button type="button" class="btn-action-primary" style="padding: 4px 10px; font-size: 10px; background: #059669; border-color: #10B981;" onclick="AlertsStudio.saveCurrentThemeOverwrite()" title="Sustituye y guarda los cambios en el tema actual">
-                    💾 Guardar y Sustituir Tema
-                  </button>
-                  <button type="button" class="btn-action-primary" style="padding: 4px 10px; font-size: 10px;" onclick="AlertsStudio.saveThemeAsNew()" title="Crea un tema nuevo con estos ajustes">
-                    ➕ Guardar como Nuevo
-                  </button>
-                  <button type="button" id="btn-delete-theme" class="btn-action-test" style="padding: 4px 8px; font-size: 10px; border-color: #EF4444; color: #FCA5A5; display: none;" onclick="AlertsStudio.deleteCurrentTheme()" title="Elimina este tema personalizado">
-                    🗑️
-                  </button>
-                </div>
+            <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="cfg-banner-anim" style="font-size: 10px;">Animación de Entrada:</label>
+                <select id="cfg-banner-anim" class="form-input" style="font-size: 11px;" onchange="AlertsStudio.onAnimationChange(this.value)">
+                  ${this.ANIMATIONS_LIST.map(a => `<option value="${a.id}">${a.name}</option>`).join('')}
+                </select>
               </div>
 
-              <!-- Campos de Personalización del Tema -->
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px;">
-                <div class="form-group" style="margin-bottom: 0;">
-                  <label style="font-size: 10px;">Nombre del Tema:</label>
-                  <input type="text" id="cfg-theme-name" class="form-input" style="font-size: 11px;" value="Cyberpunk HUD" oninput="AlertsStudio.onThemeNameChange(this.value)">
-                </div>
+              <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 11px; background: rgba(87, 214, 196, 0.1); border: 1px solid rgba(87, 214, 196, 0.35); padding: 7px 12px; border-radius: 6px;">
+                <input type="checkbox" id="cfg-custom-event-colors" onchange="AlertsStudio.toggleCustomEventColors(this.checked)">
+                <span style="font-weight: 700; color: #57D6C4;">🎨 Colores exclusivos en este evento</span>
+              </label>
+            </div>
 
+            <div id="event-custom-colors-box" style="display: none; background: rgba(0,0,0,0.35); border: 1px dashed rgba(87, 214, 196, 0.35); border-radius: 6px; padding: 12px; flex-direction: column; gap: 10px;">
+              <div style="font-size: 10px; color: var(--color-text-dim);">
+                Sobrescribe acento, texto y tipografía únicamente cuando se dispare este tipo de evento (ej. Raid o Prime), manteniendo la forma física activa.
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
                 <div class="form-group" style="margin-bottom: 0;">
-                  <label style="font-size: 10px;">Estilo Base Visual:</label>
-                  <select id="cfg-theme-style" class="form-input" style="font-size: 11px;" onchange="AlertsStudio.onThemeStyleChange(this.value)">
-                    ${this.BASE_STYLES.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
-                  </select>
-                </div>
-
-                <div class="form-group" style="margin-bottom: 0;">
-                  <label style="font-size: 10px;">Color Borde / Acento:</label>
+                  <label for="cfg-banner-border-color" style="font-size: 10px;">Color Borde / Acento:</label>
                   <div style="display: flex; gap: 6px; align-items: center;">
                     <input type="color" id="cfg-banner-border-color" style="height: 30px; width: 34px; border: 1px solid var(--color-border-dim); background: transparent; cursor: pointer; border-radius: 4px;" oninput="AlertsStudio.onFieldChange('bannerBorderColor', this.value)">
                     <input type="text" id="cfg-banner-border-hex" class="form-input" style="font-family: monospace; font-size: 10px; text-transform: uppercase;" oninput="AlertsStudio.onFieldChange('bannerBorderColor', this.value)">
@@ -196,7 +161,7 @@ Object.assign(AlertsStudio, {
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0;">
-                  <label style="font-size: 10px;">Color Texto Principal:</label>
+                  <label for="cfg-banner-text-color" style="font-size: 10px;">Color Texto Principal:</label>
                   <div style="display: flex; gap: 6px; align-items: center;">
                     <input type="color" id="cfg-banner-text-color" style="height: 30px; width: 34px; border: 1px solid var(--color-border-dim); background: transparent; cursor: pointer; border-radius: 4px;" oninput="AlertsStudio.onFieldChange('bannerTextColor', this.value)">
                     <input type="text" id="cfg-banner-text-hex" class="form-input" style="font-family: monospace; font-size: 10px; text-transform: uppercase;" oninput="AlertsStudio.onFieldChange('bannerTextColor', this.value)">
@@ -204,19 +169,13 @@ Object.assign(AlertsStudio, {
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0;">
-                  <label style="font-size: 10px;">Tipografía:</label>
+                  <label for="cfg-banner-font" style="font-size: 10px;">Tipografía del Evento:</label>
                   <select id="cfg-banner-font" class="form-input" style="font-size: 11px;" onchange="AlertsStudio.onFieldChange('bannerFontFamily', this.value)">
+                    <option value="">Heredar del Tema / Override</option>
                     <option value="var(--font-tech), monospace">Tech Monospace</option>
                     <option value="var(--font-primary), sans-serif">Sans Moderna</option>
                     <option value="monospace">Arcade Monospace</option>
                     <option value="Impact, sans-serif">Impact / Bold</option>
-                  </select>
-                </div>
-
-                <div class="form-group" style="margin-bottom: 0;">
-                  <label style="font-size: 10px;">Animación de Entrada:</label>
-                  <select id="cfg-banner-anim" class="form-input" style="font-size: 11px;" onchange="AlertsStudio.onAnimationChange(this.value)">
-                    ${this.ANIMATIONS_LIST.map(a => `<option value="${a.id}">${a.name}</option>`).join('')}
                   </select>
                 </div>
               </div>
@@ -328,15 +287,9 @@ Object.assign(AlertsStudio, {
                 </div>
 
                 <div id="plat-banner-box" style="display: none; background: rgba(255,255,255,0.02); border: 1px dashed rgba(87,214,196,0.3); border-radius: 6px; padding: 10px;">
-                  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                     <div class="form-group" style="margin-bottom: 0;">
-                      <label style="font-size: 10px;">Tema de Banner:</label>
-                      <select id="cfg-plat-banner-style" class="form-input" style="font-size: 11px;" onchange="AlertsStudio.onDonationPlatChange('bannerStyle', this.value)">
-                        ${this.BASE_STYLES.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
-                      </select>
-                    </div>
-                    <div class="form-group" style="margin-bottom: 0;">
-                      <label style="font-size: 10px;">Color Borde / Acento:</label>
+                      <label style="font-size: 10px;">Color Borde / Acento exclusivo:</label>
                       <input type="color" id="cfg-plat-border-color" style="height: 30px; width: 100%; border: 1px solid var(--color-border-dim); background: transparent; cursor: pointer; border-radius: 4px;" oninput="AlertsStudio.onDonationPlatChange('bannerBorderColor', this.value)">
                     </div>
                     <div class="form-group" style="margin-bottom: 0;">
@@ -587,10 +540,6 @@ Object.assign(AlertsStudio, {
 
       </div>
     `;
-
-    if (typeof this.renderThemesGallery === 'function') {
-      this.renderThemesGallery();
-    }
 
     // El bloque de temas se recrea con la sección: refrescarlo aquí.
     if (window.ComponentThemes) setTimeout(() => ComponentThemes.load(), 0);

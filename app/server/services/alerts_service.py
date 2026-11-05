@@ -143,6 +143,32 @@ def format_alert_event(alert_type, event_data):
     plat_media_mode = plat_conf.get("mediaMode")
     resolved_media_mode = plat_media_mode if (plat_media_mode and plat_media_mode != "inherit") else alert_conf.get("mediaMode", "banner")
 
+    custom_event_colors = bool(alert_conf.get("customEventColors"))
+    plat_banner_custom = bool(
+        alert_type == "donation"
+        and (alert_conf.get("perPlatformEnabled") or alert_conf.get("perPlatform"))
+        and plat_conf.get("mediaMode") == "banner"
+    )
+
+    if plat_banner_custom:
+        ev_border = plat_conf.get("bannerBorderColor") or ""
+        ev_accent = plat_conf.get("bannerAccentColor") or ev_border
+        ev_text = plat_conf.get("bannerTextColor") or ""
+        ev_font = plat_conf.get("bannerFontFamily") or ""
+        ev_bg = plat_conf.get("bannerBgColor") or ""
+    elif custom_event_colors:
+        ev_border = alert_conf.get("bannerBorderColor") or alert_conf.get("borderColor") or ""
+        ev_accent = alert_conf.get("bannerAccentColor") or alert_conf.get("accentColor") or ev_border
+        ev_text = alert_conf.get("bannerTextColor") or ""
+        ev_font = alert_conf.get("bannerFontFamily") or alert_conf.get("fontFamily") or ""
+        ev_bg = alert_conf.get("bannerBgColor") or ""
+    else:
+        ev_border = ""
+        ev_accent = ""
+        ev_text = ""
+        ev_font = ""
+        ev_bg = ""
+
     payload = {
         "type": "custom_alert",
         "alertType": alert_type,
@@ -166,53 +192,35 @@ def format_alert_event(alert_type, event_data):
         "customY": alert_conf.get("customY", 30),
         "animationIn": plat_conf.get("bannerAnimation") or alert_conf.get("bannerAnimation") or alert_conf.get("animationIn", "pop"),
         "animationOut": alert_conf.get("animationOut", "fade"),
-        "bannerStyle": plat_conf.get("bannerStyle") or alert_conf.get("bannerStyle", "cyberpunk"),
+        "bannerStyle": plat_conf.get("bannerStyle") or alert_conf.get("bannerStyle", ""),
         "bannerIcon": plat_conf.get("bannerIcon") or alert_conf.get("bannerIcon", "coffee" if alert_type == "donation" else "star"),
-        "accentColor": plat_conf.get("bannerAccentColor") or plat_conf.get("accentColor") or alert_conf.get("accentColor", "#57D6C4"),
-        "bgColor": alert_conf.get("bgColor", "#191D21"),
+        "customEventColors": bool(custom_event_colors or plat_banner_custom),
+        "accentColor": ev_accent,
+        "bgColor": ev_bg,
         "bgOpacity": alert_conf.get("bgOpacity", 92),
-        "borderColor": plat_conf.get("bannerBorderColor") or alert_conf.get("borderColor", "#57D6C4"),
-        "bannerBorderColor": plat_conf.get("bannerBorderColor") or alert_conf.get("bannerBorderColor") or alert_conf.get("borderColor") or "#57D6C4",
-        "bannerTextColor": plat_conf.get("bannerTextColor") or alert_conf.get("bannerTextColor") or "#FFFFFF",
-        "bannerFontFamily": plat_conf.get("bannerFontFamily") or alert_conf.get("bannerFontFamily") or alert_conf.get("fontFamily") or "var(--font-tech), monospace",
+        "borderColor": ev_border,
+        "bannerBgColor": ev_bg,
+        "bannerBorderColor": ev_border,
+        "bannerAccentColor": ev_accent,
+        "bannerTextColor": ev_text,
+        "bannerFontFamily": ev_font,
         "bannerAnimation": plat_conf.get("bannerAnimation") or alert_conf.get("bannerAnimation") or alert_conf.get("animationIn") or "pop",
         "showParticles": alert_conf.get("showParticles", True),
         "particleEmoji": plat_conf.get("particleEmoji") or alert_conf.get("particleEmoji", "💰" if alert_type == "donation" else "🎉"),
         "showCaption": alert_conf.get("showCaption", alert_conf.get("overlayText", True)),
         "captionPosition": alert_conf.get("captionPosition", alert_conf.get("textPosition", "below")),
-        "fontFamily": plat_conf.get("bannerFontFamily") or alert_conf.get("fontFamily", "outfit"),
+        "fontFamily": ev_font,
         "titleFontSize": alert_conf.get("titleFontSize", 13),
         "userFontSize": alert_conf.get("userFontSize", 26),
         "messageFontSize": alert_conf.get("messageFontSize", 14),
         "glowIntensity": alert_conf.get("glowIntensity", 40)
     }
 
-    # Si los estilos están linkeados con el chat, importar los valores del chat
-    if alert_conf.get("chatStyleLinked"):
-        try:
-            from server.config import WIDGETS_DIR
-            chat_cfg_file = WIDGETS_DIR / "chat" / "config.json"
-            if chat_cfg_file.exists():
-                with open(chat_cfg_file, "r", encoding="utf-8") as f:
-                    chat_cfg = json.load(f)
-                    styles = chat_cfg.get("styles", {})
-                    if styles.get("fontFamily"):
-                        payload["fontFamily"] = styles["fontFamily"]
-                        payload["bannerFontFamily"] = styles["fontFamily"]
-                    if styles.get("borderColor"):
-                        payload["borderColor"] = styles["borderColor"]
-                        payload["accentColor"] = styles["borderColor"]
-                        payload["bannerBorderColor"] = styles["borderColor"]
-                    if styles.get("glowIntensity") is not None:
-                        payload["glowIntensity"] = styles["glowIntensity"]
-        except Exception as e:
-            logger.warning(f"No se pudieron heredar estilos del chat: {e}")
-
     return payload
 
 
 async def apply_alert_theme_service(theme_id: str, target: str = "all") -> dict:
-    """Aplica un tema predefinido o personalizado a una o todas las alertas"""
+    """Aplica un tema predefinido o personalizado a una o todas las alertas (ruta HTTP compatible)."""
     themes_cfg = load_alert_themes_config()
     theme = themes_cfg.get("themes", {}).get(theme_id)
     if not theme:
@@ -224,12 +232,13 @@ async def apply_alert_theme_service(theme_id: str, target: str = "all") -> dict:
     for t in targets:
         if t in alerts_cfg:
             alerts_cfg[t]["bannerStyle"] = theme.get("style", theme_id)
-            alerts_cfg[t]["bannerBorderColor"] = theme.get("borderColor") or theme.get("accentColor", "#57D6C4")
-            alerts_cfg[t]["bannerAccentColor"] = theme.get("accentColor", "#57D6C4")
-            alerts_cfg[t]["bannerTextColor"] = theme.get("textColor", "#FFFFFF")
-            alerts_cfg[t]["bannerFontFamily"] = theme.get("fontFamily", "var(--font-tech), monospace")
+            alerts_cfg[t]["bannerBorderColor"] = theme.get("borderColor") or theme.get("accentColor", "")
+            alerts_cfg[t]["bannerAccentColor"] = theme.get("accentColor", "")
+            alerts_cfg[t]["bannerTextColor"] = theme.get("textColor", "")
+            alerts_cfg[t]["bannerFontFamily"] = theme.get("fontFamily", "")
             alerts_cfg[t]["bannerAnimation"] = theme.get("animation", "pop")
-            alerts_cfg[t]["chatStyleLinked"] = False
+            alerts_cfg[t]["customEventColors"] = True
+            alerts_cfg[t].pop("chatStyleLinked", None)
 
     save_alerts_config(alerts_cfg)
     themes_cfg["activeTheme"] = theme_id

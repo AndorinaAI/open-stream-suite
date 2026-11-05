@@ -383,3 +383,66 @@ body.preview-mode {
 body[data-theme] .alert-box {
   background: var(--color-panel-bg, rgba(25, 29, 33, 0.94));
 }
+
+/* ===== Cascada unificada Tema x Forma x Overrides para Tarjeta y Rótulo (OSS v2) ===== */
+body[data-theme] .alert-box,
+body[data-theme-shape] .alert-box,
+body[data-oss-override="true"] .alert-box {
+  background: var(--oss-panel-bg);
+  border: var(--oss-border-width, 1.5px) var(--oss-border-style, solid) var(--oss-border-color);
+  box-shadow: var(--oss-glow, 0 12px 32px rgba(0, 0, 0, 0.7));
+  color: var(--oss-text-primary);
+  font-family: var(--oss-font-body);
+}
+
+body[data-theme-shape="minimal_ghost"] .alert-box {
+  backdrop-filter: none;
+}
+
+body[data-theme-shape="minimal_ghost"] .alert-corner-tr,
+body[data-theme-shape="minimal_ghost"] .alert-corner-bl {
+  display: none;
+}
+
+body[data-theme] .alert-icon-wrapper,
+body[data-theme-shape] .alert-icon-wrapper,
+body[data-oss-override="true"] .alert-icon-wrapper {
+  color: var(--oss-accent-primary);
+  border-color: var(--oss-border-color);
+  background: color-mix(in srgb, var(--oss-accent-primary) 15%, transparent);
+}
+
+body[data-theme] .alert-type-title,
+body[data-theme-shape] .alert-type-title,
+body[data-oss-override="true"] .alert-type-title {
+  color: var(--oss-accent-primary);
+  font-family: var(--oss-font-display);
+}
+
+body[data-theme] .alert-username,
+body[data-theme-shape] .alert-username,
+body[data-oss-override="true"] .alert-username {
+  color: var(--oss-text-primary);
+  font-family: var(--oss-font-display);
+}
+
+body[data-theme] .alert-message,
+body[data-theme-shape] .alert-message,
+body[data-oss-override="true"] .alert-message {
+  color: var(--oss-text-muted);
+  font-family: var(--oss-font-body);
+}
+
+body[data-theme] .alert-corner-tr,
+body[data-theme-shape] .alert-corner-tr,
+body[data-oss-override="true"] .alert-corner-tr {
+  border-top-color: var(--oss-accent-primary);
+  border-right-color: var(--oss-accent-primary);
+}
+
+body[data-theme] .alert-corner-bl,
+body[data-theme-shape] .alert-corner-bl,
+body[data-oss-override="true"] .alert-corner-bl {
+  border-bottom-color: var(--oss-accent-primary);
+  border-left-color: var(--oss-accent-primary);
+}

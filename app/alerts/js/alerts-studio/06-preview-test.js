@@ -14,7 +14,8 @@ function previewClass(value, fallback) {
 }
 function previewFont(value) {
   const s = String(value == null ? '' : value).trim();
-  return /^[A-Za-z0-9 ,'()_-]+$/.test(s) ? s : 'var(--font-tech), monospace';
+  if (!s) return '';
+  return /^[A-Za-z0-9 ,'()_-]+$/.test(s) ? s : '';
 }
 
 Object.assign(AlertsStudio, {
@@ -50,15 +51,15 @@ Object.assign(AlertsStudio, {
     let subtitleTpl = c.subtitleTemplate || c.templateMessage || '';
     let effectiveMediaMode = c.mediaMode || 'banner';
     let effectiveMediaUrl = c.mediaUrl || '';
-    let effectiveBannerStyle = previewClass(c.bannerStyle || 'cyberpunk', 'cyberpunk');
-    let effectiveBorderColor = previewColor(c.bannerBorderColor || c.borderColor || '#57D6C4', '#57D6C4');
-    let effectiveTextColor = previewColor(c.bannerTextColor || '#FFFFFF', '#FFFFFF');
+    let useCustomEventColors = !!c.customEventColors;
+    let effectiveBorderColor = useCustomEventColors ? previewColor(c.bannerBorderColor || c.borderColor || '', '') : '';
+    let effectiveTextColor = useCustomEventColors ? previewColor(c.bannerTextColor || '', '') : '';
+    let effectiveFont = useCustomEventColors ? previewFont(c.bannerFontFamily || c.fontFamily || '') : '';
     let effectiveBadge = '';
 
     const typeMeta = this.ALERT_TYPES.find(t => t.id === this.currentType) || this.ALERT_TYPES[0];
     effectiveBadge = typeMeta.badge.replace('{months}', extraVal).replace('{amount}', extraVal).replace('{viewers}', extraVal);
 
-    // Si es donación y está activado perPlatform
     if (this.currentType === 'donation' && c.perPlatformEnabled && c.platforms && c.platforms[chosenPlat]) {
       const p = c.platforms[chosenPlat];
       if (p.titleTemplate) titleTpl = p.titleTemplate;
@@ -68,8 +69,10 @@ Object.assign(AlertsStudio, {
 
       if (p.mediaMode === 'banner') {
         effectiveMediaMode = 'banner';
-        if (p.bannerStyle) effectiveBannerStyle = previewClass(p.bannerStyle, 'cyberpunk');
-        if (p.bannerBorderColor) effectiveBorderColor = previewColor(p.bannerBorderColor, '#57D6C4');
+        if (p.bannerBorderColor) {
+          useCustomEventColors = true;
+          effectiveBorderColor = previewColor(p.bannerBorderColor, '');
+        }
       } else if (p.mediaMode === 'media') {
         effectiveMediaMode = 'media';
         if (p.mediaUrl) effectiveMediaUrl = p.mediaUrl;
@@ -81,44 +84,76 @@ Object.assign(AlertsStudio, {
     const badgeText = previewEscape(effectiveBadge);
     const userText = previewEscape(user);
     const anim = previewClass(c.bannerAnimation || 'pop', 'pop');
-    const font = previewFont(c.bannerFontFamily || 'var(--font-tech), monospace');
 
-    // Tema de pack asignado al miembro que se previsualiza. Sin esto el
-    // simulador solo pintaba el sistema antiguo (banner-theme-*), así que
-    // asignar un tema de pack parecía no hacer nada: el cambio solo se veía al
-    // abrir la fuente en OBS. themes.css declara los tokens con selector
-    // genérico [data-theme="x"], así que basta el atributo en el nodo.
     const previewKey = effectiveMediaMode === 'banner' ? 'alert:banner' : 'alert:card';
     const previewTheme = (window.ComponentThemes && ComponentThemes.themeStateFor)
       ? (ComponentThemes.themeStateFor(previewKey) || {})
       : {};
-    // Respaldo al tema global: si el miembro no tiene tema propio, el overlay
-    // recibe el global (globalThemeActive), asi que el simulador debe pintarlo
-    // igual. Si no hay ninguno, se queda en el estilo base de siempre.
-    const previewThemeId = previewTheme.theme || previewTheme.globalTheme || '';
+    let effAppearance = null;
+    if (window.OSSAppearance && typeof OSSAppearance.resolveEffective === 'function') {
+      effAppearance = OSSAppearance.resolveEffective(previewKey);
+    }
+
+    const previewThemeId = previewTheme.theme || previewTheme.globalTheme || (effAppearance && effAppearance.theme) || '';
+    const previewShapeId = previewTheme.shape || (effAppearance && effAppearance.shape !== 'original' ? effAppearance.shape : '') || '';
+    const previewOverrides = (effAppearance && effAppearance.overrides) || previewTheme.overrides || {};
+    const hasOverrides = Object.keys(previewOverrides).length > 0;
+
     const packAttrs = [
       ' data-oss-panel="true"',
+      ' data-oss-shape-target="true"',
       previewThemeId ? ` data-theme="${previewEscape(previewThemeId)}"` : '',
-      previewTheme.shape ? ` data-theme-shape="${previewEscape(previewTheme.shape)}"` : ''
+      previewShapeId ? ` data-theme-shape="${previewEscape(previewShapeId)}"` : '',
+      hasOverrides ? ' data-oss-override="true"' : ''
     ].join('');
-    // El estilo base legacy ya no existe: el aspecto viene del tema del pack
-    // (data-theme) o del aspecto neutro del componente.
+
     const legacyClass = '';
+
+    // Construir estilos en línea únicamente para overrides granulares / tokens de forma / evento explícito
+    const inlineParts = [];
+    if (previewTheme.shapeTokens && typeof previewTheme.shapeTokens === 'object') {
+      const st = previewTheme.shapeTokens;
+      if (st.surfaceBg) inlineParts.push(`--shape-surface-bg: ${st.surfaceBg}`);
+      if (st.borderColor) inlineParts.push(`--shape-border-color: ${st.borderColor}`);
+      if (st.borderWidth) inlineParts.push(`--shape-border-width: ${st.borderWidth}`);
+      if (st.textPrimary) inlineParts.push(`--shape-text-primary: ${st.textPrimary}`);
+      if (st.textMuted) inlineParts.push(`--shape-text-muted: ${st.textMuted}`);
+      if (st.glow) inlineParts.push(`--shape-glow: ${st.glow}`);
+    }
+    if (hasOverrides && window.OSSAppearance && typeof OSSAppearance.overridesToCssVars === 'function') {
+      const ovVars = OSSAppearance.overridesToCssVars(previewOverrides);
+      Object.keys(ovVars).forEach((varName) => {
+        inlineParts.push(`${varName}: ${ovVars[varName]}`);
+      });
+    }
+    if (useCustomEventColors) {
+      if (effectiveBorderColor) {
+        inlineParts.push(`--banner-border: ${effectiveBorderColor}`);
+        inlineParts.push(`--banner-accent: ${effectiveBorderColor}`);
+      }
+      if (effectiveTextColor) {
+        inlineParts.push(`--banner-text: ${effectiveTextColor}`);
+      }
+      if (effectiveFont) {
+        inlineParts.push(`font-family: ${effectiveFont}`);
+      }
+    }
+    const rootStyleAttr = inlineParts.length ? ` style="${previewEscape(inlineParts.join('; '))};"` : '';
 
     if (effectiveMediaMode === 'banner') {
       box.innerHTML = `
-        <div id="preview-alert-element" class="banner-alert-root${legacyClass} anim-${anim}"${packAttrs} style="--banner-border: ${effectiveBorderColor}; --banner-accent: ${effectiveBorderColor}; --banner-text: ${effectiveTextColor}; font-family: ${font};">
-          <div class="banner-icon-box" style="width: 52px; height: 52px; font-size: 24px; display: flex; align-items: center; justify-content: center; border-color: ${effectiveBorderColor}66; color: ${effectiveBorderColor};">
+        <div id="preview-alert-element" class="banner-alert-root${legacyClass} anim-${anim}"${packAttrs}${rootStyleAttr}>
+          <div class="banner-icon-box" style="width: 52px; height: 52px; font-size: 24px; display: flex; align-items: center; justify-content: center;">
             ${this.getAlertIconSvg(this.currentType, chosenPlat)}
           </div>
           <div class="banner-text-col" style="margin-left: 14px;">
-            <div class="banner-badge-tag" style="color: ${effectiveBorderColor}; border-color: ${effectiveBorderColor}44;">
+            <div class="banner-badge-tag">
               ${badgeText}
             </div>
-            <div class="banner-primary-title" style="color: ${effectiveBorderColor}; font-size: 11px;">
+            <div class="banner-primary-title" style="font-size: 11px;">
               ${titleText}
             </div>
-            <div class="banner-user-display" style="font-size: 22px; color: ${effectiveTextColor};">
+            <div class="banner-user-display" style="font-size: 22px;">
               ${userText}
             </div>
             ${subtitleText ? `<div class="banner-subtitle-msg" style="font-size: 11px;">${subtitleText}</div>` : ''}
@@ -128,8 +163,10 @@ Object.assign(AlertsStudio, {
     } else {
       // Modo Multimedia
       const isVideo = effectiveMediaUrl && (effectiveMediaUrl.endsWith('.webm') || effectiveMediaUrl.endsWith('.mp4'));
+      const capBorder = (useCustomEventColors && effectiveBorderColor) ? effectiveBorderColor : 'var(--oss-border-color, #57D6C4)';
+      const capText = (useCustomEventColors && effectiveTextColor) ? effectiveTextColor : 'var(--oss-text-primary, #FFF)';
       box.innerHTML = `
-        <div id="preview-alert-element" class="preview-media-container anim-${anim}"${packAttrs} style="position: relative; width: 340px; text-align: center;">
+        <div id="preview-alert-element" class="preview-media-container anim-${anim}"${packAttrs}${rootStyleAttr} style="position: relative; width: 340px; text-align: center; ${previewEscape(inlineParts.join('; '))}">
           ${effectiveMediaUrl ? (isVideo ? `
             <video src="${previewEscape(effectiveMediaUrl)}" autoplay loop muted playsinline style="max-width: 100%; max-height: 180px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.6);"></video>
           ` : `
@@ -139,11 +176,16 @@ Object.assign(AlertsStudio, {
               [No has seleccionado archivo multimedia]<br>Elige un archivo de vídeo o GIF en el menú.
             </div>
           `}
-          <div style="margin-top: 8px; display: inline-block; padding: 6px 14px; background: rgba(18, 22, 26, 0.94); border: 2px solid ${effectiveBorderColor}; border-radius: 6px; font-weight: 800; font-size: 12px; color: #FFF; box-shadow: 0 0 16px rgba(87, 214, 196, 0.3);">
+          <div style="margin-top: 8px; display: inline-block; padding: 6px 14px; background: var(--oss-panel-bg, rgba(18, 22, 26, 0.94)); border: var(--oss-border-width, 2px) var(--oss-border-style, solid) ${capBorder}; border-radius: 6px; font-weight: 800; font-size: 12px; color: ${capText}; font-family: var(--oss-font-display); box-shadow: var(--oss-glow, 0 0 16px rgba(87, 214, 196, 0.3));">
             ${titleText}: ${userText}
           </div>
         </div>
       `;
+    }
+
+    const previewEl = document.getElementById('preview-alert-element');
+    if (previewEl && previewShapeId && window.OSSShape && OSSShape.shapes.indexOf(previewShapeId) !== -1) {
+      OSSShape.apply(previewEl, previewShapeId);
     }
 
     if (animate) {
@@ -158,15 +200,12 @@ Object.assign(AlertsStudio, {
     const c = this.config.alerts[this.currentType] || {};
     const anim = c.bannerAnimation || 'pop';
 
-    // Eliminar clases y forzar reflow
     el.classList.remove('preview-play-anim');
     this.ANIMATIONS_LIST.forEach(a => el.classList.remove(`anim-${a.id}`));
     void el.offsetWidth;
 
-    // Aplicar animación
     el.classList.add('preview-play-anim', `anim-${anim}`);
 
-    // Si tiene sonido activado para preview, reproducir
     const soundChk = document.getElementById('cfg-preview-sound');
     if (soundChk && soundChk.checked && typeof AudioEngine !== 'undefined') {
       const soundMode = c.soundMode || 'synth';
@@ -203,8 +242,6 @@ Object.assign(AlertsStudio, {
       });
       const data = await res.json();
       if (data.status === 'ok') {
-        // Se envia el bloque de alertas COMPLETO: se limpian todas las claves
-        // 'alert:*' (no solo la activa), sin tocar las de los widgets.
         if (window.UI && UI.clearDirtyScope) UI.clearDirtyScope('alert');
         this.showToast('✓ Configuración de alertas guardada con éxito.');
       } else {
@@ -254,4 +291,3 @@ Object.assign(AlertsStudio, {
 document.addEventListener('DOMContentLoaded', () => {
   AlertsStudio.init();
 });
-

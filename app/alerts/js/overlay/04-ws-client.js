@@ -5,7 +5,7 @@
 
 /**
  * Tema nativo de packs (OSS): ?theme=<id> aplica el tema al overlay de alertas.
- * El WebSocket (theme_change) lo actualiza en vivo.
+ * El WebSocket (theme_change / appearance_change) lo actualiza en vivo.
  */
 (function () {
   try {
@@ -18,23 +18,13 @@ function jsonParse(str) {
   try { return JSON.parse(str); } catch (e) { return null; }
 }
 
-// Asignación de tema/forma de las alertas de panel.
-//
-// `config.js` NO publica las claves `alert:card` / `alert:banner` (es el
-// config de escenas), así que leer solo `window.OSS_CONFIG` dejaba el mapa
-// vacío: `AlertShapes.configure()` no encontraba el tema, caía al global
-// (null con globalThemeActive:false) y borraba `data-theme`. Por eso asignar
-// un tema en el panel no cambiaba nada en OBS.
-//
-// Ahora la fuente de verdad es `/api/alerts/config`, que sí devuelve
-// `overlayThemes`, `overlayShapes`, `overlayThemeExplicit` y `themeArchetypes`.
+// Asignación de tema/forma/overrides de las alertas desde `/api/alerts/config`.
 (function () {
   function applyFromPayload(cfg) {
     if (!cfg || !window.ThemeBootstrap) return false;
     return ThemeBootstrap.apply(cfg, 'alert');
   }
 
-  // Mismo arranque que los widgets: un solo camino (common/theme-bootstrap.js).
   try { applyFromPayload(window.OSS_CONFIG || {}); } catch (e) {}
   try {
     if (window.ThemeBootstrap) {
@@ -43,6 +33,26 @@ function jsonParse(str) {
       });
     }
   } catch (e) {}
+
+  // Puente de vista previa en vivo por postMessage desde `AppearanceInspector`
+  if (window.OSSAppearance && typeof OSSAppearance.enablePreviewBridge === 'function') {
+    OSSAppearance.enablePreviewBridge(null, function (payload) {
+      if (!window.AlertShapes || AlertShapes.isLocked()) return;
+      var tid = payload.targetId || 'alert:card';
+      if (tid !== 'alert:card' && tid !== 'alert:banner' && tid !== 'global') return;
+      var targetType = tid === 'alert:banner' ? 'banner' : (tid === 'alert:card' ? 'card' : (AlertShapes.visibleType() || 'card'));
+      if (payload.theme !== undefined) {
+        AlertShapes.setTheme(targetType, payload.theme || null, payload.inheritGlobal === false);
+      }
+      if (payload.shape !== undefined) {
+        AlertShapes.set(targetType, payload.shape || null);
+      }
+      if (payload.overrides !== undefined) {
+        AlertShapes.setOverrides(targetType, payload.overrides || {});
+      }
+      AlertShapes.applyAll(targetType);
+    });
+  }
 })();
 
 function connectWS() {
@@ -63,28 +73,44 @@ function connectWS() {
       const data = jsonParse(event.data);
       if (!data || data.type === 'system_status') return;
 
+      if (data.type === 'appearance_change') {
+        if (window.OSSAppearance && typeof OSSAppearance.handleAppearanceEvent === 'function') {
+          OSSAppearance.handleAppearanceEvent(data);
+        }
+        if (window.AlertShapes && !AlertShapes.isLocked()) {
+          AlertShapes.syncFromAppearance();
+          var activeVis = AlertShapes.visibleType() || (data.targetId === 'alert:banner' ? 'banner' : 'card');
+          AlertShapes.applyAll(activeVis);
+        }
+        return;
+      }
+
       if (data.type === 'theme_change' && data.theme) {
         if (window.AlertShapes) {
-          // `?lock=1` / `?lockTheme=1`: la URL congela el aspecto de esta Browser Source.
           if (AlertShapes.isLocked()) return;
-          AlertShapes.setGlobalTheme(data.theme);
+          AlertShapes.setGlobalTheme(data.theme, data.shape);
         }
-        // El tema global sólo aplica si el tipo visible no tiene tema explícito.
         var visible = window.AlertShapes ? AlertShapes.visibleType() : null;
         if (!window.AlertShapes || !visible || !AlertShapes.isExplicit(visible)) {
           document.body.setAttribute('data-theme', data.theme);
-          if (window.OSSSkin) window.OSSSkin.apply(data.theme);
+          if (window.AlertShapes) {
+            AlertShapes.applyAll(visible || 'card');
+          } else if (window.OSSSkin) {
+            window.OSSSkin.apply(data.theme);
+          }
         }
         return;
       }
 
       if (data.type === 'alert_theme_change') {
-        // La URL con lock manda sobre cualquier cambio en vivo.
         if (window.AlertShapes && AlertShapes.isLocked()) return;
         var shapeType = data.id === 'banner' ? 'banner' : 'card';
         if (window.AlertShapes) {
           AlertShapes.setTheme(shapeType, data.theme, data.explicit);
           AlertShapes.set(shapeType, data.shape);
+          if (data.overrides !== undefined) {
+            AlertShapes.setOverrides(shapeType, data.overrides || {});
+          }
           var visibleNow = AlertShapes.visibleType();
           if (!visibleNow || visibleNow === shapeType) {
             AlertShapes.applyAll(shapeType);

@@ -349,3 +349,80 @@ body[data-theme] #banner-alert-root .banner-subtitle-msg,
 body[data-theme] #banner-alert-root .banner-badge-tag {
   color: var(--color-text-dim, #9AA4AF);
 }
+
+/* ===== Cascada unificada Tema x Forma x Overrides (OSS v2) ===== */
+body[data-theme],
+body[data-theme-shape],
+body[data-oss-override="true"],
+.preview-stage .banner-alert-root[data-theme],
+.preview-stage .banner-alert-root[data-theme-shape],
+.preview-stage .banner-alert-root[data-oss-override="true"] {
+  --banner-accent: var(--oss-accent-primary, #57D6C4);
+  --banner-border: var(--oss-border-color, var(--oss-accent-primary, #57D6C4));
+  --banner-text: var(--oss-text-primary, #F2EEE5);
+}
+
+body[data-theme] #banner-alert-root,
+body[data-theme-shape] #banner-alert-root,
+body[data-oss-override="true"] #banner-alert-root,
+.preview-stage .banner-alert-root[data-theme],
+.preview-stage .banner-alert-root[data-theme-shape],
+.preview-stage .banner-alert-root[data-oss-override="true"] {
+  background: var(--oss-panel-bg);
+  border: var(--oss-border-width, 2px) var(--oss-border-style, solid) var(--banner-border, var(--oss-border-color));
+  box-shadow: var(--oss-glow, 0 16px 40px rgba(0, 0, 0, 0.55));
+  color: var(--banner-text, var(--oss-text-primary));
+  font-family: var(--oss-font-body);
+}
+
+body[data-theme] #banner-alert-root .banner-icon-box,
+body[data-theme-shape] #banner-alert-root .banner-icon-box,
+body[data-oss-override="true"] #banner-alert-root .banner-icon-box,
+.preview-stage .banner-alert-root[data-theme] .banner-icon-box,
+.preview-stage .banner-alert-root[data-theme-shape] .banner-icon-box,
+.preview-stage .banner-alert-root[data-oss-override="true"] .banner-icon-box {
+  color: var(--banner-accent, var(--oss-accent-primary));
+  border-color: color-mix(in srgb, var(--banner-border, var(--oss-border-color)) 45%, transparent);
+}
+
+body[data-theme] #banner-alert-root .banner-badge-tag,
+body[data-theme-shape] #banner-alert-root .banner-badge-tag,
+body[data-oss-override="true"] #banner-alert-root .banner-badge-tag,
+.preview-stage .banner-alert-root[data-theme] .banner-badge-tag,
+.preview-stage .banner-alert-root[data-theme-shape] .banner-badge-tag,
+.preview-stage .banner-alert-root[data-oss-override="true"] .banner-badge-tag {
+  color: var(--banner-accent, var(--oss-accent-primary));
+  border-color: color-mix(in srgb, var(--banner-accent, var(--oss-accent-primary)) 35%, transparent);
+  font-family: var(--oss-font-display);
+}
+
+body[data-theme] #banner-alert-root .banner-primary-title,
+body[data-theme-shape] #banner-alert-root .banner-primary-title,
+body[data-oss-override="true"] #banner-alert-root .banner-primary-title,
+.preview-stage .banner-alert-root[data-theme] .banner-primary-title,
+.preview-stage .banner-alert-root[data-theme-shape] .banner-primary-title,
+.preview-stage .banner-alert-root[data-oss-override="true"] .banner-primary-title {
+  color: var(--banner-accent, var(--oss-accent-primary));
+  font-family: var(--oss-font-display);
+}
+
+body[data-theme] #banner-alert-root .banner-user-display,
+body[data-theme-shape] #banner-alert-root .banner-user-display,
+body[data-oss-override="true"] #banner-alert-root .banner-user-display,
+.preview-stage .banner-alert-root[data-theme] .banner-user-display,
+.preview-stage .banner-alert-root[data-theme-shape] .banner-user-display,
+.preview-stage .banner-alert-root[data-oss-override="true"] .banner-user-display {
+  color: var(--banner-text, var(--oss-text-primary));
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  font-family: var(--oss-font-display);
+}
+
+body[data-theme] #banner-alert-root .banner-subtitle-msg,
+body[data-theme-shape] #banner-alert-root .banner-subtitle-msg,
+body[data-oss-override="true"] #banner-alert-root .banner-subtitle-msg,
+.preview-stage .banner-alert-root[data-theme] .banner-subtitle-msg,
+.preview-stage .banner-alert-root[data-theme-shape] .banner-subtitle-msg,
+.preview-stage .banner-alert-root[data-oss-override="true"] .banner-subtitle-msg {
+  color: var(--oss-text-muted);
+  font-family: var(--oss-font-body);
+}

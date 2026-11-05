@@ -141,6 +141,9 @@ window.ComponentThemes = (function () {
         fusions = (fusRes && fusRes.fusions) || [];
         state.overlayThemes = packsRes.overlayThemes || {};
         state.overlayShapes = packsRes.overlayShapes || {};
+        if (packsRes.appearanceState && window.OSSAppearance && typeof OSSAppearance.setState === 'function') {
+          OSSAppearance.setState(packsRes.appearanceState);
+        }
         // Tema global: el simulador del panel lo necesita como respaldo cuando
         // el miembro no tiene tema propio (antes solo se pintaba el asignado).
         state.globalThemeActive = !!packsRes.globalThemeActive;
@@ -303,8 +306,12 @@ window.ComponentThemes = (function () {
     load, apply, reset, addToFusion,
     expandFor, bindAccordionOnce, paintStatusChips,
     themeStateFor(key) {
-      const themeId = state.overlayThemes[key] || "";
-      const shapeId = state.overlayShapes[key] || "";
+      let eff = null;
+      if (window.OSSAppearance && typeof OSSAppearance.resolveEffective === 'function') {
+        eff = OSSAppearance.resolveEffective(key);
+      }
+      const themeId = (eff && !eff.inheritGlobal ? eff.theme : state.overlayThemes[key]) || "";
+      const shapeId = (eff && eff.shape && eff.shape !== 'original' ? eff.shape : state.overlayShapes[key]) || "";
       const theme = themeMeta[themeId];
       const shape = shapeMeta[shapeId];
       return {
@@ -312,6 +319,8 @@ window.ComponentThemes = (function () {
         themeName: theme ? theme.name : "",
         shape: shapeId,
         shapeName: shape ? shape.name : "",
+        shapeTokens: shape && shape.tokens ? shape.tokens : null,
+        overrides: (eff && eff.overrides) ? eff.overrides : {},
         // Respaldo para el preview: sin tema propio manda el global.
         globalTheme: state.globalThemeActive ? (state.activeTheme || "") : ""
       };

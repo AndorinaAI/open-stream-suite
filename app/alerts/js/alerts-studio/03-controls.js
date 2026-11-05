@@ -33,12 +33,11 @@ Object.assign(AlertsStudio, {
       this.config.alerts[type] = {
         enabled: true,
         mediaMode: 'banner',
-        bannerStyle: 'cyberpunk',
+        customEventColors: false,
         bannerBorderColor: '#57D6C4',
         bannerTextColor: '#FFFFFF',
-        bannerFontFamily: 'var(--font-tech), monospace',
+        bannerFontFamily: '',
         bannerAnimation: 'pop',
-        chatStyleLinked: false,
         titleTemplate: `¡NUEVO ${typeMeta.badge}!`,
         subtitleTemplate: '¡Gracias por apoyar el directo!',
         soundMode: 'synth',
@@ -50,10 +49,10 @@ Object.assign(AlertsStudio, {
         particleEmoji: typeMeta.defaultEmoji,
         perPlatformEnabled: false,
         platforms: {
-          kofi: { mediaMode: 'inherit', bannerStyle: 'cyberpunk', bannerBorderColor: '#57D6C4', badge: 'KO-FI', titleTemplate: '☕ ¡INVITACIÓN EN KO-FI DE {user}!', subtitleTemplate: '{amount} — "{message}"', particleEmoji: '☕', soundMode: 'inherit' },
-          paypal: { mediaMode: 'inherit', bannerStyle: 'cyberpunk', bannerBorderColor: '#0079C1', badge: 'PAYPAL', titleTemplate: '🅿️ ¡DONACIÓN POR PAYPAL DE {user}!', subtitleTemplate: '{amount} — "{message}"', particleEmoji: '🅿️', soundMode: 'inherit' },
-          buymeacoffee: { mediaMode: 'inherit', bannerStyle: 'cyberpunk', bannerBorderColor: '#FFDD00', badge: 'BUY ME A COFFEE', titleTemplate: '🟡 ¡CAFÉ RECIBIDO DE {user}!', subtitleTemplate: '{amount} — "{message}"', particleEmoji: '🟡', soundMode: 'inherit' },
-          streamlabs: { mediaMode: 'inherit', bannerStyle: 'cyberpunk', bannerBorderColor: '#31C48D', badge: 'STREAMLABS', titleTemplate: '⚡ ¡DONACIÓN STREAMLABS DE {user}!', subtitleTemplate: '{amount} — "{message}"', particleEmoji: '⚡', soundMode: 'inherit' }
+          kofi: { mediaMode: 'inherit', bannerBorderColor: '#57D6C4', badge: 'KO-FI', titleTemplate: '☕ ¡INVITACIÓN EN KO-FI DE {user}!', subtitleTemplate: '{amount} — "{message}"', particleEmoji: '☕', soundMode: 'inherit' },
+          paypal: { mediaMode: 'inherit', bannerBorderColor: '#0079C1', badge: 'PAYPAL', titleTemplate: '🅿️ ¡DONACIÓN POR PAYPAL DE {user}!', subtitleTemplate: '{amount} — "{message}"', particleEmoji: '🅿️', soundMode: 'inherit' },
+          buymeacoffee: { mediaMode: 'inherit', bannerBorderColor: '#FFDD00', badge: 'BUY ME A COFFEE', titleTemplate: '🟡 ¡CAFÉ RECIBIDO DE {user}!', subtitleTemplate: '{amount} — "{message}"', particleEmoji: '🟡', soundMode: 'inherit' },
+          streamlabs: { mediaMode: 'inherit', bannerBorderColor: '#31C48D', badge: 'STREAMLABS', titleTemplate: '⚡ ¡DONACIÓN STREAMLABS DE {user}!', subtitleTemplate: '{amount} — "{message}"', particleEmoji: '⚡', soundMode: 'inherit' }
         }
       };
     }
@@ -69,13 +68,15 @@ Object.assign(AlertsStudio, {
     this.updateEnabledCard(!!c.enabled);
     setVal('cfg-title-template', c.titleTemplate || c.templateTitle);
     setVal('cfg-subtitle-template', c.subtitleTemplate || c.templateMessage);
+    setCheck('cfg-custom-event-colors', !!c.customEventColors);
+    const customColorsBox = document.getElementById('event-custom-colors-box');
+    if (customColorsBox) customColorsBox.style.display = c.customEventColors ? 'flex' : 'none';
     setVal('cfg-banner-border-color', c.bannerBorderColor || c.borderColor || '#57D6C4');
     setVal('cfg-banner-border-hex', c.bannerBorderColor || c.borderColor || '#57D6C4');
     setVal('cfg-banner-text-color', c.bannerTextColor || '#FFFFFF');
     setVal('cfg-banner-text-hex', c.bannerTextColor || '#FFFFFF');
-    setVal('cfg-banner-font', c.bannerFontFamily || c.fontFamily || 'var(--font-tech), monospace');
+    setVal('cfg-banner-font', c.customEventColors ? (c.bannerFontFamily || c.fontFamily || '') : '');
     setVal('cfg-banner-anim', c.bannerAnimation || 'pop');
-    setVal('cfg-theme-style', c.bannerStyle || 'cyberpunk');
     setVal('cfg-media-url', c.mediaUrl || '');
     setVal('cfg-media-size', c.mediaSize || 'medium');
     setVal('cfg-position', c.position || 'center');
@@ -134,20 +135,8 @@ Object.assign(AlertsStudio, {
       }
     }
 
-    // Sincronizar tema seleccionado con el estilo activo
-    if (this.themesConfig && this.themesConfig.themes) {
-      const match = Object.values(this.themesConfig.themes).find(t => t.style === c.bannerStyle || t.id === c.bannerStyle);
-      if (match) {
-        this.selectedThemeId = match.id;
-        const nameInput = document.getElementById('cfg-theme-name');
-        if (nameInput) nameInput.value = match.name;
-      }
-    }
-
     this.setMediaMode(c.mediaMode || 'banner', false);
-    this.renderThemesGallery();
     this.setSoundMode(c.soundMode || (c.mediaMode === 'media' ? 'video' : 'synth'), false);
-    this.updateChatLinkStatus();
     this.updatePreview(true);
   },
 
@@ -223,13 +212,6 @@ Object.assign(AlertsStudio, {
     this.config.alerts[this.currentType][field] = val;
     // Aviso de "cambios sin guardar" (el mapa vive en UI, sobrevive a re-render).
     if (window.UI && UI.markDirty) UI.markDirty('alert:' + this.currentType, 'alert');
-
-    if (['bannerBorderColor', 'bannerTextColor', 'bannerFontFamily'].includes(field)) {
-      if (this.config.alerts[this.currentType].chatStyleLinked) {
-        this.config.alerts[this.currentType].chatStyleLinked = false;
-        this.updateChatLinkStatus();
-      }
-    }
 
     if (field === 'bannerBorderColor') {
       const hex = document.getElementById('cfg-banner-border-hex');

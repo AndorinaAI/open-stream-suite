@@ -112,10 +112,11 @@ window.AlertQueue = {
       msg.style.display = item.message ? 'block' : 'none';
     }
 
-    // Ya no hay "estilo base" legacy: el aspecto de la alerta lo define el
-    // tema del pack (data-theme / data-theme-shape) o, si no hay ninguno, el
-    // aspecto neutro del componente. Los colores, la fuente y la animación que
-    // configure el usuario se aplican en línea, encima del tema.
+    if (window.AlertShapes) window.AlertShapes.applyAll('banner');
+
+    // Ya no hay "estilo base" legacy: el aspecto lo gobierna la cascada unificada
+    // (Tema × Forma × Overrides de `alert:banner`), y los colores/fuentes de evento
+    // solo se estampan en línea si ese disparador tiene `customEventColors` activo.
     root.className = `banner-alert-root anim-${item.bannerAnimation || 'pop'}`;
 
     if (item.bannerBgColor) root.style.background = item.bannerBgColor;
@@ -125,18 +126,17 @@ window.AlertQueue = {
       root.style.setProperty('--banner-border', item.bannerBorderColor);
       root.style.setProperty('--banner-accent', item.bannerAccentColor || item.bannerBorderColor);
     } else {
-      root.style.removeProperty('--banner-border');
-      root.style.removeProperty('--banner-accent');
+      root.style.setProperty('--banner-border', '');
+      root.style.setProperty('--banner-accent', '');
     }
 
     if (item.bannerTextColor) {
       root.style.setProperty('--banner-text', item.bannerTextColor);
       if (user) user.style.color = item.bannerTextColor;
     } else {
+      root.style.setProperty('--banner-text', '');
       if (user) user.style.color = '';
     }
-
-    if (window.AlertShapes) window.AlertShapes.applyAll('banner');
 
     if (item.bannerFontFamily) {
       root.style.fontFamily = item.bannerFontFamily;
@@ -178,6 +178,7 @@ window.AlertQueue = {
     const caption = document.getElementById('trigger-caption');
     if (!container) { this.playNext(); return; }
 
+    if (window.AlertShapes) window.AlertShapes.applyAll('card');
     const posMode = item.position || 'center';
     this.applyTriggerPosition(container, posMode, item.customX, item.customY, item.mediaSize || 'medium');
 
@@ -360,34 +361,36 @@ window.AlertQueue = {
 
       caption.textContent = text;
 
-      // Personalización de estilos
-      const textColor = item.banner_text_color || '#FFFFFF';
-      const borderColor = item.banner_border_color || item.accent || '#57D6C4';
+      // Personalización de estilos (respeta tokens --oss-* salvo override explícito del trigger)
+      const explicitTextColor = item.banner_text_color || item.bannerTextColor || '';
+      const explicitBorderColor = item.banner_border_color || item.bannerBorderColor || item.accent || '';
       const fontSize = item.banner_font_size === 'small' ? '14px' : (item.banner_font_size === 'large' ? '24px' : (item.banner_font_size === 'xlarge' ? '32px' : '18px'));
-      const fontFamily = item.banner_font_family === 'pixel' ? 'monospace' : (item.banner_font_family === 'impact' ? 'Impact, sans-serif' : (item.banner_font_family === 'sans' ? 'var(--font-primary)' : 'var(--font-tech)'));
+      const fontFamily = item.banner_font_family === 'pixel' ? 'monospace' : (item.banner_font_family === 'impact' ? 'Impact, sans-serif' : (item.banner_font_family === 'sans' ? 'var(--oss-font-body)' : 'var(--oss-font-display)'));
 
-      caption.style.color = textColor;
-      caption.style.borderColor = borderColor;
+      caption.style.color = explicitTextColor || 'var(--oss-text-primary)';
+      caption.style.borderColor = explicitBorderColor || 'var(--oss-border-color)';
       caption.style.fontSize = fontSize;
       caption.style.fontFamily = fontFamily;
-      caption.style.boxShadow = `0 0 24px ${borderColor}66, 0 8px 24px rgba(0,0,0,0.6)`;
+      caption.style.boxShadow = explicitBorderColor
+        ? `0 0 24px ${explicitBorderColor}66, 0 8px 24px rgba(0,0,0,0.6)`
+        : 'var(--oss-glow, 0 8px 24px rgba(0,0,0,0.6))';
 
       if (item.banner_bg_style === 'solid_black') {
         caption.style.background = '#0E1012';
         caption.style.borderWidth = '2px';
         caption.style.textShadow = 'none';
-      } else if (item.banner_bg_style === 'accent') {
-        caption.style.background = `${borderColor}33`;
+      } else if (item.banner_bg_style === 'accent' && explicitBorderColor) {
+        caption.style.background = `${explicitBorderColor}33`;
         caption.style.borderWidth = '2px';
         caption.style.textShadow = 'none';
       } else if (item.banner_bg_style === 'none') {
         caption.style.background = 'transparent';
         caption.style.border = 'none';
         caption.style.boxShadow = 'none';
-        caption.style.textShadow = `0 2px 10px #000, 0 0 16px ${borderColor}`;
+        caption.style.textShadow = `0 2px 10px #000, 0 0 16px ${explicitBorderColor || 'var(--oss-accent-primary)'}`;
       } else {
-        caption.style.background = 'rgba(18, 22, 26, 0.94)';
-        caption.style.borderWidth = '2px';
+        caption.style.background = 'var(--oss-panel-bg, rgba(18, 22, 26, 0.94))';
+        caption.style.borderWidth = 'var(--oss-border-width, 2px)';
         caption.style.textShadow = 'none';
       }
 

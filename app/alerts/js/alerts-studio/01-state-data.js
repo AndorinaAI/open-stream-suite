@@ -11,12 +11,9 @@
 
 const AlertsStudio = {
   config: null,
-  themesConfig: null,
   mediaFiles: [],
-  chatConfig: null,
   currentType: 'follow',
   currentDonationPlatform: 'kofi',
-  selectedThemeId: 'cyberpunk',
   lastFocusedInput: 'cfg-title-template',
   previewLoopTimer: null,
 
@@ -62,24 +59,10 @@ const AlertsStudio = {
     { id: 'fade', name: 'Aparición Suave (Fade)', desc: 'Desvanecimiento cinematográfico sobrio' }
   ],
 
-  BASE_STYLES: [
-    { id: 'cyberpunk', name: 'Cyberpunk HUD' },
-    { id: 'glassmorphism', name: 'Glassmorphism Frosted' },
-    { id: 'neon', name: 'Neon Glow Pulsar' },
-    { id: 'taller', name: 'Stream Industrial' },
-    { id: 'retro', name: 'Retro Arcade 8-Bit' },
-    { id: 'minimal', name: 'Minimal Clean' },
-    { id: 'synthwave', name: 'Synthwave 80s Sunset' },
-    { id: 'matrix', name: 'Matrix Terminal CRT' },
-    { id: 'luxury', name: 'Gold Crown Luxury' }
-  ],
-
   async init() {
     await Promise.all([
       this.loadConfig(),
-      this.loadThemes(),
-      this.loadMediaList(),
-      this.loadChatConfig()
+      this.loadMediaList()
     ]);
 
     this.renderStudio();
@@ -106,23 +89,12 @@ const AlertsStudio = {
       if (data.status === 'ok') {
         this.config = data.config || { alerts: data.alerts || {} };
         if (!this.config.alerts) this.config.alerts = data.alerts || {};
+        if (data.appearanceState && window.OSSAppearance && typeof OSSAppearance.setState === 'function') {
+          OSSAppearance.setState(data.appearanceState);
+        }
       }
     } catch (e) {
       console.error('Error cargando alerts_config:', e);
-    }
-  },
-
-  async loadThemes() {
-    try {
-      const res = await fetch('/api/alerts/themes');
-      const data = await res.json();
-      if (data.status === 'ok') {
-        this.themesConfig = data.themesConfig || { activeTheme: 'cyberpunk', themes: {} };
-        this.selectedThemeId = this.themesConfig.activeTheme || 'cyberpunk';
-      }
-    } catch (e) {
-      console.warn('Error cargando temas de alertas:', e);
-      this.themesConfig = { activeTheme: 'cyberpunk', themes: {} };
     }
   },
 
@@ -133,15 +105,6 @@ const AlertsStudio = {
       this.mediaFiles = data.files || [];
     } catch (e) {
       this.mediaFiles = [];
-    }
-  },
-
-  async loadChatConfig() {
-    try {
-      const res = await fetch('/widgets/chat/config.json');
-      if (res.ok) this.chatConfig = await res.json();
-    } catch (e) {
-      this.chatConfig = null;
     }
   }
 };

@@ -1,12 +1,16 @@
 /**
- * Formas de alerta: 9 genéricas (OSSShape inline) + 20 físicas de pack.
- * Las físicas reutilizan el CSS de escenas: body[data-theme-shape] + [data-oss-panel].
+ * Formas y apariencia unificada de alertas (`alert:card` y `alert:banner`):
+ *  - 9 formas genéricas (`OSSShape` inline) + formas físicas de Pack (`data-theme-shape`, incluida `minimal_ghost`).
+ *  - Arquetipo estructural resuelto por Forma primero (`OSSSkin.apply(theme, undefined, shape)`).
+ *  - Overrides granulares independientes (`--override-*`) por tipo (`card` vs `banner`) vía `OSSAppearance`.
  */
 window.AlertShapes = (function () {
   var assigned = { card: null, banner: null };
   var themes = { card: null, banner: null };
   var explicit = { card: false, banner: false };
+  var overrides = { card: {}, banner: {} };
   var globalTheme = null;
+  var globalShape = null;
   var locked = false;
 
   function node(type) {
@@ -28,40 +32,76 @@ window.AlertShapes = (function () {
     if (!el) return;
     if (window.OSSShape) OSSShape.clear(el);
     clearBodyShape();
-    if (!shape) return;
-    if (isGeneric(shape)) {
-      if (window.OSSShape) OSSShape.apply(el, shape);
+    var effShape = shape || (!explicit[type] ? globalShape : null);
+    if (!effShape || effShape === 'original') return;
+    if (isGeneric(effShape)) {
+      if (window.OSSShape) OSSShape.apply(el, effShape);
       return;
     }
-    document.body.setAttribute('data-theme-shape', shape);
+    document.body.setAttribute('data-theme-shape', effShape);
   }
 
   function set(type, shape) {
-    assigned[type] = shape || null;
+    assigned[type] = (shape && shape !== 'original') ? shape : null;
+  }
+
+  function setOverrides(type, ov) {
+    overrides[type] = (ov && typeof ov === 'object') ? Object.assign({}, ov) : {};
   }
 
   function applyAssigned(type) {
     apply(type, assigned[type]);
   }
 
+  function applyOverridesFor(type) {
+    if (window.OSSAppearance && typeof OSSAppearance.applyOverrides === 'function') {
+      OSSAppearance.applyOverrides(overrides[type] || {});
+    }
+  }
+
+  function syncFromAppearance() {
+    if (!window.OSSAppearance || typeof OSSAppearance.resolveEffective !== 'function') return false;
+    var st = OSSAppearance.getState() || {};
+    var g = st.global || {};
+    globalTheme = g.enabled ? (g.theme || null) : null;
+    globalShape = (g.enabled && g.shape && g.shape !== 'original') ? g.shape : null;
+
+    ['card', 'banner'].forEach(function (t) {
+      var eff = OSSAppearance.resolveEffective('alert:' + t);
+      explicit[t] = !eff.inheritGlobal;
+      themes[t] = !eff.inheritGlobal ? (eff.theme || null) : null;
+      assigned[t] = (eff.shape && eff.shape !== 'original') ? eff.shape : null;
+      overrides[t] = eff.overrides || {};
+    });
+    return true;
+  }
+
   function configure(cfg) {
     cfg = cfg || {};
-    var ot = cfg.overlayThemes || {};
-    var oe = cfg.overlayThemeExplicit || {};
-    themes.card = ot['alert:card'] || null;
-    themes.banner = ot['alert:banner'] || null;
-    explicit.card = !!oe['alert:card'];
-    explicit.banner = !!oe['alert:banner'];
-    globalTheme = cfg.globalThemeActive ? (cfg.activeTheme || null) : null;
+    if (cfg.appearanceState && window.OSSAppearance && typeof OSSAppearance.setState === 'function') {
+      OSSAppearance.setState(cfg.appearanceState);
+      syncFromAppearance();
+    } else {
+      var ot = cfg.overlayThemes || {};
+      var os = cfg.overlayShapes || {};
+      var oe = cfg.overlayThemeExplicit || {};
+      themes.card = ot['alert:card'] || null;
+      themes.banner = ot['alert:banner'] || null;
+      assigned.card = (os['alert:card'] && os['alert:card'] !== 'original') ? os['alert:card'] : null;
+      assigned.banner = (os['alert:banner'] && os['alert:banner'] !== 'original') ? os['alert:banner'] : null;
+      explicit.card = !!oe['alert:card'] || !!themes.card;
+      explicit.banner = !!oe['alert:banner'] || !!themes.banner;
+      overrides.card = {};
+      overrides.banner = {};
+      globalTheme = cfg.globalThemeActive ? (cfg.activeTheme || null) : null;
+      globalShape = null;
+    }
     applyUrlOverrides();
   }
 
   /**
    * `?theme=` / `?shape=` / `?lock=1` en la URL de OBS cuentan como asignación
-   * explícita. Antes el arranque de config los borraba (`applyAll` con
-   * `themes`/`assigned` vacíos), así que una Browser Source con `?theme=maker`
-   * ignoraba el tema aunque 04-ws-client.js sí lo leyera. Escenas y widgets ya
-   * se comportaban así; las alertas no.
+   * explícita y congelan el aspecto si se pide lock.
    */
   function applyUrlOverrides() {
     try {
@@ -75,8 +115,9 @@ window.AlertShapes = (function () {
         explicit.banner = true;
       }
       if (shape) {
-        assigned.card = shape;
-        assigned.banner = shape;
+        var cleanShape = shape === 'original' ? null : shape;
+        assigned.card = cleanShape;
+        assigned.banner = cleanShape;
       }
       if (p.get('lock') === '1' || p.get('lockTheme') === '1') locked = true;
     } catch (e) {}
@@ -94,24 +135,16 @@ window.AlertShapes = (function () {
 
   function setTheme(type, theme, isExplicit) {
     themes[type] = theme || null;
-    explicit[type] = !!isExplicit;
+    explicit[type] = isExplicit !== undefined ? !!isExplicit : !!theme;
   }
 
-  function setGlobalTheme(theme) {
+  function setGlobalTheme(theme, shape) {
     globalTheme = theme || null;
+    if (shape !== undefined) {
+      globalShape = (shape && shape !== 'original') ? shape : null;
+    }
   }
 
-  /**
-   * Tema efectivo de la tarjeta o del banner.
-   *
-   * Un tema presente en `overlayThemes['alert:card'|'alert:banner']` es una
-   * asignación manual del usuario: manda siempre. Antes solo se usaba si
-   * `overlayThemeExplicit` lo marcaba, y ese mapa puede no traer la clave
-   * (estados antiguos o guardados por otra ruta), así que el tema se ignoraba
-   * y se caía al global. Con `globalThemeActive:false` el global es null y el
-   * resultado era `body` sin `data-theme`: la alerta se pintaba sin tema
-   * aunque el panel mostrara uno seleccionado.
-   */
   /** Tema efectivo del miembro: el asignado manda sobre el global. */
   function effectiveTheme(type) {
     return themes[type] || globalTheme || null;
@@ -124,26 +157,33 @@ window.AlertShapes = (function () {
     applySkin();
   }
 
-  /** Skin de componentes: arquetipo del tema activo -> `data-theme-archetype`. */
+  /** Skin de componentes: arquetipo resuelto por Forma primero -> `data-theme-archetype`. */
   function applySkin() {
     if (!window.OSSSkin) return null;
     var active = document.body.getAttribute('data-theme');
-    if (active) return window.OSSSkin.apply(active);
+    var activeShape = document.body.getAttribute('data-theme-shape');
+    if (active || activeShape) {
+      return window.OSSSkin.apply(active || null, undefined, activeShape || null);
+    }
     window.OSSSkin.clear();
     return null;
   }
 
   function applyAll(type) {
-    applyThemeFor(type);
-    applyAssigned(type);
+    var targetType = type === 'banner' ? 'banner' : 'card';
+    applyAssigned(targetType);
+    applyThemeFor(targetType);
+    applyOverridesFor(targetType);
   }
 
   return {
     set: set, apply: apply, applyAssigned: applyAssigned,
+    setOverrides: setOverrides, applyOverridesFor: applyOverridesFor,
+    syncFromAppearance: syncFromAppearance,
     configure: configure, setTheme: setTheme, setGlobalTheme: setGlobalTheme, applyThemeFor: applyThemeFor,
     applyAll: applyAll, visibleType: visibleType, applySkin: applySkin, effectiveTheme: effectiveTheme,
     isExplicit: function (type) { return !!explicit[type]; },
     isLocked: function () { return !!locked; },
-    assigned: assigned, themes: themes
+    assigned: assigned, themes: themes, overrides: overrides
   };
 })();

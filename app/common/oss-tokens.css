@@ -51,7 +51,9 @@ body,
 body[data-theme][data-theme],
 body[data-theme-shape][data-theme-shape],
 body[data-oss-override][data-oss-override],
-[data-theme][data-theme] {
+[data-theme][data-theme],
+[data-theme-shape][data-theme-shape],
+[data-oss-override][data-oss-override] {
   --color-bg-dark:             var(--oss-bg-canvas);
   --color-panel-bg:            var(--oss-panel-bg);
   --color-panel-bg-trans:      var(--oss-panel-bg);

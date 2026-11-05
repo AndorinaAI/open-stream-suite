@@ -48,13 +48,12 @@ window.ThemeBootstrap = (function () {
     if (type === 'alert' && window.AlertShapes) {
       var shapes = cfg.overlayShapes || {};
       AlertShapes.configure(cfg);
-      AlertShapes.set('card', shapes['alert:card']);
-      AlertShapes.set('banner', shapes['alert:banner']);
-      AlertShapes.applyAll('card');
-      if (window.OSSAppearance && typeof OSSAppearance.resolveEffective === 'function') {
-        var effAlert = OSSAppearance.resolveEffective('alert:card');
-        OSSAppearance.applyOverrides(effAlert.overrides || {});
+      if (!cfg.appearanceState) {
+        AlertShapes.set('card', shapes['alert:card']);
+        AlertShapes.set('banner', shapes['alert:banner']);
       }
+      var visType = typeof AlertShapes.visibleType === 'function' ? AlertShapes.visibleType() : null;
+      AlertShapes.applyAll(visType || 'card');
       return true;
     }
 
