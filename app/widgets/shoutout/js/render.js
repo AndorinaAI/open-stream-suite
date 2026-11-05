@@ -43,11 +43,8 @@ window.ShoutoutRenderer = {
     const type = data.promo_type || 'shoutout';
     const color = data.color || '#57D6C4';
 
-    // 1. Resolver y aplicar estilos
-    let activeStyles = data.styles || {};
-    if (data.inherit_chat_styles && data.chat_styles) {
-      activeStyles = data.chat_styles;
-    }
+    // 1. Resolver y aplicar estilos propios (el aspecto asignado manda vía CSS `--oss-*`)
+    const activeStyles = data.styles || {};
     if (window.ShoutoutStyles) {
       window.ShoutoutStyles.applyPromoStyles(activeStyles, color);
     }
@@ -57,13 +54,12 @@ window.ShoutoutRenderer = {
     card.className = card.className.replace(/\banim-\w+/g, '');
     card.classList.add(`anim-${anim}`);
 
-    // 3. Contenido según tipo de promoción
+    // 3. Contenido según tipo de promoción (sin estampar colores inline sobre eyebrow)
     const customEyebrow = data.eyebrow;
 
     if (type === 'product') {
       if (eyebrow) {
         eyebrow.textContent = customEyebrow || '🛒 PRODUCTO / CREACIÓN MAKER';
-        eyebrow.style.color = color;
       }
       if (name) name.textContent = data.title || data.display_name || 'Destacado del Stream';
       if (game) game.textContent = data.subtitle || data.game || 'Hecho a mano en directo';
@@ -79,7 +75,6 @@ window.ShoutoutRenderer = {
     } else if (type === 'custom' || type === 'social') {
       if (eyebrow) {
         eyebrow.textContent = customEyebrow || (type === 'social' ? '💬 COMUNIDAD & REDES' : '⚡ DESTACADO DEL STREAM');
-        eyebrow.style.color = color;
       }
       if (name) name.textContent = data.title || data.display_name || 'Promoción Especial';
       if (game) game.textContent = data.subtitle || data.game || 'Echa un vistazo al enlace';
@@ -96,7 +91,6 @@ window.ShoutoutRenderer = {
       // Streamer Shoutout
       if (eyebrow) {
         eyebrow.textContent = customEyebrow || '📢 CANAL RECOMENDADO';
-        eyebrow.style.color = color;
       }
       if (name) name.textContent = data.display_name || data.streamer || 'Streamer Amigo';
       if (game) game.textContent = data.game ? `🎮 ${data.game}` : '🛠️ Creatividad & Directos';
@@ -183,6 +177,9 @@ window.ShoutoutRenderer = {
 
     // Mostrar Tarjeta y emitir sonido
     card.classList.add('visible');
+    if (window.OSSSkin && typeof window.OSSSkin.adoptWidgetContentStyles === 'function') {
+      window.OSSSkin.adoptWidgetContentStyles(document);
+    }
     if (data.soundChime !== false) {
       this.playChime();
     }

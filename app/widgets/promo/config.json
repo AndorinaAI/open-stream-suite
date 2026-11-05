@@ -1,0 +1,160 @@
+{
+  "activePreset": "maker_merch",
+  "sameStyleAsChat": false,
+  "duration": 8000,
+  "showQR": true,
+  "soundChime": true,
+  "clipAutoPlay": true,
+  "styles": {
+    "themePreset": "streamer_neon",
+    "shape": "rounded",
+    "bgType": "glass",
+    "bgColor": "#191D21",
+    "bgGradient": "#0B0D0F",
+    "bgOpacity": 94,
+    "borderStyle": "left_neon",
+    "borderWidth": 3,
+    "borderColor": "#57D6C4",
+    "accentColor": "#57D6C4",
+    "glowIntensity": 40,
+    "fontFamily": "outfit",
+    "animation": "slide_up",
+    "customCSS": ""
+  },
+  "presets": [
+    {
+      "id": "streamer_neon",
+      "name": "📢 Shoutout Streamer Neón",
+      "isBuiltin": true,
+      "type": "shoutout",
+      "color": "#57D6C4",
+      "showQR": true
+    },
+    {
+      "id": "streamer_clip",
+      "name": "🎬 Shoutout con Clip de Canal",
+      "isBuiltin": true,
+      "type": "shoutout",
+      "color": "#A855F7",
+      "showQR": true,
+      "playClip": true
+    },
+    {
+      "id": "maker_merch",
+      "name": "🛒 Creaciones & Merch Maker",
+      "isBuiltin": true,
+      "type": "product",
+      "title": "Pegatinas Holográficas Maker",
+      "eyebrow": "🛒 DESTACADO DEL STREAM",
+      "subtitle": "Consigue el producto en el enlace de abajo",
+      "price": "3.50€",
+      "link": "https://twitch.tv/andorina",
+      "color": "#FF783F",
+      "showQR": true
+    },
+    {
+      "id": "discord_community",
+      "name": "💬 Comunidad Discord Oficial",
+      "isBuiltin": true,
+      "type": "custom",
+      "title": "¡Únete a nuestro Discord!",
+      "eyebrow": "💬 COMUNIDAD & PROYECTOS",
+      "subtitle": "Charla, proyectos y comunidad del stream",
+      "link": "https://discord.gg/andorina",
+      "color": "#5865F2",
+      "showQR": true
+    },
+    {
+      "id": "youtube_series",
+      "name": "📺 Canal & Tutoriales de YouTube",
+      "isBuiltin": true,
+      "type": "custom",
+      "title": "Tutoriales Completos en YouTube",
+      "eyebrow": "📺 NUEVO VÍDEO / CANAL",
+      "subtitle": "Guías paso a paso de soldadura y código",
+      "link": "https://youtube.com/@andorina",
+      "color": "#EF4444",
+      "showQR": true
+    },
+    {
+      "id": "sorteo_live",
+      "name": "🎁 Sorteo Especial en Directo",
+      "isBuiltin": true,
+      "type": "custom",
+      "title": "¡Sorteo Activo en Directo!",
+      "eyebrow": "🎁 PARTICIPACIÓN ABIERTA",
+      "subtitle": "Escanea el código QR o escribe en el chat para entrar",
+      "price": "¡GRATIS!",
+      "link": "https://twitch.tv/andorina",
+      "color": "#F59E0B",
+      "showQR": true
+    },
+    {
+      "id": "instagram_reels",
+      "name": "📸 Instagram & Redes del Streamer",
+      "isBuiltin": true,
+      "type": "custom",
+      "title": "Fotos y Avances en Instagram",
+      "eyebrow": "📸 FOTOS DEL DÍA A DÍA",
+      "subtitle": "Historias entre bambalinas de los proyectos",
+      "link": "https://instagram.com/andorina",
+      "color": "#EC4899",
+      "showQR": true
+    }
+  ],
+  "history": [],
+  "shortcuts": [
+    {
+      "id": "p1",
+      "label": "📢 Shoutout Creador",
+      "type": "shoutout",
+      "streamer": "andorina",
+      "color": "#57D6C4",
+      "pinned": true
+    },
+    {
+      "id": "p2",
+      "label": "🛒 Tienda Pegatinas",
+      "type": "product",
+      "title": "Pegatinas Holográficas Maker",
+      "subtitle": "Vinilo troquelado impermeable",
+      "price": "3.50€",
+      "link": "https://twitch.tv/andorina",
+      "showQR": true,
+      "color": "#FF783F",
+      "pinned": true
+    },
+    {
+      "id": "p3",
+      "label": "💬 Comunidad Discord",
+      "type": "social",
+      "title": "¡Únete a nuestro Discord!",
+      "subtitle": "Proyectos, dudas y comunidad",
+      "link": "https://discord.gg/andorina",
+      "showQR": true,
+      "color": "#8B5CF6",
+      "pinned": false
+    },
+    {
+      "id": "p4",
+      "label": "📺 Canal YouTube",
+      "type": "social",
+      "title": "Tutoriales y Proyectos en YouTube",
+      "subtitle": "Tutoriales y contenido del streamer",
+      "link": "https://youtube.com/@andorina",
+      "showQR": true,
+      "color": "#EF4444",
+      "pinned": false
+    }
+  ],
+  "styleOverrides": {
+    "accentColor": "#57D6C4",
+    "bgColor": "#191D21",
+    "bgOpacity": 94,
+    "borderColor": "#57D6C4",
+    "borderWidth": 3,
+    "borderStyle": "left_neon",
+    "glowIntensity": 40,
+    "fontFamily": "outfit"
+  }
+}

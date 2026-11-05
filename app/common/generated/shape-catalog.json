@@ -432,7 +432,12 @@
       "name": "Minimal Ghost Transparente",
       "packDefault": false,
       "packId": "Open_stream_Pack",
-      "tokens": {}
+      "tokens": {
+        "borderColor": "transparent",
+        "borderWidth": "0px",
+        "glow": "none",
+        "surfaceBg": "transparent"
+      }
     },
     {
       "appliesTo": [

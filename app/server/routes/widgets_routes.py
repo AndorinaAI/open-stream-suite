@@ -87,13 +87,6 @@ async def handle_get_single_widget_config(request):
 
     widget_cfg = cfg.get(widget)
     if widget_cfg is None:
-        # Compatibilidad alias shoutout <-> promo
-        if widget == "shoutout":
-            widget_cfg = cfg.get("promo")
-        elif widget == "promo":
-            widget_cfg = cfg.get("shoutout")
-
-    if widget_cfg is None:
         return web.json_response({"status": "error", "error": f"Widget '{widget}' no encontrado"}, status=404)
 
     return web.json_response({"status": "ok", "widget": widget, "config": widget_cfg})
@@ -113,7 +106,7 @@ async def handle_save_single_widget_config(request):
         return web.json_response({"status": "error", "error": "Configuración inválida"}, status=400)
 
     cfg = load_widgets_config()
-    save_key = "promo" if widget == "shoutout" and "promo" in cfg else widget
+    save_key = widget
     cfg[save_key] = widget_cfg
 
     if save_widgets_config(cfg):

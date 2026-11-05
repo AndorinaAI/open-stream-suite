@@ -77,8 +77,12 @@ window.TickerNetwork = (function() {
       try {
         const d = JSON.parse(e.data);
 
-        // Tema nativo de packs: el servidor difunde theme_change a todos los clientes
-        if ((d.type === 'theme_change' && d.theme) || (d.type === 'widget_theme_change' && (!d.id || d.id === window.OSS_WIDGET_ID))) {
+        // Tema nativo de packs + apariencia unificada (Tema × Forma × Overrides)
+        if (
+          d.type === 'appearance_change' ||
+          (d.type === 'theme_change' && d.theme) ||
+          (d.type === 'widget_theme_change' && (!d.id || d.id === window.OSS_WIDGET_ID))
+        ) {
           window.OSSTheme.handleMessage(d);
           return;
         }

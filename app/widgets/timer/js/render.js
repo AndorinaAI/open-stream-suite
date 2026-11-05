@@ -187,13 +187,13 @@ window.TimerRenderer = (function() {
     let bgCss = '';
 
     if (bgType === 'transparent') {
-      bgCss = 'background: transparent !important; backdrop-filter: none !important; box-shadow: none !important;';
+      bgCss = 'background: transparent; backdrop-filter: none; box-shadow: none;';
     } else if (bgType === 'solid') {
-      bgCss = `background: ${bgColor} !important; backdrop-filter: none !important;`;
+      bgCss = `background: ${bgColor}; backdrop-filter: none;`;
     } else if (bgType === 'gradient') {
-      bgCss = `background: linear-gradient(135deg, ${S.hexToRgba(bgColor, op)}, ${S.hexToRgba(bgGrad, op)}) !important; backdrop-filter: blur(12px) !important;`;
+      bgCss = `background: linear-gradient(135deg, ${S.hexToRgba(bgColor, op)}, ${S.hexToRgba(bgGrad, op)}); backdrop-filter: blur(12px);`;
     } else {
-      bgCss = `background: ${S.hexToRgba(bgColor, op)} !important; backdrop-filter: blur(14px) saturate(160%) !important;`;
+      bgCss = `background: ${S.hexToRgba(bgColor, op)}; backdrop-filter: blur(14px) saturate(160%);`;
     }
 
     const borderStyle = s.borderStyle || 'left_neon';
@@ -203,18 +203,18 @@ window.TimerRenderer = (function() {
     let borderCss = '';
 
     if (borderStyle === 'left_neon') {
-      borderCss = `border: 1px solid rgba(255,255,255,0.08) !important; border-left: ${bw}px solid ${bColor} !important;`;
+      borderCss = `border: 1px solid rgba(255,255,255,0.08); border-left: ${bw}px solid ${bColor};`;
     } else if (borderStyle === 'full') {
-      borderCss = `border: ${bw}px solid ${bColor} !important;`;
+      borderCss = `border: ${bw}px solid ${bColor};`;
     } else if (borderStyle === 'double') {
-      borderCss = `border: ${bw}px double ${bColor} !important;`;
+      borderCss = `border: ${bw}px double ${bColor};`;
     } else if (borderStyle === 'none') {
-      borderCss = 'border: none !important;';
+      borderCss = 'border: none;';
     }
 
-    const glowCss = glowPct > 0 
-      ? `box-shadow: 0 8px 24px rgba(0,0,0,0.6), 0 0 ${Math.round(glowPct * 0.4)}px ${S.hexToRgba(bColor, glowPct / 100)} !important;` 
-      : 'box-shadow: 0 8px 24px rgba(0,0,0,0.6) !important;';
+    const glowCss = glowPct > 0
+      ? `box-shadow: 0 8px 24px rgba(0,0,0,0.6), 0 0 ${Math.round(glowPct * 0.4)}px ${S.hexToRgba(bColor, glowPct / 100)};`
+      : 'box-shadow: 0 8px 24px rgba(0,0,0,0.6);';
 
     const digitsFont = s.timeDigits?.fontFamily || s.fontFamily || 'outfit';
     const digitsSize = s.timeDigits?.fontSize || 38;
@@ -223,43 +223,44 @@ window.TimerRenderer = (function() {
     const prefixColor = s.prefix?.color || bColor;
     const subColor = s.subtitle?.color || '#8B969C';
     const progressColor = s.progressBar?.color || bColor;
+    const unthemedGuard = 'body:not([data-theme]):not([data-theme-shape]):not([data-oss-override])';
 
     const customStyleEl = document.getElementById('custom-user-css');
     if (customStyleEl) {
       customStyleEl.textContent = `
-        .timer-card {
+        ${unthemedGuard} .timer-card {
           ${bgCss}
           ${borderCss}
           ${glowCss}
         }
-        .timer-digits {
-          font-family: ${S.getFontStack(digitsFont)} !important;
-          font-size: ${digitsSize}px !important;
-          color: ${digitsColor} !important;
-          ${s.timeDigits?.glow ? `text-shadow: 0 0 16px ${S.hexToRgba(digitsColor, 0.5)} !important;` : ''}
-          ${bgType === 'transparent' ? 'text-shadow: 0 1px 4px #000, 0 2px 10px rgba(0,0,0,0.95), 0 0 14px #000 !important;' : ''}
+        ${unthemedGuard} .timer-digits {
+          font-family: ${S.getFontStack(digitsFont)};
+          font-size: ${digitsSize}px;
+          color: ${digitsColor};
+          ${s.timeDigits?.glow ? `text-shadow: 0 0 16px ${S.hexToRgba(digitsColor, 0.5)};` : ''}
+          ${bgType === 'transparent' ? 'text-shadow: 0 1px 4px #000, 0 2px 10px rgba(0,0,0,0.95), 0 0 14px #000;' : ''}
         }
-        .timer-unit-pill {
-          font-family: ${S.getFontStack(s.unit?.fontFamily || digitsFont)} !important;
-          color: ${unitColor} !important;
-          font-size: ${s.unit?.fontSize || 11}px !important;
+        ${unthemedGuard} .timer-unit-pill {
+          font-family: ${S.getFontStack(s.unit?.fontFamily || digitsFont)};
+          color: ${unitColor};
+          font-size: ${s.unit?.fontSize || 11}px;
         }
-        .timer-prefix-text {
-          font-family: ${S.getFontStack(s.prefix?.fontFamily || digitsFont)} !important;
-          color: ${prefixColor} !important;
-          font-size: ${s.prefix?.fontSize || 11}px !important;
+        ${unthemedGuard} .timer-prefix-text {
+          font-family: ${S.getFontStack(s.prefix?.fontFamily || digitsFont)};
+          color: ${prefixColor};
+          font-size: ${s.prefix?.fontSize || 11}px;
         }
-        .timer-label {
-          font-family: ${S.getFontStack(s.subtitle?.fontFamily || digitsFont)} !important;
-          color: ${subColor} !important;
-          font-size: ${s.subtitle?.fontSize || 11}px !important;
+        ${unthemedGuard} .timer-label {
+          font-family: ${S.getFontStack(s.subtitle?.fontFamily || digitsFont)};
+          color: ${subColor};
+          font-size: ${s.subtitle?.fontSize || 11}px;
         }
-        .timer-bar-fill {
-          background: ${progressColor} !important;
-          box-shadow: 0 0 8px ${progressColor} !important;
+        ${unthemedGuard} .timer-bar-fill:not(.warning) {
+          background: ${progressColor};
+          box-shadow: 0 0 8px ${progressColor};
         }
         .timer-bar-track {
-          height: ${s.progressBar?.height || 6}px !important;
+          height: ${s.progressBar?.height || 6}px;
         }
         ${s.customCSS || ''}
       `;

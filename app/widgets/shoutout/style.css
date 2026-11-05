@@ -355,3 +355,36 @@ body[data-theme] {
   --promo-accent: var(--color-accent-cyan, #57D6C4);
   --promo-bg: var(--color-panel-bg, rgba(25, 29, 33, 0.94));
 }
+
+body[data-theme],
+body[data-theme-shape],
+body[data-oss-override] {
+  --promo-accent: var(--oss-accent-primary, var(--color-accent-cyan, #57D6C4));
+  --promo-bg: var(--oss-panel-bg, var(--color-panel-bg, rgba(25, 29, 33, 0.94)));
+  --promo-font: var(--oss-font-body, 'Outfit', sans-serif);
+}
+
+body[data-theme] .shoutout-username,
+body[data-theme-shape] .shoutout-username,
+body[data-oss-override] .shoutout-username {
+  color: var(--oss-text-primary, var(--color-text-light, #FFFFFF));
+  font-family: var(--oss-font-display, var(--promo-font));
+}
+
+body[data-theme] .shoutout-game,
+body[data-theme-shape] .shoutout-game,
+body[data-oss-override] .shoutout-game {
+  color: var(--oss-accent-secondary, var(--color-accent-orange-text, var(--color-accent-orange, #FF783F)));
+}
+
+body[data-theme] .shoutout-msg,
+body[data-theme-shape] .shoutout-msg,
+body[data-oss-override] .shoutout-msg {
+  color: var(--oss-text-primary, var(--color-text-light, #E2E8F0));
+}
+
+body[data-theme] .shoutout-link,
+body[data-theme-shape] .shoutout-link,
+body[data-oss-override] .shoutout-link {
+  color: var(--oss-text-muted, var(--color-text-dim, #94A3B8));
+}

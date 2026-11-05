@@ -1,6 +1,6 @@
 {
   "activePreset": "streamer_neon",
-  "sameStyleAsChat": true,
+  "sameStyleAsChat": false,
   "duration": 8000,
   "showQR": true,
   "soundChime": true,

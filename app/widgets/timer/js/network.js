@@ -42,7 +42,13 @@ window.TimerNetwork = (function() {
           }
         } else if (data.type === 'timer_config' && data.config) {
           R.applyTimerConfig(data.config);
-        } else if ((data.type === 'theme_change' && data.theme) || (data.type === 'widget_theme_change' && (!data.id || data.id === window.OSS_WIDGET_ID))) {
+        } else if (data.type === 'widgets_config_updated' && data.config && data.config.timer) {
+          R.applyTimerConfig(data.config.timer);
+        } else if (
+          data.type === 'appearance_change' ||
+          (data.type === 'theme_change' && data.theme) ||
+          (data.type === 'widget_theme_change' && (!data.id || data.id === window.OSS_WIDGET_ID))
+        ) {
           window.OSSTheme.handleMessage(data);
           return;
         }

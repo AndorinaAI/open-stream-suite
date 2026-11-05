@@ -1,6 +1,7 @@
 /**
  * app/widgets/shoutout/js/styles.js
- * Aplicación reactiva de estilos visuales, colores, formas y CSS personalizado para la tarjeta de Shoutout.
+ * Estilos base para el modo sin tema asignado (Cero inline / Cero !important).
+ * Cuando hay Tema, Forma o Overrides activos, el aspecto lo gobierna `--oss-*` + `oss-skin.css`.
  */
 
 window.ShoutoutStyles = {
@@ -10,10 +11,21 @@ window.ShoutoutStyles = {
     const avatar = document.getElementById('so-avatar');
     const ring = document.getElementById('so-ring');
     const mediaBox = document.getElementById('so-media-box');
+    const eyebrow = document.getElementById('so-eyebrow-text');
     const customCssTag = document.getElementById('so-custom-injected-css');
     if (!card) return;
 
-    const color = styles.borderColor || styles.accentColor || fallbackColor;
+    // Limpiar estilos inline residuales para no pisar Tema × Forma × Overrides
+    [card, corner, avatar, ring, mediaBox, eyebrow].forEach((el) => {
+      if (!el || !el.style) return;
+      ['background', 'border', 'borderLeft', 'borderColor', 'boxShadow', 'fontFamily', 'color'].forEach((prop) => {
+        el.style[prop] = '';
+      });
+    });
+    document.documentElement.style.removeProperty('--promo-accent');
+    document.documentElement.style.removeProperty('--promo-glow');
+
+    const color = styles.borderColor || styles.accentColor || fallbackColor || '#57D6C4';
     const glow = styles.glowIntensity !== undefined ? styles.glowIntensity : 40;
     const font = styles.fontFamily || 'outfit';
     const shape = styles.shape || 'rounded';
@@ -24,11 +36,6 @@ window.ShoutoutStyles = {
     const borderStyle = styles.borderStyle || 'left_neon';
     const borderWidth = styles.borderWidth || 4;
 
-    // Actualizar variables CSS
-    document.documentElement.style.setProperty('--promo-accent', color);
-    document.documentElement.style.setProperty('--promo-glow', `${glow}px`);
-
-    // Tipografía
     const fontMap = {
       'outfit': "'Outfit', sans-serif",
       'inter': "'Inter', sans-serif",
@@ -37,56 +44,43 @@ window.ShoutoutStyles = {
       'press_start': "'Press Start 2P', monospace",
       'jetbrains_mono': "'JetBrains Mono', monospace"
     };
-    card.style.fontFamily = fontMap[font] || fontMap['outfit'];
+    const chosenFont = fontMap[font] || fontMap['outfit'];
 
-    // Silueta / Forma
-    card.className = card.className.replace(/\bshape-\w+/g, '');
+    card.className = card.className.replace(/\bshape-\w+/g, '').trim();
     card.classList.add(`shape-${shape}`);
 
-    // Fondo
+    let bgCss = `background: rgba(25, 29, 33, ${bgOpacity});`;
     if (bgType === 'solid') {
-      card.style.background = bgColor;
+      bgCss = `background: ${bgColor};`;
     } else if (bgType === 'gradient') {
-      card.style.background = `linear-gradient(135deg, ${bgColor}, ${bgGrad})`;
+      bgCss = `background: linear-gradient(135deg, ${bgColor}, ${bgGrad});`;
     } else if (bgType === 'transparent') {
-      card.style.background = 'transparent';
-    } else {
-      // glass
-      card.style.background = `rgba(25, 29, 33, ${bgOpacity})`;
+      bgCss = 'background: transparent;';
     }
 
-    // Bordes y Brillo Neón
-    card.style.border = 'none';
-    card.style.borderLeft = 'none';
-
+    let borderCss = 'border: none; box-shadow: 0 14px 38px rgba(0, 0, 0, 0.7);';
     if (borderStyle === 'left_neon') {
-      card.style.border = '1px solid rgba(255, 255, 255, 0.1)';
-      card.style.borderLeft = `${borderWidth}px solid ${color}`;
-      card.style.boxShadow = `0 14px 38px rgba(0, 0, 0, 0.7), -4px 0 ${glow}px ${color}55`;
+      borderCss = `border: 1px solid rgba(255, 255, 255, 0.1); border-left: ${borderWidth}px solid ${color}; box-shadow: 0 14px 38px rgba(0, 0, 0, 0.7), -4px 0 ${glow}px ${color}55;`;
     } else if (borderStyle === 'full_neon') {
-      card.style.border = `${borderWidth}px solid ${color}`;
-      card.style.boxShadow = `0 14px 38px rgba(0, 0, 0, 0.7), 0 0 ${glow}px ${color}66`;
+      borderCss = `border: ${borderWidth}px solid ${color}; box-shadow: 0 14px 38px rgba(0, 0, 0, 0.7), 0 0 ${glow}px ${color}66;`;
     } else if (borderStyle === 'subtle') {
-      card.style.border = '1px solid rgba(255, 255, 255, 0.15)';
-      card.style.boxShadow = '0 14px 38px rgba(0, 0, 0, 0.7)';
-    } else {
-      card.style.boxShadow = '0 14px 38px rgba(0, 0, 0, 0.7)';
+      borderCss = 'border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 14px 38px rgba(0, 0, 0, 0.7);';
     }
 
-    if (corner) corner.style.borderColor = color;
-    if (ring) ring.style.borderColor = color;
-    if (avatar) {
-      avatar.style.borderColor = color;
-      avatar.style.boxShadow = `0 0 16px ${color}66`;
-    }
-    if (mediaBox) {
-      mediaBox.style.borderColor = color;
-      mediaBox.style.boxShadow = `0 4px 16px ${color}44`;
-    }
-
-    // CSS Personalizado
+    const guard = 'body:not([data-theme]):not([data-theme-shape]):not([data-oss-override])';
     if (customCssTag) {
-      customCssTag.textContent = styles.customCSS || '';
+      customCssTag.textContent = `
+        ${guard} {
+          --promo-accent: ${color};
+          --promo-glow: ${glow}px;
+        }
+        ${guard} #so-card {
+          font-family: ${chosenFont};
+          ${bgCss}
+          ${borderCss}
+        }
+        ${styles.customCSS || ''}
+      `;
     }
   }
 };

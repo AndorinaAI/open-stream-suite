@@ -118,15 +118,16 @@ class ApiGlobalContract(unittest.TestCase):
 
 
 class SharedWidgetIdContract(unittest.TestCase):
-    def test_promo_and_shoutout_resolve_id_from_url(self):
-        """`widgets/promo` es un symlink: el id debe salir de la ruta."""
-        js = _read(SHOUTOUT)
-        self.assertIn("window.location.pathname", js)
-        self.assertIn("'promo'", js)
-        self.assertNotIn(
-            "window.OSSTheme.init('shoutout');", js,
-            "el id no puede estar fijo: Promo es la misma carpeta que Shoutout",
-        )
+    def test_promo_and_shoutout_are_independent_widgets(self):
+        """`widgets/promo` y `widgets/shoutout` son carpetas reales autónomas sin symlink compartido."""
+        promo_dir = APP / "widgets/promo"
+        shoutout_dir = APP / "widgets/shoutout"
+        self.assertTrue(promo_dir.is_dir())
+        self.assertFalse(promo_dir.is_symlink(), "widgets/promo no debe ser un symlink a shoutout")
+        self.assertTrue(shoutout_dir.is_dir())
+        self.assertFalse(shoutout_dir.is_symlink())
+        self.assertIn("window.OSSTheme.init('promo');", _read(promo_dir / "widget.js"))
+        self.assertIn("window.OSSTheme.init('shoutout');", _read(shoutout_dir / "widget.js"))
 
 
 if __name__ == "__main__":

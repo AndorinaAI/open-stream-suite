@@ -35,11 +35,10 @@ async def handle_promo_action(action, params):
     animation = params.get("animation", "slide_up")
     custom_styles = params.get("styles", {})
 
-    # Leer configuración persistente para herencia de estilos
+    # Leer configuración persistente del widget correspondiente (promo / shoutout)
     cfg = load_widgets_config()
-    promo_cfg = cfg.get("promo", {})
-    same_style_as_chat = params.get("inherit_chat_styles", promo_cfg.get("sameStyleAsChat", False))
-    chat_styles = (cfg.get("chat", {}).get("styles", {})) if same_style_as_chat else {}
+    target_cfg_key = "shoutout" if promo_type == "shoutout" and "shoutout" in cfg else "promo"
+    promo_cfg = cfg.get(target_cfg_key) or cfg.get("promo") or {}
 
     # Si es promo de streamer y faltan datos, intentar consultar Twitch Helix
     if promo_type == "shoutout" and streamer and system.token_data and CLIENT_ID:
@@ -86,9 +85,7 @@ async def handle_promo_action(action, params):
     if not link and streamer:
         link = f"https://twitch.tv/{streamer}"
 
-    color = params.get("color")
-    if not color:
-        color = chat_styles.get("borderColor") if same_style_as_chat else "#57D6C4"
+    color = params.get("color") or None
 
     payload = {
         "type": "shoutout",
@@ -115,8 +112,6 @@ async def handle_promo_action(action, params):
         "play_clip": play_clip,
         "animation": animation,
         "styles": custom_styles,
-        "inherit_chat_styles": same_style_as_chat,
-        "chat_styles": chat_styles,
         "color": color,
         "duration": params.get("duration", promo_cfg.get("duration", 8000))
     }
@@ -201,16 +196,6 @@ async def handle_irc_promo_command(system, requester, args):
     chat_reply = f"📢 ¡Echad un vistazo y seguid a @{display_name}! 🚀 https://twitch.tv/{target_user}{game_text}{msg_suffix}"
     await system.send_chat_message(chat_reply)
 
-    # Cargar estilos de chat para cumplir herencia de estilos
-    chat_styles = {}
-    try:
-        cfg = load_widgets_config()
-        chat_styles = cfg.get("chat", {}).get("styles", {})
-    except Exception as e:
-        logger.debug(f"No se pudieron leer estilos de chat para promo: {e}")
-
-    color = chat_styles.get("borderColor") or "#57D6C4"
-
     payload = {
         "type": "shoutout",
         "promo_type": "shoutout",
@@ -224,9 +209,7 @@ async def handle_irc_promo_command(system, requester, args):
         "clip_url": clip_url,
         "clip_embed_url": clip_embed_url,
         "clip_slug": clip_slug,
-        "inherit_chat_styles": True,
-        "chat_styles": chat_styles,
-        "color": color,
+        "color": None,
         "duration": 9000,
         "source": "!promo_chat"
     }
@@ -243,6 +226,6 @@ async def handle_irc_promo_command(system, requester, args):
         system.recent_promos.pop()
 
     await system.broadcast(payload)
-    logger.info(f"✓ Promo emitida a OBS para {display_name} (Heredando estilos de chat)")
+    logger.info(f"✓ Shoutout emitido a OBS para {display_name}")
 
 

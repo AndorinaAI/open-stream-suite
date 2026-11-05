@@ -76,6 +76,12 @@
       "icon": "👻",
       "archetype": "minimal",
       "description": "Superficie 100% transparente sin marcos ni adornos para HUDs limpios y widgets flotantes.",
+      "tokens": {
+        "surfaceBg": "transparent",
+        "borderColor": "transparent",
+        "borderWidth": "0px",
+        "glow": "none"
+      },
       "geometry": {
         "ornaments": [
           "tape",

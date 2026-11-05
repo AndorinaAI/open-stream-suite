@@ -68,7 +68,7 @@ def load_widgets_config():
         for sub in WIDGETS_DIR.iterdir():
             if sub.is_dir() and sub.name not in ["__pycache__", ".git"]:
                 w_cfg_file = sub / "config.json"
-                if w_cfg_file.exists() and sub.name not in cfg and sub.name != "shoutout":
+                if w_cfg_file.exists() and sub.name not in cfg:
                     try:
                         with open(w_cfg_file, "r", encoding="utf-8") as f:
                             cfg[sub.name] = json.load(f)

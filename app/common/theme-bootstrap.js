@@ -41,21 +41,43 @@ window.ThemeBootstrap = (function () {
     if (!cfg) return false;
     last = cfg;
 
+    if (cfg.appearanceState && window.OSSAppearance && typeof OSSAppearance.setState === 'function') {
+      OSSAppearance.setState(cfg.appearanceState);
+    }
+
     if (type === 'alert' && window.AlertShapes) {
       var shapes = cfg.overlayShapes || {};
       AlertShapes.configure(cfg);
       AlertShapes.set('card', shapes['alert:card']);
       AlertShapes.set('banner', shapes['alert:banner']);
       AlertShapes.applyAll('card');
+      if (window.OSSAppearance && typeof OSSAppearance.resolveEffective === 'function') {
+        var effAlert = OSSAppearance.resolveEffective('alert:card');
+        OSSAppearance.applyOverrides(effAlert.overrides || {});
+      }
       return true;
     }
 
     if (type === 'widget' && window.OSSTheme && typeof OSSTheme.apply === 'function') {
+      var id = window.OSSTheme.id || window.OSS_WIDGET_ID || null;
+      if (!id && window.OSSTheme.current) {
+        var cur = OSSTheme.current();
+        if (typeof cur === 'string') id = cur;
+      }
+      if (!id) return false;
+
+      if (cfg.appearanceState && window.OSSAppearance && typeof OSSAppearance.resolveEffective === 'function') {
+        var eff = OSSAppearance.resolveEffective('widget:' + id);
+        OSSTheme.apply(eff.theme || null, eff.shape || null, { explicit: !eff.inheritGlobal });
+        OSSAppearance.applyOverrides(eff.overrides || {});
+        return true;
+      }
+
       var ot = cfg.overlayThemes || {};
       var os = cfg.overlayShapes || {};
-      var id = (window.OSSTheme.current && OSSTheme.current()) || null;
-      if (!id) return false;
-      OSSTheme.apply(ot['widget:' + id] || null, os['widget:' + id] || null);
+      var assigned = ot['widget:' + id] || null;
+      var globalT = cfg.globalThemeActive ? (cfg.activeTheme || null) : null;
+      OSSTheme.apply(assigned || globalT, os['widget:' + id] || null, { explicit: !!assigned });
       return true;
     }
 

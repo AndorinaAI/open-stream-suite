@@ -207,6 +207,10 @@ body[data-theme-shape="pop_synth_neon"] [data-oss-shape-target] {
 }
 
 body[data-theme-shape="minimal_ghost"] {
+  --shape-surface-bg: transparent;
+  --shape-border-color: transparent;
+  --shape-border-width: 0px;
+  --shape-glow: none;
   --skin-ornament-tape: none !important;
   --skin-ornament-brackets: none !important;
   --skin-ornament-reticle: none !important;

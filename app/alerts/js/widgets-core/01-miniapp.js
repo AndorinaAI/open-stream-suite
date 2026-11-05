@@ -76,7 +76,8 @@ async function openWidgetMiniApp(widgetId, initialTab = 'controls') {
   // Configurar iframe de previsualización (modo preview=true para auto-escalado responsive)
   const iframes = {
     timer: '/widgets/timer/index.html?preview=true&t=' + Date.now(),
-    promo: '/widgets/shoutout/index.html?preview=true&t=' + Date.now(),
+    promo: '/widgets/promo/index.html?preview=true&t=' + Date.now(),
+    shoutout: '/widgets/shoutout/index.html?preview=true&t=' + Date.now(),
     chat: '/widgets/chat/index.html?preview=true&t=' + Date.now(),
     goal: '/widgets/goal/index.html?preview=true&t=' + Date.now(),
     ticker: '/widgets/ticker/index.html?t=' + Date.now()

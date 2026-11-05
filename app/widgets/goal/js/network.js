@@ -96,8 +96,12 @@ window.GoalNetwork = (function() {
       try {
         const data = JSON.parse(e.data);
 
-        // Tema nativo de packs
-        if ((data.type === 'theme_change' && data.theme) || (data.type === 'widget_theme_change' && (!data.id || data.id === window.OSS_WIDGET_ID))) {
+        // Tema nativo de packs + apariencia unificada (Tema × Forma × Overrides)
+        if (
+          data.type === 'appearance_change' ||
+          (data.type === 'theme_change' && data.theme) ||
+          (data.type === 'widget_theme_change' && (!data.id || data.id === window.OSS_WIDGET_ID))
+        ) {
           window.OSSTheme.handleMessage(data);
           return;
         }

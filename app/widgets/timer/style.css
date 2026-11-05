@@ -246,12 +246,50 @@
     }
 
 /* ===== Capa nativa de temas de pack (OSS) ===== */
-body[data-theme] {
-  --timer-accent: var(--color-accent-cyan, #57D6C4);
-  --timer-bg-primary: var(--color-bg-dark, #191D21);
-  --timer-bg-secondary: var(--color-panel-bg, #0B0D0F);
-  --timer-border-color: var(--color-accent-cyan, #57D6C4);
-  --timer-digits-color: var(--color-text-light, #F2EEE5);
-  --timer-unit-color: var(--color-accent-cyan, #57D6C4);
-  --timer-prefix-color: var(--color-accent-cyan, #57D6C4);
+body[data-theme],
+body[data-theme-shape],
+body[data-oss-override] {
+  --timer-accent: var(--oss-accent-primary, var(--color-accent-cyan, #57D6C4));
+  --timer-bg-primary: var(--oss-panel-bg, var(--color-panel-bg, #191D21));
+  --timer-bg-secondary: var(--oss-bg-canvas, var(--color-bg-dark, #0B0D0F));
+  --timer-border-color: var(--oss-border-color, var(--color-accent-cyan, #57D6C4));
+  --timer-digits-color: var(--oss-text-primary, var(--color-text-light, #F2EEE5));
+  --timer-unit-color: var(--oss-accent-primary, var(--color-accent-cyan, #57D6C4));
+  --timer-prefix-color: var(--oss-accent-primary, var(--color-accent-cyan, #57D6C4));
+  --timer-sub-color: var(--oss-text-muted, var(--color-text-dim, #8B969C));
+  --timer-glow-color: color-mix(in srgb, var(--oss-accent-primary, #57D6C4) 40%, transparent);
+  --font-digits: var(--oss-font-display, 'Outfit', sans-serif);
+  --font-ui: var(--oss-font-body, 'JetBrains Mono', monospace);
+}
+
+body[data-theme] .timer-digits,
+body[data-theme-shape] .timer-digits,
+body[data-oss-override] .timer-digits {
+  font-size: calc(38px * var(--oss-font-scale, 1));
+  color: var(--timer-digits-color);
+  font-family: var(--font-digits);
+}
+
+body[data-theme] .timer-label,
+body[data-theme-shape] .timer-label,
+body[data-oss-override] .timer-label {
+  color: var(--timer-sub-color);
+  font-family: var(--font-ui);
+}
+
+body[data-theme] .timer-prefix-text,
+body[data-theme-shape] .timer-prefix-text,
+body[data-oss-override] .timer-prefix-text,
+body[data-theme] .timer-unit-pill,
+body[data-theme-shape] .timer-unit-pill,
+body[data-oss-override] .timer-unit-pill {
+  color: var(--timer-accent);
+  font-family: var(--font-ui);
+}
+
+body[data-theme] .timer-bar-fill:not(.warning),
+body[data-theme-shape] .timer-bar-fill:not(.warning),
+body[data-oss-override] .timer-bar-fill:not(.warning) {
+  background: var(--timer-accent);
+  box-shadow: 0 0 10px var(--timer-glow-color);
 }

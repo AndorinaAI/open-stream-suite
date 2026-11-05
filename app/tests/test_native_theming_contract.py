@@ -108,6 +108,11 @@ class TestWidgetsContract(unittest.TestCase):
                 self.assertIn("applyEmbeddedSceneAppearance", chat_js)
                 self.assertIn("OSSAppearance", chat_js)
                 continue
+            if w in ("promo", "shoutout"):
+                # Promo y Shoutout independizados en Fase 4 como carpetas autónomas
+                w_js = (APP / "widgets" / w / "widget.js").read_text(encoding="utf-8")
+                self.assertIn(f"window.OSSTheme.init('{w}');", w_js)
+                continue
             cur = (APP / "widgets" / w / "widget.js").read_text(encoding="utf-8")
             stripped = BOOT_RE.sub("", cur)
             stripped = re.sub(r"\n  // Modo embebido.*?\n  \}\);\n", "\n", stripped, flags=re.S)

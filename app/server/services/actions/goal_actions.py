@@ -88,16 +88,8 @@ async def handle_goal_action(action, params):
     cfg["goal"] = goal_cfg
     save_widgets_config(cfg)
 
-    # Preparar estilos efectivos si se hereda de chat
+    # Estilos propios del widget (el aspecto unificado lo gobierna OSSAppearance / Tema / Forma)
     effective_styles = dict(goal_cfg.get("styles", {}))
-    if goal_cfg.get("sameStyleAsChat", False):
-        chat_styles = cfg.get("chat", {}).get("styles", {})
-        for k in ["shape", "bgType", "bgColor", "bgGradient", "borderStyle", "borderWidth", "borderColor", "glowIntensity", "bgOpacity", "fontFamily"]:
-            if k in chat_styles:
-                effective_styles[k] = chat_styles[k]
-        if "borderColor" in chat_styles:
-            effective_styles["accentColor"] = chat_styles["borderColor"]
-            effective_styles["barColorStart"] = chat_styles["borderColor"]
 
     # Meta primaria activa
     active_id = goal_cfg.get("activeGoalId")

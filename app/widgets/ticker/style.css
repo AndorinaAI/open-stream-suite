@@ -469,3 +469,39 @@ body[data-theme] {
   --tk-bg: var(--color-panel-bg, rgba(25, 29, 33, 0.92));
   --tk-bg-gradient: var(--color-bg-dark, #0B0D0F);
 }
+
+body[data-theme],
+body[data-theme-shape],
+body[data-oss-override] {
+  --tk-accent: var(--oss-accent-primary, var(--color-accent-cyan, #57D6C4));
+  --tk-border: var(--oss-border-color, var(--color-accent-cyan, #57D6C4));
+  --tk-bg: var(--oss-panel-bg, var(--color-panel-bg, rgba(25, 29, 33, 0.92)));
+  --tk-bg-gradient: var(--oss-bg-canvas, var(--color-bg-dark, #0B0D0F));
+  --tk-top-bg: var(--oss-panel-bg, var(--color-panel-bg, rgba(18, 21, 24, 0.88)));
+  --tk-top-border: var(--oss-border-color, rgba(255, 255, 255, 0.14));
+  --tk-goal: var(--oss-accent-primary, var(--color-accent-cyan, #57D6C4));
+  --tk-font: var(--oss-font-body, 'Rajdhani', sans-serif);
+}
+
+body[data-theme] .prompter-text,
+body[data-theme-shape] .prompter-text,
+body[data-oss-override] .prompter-text,
+body[data-theme] .metric-chip-value,
+body[data-theme-shape] .metric-chip-value,
+body[data-oss-override] .metric-chip-value {
+  color: var(--oss-text-primary, var(--color-text-light, #F2EEE5));
+}
+
+body[data-theme] .metric-chip-label,
+body[data-theme-shape] .metric-chip-label,
+body[data-oss-override] .metric-chip-label {
+  color: var(--oss-text-muted, var(--color-text-dim, #8B969C));
+}
+
+body[data-theme] .topic-badge:not(.rss-badge):not(.flash-badge),
+body[data-theme-shape] .topic-badge:not(.rss-badge):not(.flash-badge),
+body[data-oss-override] .topic-badge:not(.rss-badge):not(.flash-badge) {
+  color: var(--oss-accent-primary, var(--tk-accent));
+  border-color: color-mix(in srgb, var(--oss-accent-primary, #57D6C4) 45%, transparent);
+  background: color-mix(in srgb, var(--oss-accent-primary, #57D6C4) 16%, transparent);
+}

@@ -28,13 +28,12 @@ WIDGET_CONFIG_MAPPING = {
     "timer": WIDGETS_DIR / "timer" / "config.json",
     "chat": WIDGETS_DIR / "chat" / "config.json",
     "goal": WIDGETS_DIR / "goal" / "config.json",
-    "promo": WIDGETS_DIR / "shoutout" / "config.json",
+    "promo": WIDGETS_DIR / "promo" / "config.json",
+    "shoutout": WIDGETS_DIR / "shoutout" / "config.json",
     "ticker": WIDGETS_DIR / "ticker" / "config.json",
 }
 
-WIDGET_ALIASES = {
-    "shoutout": "promo",
-}
+WIDGET_ALIASES = {}
 
 # Cargar variables de entorno de .env
 def load_env():

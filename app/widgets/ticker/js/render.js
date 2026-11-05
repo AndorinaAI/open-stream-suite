@@ -153,6 +153,15 @@ window.TickerRenderer = (function() {
     }
   }
 
+  function hasManagedAppearance() {
+    if (!document.body) return false;
+    return !!(
+      document.body.getAttribute('data-theme') ||
+      document.body.getAttribute('data-theme-shape') ||
+      document.body.getAttribute('data-oss-override')
+    );
+  }
+
   function renderTicker() {
     const wrapper = document.getElementById('ticker-wrapper');
     const bottomTier = document.getElementById('ticker-bottom-tier');
@@ -167,7 +176,7 @@ window.TickerRenderer = (function() {
     const bg = s.bgColor || '#191D21';
     const bgGrad = s.bgGradient || '#0B0D0F';
     const opacity = (s.bgOpacity !== undefined ? s.bgOpacity : 92) / 100;
-    
+
     let r = 25, g = 29, b = 33;
     if (bg.startsWith('#') && bg.length >= 7) {
       r = parseInt(bg.slice(1, 3), 16);
@@ -176,17 +185,16 @@ window.TickerRenderer = (function() {
     }
     const rgbaBg = `rgba(${r}, ${g}, ${b}, ${opacity})`;
 
-    root.style.setProperty('--tk-accent', accent);
-    root.style.setProperty('--tk-bg', rgbaBg);
-    root.style.setProperty('--tk-bg-gradient', bgGrad);
-    root.style.setProperty('--tk-border', s.borderColor || accent);
-    root.style.setProperty('--tk-glow', `${s.glowIntensity !== undefined ? s.glowIntensity : 35}px`);
+    // Limpiar posibles propiedades inline heredadas en <html> para no bloquear Tema × Forma × Overrides
+    ['--tk-accent', '--tk-bg', '--tk-bg-gradient', '--tk-border', '--tk-glow', '--tk-top-bg', '--tk-top-border', '--tk-goal'].forEach((p) => {
+      root.style.removeProperty(p);
+    });
+
+    // Variables funcionales y colores semánticos por plataforma
     root.style.setProperty('--tk-speed', `${cfg.speed || 45}s`);
     root.style.setProperty('--tk-font-size', `${s.fontSize || 13}px`);
     root.style.setProperty('--tk-follow', s.followColor || '#F43F5E');
     root.style.setProperty('--tk-sub', s.subColor || '#A78BFA');
-    // Los colores son configurables: se aclaran lo justo para leerse sobre el
-    // panel oscuro (conservando el tono elegido). Ver common/oss-contrast.js.
     const panelBg = (window.OSSContrast && OSSContrast.themeBackground()) || '#121518';
     const safeColor = (value, fallback) => (window.OSSContrast
       ? OSSContrast.ensureReadable(value || fallback, panelBg)
@@ -199,7 +207,6 @@ window.TickerRenderer = (function() {
     root.style.setProperty('--tk-kofi', safeColor(s.kofiColor, '#29ABE2'));
     root.style.setProperty('--tk-paypal', safeColor(s.paypalColor, '#268DCA'));
     root.style.setProperty('--tk-bmc', safeColor(s.bmcColor, '#FFDD00'));
-    root.style.setProperty('--tk-goal', safeColor(s.goalColor, accent));
 
     const topBg = s.topTierBgColor || '#121518';
     const topOpacity = (s.topTierBgOpacity !== undefined ? s.topTierBgOpacity : 88) / 100;
@@ -209,8 +216,7 @@ window.TickerRenderer = (function() {
       tg = parseInt(topBg.slice(3, 5), 16);
       tb = parseInt(topBg.slice(5, 7), 16);
     }
-    root.style.setProperty('--tk-top-bg', `rgba(${tr}, ${tg}, ${tb}, ${topOpacity})`);
-    root.style.setProperty('--tk-top-border', s.topTierBorderColor || 'rgba(255, 255, 255, 0.14)');
+    const rgbaTopBg = `rgba(${tr}, ${tg}, ${tb}, ${topOpacity})`;
     root.style.setProperty('--tk-top-glow', `${s.topTierGlow !== undefined ? s.topTierGlow : 15}px`);
     root.style.setProperty('--tk-top-font-size', `${s.topTierFontSize || 12}px`);
     root.style.setProperty('--tk-top-spacing', `${s.topTierSpacing || 8}px`);
@@ -219,7 +225,9 @@ window.TickerRenderer = (function() {
     bottomTier.classList.add(`shape-${s.shape || 'rounded'}`);
     bottomTier.classList.add(`bg-${s.bgType || 'glass'}`);
     bottomTier.classList.add(`border-${s.borderStyle || 'left_neon'}`);
-    bottomTier.classList.add(`font-${s.fontFamily || 'rajdhani'}`);
+    if (!hasManagedAppearance()) {
+      bottomTier.classList.add(`font-${s.fontFamily || 'rajdhani'}`);
+    }
 
     if (cfg.pauseOnHover) {
       bottomTier.classList.add('pause-on-hover');
@@ -228,14 +236,40 @@ window.TickerRenderer = (function() {
     wrapper.className = 'ticker-main-wrapper';
     wrapper.classList.add(`mode-${cfg.layoutMode || 'two_tier'}`);
 
+    const guard = 'body:not([data-theme]):not([data-theme-shape]):not([data-oss-override])';
     if (customStyleTag) {
-      customStyleTag.textContent = s.customCSS || '';
+      customStyleTag.textContent = `
+        ${guard} {
+          --tk-accent: ${accent};
+          --tk-bg: ${rgbaBg};
+          --tk-bg-gradient: ${bgGrad};
+          --tk-border: ${s.borderColor || accent};
+          --tk-glow: ${s.glowIntensity !== undefined ? s.glowIntensity : 35}px;
+          --tk-goal: ${safeColor(s.goalColor, accent)};
+          --tk-top-bg: ${rgbaTopBg};
+          --tk-top-border: ${s.topTierBorderColor || 'rgba(255, 255, 255, 0.14)'};
+        }
+        ${s.customCSS || ''}
+      `;
     }
 
     renderTopTier();
     renderBottomTier();
     adjustPreviewScale();
+    if (window.OSSSkin && typeof window.OSSSkin.adoptWidgetContentStyles === 'function') {
+      window.OSSSkin.adoptWidgetContentStyles(document);
+    }
   }
+
+  window.addEventListener('oss:widget-appearance', () => {
+    const bottomTier = document.getElementById('ticker-bottom-tier');
+    if (!bottomTier) return;
+    const s = (S.state && S.state.config && S.state.config.styles) || {};
+    bottomTier.className = bottomTier.className.replace(/\bfont-[a-z_]+\b/g, '').trim();
+    if (!hasManagedAppearance()) {
+      bottomTier.classList.add(`font-${s.fontFamily || 'rajdhani'}`);
+    }
+  });
 
   function adjustPreviewScale() {
     if (window.self !== window.top || window.location.search.includes('preview=true')) {

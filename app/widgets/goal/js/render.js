@@ -2,10 +2,18 @@
 
 window.GoalRenderer = (function() {
   function hexToRgba(hex, alpha = 1) {
-    let c = hex.replace('#', '');
+    let c = String(hex || '#57D6C4').replace('#', '');
     if (c.length === 3) c = c.split('').map(x => x + x).join('');
     const num = parseInt(c, 16);
+    if (isNaN(num)) return `rgba(87, 214, 196, ${alpha})`;
     return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+  }
+
+  function escapeHtml(val) {
+    if (val === null || val === undefined) return '';
+    return String(val).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
   }
 
   function formatSubtext(format, current, target, pct) {
@@ -15,6 +23,16 @@ window.GoalRenderer = (function() {
       .replace(/{target}/g, target)
       .replace(/{remaining}/g, Math.max(0, target - current))
       .replace(/{pct}/g, pct);
+  }
+
+  function ensureGoalStyleTag() {
+    let el = document.getElementById('goal-custom-css');
+    if (!el) {
+      el = document.createElement('style');
+      el.id = 'goal-custom-css';
+      document.head.appendChild(el);
+    }
+    return el;
   }
 
   function renderGoal(goalState, currentRotationIndex) {
@@ -27,13 +45,12 @@ window.GoalRenderer = (function() {
     const barStart = s.barColorStart || accent;
     const barEnd = s.barColorEnd || '#38BDF8';
     const glow = s.glowIntensity !== undefined ? s.glowIntensity : 40;
+    const barPattern = s.barPattern || 'smooth';
+    const barHeight = s.barHeight || 'medium';
 
-    card.style.setProperty('--goal-accent', accent);
-    card.style.setProperty('--goal-bar-start', barStart);
-    card.style.setProperty('--goal-bar-end', barEnd);
-    card.style.setProperty('--goal-glow-color', hexToRgba(barStart, (glow / 100) * 0.8));
+    // Limpiar estilos inline antiguos sobre #goal-card para no bloquear Tema × Forma × Overrides
+    card.removeAttribute('style');
 
-    const font = s.fontFamily || 'outfit';
     const fontMap = {
       'outfit': "'Outfit', sans-serif",
       'inter': "'Inter', sans-serif",
@@ -44,56 +61,63 @@ window.GoalRenderer = (function() {
       'fredoka': "'Fredoka', sans-serif",
       'montserrat': "'Montserrat', sans-serif"
     };
-    card.style.fontFamily = fontMap[font] || fontMap['outfit'];
+    const chosenFont = fontMap[s.fontFamily || 'outfit'] || fontMap['outfit'];
 
     const bgOpacity = s.bgOpacity !== undefined ? (s.bgOpacity / 100) : 0.94;
+    let bgRule = '';
     if (s.bgType === 'transparent') {
-      card.style.background = 'transparent';
-      card.style.backdropFilter = 'none';
-      card.style.webkitBackdropFilter = 'none';
+      bgRule = 'background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;';
     } else if (s.bgType === 'solid') {
-      card.style.background = s.bgColor || '#191D21';
-      card.style.backdropFilter = 'none';
-      card.style.webkitBackdropFilter = 'none';
+      bgRule = `background: ${s.bgColor || '#191D21'}; backdrop-filter: none; -webkit-backdrop-filter: none;`;
     } else if (s.bgType === 'gradient') {
       const c1 = hexToRgba(s.bgColor || '#191D21', bgOpacity);
       const c2 = hexToRgba(s.bgGradient || '#0B0D0F', bgOpacity);
-      card.style.background = `linear-gradient(135deg, ${c1}, ${c2})`;
-      card.style.backdropFilter = 'blur(14px)';
-      card.style.webkitBackdropFilter = 'blur(14px)';
+      bgRule = `background: linear-gradient(135deg, ${c1}, ${c2}); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);`;
     } else {
-      card.style.background = hexToRgba(s.bgColor || '#191D21', bgOpacity);
-      card.style.backdropFilter = 'blur(14px)';
-      card.style.webkitBackdropFilter = 'blur(14px)';
+      bgRule = `background: ${hexToRgba(s.bgColor || '#191D21', bgOpacity)}; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);`;
     }
 
     const bWidth = s.borderWidth !== undefined ? s.borderWidth : 3;
     const bColor = s.borderColor || accent;
-    card.style.borderColor = bColor;
+    const bStyle = s.borderStyle || 'left_neon';
+    let borderRule = `border-color: ${bColor};`;
 
     card.classList.remove('border-none', 'border-left_neon', 'border-all_neon', 'border-tech_corners');
-    const bStyle = s.borderStyle || 'left_neon';
     if (bStyle === 'none') {
       card.classList.add('border-none');
     } else if (bStyle === 'left_neon') {
       card.classList.add('border-left_neon');
-      card.style.borderLeftWidth = `${bWidth}px`;
-      card.style.borderRightWidth = '1px';
-      card.style.borderTopWidth = '1px';
-      card.style.borderBottomWidth = '1px';
+      borderRule += ` border-left-width: ${bWidth}px; border-right-width: 1px; border-top-width: 1px; border-bottom-width: 1px;`;
     } else if (bStyle === 'all_neon') {
       card.classList.add('border-all_neon');
-      card.style.borderWidth = `${bWidth}px`;
+      borderRule += ` border-width: ${bWidth}px;`;
     } else if (bStyle === 'tech_corners') {
       card.classList.add('border-tech_corners');
-      card.style.borderWidth = `${Math.max(1, bWidth)}px`;
+      borderRule += ` border-width: ${Math.max(1, bWidth)}px;`;
     }
 
     const glowAlpha = Math.min(0.9, (glow / 100) * 0.7);
-    card.style.boxShadow = `0 10px 30px rgba(0, 0, 0, 0.6), 0 0 ${glow * 0.4}px ${hexToRgba(bColor, glowAlpha)}`;
+    const shadowRule = `box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 ${glow * 0.4}px ${hexToRgba(bColor, glowAlpha)};`;
 
     card.classList.remove('shape-rounded', 'shape-scifi', 'shape-arcade', 'shape-pill', 'shape-slant', 'shape-soft_card');
     card.classList.add(`shape-${s.shape || 'rounded'}`);
+
+    // Reglas por defecto solo activas cuando NO hay Tema, Forma ni Overrides asignados (Cero !important)
+    const guard = 'body:not([data-theme]):not([data-theme-shape]):not([data-oss-override])';
+    const styleEl = ensureGoalStyleTag();
+    styleEl.textContent = `
+      ${guard} #goal-card {
+        --goal-accent: ${accent};
+        --goal-bar-start: ${barStart};
+        --goal-bar-end: ${barEnd};
+        --goal-glow-color: ${hexToRgba(barStart, (glow / 100) * 0.8)};
+        font-family: ${chosenFont};
+        ${bgRule}
+        ${borderRule}
+        ${shadowRule}
+      }
+      ${s.customCSS || ''}
+    `;
 
     let goalsList = (goalState.goals || []).filter(g => g.active !== false);
     if (goalsList.length === 0) {
@@ -129,8 +153,8 @@ window.GoalRenderer = (function() {
     let anyCompleted = false;
 
     displayedGoals.forEach((g) => {
-      const curr = Math.max(0, parseInt(g.current) || 0);
-      const targ = Math.max(1, parseInt(g.target) || 100);
+      const curr = Math.max(0, parseInt(g.current, 10) || 0);
+      const targ = Math.max(1, parseInt(g.target, 10) || 100);
       const pct = Math.min(100, Math.round((curr / targ) * 100));
       const isCompleted = curr >= targ;
       if (isCompleted) anyCompleted = true;
@@ -143,39 +167,47 @@ window.GoalRenderer = (function() {
       const suffix = g.suffix || '';
       const customSubtext = formatSubtext(g.subtextFormat || '{pct}% COMPLETADO', curr, targ, pct);
 
-      // El color de cada meta es configurable: se aclara lo justo para leerse
-      // sobre el panel oscuro sin cambiar el tono elegido (oss-contrast.js).
       const gColor = window.OSSContrast
         ? OSSContrast.ensureReadable(g.color || accent, OSSContrast.themeBackground('#191D21'))
         : (g.color || accent);
       const gBarStart = g.barColorStart || barStart;
       const gBarEnd = g.barColorEnd || barEnd;
 
+      // Variables CSS por ítem (no propiedades directas color/background inline),
+      // para que Tema × Forma × Overrides gobierne en cascada limpia en tiempo real.
+      itemDiv.style.setProperty('--goal-item-color', gColor);
+      itemDiv.style.setProperty('--goal-item-bar-start', gBarStart);
+      itemDiv.style.setProperty('--goal-item-bar-end', gBarEnd);
+
       itemDiv.innerHTML = `
-        <div class="goal-item-header">
-          <div class="goal-item-title-box">
-            <span class="goal-item-icon">${icon}</span>
-            <span class="goal-item-title" style="color: ${gColor};">${g.title || 'META'}</span>
+        <div class="goal-item-header goal-top-row">
+          <div class="goal-item-title-box goal-title-wrapper">
+            <span class="goal-item-icon">${escapeHtml(icon)}</span>
+            <span class="goal-item-title goal-title">${escapeHtml(g.title || 'META')}</span>
           </div>
-          <div class="goal-item-count">
-            <span class="count-curr">${prefix}${curr}${suffix}</span>
+          <div class="goal-item-count goal-count-label">
+            <span class="count-curr">${escapeHtml(prefix)}${curr}${escapeHtml(suffix)}</span>
             <span class="count-div">/</span>
-            <span class="count-target">${prefix}${targ}${suffix}</span>
+            <span class="count-target">${escapeHtml(prefix)}${targ}${escapeHtml(suffix)}</span>
           </div>
         </div>
 
-        <div class="goal-progress-track">
-          <div class="goal-progress-bar" style="width: ${pct}%; background: linear-gradient(90deg, ${gBarStart}, ${gBarEnd});"></div>
+        <div class="goal-track goal-progress-track bar-${escapeHtml(barHeight)}" data-oss-bar>
+          <div class="goal-fill goal-progress-bar pattern-${escapeHtml(barPattern)}" style="width: ${pct}%;"></div>
         </div>
 
         <div class="goal-item-footer">
-          <span class="goal-subtext">${customSubtext}</span>
-          <span class="goal-pct" style="color: ${gBarStart};">${pct}%</span>
+          <span class="goal-subtext">${escapeHtml(customSubtext)}</span>
+          <span class="goal-pct">${pct}%</span>
         </div>
       `;
 
       itemsContainer.appendChild(itemDiv);
     });
+
+    if (window.OSSSkin && typeof window.OSSSkin.adoptWidgetContentStyles === 'function') {
+      window.OSSSkin.adoptWidgetContentStyles(document);
+    }
 
     return anyCompleted;
   }

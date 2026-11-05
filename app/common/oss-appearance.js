@@ -39,6 +39,8 @@ window.OSSAppearance = (function () {
   var stateCache = null;
   var activeOverridesMap = {};
   var previewRegistered = false;
+  var previewHandlerFn = null;
+  var previewExpectedTid = '';
 
   function hexToRgb(hex) {
     var m = /^#?([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/.exec(String(hex || '').trim());
@@ -307,24 +309,25 @@ window.OSSAppearance = (function () {
   }
 
   function enablePreviewBridge(targetId, onPreview) {
+    previewExpectedTid = normalizeTargetId(targetId);
+    if (typeof onPreview === 'function') {
+      previewHandlerFn = onPreview;
+    }
     if (previewRegistered) return;
     previewRegistered = true;
-    var expectedTid = normalizeTargetId(targetId);
 
     window.addEventListener('message', function (ev) {
       try {
         if (ev.origin && ev.origin !== 'null' && ev.origin !== window.location.origin) return;
         var d = ev.data;
         if (!d || d.type !== 'oss:appearance-preview') return;
-        if (d.targetId && expectedTid && normalizeTargetId(d.targetId) !== expectedTid && d.targetId !== '*') {
+        if (d.targetId && previewExpectedTid && normalizeTargetId(d.targetId) !== previewExpectedTid && d.targetId !== '*') {
           return;
         }
-        if (typeof onPreview === 'function') {
-          onPreview(d);
-        } else {
-          if (d.overrides !== undefined) {
-            applyOverrides(d.overrides);
-          }
+        if (typeof previewHandlerFn === 'function') {
+          previewHandlerFn(d);
+        } else if (d.overrides !== undefined) {
+          applyOverrides(d.overrides);
         }
       } catch (e) {}
     });
