@@ -1,0 +1,54 @@
+{
+  "id": "chat",
+  "name": "Chat de Twitch & Partículas",
+  "icon": "💬",
+  "description": "Chat en tiempo real conectado a Twitch IRC con insignias, colores por rol, partículas automáticas y soporte de temas y formas.",
+  "entry": "index.html",
+  "recommendedSize": {
+    "width": 420,
+    "height": 680
+  },
+  "supportsShapes": true,
+  "defaults": {
+    "fadeSeconds": 18,
+    "showBadges": true,
+    "hideBotCommands": true,
+    "hideBotUsers": true,
+    "soundNotify": false,
+    "autoParticles": true
+  },
+  "settingsSchema": [
+    {
+      "key": "fadeSeconds",
+      "type": "number",
+      "label": "Desvanecer mensajes tras (seg, 0=nunca)",
+      "min": 0,
+      "max": 300,
+      "default": 18
+    },
+    {
+      "key": "showBadges",
+      "type": "boolean",
+      "label": "Mostrar insignias de Twitch",
+      "default": true
+    },
+    {
+      "key": "hideBotCommands",
+      "type": "boolean",
+      "label": "Ocultar comandos con !",
+      "default": true
+    },
+    {
+      "key": "hideBotUsers",
+      "type": "boolean",
+      "label": "Ocultar bots conocidos",
+      "default": true
+    },
+    {
+      "key": "autoParticles",
+      "type": "boolean",
+      "label": "Partículas de celebración en chat",
+      "default": true
+    }
+  ]
+}

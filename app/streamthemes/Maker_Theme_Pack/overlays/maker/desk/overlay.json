@@ -1,0 +1,81 @@
+{
+  "id": "maker-desk",
+  "packId": "Maker_Theme_Pack",
+  "name": "Overlay: Escena Principal (Cámara + Webcam)",
+  "category": "maker",
+  "icon": "🛠️",
+  "badge": "ESCENA PRINCIPAL · CÁMARA",
+  "description": "Escena principal con cámara frontal o aérea, barra inferior con fases del proyecto y ventana auxiliar.",
+  "entry": "index.html",
+  "defaultTheme": "maker",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "maker.detail",
+      "label": "Detalle Técnico / Especificación",
+      "type": "text",
+      "default": "Armbian OS · PCB v1.2 · Caja a medida"
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "channel.liveText",
+      "label": "Texto Indicador EN DIRECTO",
+      "type": "text",
+      "default": "EN DIRECTO"
+    },
+    {
+      "key": "maker.frames.main",
+      "label": "Etiqueta Cámara Principal",
+      "type": "text",
+      "default": "CÁMARA CENITAL · BANCO DE TRABAJO"
+    },
+    {
+      "key": "maker.frames.face",
+      "label": "Etiqueta Cámara Streamer",
+      "type": "text",
+      "default": "STREAMER"
+    },
+    {
+      "key": "maker.frames.aux",
+      "label": "Etiqueta Ventana Auxiliar",
+      "type": "text",
+      "default": "PC / TERMINAL"
+    },
+    {
+      "key": "maker.panelTitle",
+      "label": "Título del Panel de Estado",
+      "type": "text",
+      "default": "ESTADO DEL PROYECTO"
+    },
+    {
+      "key": "maker.projectName",
+      "label": "Nombre del Proyecto",
+      "type": "text",
+      "default": "NAS CON RASPBERRY PI"
+    },
+    {
+      "key": "maker.currentPhase",
+      "label": "Fase Actual",
+      "type": "text",
+      "default": "02 MONTAJE"
+    },
+    {
+      "key": "maker.showAuxView",
+      "label": "Mostrar Ventana Auxiliar",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

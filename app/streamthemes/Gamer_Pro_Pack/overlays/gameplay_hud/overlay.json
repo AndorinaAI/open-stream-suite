@@ -1,0 +1,45 @@
+{
+  "id": "gamer_gameplay",
+  "packId": "Gamer_Pro_Pack",
+  "name": "Overlay: Gameplay HUD Táctico",
+  "category": "game",
+  "icon": "🎯",
+  "badge": "GAMEPLAY HUD ESPORTS",
+  "description": "Marco biselado para webcam con HUD angular militar, indicadores de alertas y estado en vivo.",
+  "entry": "index.html",
+  "defaultTheme": "cyber_glitch",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "game.badgeText",
+      "label": "Insignia de Modo Juego",
+      "type": "text",
+      "default": "GAME MODE"
+    },
+    {
+      "key": "game.tagline",
+      "label": "Subtítulo de Gameplay",
+      "type": "text",
+      "default": "MODO JUEGO / GAMEPLAY"
+    },
+    {
+      "key": "game.camLabel",
+      "label": "Etiqueta de Cámara Gameplay",
+      "type": "text",
+      "default": "OPERATOR CAM"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    }
+  ]
+}

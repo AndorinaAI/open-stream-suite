@@ -1,0 +1,39 @@
+{
+  "id": "cozy_starting",
+  "packId": "Cozy_LoFi_Pack",
+  "name": "Pantalla: Bienvenida Acogedora (Starting Soon)",
+  "category": "screens",
+  "icon": "🌅",
+  "badge": "BIENVENIDA ACOGEDORA",
+  "description": "Pantalla de inicio suave con cuenta atrás calmada y animación de vapor de café.",
+  "entry": "index.html",
+  "defaultTheme": "lavender_dream",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "startingSoon.title",
+      "label": "Título Principal de Inicio",
+      "type": "text",
+      "default": "EL STREAM EMPIEZA PRONTO"
+    },
+    {
+      "key": "startingSoon.subtitle",
+      "label": "Subtítulo de Espera",
+      "type": "text",
+      "default": "PREPARANDO CAFÉ Y REVISANDO CABLES..."
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    }
+  ]
+}

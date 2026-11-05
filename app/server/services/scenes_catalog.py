@@ -29,7 +29,7 @@ CATALOG_FILE = BASE_DIR / "scenes.json"
 
 _lock = threading.Lock()
 _cache: dict | None = None
-_cache_mtime: float = 0.0
+_cache_mtime: tuple = ()
 
 
 def try_autobuild() -> bool:
@@ -70,7 +70,7 @@ def try_autobuild() -> bool:
 
 
 def _load() -> dict:
-    """Carga el catálogo (con caché invalidada por mtime)."""
+    """Carga el catálogo (con caché invalidada por mtime de scenes.json y overlay.json)."""
     global _cache, _cache_mtime
     if not CATALOG_FILE.exists():
         try_autobuild()
@@ -79,12 +79,74 @@ def _load() -> dict:
             logger.warning("⚠️ Catálogo de escenas ausente (%s): usa scripts/build_scenes_json.py", CATALOG_FILE)
             return {"scenes": [], "alias_map": {}, "default_themes": {}}
         return _cache
-    mtime = CATALOG_FILE.stat().st_mtime
+
+    try:
+        from server.services.library_service import discover_overlay_manifests
+        overlay_manifests = discover_overlay_manifests()
+    except Exception:
+        overlay_manifests = []
+
+    ov_sig = tuple((m.get("id"), m.get("path"), len(m.get("fields") or [])) for m in overlay_manifests)
+    mtime_key = (CATALOG_FILE.stat().st_mtime, ov_sig)
+
     with _lock:
-        if _cache is None or mtime != _cache_mtime:
+        if _cache is None or mtime_key != _cache_mtime:
             with open(CATALOG_FILE, "r", encoding="utf-8") as f:
-                _cache = json.load(f)
-            _cache_mtime = mtime
+                raw_data = json.load(f)
+
+            base_scenes = [dict(s) for s in raw_data.get("scenes", [])]
+            alias_map = dict(raw_data.get("alias_map", {}))
+            def_themes = dict(raw_data.get("default_themes", {}))
+
+            by_key = {s["key"]: s for s in base_scenes if s.get("key")}
+            by_path = {s.get("path"): s for s in base_scenes if s.get("path")}
+
+            for mf in overlay_manifests:
+                mf_id = str(mf.get("id") or "").strip()
+                mf_path = str(mf.get("path") or "").strip()
+                existing = by_key.get(mf_id) or by_path.get(mf_path)
+                if existing is not None:
+                    # Enriquecer escena conocida con metadatos declarativos de overlay.json
+                    existing["fields"] = list(mf.get("fields") or [])
+                    existing["hasEmbeddedChat"] = bool(mf.get("hasEmbeddedChat", False))
+                    existing["defaultShape"] = str(mf.get("defaultShape") or "original")
+                    if mf.get("description") and not existing.get("desc"):
+                        existing["desc"] = mf["description"]
+                elif mf_id and mf_path:
+                    # Escena descubierta dinámicamente (p. ej. de un 5º pack importado o fusión exportada)
+                    new_scene = {
+                        "key": mf_id,
+                        "packId": str(mf.get("packId") or ""),
+                        "name": str(mf.get("name") or mf_id),
+                        "cat": str(mf.get("category") or "stream"),
+                        "icon": str(mf.get("icon") or "🎬"),
+                        "badge": str(mf.get("badge") or "OVERLAY"),
+                        "desc": str(mf.get("description") or ""),
+                        "path": mf_path,
+                        "defaultTheme": str(mf.get("defaultTheme") or "maker"),
+                        "defaultShape": str(mf.get("defaultShape") or "original"),
+                        "hasEmbeddedChat": bool(mf.get("hasEmbeddedChat", False)),
+                        "fields": list(mf.get("fields") or []),
+                    }
+                    base_scenes.append(new_scene)
+                    by_key[mf_id] = new_scene
+                    by_path[mf_path] = new_scene
+                    def_themes[mf_id] = new_scene["defaultTheme"]
+                    for candidate_alias in {
+                        mf_id,
+                        mf_id.lower(),
+                        mf_id.replace("-", "_"),
+                        mf_id.replace("_", "-"),
+                    }:
+                        alias_map.setdefault(candidate_alias, mf_id)
+
+            raw_data["scenes"] = base_scenes
+            raw_data["scene_count"] = len(base_scenes)
+            raw_data["alias_map"] = alias_map
+            raw_data["default_themes"] = def_themes
+            _cache = raw_data
+            _cache_mtime = mtime_key
+
         current = _cache or {"scenes": [], "alias_map": {}, "default_themes": {}}
         return current
 
@@ -94,7 +156,7 @@ def reload() -> dict:
     global _cache, _cache_mtime
     with _lock:
         _cache = None
-        _cache_mtime = 0.0
+        _cache_mtime = ()
     return _load()
 
 

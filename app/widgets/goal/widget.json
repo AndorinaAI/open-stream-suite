@@ -1,0 +1,53 @@
+{
+  "id": "goal",
+  "name": "Barra de Objetivo (Goal)",
+  "icon": "🎯",
+  "description": "Indicador multi-meta de seguidores, suscriptores, bits o proyectos personalizados con rotación, apilado y celebración al completar.",
+  "entry": "index.html",
+  "recommendedSize": {
+    "width": 460,
+    "height": 120
+  },
+  "supportsShapes": true,
+  "defaults": {
+    "displayMode": "stacked",
+    "rotationInterval": 10,
+    "celebrateOnFinish": true
+  },
+  "settingsSchema": [
+    {
+      "key": "displayMode",
+      "type": "select",
+      "label": "Modo de Visualización",
+      "options": [
+        {
+          "value": "stacked",
+          "label": "Apiladas"
+        },
+        {
+          "value": "rotative",
+          "label": "Carrusel Rotativo"
+        },
+        {
+          "value": "single",
+          "label": "Meta Única"
+        }
+      ],
+      "default": "stacked"
+    },
+    {
+      "key": "rotationInterval",
+      "type": "number",
+      "label": "Intervalo de Rotación (seg)",
+      "min": 3,
+      "max": 120,
+      "default": 10
+    },
+    {
+      "key": "celebrateOnFinish",
+      "type": "boolean",
+      "label": "Celebrar al completar meta",
+      "default": true
+    }
+  ]
+}

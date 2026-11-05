@@ -1,0 +1,45 @@
+{
+  "id": "cozy_pomodoro",
+  "packId": "Cozy_LoFi_Pack",
+  "name": "Overlay: Study & Pomodoro (25:00)",
+  "category": "study",
+  "icon": "📖",
+  "badge": "POMODORO & ESTUDIO",
+  "description": "Temporizador Pomodoro integrado con ciclo activo de concentración y descanso con música lo-fi.",
+  "entry": "index.html",
+  "defaultTheme": "latte_caramel",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "pomodoro.taskName",
+      "label": "Tarea de Estudio / Enfoque",
+      "type": "text",
+      "default": "SESIÓN DE CONCENTRACIÓN & ESTUDIO"
+    },
+    {
+      "key": "chill.subtitle",
+      "label": "Subtítulo / Tema de Charla",
+      "type": "text",
+      "default": "CHARLA TRANQUILA · CAFÉ · COMUNIDAD"
+    },
+    {
+      "key": "cozy.studyCamLabel",
+      "label": "Etiqueta Cámara de Estudio",
+      "type": "text",
+      "default": "STUDY DESK"
+    },
+    {
+      "key": "channel.liveText",
+      "label": "Texto Indicador EN DIRECTO",
+      "type": "text",
+      "default": "EN DIRECTO"
+    },
+    {
+      "key": "pomodoro.panelTitle",
+      "label": "Título del Panel Pomodoro",
+      "type": "text",
+      "default": "POMODORO TIMER"
+    }
+  ]
+}

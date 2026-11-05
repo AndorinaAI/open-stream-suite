@@ -1,0 +1,39 @@
+{
+  "id": "promo",
+  "name": "Promoción, Productos & QR Dinámico",
+  "icon": "📢",
+  "description": "Tarjeta holográfica multi-formato para productos, redes sociales, enlaces o vCards/Wi-Fi con generador de códigos QR en directo.",
+  "entry": "index.html",
+  "recommendedSize": {
+    "width": 600,
+    "height": 200
+  },
+  "supportsShapes": true,
+  "defaults": {
+    "duration": 8000,
+    "soundChime": true,
+    "showQR": true
+  },
+  "settingsSchema": [
+    {
+      "key": "duration",
+      "type": "number",
+      "label": "Duración en Pantalla (ms)",
+      "min": 2000,
+      "max": 30000,
+      "default": 8000
+    },
+    {
+      "key": "soundChime",
+      "type": "boolean",
+      "label": "Efecto de Sonido al Mostrar",
+      "default": true
+    },
+    {
+      "key": "showQR",
+      "type": "boolean",
+      "label": "Mostrar Código QR",
+      "default": true
+    }
+  ]
+}

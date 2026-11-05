@@ -1,0 +1,33 @@
+{
+  "id": "gamer_speedrun",
+  "packId": "Gamer_Pro_Pack",
+  "name": "Overlay: Speedrun & Splits HUD",
+  "category": "game",
+  "icon": "⏱️",
+  "badge": "SPEEDRUN & SPLITS",
+  "description": "Panel lateral con cronómetro de segmentos, comparación de marcas (PB/WR) y webcam.",
+  "entry": "index.html",
+  "defaultTheme": "toxic_rad",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "speedrun.runnerCam",
+      "label": "Etiqueta Cámara Speedrunner",
+      "type": "text",
+      "default": "RUNNER CAM"
+    },
+    {
+      "key": "speedrun.game",
+      "label": "Juego / Categoría Principal",
+      "type": "text",
+      "default": "SPEEDRUN LIVE"
+    },
+    {
+      "key": "speedrun.category",
+      "label": "Categoría / Objetivo (ANY% / PB)",
+      "type": "text",
+      "default": "ANY% NO MAJOR GLITCHES"
+    }
+  ]
+}

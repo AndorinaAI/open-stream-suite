@@ -1,0 +1,51 @@
+{
+  "id": "oss_ending",
+  "packId": "Open_stream_Pack",
+  "name": "Pantalla: Despedida y Créditos (Ending)",
+  "category": "screens",
+  "icon": "🎬",
+  "badge": "FIN DE TRANSMISIÓN",
+  "description": "Pantalla de cierre de emisión con agradecimientos y lista de próximas citas.",
+  "entry": "index.html",
+  "defaultTheme": "neon_streamer",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "ending.badgeText",
+      "label": "Insignia de Cierre",
+      "type": "text",
+      "default": "OFFLINE"
+    },
+    {
+      "key": "ending.title",
+      "label": "Título de Despedida",
+      "type": "text",
+      "default": "STREAM FINALIZADO"
+    },
+    {
+      "key": "ending.subtitle",
+      "label": "Subtítulo de Despedida",
+      "type": "text",
+      "default": "¡MUCHAS GRACIAS POR ACOMPAÑARME!"
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    },
+    {
+      "key": "ending.credits.0",
+      "label": "Línea de Agradecimiento 1",
+      "type": "text",
+      "default": "Gracias por el apoyo a todos los suscriptores y vips"
+    },
+    {
+      "key": "ending.credits.1",
+      "label": "Línea de Agradecimiento 2",
+      "type": "text",
+      "default": "Nos vemos en el próximo directo"
+    }
+  ]
+}

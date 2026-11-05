@@ -1,0 +1,45 @@
+{
+  "id": "gamer_brb",
+  "packId": "Gamer_Pro_Pack",
+  "name": "Pantalla: Intermisión Táctica (Be Right Back)",
+  "category": "screens",
+  "icon": "🛑",
+  "badge": "INTERMISIÓN TÁCTICA",
+  "description": "Pausa táctica entre partidas o mapas con radar de combate y estado de sesión.",
+  "entry": "index.html",
+  "defaultTheme": "stealth_mono",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "beRightBack.badgeText",
+      "label": "Insignia de Pausa",
+      "type": "text",
+      "default": "PAUSA TÉCNICA"
+    },
+    {
+      "key": "beRightBack.title",
+      "label": "Título de Pausa (BRB)",
+      "type": "text",
+      "default": "YA VUELVO"
+    },
+    {
+      "key": "beRightBack.subtitle",
+      "label": "Subtítulo de Pausa",
+      "type": "text",
+      "default": "UN BREVE DESCANSO · EL STREAM CONTINÚA EN BREVE"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    }
+  ]
+}

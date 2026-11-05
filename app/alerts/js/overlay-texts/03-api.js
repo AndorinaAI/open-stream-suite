@@ -121,6 +121,17 @@ Object.assign(window.OverlayTexts, {
       oss: {
         showChatPanel: elChecked('txt-oss-show-chat')
       },
+      customScenes: (function() {
+        const base = JSON.parse(JSON.stringify((window.OverlayTexts && window.OverlayTexts.currentTexts && window.OverlayTexts.currentTexts.customScenes) || {}));
+        document.querySelectorAll('[data-custom-scene-key][data-custom-scene-field]').forEach(inp => {
+          const sKey = inp.getAttribute('data-custom-scene-key');
+          const fKey = inp.getAttribute('data-custom-scene-field');
+          if (!sKey || !fKey) return;
+          if (!base[sKey] || typeof base[sKey] !== 'object') base[sKey] = {};
+          base[sKey][fKey] = inp.value;
+        });
+        return base;
+      })(),
       performance: {
         enableAnimations: true
       }

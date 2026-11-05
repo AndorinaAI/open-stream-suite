@@ -1,0 +1,51 @@
+{
+  "id": "cozy_art",
+  "packId": "Cozy_LoFi_Pack",
+  "name": "Overlay: Arte & Lienzo Dual Cam",
+  "category": "creative",
+  "icon": "🎨",
+  "badge": "ARTE & LIENZO DUAL",
+  "description": "Cámara cenital principal para ilustrar, pintar o escribir con webcam auxiliar en tonos pastel.",
+  "entry": "index.html",
+  "defaultTheme": "sakura_sunset",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "art.canvasLabel",
+      "label": "Etiqueta Lienzo / Cámara Cenital",
+      "type": "text",
+      "default": "LIENZO DIGITAL"
+    },
+    {
+      "key": "art.detail",
+      "label": "Herramientas / Pinceles",
+      "type": "text",
+      "default": "Procreate / Krita · Tableta Gráfica"
+    },
+    {
+      "key": "art.faceLabel",
+      "label": "Etiqueta Cámara Artista",
+      "type": "text",
+      "default": "ARTISTA"
+    },
+    {
+      "key": "art.panelTitle",
+      "label": "Título del Panel de Arte",
+      "type": "text",
+      "default": "PROCESO DE ILUSTRACIÓN"
+    },
+    {
+      "key": "art.projectName",
+      "label": "Obra / Ilustración Actual",
+      "type": "text",
+      "default": "BOCETO & COLOR LO-FI"
+    },
+    {
+      "key": "art.currentPhase",
+      "label": "Fase del Dibujo",
+      "type": "text",
+      "default": "LINEART & SOMBRAS"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "game",
+  "packId": "Maker_Theme_Pack",
+  "name": "Overlay: Gameplay (Juego + Cámara)",
+  "category": "stream",
+  "icon": "🎮",
+  "badge": "GAMEPLAY + WEBCAM",
+  "description": "Capa limpia para videojuegos. Marco de webcam en esquina con insignia técnica y soporte de alertas.",
+  "entry": "index.html",
+  "defaultTheme": "cyberpunk",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "game.badgeText",
+      "label": "Insignia de Modo Juego",
+      "type": "text",
+      "default": "GAME MODE"
+    }
+  ]
+}

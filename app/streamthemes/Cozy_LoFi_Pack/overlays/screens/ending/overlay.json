@@ -1,0 +1,51 @@
+{
+  "id": "cozy_ending",
+  "packId": "Cozy_LoFi_Pack",
+  "name": "Pantalla: Hasta Pronto & Buenas Noches (Ending)",
+  "category": "screens",
+  "icon": "🌙",
+  "badge": "HASTA PRONTO · RELAX",
+  "description": "Despedida calmada con luces tenues, música tranquila y mensaje de buenas noches.",
+  "entry": "index.html",
+  "defaultTheme": "nordic_twilight",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "ending.title",
+      "label": "Título de Despedida",
+      "type": "text",
+      "default": "STREAM FINALIZADO"
+    },
+    {
+      "key": "ending.subtitle",
+      "label": "Subtítulo de Despedida",
+      "type": "text",
+      "default": "¡MUCHAS GRACIAS POR ACOMPAÑARME!"
+    },
+    {
+      "key": "ending.credits.0",
+      "label": "Línea de Agradecimiento 1",
+      "type": "text",
+      "default": "Gracias por el apoyo a todos los suscriptores y vips"
+    },
+    {
+      "key": "ending.credits.1",
+      "label": "Línea de Agradecimiento 2",
+      "type": "text",
+      "default": "Nos vemos en el próximo directo"
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    }
+  ]
+}

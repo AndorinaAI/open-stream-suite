@@ -25,6 +25,7 @@ from server.routes.webhooks_routes import register_webhooks_routes
 from server.routes.alerts_routes import register_alerts_routes
 from server.routes.themes_routes import register_themes_routes
 from server.routes.appearance_routes import register_appearance_routes
+from server.routes.library_routes import register_library_routes
 from server.routes.fusions_routes import register_fusions_routes
 from server.routes.overlay_routes import register_overlay_routes
 from server.routes.deck_routes import register_deck_routes
@@ -254,6 +255,9 @@ def create_app():
 
     # API Unificada de Apariencia (Tema × Forma × Overrides)
     register_appearance_routes(app)
+
+    # API de Biblioteca Dinámica y Empaquetado (.zip)
+    register_library_routes(app)
 
     # API de Fusiones (Fusions) de Overlays
     register_fusions_routes(app)

@@ -1,0 +1,39 @@
+{
+  "id": "shoutout",
+  "name": "Shoutout de Streamers & Clips",
+  "icon": "📣",
+  "description": "Tarjeta dedicada para recomendar canales de Twitch con avatar oficial, categoría en directo, código QR y clip opcional.",
+  "entry": "index.html",
+  "recommendedSize": {
+    "width": 600,
+    "height": 200
+  },
+  "supportsShapes": true,
+  "defaults": {
+    "duration": 8000,
+    "soundChime": true,
+    "showQR": true
+  },
+  "settingsSchema": [
+    {
+      "key": "duration",
+      "type": "number",
+      "label": "Duración en Pantalla (ms)",
+      "min": 2000,
+      "max": 30000,
+      "default": 8000
+    },
+    {
+      "key": "soundChime",
+      "type": "boolean",
+      "label": "Efecto de Sonido al Mostrar",
+      "default": true
+    },
+    {
+      "key": "showQR",
+      "type": "boolean",
+      "label": "Mostrar Código QR del Canal",
+      "default": true
+    }
+  ]
+}

@@ -12,6 +12,17 @@ window.WidgetModules = window.WidgetModules || {};
 // Cargar configuración de widgets desde el backend
 async function loadWidgetsConfig() {
   try {
+    if (!window.cachedWidgetManifests && window.API && typeof API.getLibraryCatalog === 'function') {
+      try {
+        const libCat = await API.getLibraryCatalog();
+        if (typeof syncDynamicLibraryCatalog === 'function') {
+          syncDynamicLibraryCatalog(libCat);
+        } else if (libCat && Array.isArray(libCat.widgets)) {
+          window.cachedWidgetManifests = {};
+          libCat.widgets.forEach(w => { if (w && w.id) window.cachedWidgetManifests[w.id] = w; });
+        }
+      } catch (_) {}
+    }
     const data = await API.getWidgetsConfig();
     if (data && data.config) {
       cachedWidgetsConfig = data.config;
@@ -41,9 +52,67 @@ function renderWidgetsGrid() {
   // 5. Marquesina (Ticker)
   if (typeof renderTickerShortcuts === 'function') renderTickerShortcuts();
 
+  // 6. Widgets de terceros descubiertos por widget.json
+  renderDynamicThirdPartyWidgets();
+
   if (window.i18n && typeof window.i18n.applyTranslations === 'function') {
     window.i18n.applyTranslations(document.getElementById('sec-widgets') || document);
   }
+}
+
+function renderDynamicThirdPartyWidgets() {
+  const grid = document.querySelector('#sec-widgets .widget-showcase-grid');
+  if (!grid || !window.cachedWidgetManifests) return;
+
+  grid.querySelectorAll('[data-custom-widget-card="1"]').forEach(el => el.remove());
+  const accordion = document.getElementById('widget-themes-accordion');
+
+  Object.values(window.cachedWidgetManifests).forEach(mf => {
+    if (!mf || !mf.id || mf.isBuiltin) return;
+    const wid = String(mf.id);
+    const rec = mf.recommendedSize || { width: 500, height: 200 };
+    const card = document.createElement('div');
+    card.className = 'widget-box';
+    card.setAttribute('data-custom-widget-card', '1');
+    const urlStr = `${window.location.origin}${mf.path || (`/widgets/${wid}/index.html`)}`;
+    card.innerHTML = `
+      <div class="widget-box-top">
+        <div class="widget-header-row">
+          <span class="widget-name">${escapeWidgetHtml(mf.icon || '🧩')} ${escapeWidgetHtml(mf.name || wid)}</span>
+          <span class="widget-size-pill">${Number(rec.width) || 500} × ${Number(rec.height) || 200}</span>
+        </div>
+        <div class="widget-desc-text">
+          ${escapeWidgetHtml(mf.description || `Widget modular de biblioteca (${wid})`)}
+        </div>
+        <div style="background: rgba(25, 29, 33, 0.5); border: 1px solid var(--color-border-dim); border-radius: 4px; padding: 12px; margin-top: 6px;">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn-action-primary" style="font-size: 11px; padding: 4px 10px;" onclick="openWidgetMiniApp('${escapeWidgetHtml(wid)}', 'controls')">⚙️ Configurar Widget</button>
+            <button type="button" class="btn-stage-preset" style="font-size: 11px; padding: 4px 10px;" onclick="openWidgetMiniApp('${escapeWidgetHtml(wid)}', 'theme')">🎨 Apariencia</button>
+            <button type="button" class="btn-stage-preset" style="font-size: 11px; padding: 4px 10px;" onclick="openWidgetMiniApp('${escapeWidgetHtml(wid)}', 'code')">💻 JSON</button>
+            <button type="button" class="btn-stage-preset" style="font-size: 11px; padding: 4px 10px;" onclick="if(window.exportLibraryItem) exportLibraryItem('widget', '${escapeWidgetHtml(wid)}')">📤 .zip</button>
+          </div>
+        </div>
+      </div>
+      <div class="widget-url-box" style="margin-top: 10px;">
+        <span class="widget-url-string">${escapeWidgetHtml(urlStr)}</span>
+        <button class="btn-action-copy" onclick="copyText('${escapeWidgetHtml(urlStr)}')">📋 Copiar URL</button>
+      </div>
+    `;
+    if (accordion && accordion.parentNode === grid) {
+      grid.insertBefore(card, accordion);
+    } else {
+      grid.appendChild(card);
+    }
+  });
+}
+
+function escapeWidgetHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
 
 // ====================================================================
@@ -195,8 +264,94 @@ function renderMiniAppControls() {
   const mod = window.WidgetModules && window.WidgetModules[currentMiniAppWidget];
   if (mod && typeof mod.renderControls === 'function') {
     mod.renderControls(container);
+    return;
+  }
+
+  const mf = window.cachedWidgetManifests && window.cachedWidgetManifests[currentMiniAppWidget];
+  const schema = (mf && Array.isArray(mf.settingsSchema)) ? mf.settingsSchema : [];
+  const cfg = cachedWidgetsConfig[currentMiniAppWidget] || (mf && mf.defaults) || {};
+
+  if (schema.length > 0) {
+    container.innerHTML = `
+      <div style="background: rgba(87, 214, 196, 0.08); border: 1px solid rgba(87, 214, 196, 0.3); border-radius: 6px; padding: 12px 14px; margin-bottom: 14px;">
+        <div style="font-family: var(--font-tech); font-size: 11px; font-weight: 800; color: var(--color-accent-cyan);">
+          🧩 AJUSTES DECLARATIVOS DEL WIDGET (${escapeWidgetHtml(mf.name || currentMiniAppWidget)})
+        </div>
+        <div style="font-size: 11px; color: var(--color-text-dim); margin-top: 4px;">
+          Formulario generado automáticamente desde <code>widgets/${escapeWidgetHtml(currentMiniAppWidget)}/widget.json</code>.
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px;">
+        ${schema.map(field => {
+          const key = String(field.key || '');
+          const label = String(field.label || key);
+          const type = String(field.type || 'text');
+          const curVal = cfg[key] !== undefined ? cfg[key] : (field.default !== undefined ? field.default : '');
+          if (type === 'boolean') {
+            return `
+              <div class="form-group" style="margin-bottom:0;display:flex;align-items:center;gap:8px;padding-top:18px;">
+                <input type="checkbox" data-widget-schema-key="${escapeWidgetHtml(key)}" data-widget-schema-type="boolean" ${curVal ? 'checked' : ''}>
+                <label style="margin:0;font-size:12px;">${escapeWidgetHtml(label)}</label>
+              </div>
+            `;
+          }
+          if (type === 'select' && Array.isArray(field.options)) {
+            return `
+              <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:11px;">${escapeWidgetHtml(label)}</label>
+                <select class="form-select" data-widget-schema-key="${escapeWidgetHtml(key)}" data-widget-schema-type="select">
+                  ${field.options.map(opt => {
+                    const oVal = typeof opt === 'object' ? opt.value : opt;
+                    const oLbl = typeof opt === 'object' ? (opt.label || opt.value) : opt;
+                    return `<option value="${escapeWidgetHtml(oVal)}" ${String(curVal) === String(oVal) ? 'selected' : ''}>${escapeWidgetHtml(oLbl)}</option>`;
+                  }).join('')}
+                </select>
+              </div>
+            `;
+          }
+          if (type === 'number' || type === 'range') {
+            return `
+              <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:11px;">${escapeWidgetHtml(label)}</label>
+                <input type="number" class="form-input" data-widget-schema-key="${escapeWidgetHtml(key)}" data-widget-schema-type="number"
+                  value="${escapeWidgetHtml(curVal)}"
+                  ${field.min !== undefined ? `min="${Number(field.min)}"` : ''}
+                  ${field.max !== undefined ? `max="${Number(field.max)}"` : ''}
+                  ${field.step !== undefined ? `step="${Number(field.step)}"` : ''}>
+              </div>
+            `;
+          }
+          if (type === 'color') {
+            return `
+              <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:11px;">${escapeWidgetHtml(label)}</label>
+                <input type="color" class="form-input" style="height:36px;padding:2px;" data-widget-schema-key="${escapeWidgetHtml(key)}" data-widget-schema-type="color" value="${escapeWidgetHtml(curVal || '#57D6C4')}">
+              </div>
+            `;
+          }
+          if (type === 'string_list') {
+            const listStr = Array.isArray(curVal) ? curVal.join('\n') : String(curVal || '');
+            return `
+              <div class="form-group" style="margin-bottom:0;grid-column:1 / -1;">
+                <label style="font-size:11px;">${escapeWidgetHtml(label)} (una línea por ítem)</label>
+                <textarea class="form-input" rows="4" data-widget-schema-key="${escapeWidgetHtml(key)}" data-widget-schema-type="string_list">${escapeWidgetHtml(listStr)}</textarea>
+              </div>
+            `;
+          }
+          return `
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:11px;">${escapeWidgetHtml(label)}</label>
+              <input type="text" class="form-input" data-widget-schema-key="${escapeWidgetHtml(key)}" data-widget-schema-type="text" value="${escapeWidgetHtml(curVal)}">
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="btn-action-primary" onclick="saveMiniAppControls('${escapeWidgetHtml(currentMiniAppWidget)}')">💾 Guardar y Aplicar en Directo</button>
+      </div>
+    `;
   } else {
-    container.innerHTML = `<div style="padding:20px; color:var(--color-text-dim);">Cargando módulo de ${currentMiniAppWidget}...</div>`;
+    container.innerHTML = `<div style="padding:20px; color:var(--color-text-dim);">Usa la pestaña <b>💻 Código / JSON</b> o añade <code>settingsSchema</code> en <code>widget.json</code> para personalizar controles de ${escapeWidgetHtml(currentMiniAppWidget)}.</div>`;
   }
 }
 
@@ -208,6 +363,28 @@ async function saveMiniAppControls(widgetId) {
   const mod = window.WidgetModules && window.WidgetModules[targetWidget];
   if (mod && typeof mod.saveControls === 'function') {
     await mod.saveControls();
+  } else if (targetWidget) {
+    if (!cachedWidgetsConfig[targetWidget] || typeof cachedWidgetsConfig[targetWidget] !== 'object') {
+      cachedWidgetsConfig[targetWidget] = {};
+    }
+    document.querySelectorAll('#miniapp-controls-content [data-widget-schema-key]').forEach(el => {
+      const k = el.getAttribute('data-widget-schema-key');
+      const t = el.getAttribute('data-widget-schema-type');
+      if (!k) return;
+      if (t === 'boolean') {
+        cachedWidgetsConfig[targetWidget][k] = !!el.checked;
+      } else if (t === 'number') {
+        const n = parseFloat(el.value);
+        if (!isNaN(n)) cachedWidgetsConfig[targetWidget][k] = n;
+      } else if (t === 'string_list') {
+        cachedWidgetsConfig[targetWidget][k] = String(el.value || '')
+          .split('\n')
+          .map(s => s.trim())
+          .filter(Boolean);
+      } else {
+        cachedWidgetsConfig[targetWidget][k] = el.value;
+      }
+    });
   }
 
   await API.saveWidgetsConfig(cachedWidgetsConfig);
@@ -218,6 +395,12 @@ async function saveMiniAppControls(widgetId) {
   if (typeof updateGoalPipPreview === 'function') updateGoalPipPreview();
   alert('✓ ¡Ajustes guardados con éxito!');
 }
+
+function exportCurrentMiniAppWidget() {
+  if (!currentMiniAppWidget || typeof exportLibraryItem !== 'function') return;
+  exportLibraryItem('widget', currentMiniAppWidget);
+}
+window.exportCurrentMiniAppWidget = exportCurrentMiniAppWidget;
 
 // 3. Pestaña de Edición por Código / JSON
 function renderMiniAppCodeEditor() {

@@ -1,0 +1,45 @@
+{
+  "id": "gamer_starting",
+  "packId": "Gamer_Pro_Pack",
+  "name": "Pantalla: Calentamiento & Start (Esports)",
+  "category": "screens",
+  "icon": "🚀",
+  "badge": "CALENTAMIENTO · START",
+  "description": "Cuenta atrás táctica militar con radar y aviso de partida inminente.",
+  "entry": "index.html",
+  "defaultTheme": "crimson_esport",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "game.badgeText",
+      "label": "Insignia de Modo Juego",
+      "type": "text",
+      "default": "GAME MODE"
+    },
+    {
+      "key": "startingSoon.title",
+      "label": "Título Principal de Inicio",
+      "type": "text",
+      "default": "EL STREAM EMPIEZA PRONTO"
+    },
+    {
+      "key": "startingSoon.subtitle",
+      "label": "Subtítulo de Espera",
+      "type": "text",
+      "default": "PREPARANDO CAFÉ Y REVISANDO CABLES..."
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    }
+  ]
+}

@@ -167,8 +167,32 @@ def is_valid_component_shape(kind: str, cid: str, shape: str) -> bool:
 
 
 def catalog() -> dict:
-    """Catálogo serializable para el panel (listas de miembros disponibles)."""
+    """Catálogo serializable para el panel (listas de miembros disponibles enriquecidas con widget.json)."""
+    manifest_by_id = {}
+    try:
+        from server.services.library_service import discover_widget_manifests
+        for mf in discover_widget_manifests():
+            if mf.get("id"):
+                manifest_by_id[str(mf["id"])] = mf
+    except Exception:
+        manifest_by_id = {}
+
+    widgets_out = []
+    for w in widget_ids():
+        mf = manifest_by_id.get(w, {})
+        widgets_out.append({
+            "id": w,
+            "name": mf.get("name") or w.replace("_", " ").title(),
+            "icon": mf.get("icon") or "🧩",
+            "description": mf.get("description") or f"Widget modular {w}",
+            "path": mf.get("path") or f"/widgets/{w}/index.html",
+            "recommendedSize": mf.get("recommendedSize") or {"width": 500, "height": 200},
+            "settingsSchema": mf.get("settingsSchema") or [],
+            "isBuiltin": bool(mf.get("isBuiltin", w in {"chat", "timer", "goal", "ticker", "shoutout", "promo"})),
+            "shapes": sorted(shape_ids_for("widget", w)),
+        })
+
     return {
-        "widgets": [{"id": w, "shapes": sorted(shape_ids_for("widget", w))} for w in widget_ids()],
+        "widgets": widgets_out,
         "alerts": [{"id": a, "shapes": sorted(shape_ids_for("alert", a))} for a in alert_ids()],
     }

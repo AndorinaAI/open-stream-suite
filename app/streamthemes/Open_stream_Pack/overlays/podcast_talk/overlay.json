@@ -1,0 +1,45 @@
+{
+  "id": "oss_podcast",
+  "packId": "Open_stream_Pack",
+  "name": "Overlay: Podcast & Entrevista (Dual Cam)",
+  "category": "chat",
+  "icon": "🎙️",
+  "badge": "PODCAST & ENTREVISTA",
+  "description": "Dos marcos equilibrados de cámara para entrevistas, co-hosts o debate con rótulos.",
+  "entry": "index.html",
+  "defaultTheme": "sunset_glow",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "channel.liveText",
+      "label": "Texto Indicador EN DIRECTO",
+      "type": "text",
+      "default": "EN DIRECTO"
+    },
+    {
+      "key": "chill.podcastTitle",
+      "label": "Título de Podcast / Charla",
+      "type": "text",
+      "default": "OPEN STREAM PODCAST"
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "chill.guestNameplates.0",
+      "label": "Nombre de Invitado / Co-Host",
+      "type": "text",
+      "default": "INVITADO 1"
+    }
+  ]
+}

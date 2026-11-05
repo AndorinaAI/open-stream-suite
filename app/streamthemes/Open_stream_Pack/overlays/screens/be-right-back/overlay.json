@@ -1,0 +1,39 @@
+{
+  "id": "oss_brb",
+  "packId": "Open_stream_Pack",
+  "name": "Pantalla: Pausa Técnica (Be Right Back)",
+  "category": "screens",
+  "icon": "⏸️",
+  "badge": "PAUSA TÉCNICA",
+  "description": "Pausa intermedia con radar animado y mensajes dinámicos de regreso en breves minutos.",
+  "entry": "index.html",
+  "defaultTheme": "emerald_matrix",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "beRightBack.badgeText",
+      "label": "Insignia de Pausa",
+      "type": "text",
+      "default": "PAUSA TÉCNICA"
+    },
+    {
+      "key": "beRightBack.title",
+      "label": "Título de Pausa (BRB)",
+      "type": "text",
+      "default": "YA VUELVO"
+    },
+    {
+      "key": "beRightBack.subtitle",
+      "label": "Subtítulo de Pausa",
+      "type": "text",
+      "default": "UN BREVE DESCANSO · EL STREAM CONTINÚA EN BREVE"
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    }
+  ]
+}

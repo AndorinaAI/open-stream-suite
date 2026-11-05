@@ -1,0 +1,87 @@
+{
+  "id": "print-machine",
+  "packId": "Maker_Theme_Pack",
+  "name": "Overlay: Cámara Secundaria (Proceso / Acción)",
+  "category": "print",
+  "icon": "🖨️",
+  "badge": "CÁMARA SECUNDARIA · PROCESO",
+  "description": "Cámara directa sobre el proceso o acción en curso, con indicador de estado y fases.",
+  "entry": "index.html",
+  "defaultTheme": "print",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "print.material",
+      "label": "Material / Soporte",
+      "type": "text",
+      "default": "Vinilo Holográfico Adhesivo"
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "channel.liveText",
+      "label": "Texto Indicador EN DIRECTO",
+      "type": "text",
+      "default": "EN DIRECTO"
+    },
+    {
+      "key": "print.frames.main",
+      "label": "Etiqueta Cámara Proceso",
+      "type": "text",
+      "default": "CÁMARA PLOTTER / MÁQUINA"
+    },
+    {
+      "key": "print.frames.face",
+      "label": "Etiqueta Cámara Streamer",
+      "type": "text",
+      "default": "STREAMER"
+    },
+    {
+      "key": "print.frames.aux",
+      "label": "Etiqueta Software / Corte",
+      "type": "text",
+      "default": "SOFTWARE & CORTE"
+    },
+    {
+      "key": "print.panelTitle",
+      "label": "Título del Panel de Trabajo",
+      "type": "text",
+      "default": "TRABAJO DE CORTE / IMPRESIÓN"
+    },
+    {
+      "key": "print.projectName",
+      "label": "Nombre del Trabajo",
+      "type": "text",
+      "default": "PEGATINAS PERSONALIZADAS"
+    },
+    {
+      "key": "print.currentPhase",
+      "label": "Fase de Trabajo",
+      "type": "text",
+      "default": "CORTE DE VINILO"
+    },
+    {
+      "key": "print.projectPrefix",
+      "label": "Prefijo de Trabajo",
+      "type": "text",
+      "default": "TRABAJO:"
+    },
+    {
+      "key": "print.showAuxView",
+      "label": "Mostrar Ventana Auxiliar",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

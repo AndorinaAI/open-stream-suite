@@ -1,0 +1,57 @@
+{
+  "id": "cozy_cafe",
+  "packId": "Cozy_LoFi_Pack",
+  "name": "Overlay: Café & Charla Chill",
+  "category": "creative",
+  "icon": "☕",
+  "badge": "CAFÉ & CHARLA CHILL",
+  "description": "Escena cálida y relajada para conversar con chat integrado y ambientación tranquila.",
+  "entry": "index.html",
+  "defaultTheme": "matcha_bamboo",
+  "defaultShape": "original",
+  "hasEmbeddedChat": true,
+  "fields": [
+    {
+      "key": "cozy.cafeCamLabel",
+      "label": "Etiqueta Cámara Café",
+      "type": "text",
+      "default": "COZY CAFE CAM"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "chill.podcastTitle",
+      "label": "Título de Podcast / Charla",
+      "type": "text",
+      "default": "OPEN STREAM PODCAST"
+    },
+    {
+      "key": "chill.subtitle",
+      "label": "Subtítulo / Tema de Charla",
+      "type": "text",
+      "default": "CHARLA TRANQUILA · CAFÉ · COMUNIDAD"
+    },
+    {
+      "key": "cozy.chatTitle",
+      "label": "Título del Chat Cozy",
+      "type": "text",
+      "default": "NOTAS & CHAT"
+    },
+    {
+      "key": "channel.liveText",
+      "label": "Texto Indicador EN DIRECTO",
+      "type": "text",
+      "default": "EN DIRECTO"
+    },
+    {
+      "key": "cozy.showChatPanel",
+      "label": "Mostrar Panel de Chat Embebido",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

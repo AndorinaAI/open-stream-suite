@@ -1,0 +1,57 @@
+{
+  "id": "oss_chatting",
+  "packId": "Open_stream_Pack",
+  "name": "Overlay: Just Chatting & Talk",
+  "category": "chat",
+  "icon": "💬",
+  "badge": "JUST CHATTING PRO",
+  "description": "Cámara amplia optimizada para interacción con el chat de Twitch, cinta informativa y widgets.",
+  "entry": "index.html",
+  "defaultTheme": "neon_streamer",
+  "defaultShape": "original",
+  "hasEmbeddedChat": true,
+  "fields": [
+    {
+      "key": "channel.liveText",
+      "label": "Texto Indicador EN DIRECTO",
+      "type": "text",
+      "default": "EN DIRECTO"
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "oss.mainCamLabel",
+      "label": "Etiqueta de Cámara Principal",
+      "type": "text",
+      "default": "MAIN CAM // 1080P"
+    },
+    {
+      "key": "chill.chatTitle",
+      "label": "Título de Caja de Chat",
+      "type": "text",
+      "default": "CHAT DEL STREAM"
+    },
+    {
+      "key": "oss.newsHeadline",
+      "label": "Titular / Cinta Inferior",
+      "type": "text",
+      "default": "BIENVENIDOS AL DIRECTO · !COMANDOS EN EL CHAT"
+    },
+    {
+      "key": "oss.showChatPanel",
+      "label": "Mostrar Panel de Chat Embebido",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

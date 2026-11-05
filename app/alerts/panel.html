@@ -1107,7 +1107,10 @@
             <span style="font-size: 20px;">⚙️</span>
             <h2 id="miniapp-title" style="margin: 0; font-family: var(--font-tech); font-size: 16px; color: #fff; letter-spacing: 1px;" data-i18n="widgets.drawer_title">MINI-APP DE WIDGET</h2>
           </div>
-          <button type="button" class="btn-stage-preset" onclick="closeWidgetMiniApp()" style="font-size: 13px; padding: 6px 14px;" data-i18n="widgets.btn_close_miniapp">✕ Cerrar Mini-App</button>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" class="btn-stage-preset" onclick="exportCurrentMiniAppWidget()" style="font-size: 12px; padding: 6px 12px;" title="Exportar este widget completo como archivo .zip compartible">📤 Exportar Widget (.zip)</button>
+            <button type="button" class="btn-stage-preset" onclick="closeWidgetMiniApp()" style="font-size: 13px; padding: 6px 14px;" data-i18n="widgets.btn_close_miniapp">✕ Cerrar Mini-App</button>
+          </div>
         </div>
 
         <div style="display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px;">
@@ -1925,7 +1928,13 @@
             </div>
           </div>
 
-          <div class="media-toolbar-group">
+          <div class="media-toolbar-group" style="gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="media-btn-tool" onclick="triggerLibraryZipImport()" title="Importar un Pack o Widget empaquetado en formato .zip">
+              📥 Importar Pack / Widget (.zip)
+            </button>
+            <button type="button" class="media-btn-tool" onclick="refreshLibraryHot()" title="Reescanear y autocompilar Packs, Temas, Formas y Widgets en caliente sin reiniciar">
+              🔄 Actualizar Biblioteca
+            </button>
             <button class="media-btn-tool" onclick="openNewPackModal()" data-i18n="themes.btn_new_pack">
               📁+ Nuevo Pack
             </button>

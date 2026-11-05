@@ -1,0 +1,63 @@
+{
+  "id": "gamer_ending",
+  "packId": "Gamer_Pro_Pack",
+  "name": "Pantalla: GG & Fin de Partida (Ending)",
+  "category": "screens",
+  "icon": "👾",
+  "badge": "GG · FIN DE PARTIDA",
+  "description": "Despedida gamer con estadísticas finales del día, GG y agradecimientos.",
+  "entry": "index.html",
+  "defaultTheme": "golden_glory",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "ending.badgeText",
+      "label": "Insignia de Cierre",
+      "type": "text",
+      "default": "OFFLINE"
+    },
+    {
+      "key": "ending.title",
+      "label": "Título de Despedida",
+      "type": "text",
+      "default": "STREAM FINALIZADO"
+    },
+    {
+      "key": "ending.subtitle",
+      "label": "Subtítulo de Despedida",
+      "type": "text",
+      "default": "¡MUCHAS GRACIAS POR ACOMPAÑARME!"
+    },
+    {
+      "key": "ending.credits.0",
+      "label": "Línea de Agradecimiento 1",
+      "type": "text",
+      "default": "Gracias por el apoyo a todos los suscriptores y vips"
+    },
+    {
+      "key": "ending.credits.1",
+      "label": "Línea de Agradecimiento 2",
+      "type": "text",
+      "default": "Nos vemos en el próximo directo"
+    },
+    {
+      "key": "ending.credits.2",
+      "label": "Línea de Agradecimiento 3",
+      "type": "text",
+      "default": "¡Que tengáis un buen día!"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    }
+  ]
+}

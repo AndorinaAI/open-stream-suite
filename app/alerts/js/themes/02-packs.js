@@ -19,6 +19,15 @@ async function loadThemePacks() {
     if (data.activeShape) {
       window.cachedActiveShape = data.activeShape;
     }
+    // Sincronizar manifiestos declarativos de biblioteca (overlay.json + widget.json)
+    if (window.API && typeof API.getLibraryCatalog === 'function') {
+      try {
+        const libCat = await API.getLibraryCatalog();
+        syncDynamicLibraryCatalog(libCat);
+      } catch (libErr) {
+        console.warn('[OSS] Aviso sincronizando catálogo de biblioteca:', libErr);
+      }
+    }
     // Sincronización de estado escenas<->temas: normaliza alias de clave y
     // descarta claves que no son escenas (estado huérfano del servidor:
     // 'starting', 'maker', 'print', ...). Queda constancia para diagnóstico.
@@ -146,13 +155,18 @@ function renderThemePacks() {
           ${safeDesc}
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.05); font-family: var(--font-tech); font-size: 11px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.05); font-family: var(--font-tech); font-size: 11px; gap: 6px; flex-wrap: wrap;">
           <span style="color: ${isPackActive ? 'var(--color-accent-cyan)' : 'var(--color-text-dim)'}; font-weight: 700;">
             ${themeEscapeHtml(isPackActive ? activeObs : localCol)}
           </span>
-          <button class="btn-action-test" style="padding: 4px 10px; font-size: 11px;">
-            ${themeEscapeHtml(openFolderBtn)}
-          </button>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button type="button" class="btn-action-test" style="padding: 4px 8px; font-size: 10px;" onclick="event.stopPropagation(); exportLibraryItem('pack', ${themeJsArg(pack.id)})" title="Exportar este Pack completo en un archivo .zip compartible">
+              📤 .zip
+            </button>
+            <button type="button" class="btn-action-test" style="padding: 4px 10px; font-size: 11px;">
+              ${themeEscapeHtml(openFolderBtn)}
+            </button>
+          </div>
         </div>
       </div>
     `;
@@ -453,3 +467,192 @@ async function applyShapeToAllScenes(shapeId, shapeName) {
 }
 
 window.applyShapeToAllScenes = applyShapeToAllScenes;
+
+// ====================================================================
+// SINCRONIZACIÓN DINÁMICA DE BIBLIOTECA Y EMPAQUETADO (.ZIP)
+// ====================================================================
+
+function syncDynamicLibraryCatalog(libCat) {
+  if (!libCat || typeof libCat !== 'object') return;
+  window.cachedLibraryCatalog = libCat;
+
+  if (Array.isArray(libCat.widgets)) {
+    window.cachedWidgetManifests = {};
+    libCat.widgets.forEach(w => {
+      if (w && w.id) window.cachedWidgetManifests[w.id] = w;
+    });
+  }
+
+  if (Array.isArray(libCat.overlays) && Array.isArray(window.OSS_SCENES)) {
+    const byKey = {};
+    const byPath = {};
+    window.OSS_SCENES.forEach(s => {
+      if (s && s.key) byKey[s.key] = s;
+      if (s && s.path) byPath[s.path] = s;
+    });
+
+    const extraByPack = {};
+    libCat.overlays.forEach(mf => {
+      if (!mf || !mf.id) return;
+      const existing = byKey[mf.id] || byPath[mf.path];
+      if (existing) {
+        existing.fields = Array.isArray(mf.fields) ? mf.fields : [];
+        existing.hasEmbeddedChat = !!mf.hasEmbeddedChat;
+        existing.defaultShape = mf.defaultShape || 'original';
+        existing.packId = mf.packId || existing.packId;
+      } else {
+        const newSc = {
+          key: mf.id,
+          packId: mf.packId || '',
+          name: mf.name || mf.id,
+          category: mf.category || 'stream',
+          icon: mf.icon || '🎬',
+          badge: mf.badge || 'OVERLAY',
+          desc: mf.description || '',
+          path: mf.path,
+          defaultTheme: mf.defaultTheme || 'maker',
+          defaultShape: mf.defaultShape || 'original',
+          hasEmbeddedChat: !!mf.hasEmbeddedChat,
+          fields: Array.isArray(mf.fields) ? mf.fields : [],
+        };
+        window.OSS_SCENES.push(newSc);
+        byKey[newSc.key] = newSc;
+        byPath[newSc.path] = newSc;
+        if (window.DEFAULT_OVERLAY_THEMES) {
+          window.DEFAULT_OVERLAY_THEMES[newSc.key] = newSc.defaultTheme;
+        }
+        if (newSc.packId) {
+          if (!extraByPack[newSc.packId]) extraByPack[newSc.packId] = [];
+          extraByPack[newSc.packId].push(newSc.key);
+        }
+      }
+    });
+
+    if (Array.isArray(window.OVERLAY_FOLDERS)) {
+      Object.keys(extraByPack).forEach(packId => {
+        const packKeys = extraByPack[packId];
+        if (!packKeys || !packKeys.length) return;
+        const folderId = 'folder_' + packId.toLowerCase();
+        let existingFolder = window.OVERLAY_FOLDERS.find(
+          f => f.id === folderId || f.packId === packId
+        );
+        const packMeta = (cachedThemePacks || []).find(p => p.id === packId) || {};
+        if (!existingFolder) {
+          window.OVERLAY_FOLDERS.push({
+            id: folderId,
+            packId: packId,
+            name: packMeta.name || packId.replace(/_/g, ' '),
+            icon: packMeta.icon || '📦',
+            badge: `${packKeys.length} OVERLAYS · PACK`,
+            desc: packMeta.description || `Overlays modulares del pack ${packId}`,
+            color: '#57D6C4',
+            defaultPackTheme: packMeta.defaultTheme || 'maker',
+            keys: packKeys,
+            subfilters: [{ cat: 'all', label: '🌐 Todos los Overlays' }],
+          });
+        } else {
+          packKeys.forEach(k => {
+            if (!existingFolder.keys.includes(k)) existingFolder.keys.push(k);
+          });
+        }
+      });
+    }
+  }
+}
+
+function exportLibraryItem(kind, itemId) {
+  if (!window.API || typeof API.getLibraryExportUrl !== 'function') return;
+  const url = API.getLibraryExportUrl(kind, itemId);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${itemId}.zip`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  if (window.OverlayTexts && OverlayTexts.showToast) {
+    OverlayTexts.showToast(`📤 Descargando paquete ${itemId}.zip...`, 'info');
+  }
+}
+window.exportLibraryItem = exportLibraryItem;
+
+async function refreshLibraryHot() {
+  if (!window.API || typeof API.refreshLibrary !== 'function') return;
+  try {
+    const res = await API.refreshLibrary();
+    syncDynamicLibraryCatalog(res);
+    await loadThemePacks();
+    if (typeof loadWidgetsConfig === 'function') await loadWidgetsConfig();
+    if (window.ComponentThemes && typeof ComponentThemes.load === 'function') {
+      await ComponentThemes.load({ force: true });
+    }
+    if (window.OverlayTexts && OverlayTexts.showToast) {
+      OverlayTexts.showToast('✓ Biblioteca reescaneada y compilada en caliente sin reiniciar el servidor', 'success');
+    }
+  } catch (err) {
+    console.error('Error actualizando biblioteca en caliente:', err);
+    if (window.OverlayTexts && OverlayTexts.showToast) {
+      OverlayTexts.showToast('✗ Error al actualizar biblioteca: ' + err.message, 'error');
+    }
+  }
+}
+window.refreshLibraryHot = refreshLibraryHot;
+
+function triggerLibraryZipImport() {
+  let fileInput = document.getElementById('oss-library-zip-file-input');
+  if (!fileInput) {
+    fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.id = 'oss-library-zip-file-input';
+    fileInput.accept = '.zip,application/zip';
+    fileInput.style.display = 'none';
+    document.body.appendChild(fileInput);
+  }
+  fileInput.value = '';
+  fileInput.onchange = async (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    await handleLibraryZipFileUpload(file, { confirmExecutable: false });
+  };
+  fileInput.click();
+}
+window.triggerLibraryZipImport = triggerLibraryZipImport;
+
+async function handleLibraryZipFileUpload(file, opts = {}) {
+  try {
+    const res = await API.importLibraryZip(file, opts);
+    if (res && res.status === 'confirmation_required') {
+      const ok = confirm(
+        `⚠️ Confirmación de seguridad (${res.kind.toUpperCase()}: "${res.name || res.id}")\n\n` +
+        `${res.message}\n\n¿Deseas continuar con la importación?`
+      );
+      if (!ok) return;
+      return await handleLibraryZipFileUpload(file, Object.assign({}, opts, { confirmExecutable: true }));
+    }
+    if (res && res.collision) {
+      const overwrite = confirm(
+        `⚠️ Ya existe un paquete con el identificador "${res.error || ''}".\n\n` +
+        `Pulsa ACEPTAR para sobrescribirlo, o CANCELAR para importarlo con un nuevo ID.`
+      );
+      if (overwrite) {
+        return await handleLibraryZipFileUpload(file, Object.assign({}, opts, { overwrite: true, confirmExecutable: true }));
+      }
+      const newId = prompt('Introduce un nuevo identificador (solo letras, números, _ o -):', '');
+      if (!newId || !newId.trim()) return;
+      return await handleLibraryZipFileUpload(file, Object.assign({}, opts, { newId: newId.trim(), confirmExecutable: true }));
+    }
+    if (res && res.status === 'ok') {
+      if (res.catalog) syncDynamicLibraryCatalog(res.catalog);
+      await loadThemePacks();
+      if (typeof loadWidgetsConfig === 'function') await loadWidgetsConfig();
+      if (window.ComponentThemes && typeof ComponentThemes.load === 'function') {
+        await ComponentThemes.load({ force: true });
+      }
+      if (window.OverlayTexts && OverlayTexts.showToast) {
+        OverlayTexts.showToast(`📦 ${res.kind === 'pack' ? 'Pack' : 'Widget'} "${res.name || res.id}" importado con éxito en la Biblioteca`, 'success');
+      }
+    }
+  } catch (err) {
+    console.error('Error importando paquete .zip:', err);
+    alert('❌ No se pudo importar el archivo .zip: ' + err.message);
+  }
+}

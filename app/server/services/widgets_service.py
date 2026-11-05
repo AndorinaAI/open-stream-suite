@@ -63,10 +63,10 @@ def load_widgets_config():
         except Exception as e:
             logger.error(f"Error al leer widgets_config.json legado: {e}")
 
-    # 3. Escanear dinámicamente cualquier otra subcarpeta en widgets/ que tenga config.json
+    # 3. Escanear dinámicamente cualquier otra subcarpeta en widgets/ que tenga config.json o widget.json
     if WIDGETS_DIR.exists():
         for sub in WIDGETS_DIR.iterdir():
-            if sub.is_dir() and sub.name not in ["__pycache__", ".git"]:
+            if sub.is_dir() and sub.name not in ["__pycache__", ".git"] and not sub.name.startswith("."):
                 w_cfg_file = sub / "config.json"
                 if w_cfg_file.exists() and sub.name not in cfg:
                     try:
@@ -74,6 +74,17 @@ def load_widgets_config():
                             cfg[sub.name] = json.load(f)
                     except Exception as e:
                         logger.error(f"Error al leer config de {sub.name}: {e}")
+                elif sub.name not in cfg:
+                    w_manifest = sub / "widget.json"
+                    if w_manifest.is_file():
+                        try:
+                            m_data = json.loads(w_manifest.read_text(encoding="utf-8"))
+                            if isinstance(m_data, dict):
+                                defaults = dict(m_data.get("defaults") or {})
+                                defaults.setdefault("styleOverrides", {})
+                                cfg[sub.name] = defaults
+                        except Exception as e:
+                            logger.error(f"Error al leer defaults de widget.json en {sub.name}: {e}")
 
     return cfg
 

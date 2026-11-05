@@ -560,6 +560,55 @@ const API = {
     const res = await fetch('/api/themes/palette');
     if (!res.ok) return { palette: {} };
     return res.json();
+  },
+
+  // ==================================================================
+  // API DE BIBLIOTECA DINÁMICA E IMPORTACIÓN / EXPORTACIÓN (.ZIP)
+  // ==================================================================
+  async getLibraryCatalog(force = false) {
+    const res = await fetch('/api/library/catalog' + (force ? '?force=1' : ''));
+    if (!res.ok) throw new Error(`HTTP ${res.status} al cargar catálogo de biblioteca`);
+    return res.json();
+  },
+
+  async refreshLibrary() {
+    const res = await fetch('/api/library/refresh', {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({})
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status} al actualizar biblioteca`);
+    return data;
+  },
+
+  getLibraryExportUrl(kind, id) {
+    return `/api/library/export?kind=${encodeURIComponent(kind)}&id=${encodeURIComponent(id)}`;
+  },
+
+  async importLibraryZip(file, opts = {}) {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (opts.overwrite) formData.append('overwrite', 'true');
+    if (opts.confirmExecutable !== undefined) {
+      formData.append('confirmExecutable', opts.confirmExecutable ? 'true' : 'false');
+    }
+    if (opts.newId) formData.append('newId', opts.newId);
+
+    const headers = {};
+    if (window.__LOCAL_AUTH_TOKEN__) {
+      headers['X-Local-Token'] = window.__LOCAL_AUTH_TOKEN__;
+    }
+    const res = await fetch('/api/library/import', {
+      method: 'POST',
+      headers,
+      body: formData
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok && res.status !== 409) {
+      throw new Error(data.error || `HTTP ${res.status} al importar paquete .zip`);
+    }
+    return data;
   }
 };
 

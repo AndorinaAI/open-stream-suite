@@ -1,0 +1,57 @@
+{
+  "id": "timer",
+  "name": "Temporizador / Cuenta Atrás",
+  "icon": "⏱️",
+  "description": "Temporizador regresivo, cronómetro progresivo o cuenta a hora objetivo con hitos sonoros, barra de progreso y soporte para puntos de canal.",
+  "entry": "index.html",
+  "recommendedSize": {
+    "width": 440,
+    "height": 170
+  },
+  "supportsShapes": true,
+  "defaults": {
+    "mode": "down",
+    "initialSeconds": 300,
+    "title": "EN BREVE COMENZAMOS",
+    "unitLabel": "MIN",
+    "subtitle": "FASE ACTUAL"
+  },
+  "settingsSchema": [
+    {
+      "key": "title",
+      "type": "text",
+      "label": "Título del Temporizador",
+      "default": "EN BREVE COMENZAMOS"
+    },
+    {
+      "key": "subtitle",
+      "type": "text",
+      "label": "Subtítulo",
+      "default": "FASE ACTUAL"
+    },
+    {
+      "key": "initialSeconds",
+      "type": "number",
+      "label": "Duración Inicial (segundos)",
+      "min": 5,
+      "max": 86400,
+      "default": 300
+    },
+    {
+      "key": "mode",
+      "type": "select",
+      "label": "Modo de Conteo",
+      "options": [
+        {
+          "value": "down",
+          "label": "Cuenta Atrás"
+        },
+        {
+          "value": "up",
+          "label": "Cronómetro"
+        }
+      ],
+      "default": "down"
+    }
+  ]
+}

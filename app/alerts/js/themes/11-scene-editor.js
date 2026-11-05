@@ -189,7 +189,11 @@ async function openSceneEditor(sceneKey) {
   };
 
   let targetPaneId = paneMapping[sceneKey];
-  if (!targetPaneId) {
+  const isCustomDeclarativeScene = !targetPaneId && Array.isArray(scene.fields) && scene.fields.length > 0;
+  if (isCustomDeclarativeScene) {
+    targetPaneId = 'text-pane-declarative-custom';
+    renderDeclarativeSceneFieldsPane(scene);
+  } else if (!targetPaneId) {
     if (sceneKey.includes('starting') || sceneKey.includes('soon')) targetPaneId = 'text-pane-starting';
     else if (sceneKey.includes('brb') || sceneKey.includes('coffee') || sceneKey.includes('pause')) targetPaneId = 'text-pane-brb';
     else if (sceneKey.includes('end') || sceneKey.includes('farewell')) targetPaneId = 'text-pane-ending';
@@ -217,6 +221,9 @@ async function openSceneEditor(sceneKey) {
   if (window.OverlayTexts) {
     try {
       await OverlayTexts.load();
+      if (isCustomDeclarativeScene) {
+        renderDeclarativeSceneFieldsPane(scene);
+      }
     } catch (e) {
       console.warn('Error en OverlayTexts.load():', e);
     }
@@ -405,4 +412,43 @@ function copyCurrentSceneUrl() {
   const assignedTheme = (cachedOverlayThemes && cachedOverlayThemes[currentEditingScene.key]) || currentActiveThemeId;
   const fullUrl = `${currentEditingScene.path}?theme=${encodeURIComponent(assignedTheme)}`;
   copySceneUrl(fullUrl);
+}
+
+function renderDeclarativeSceneFieldsPane(scene) {
+  const host = document.getElementById('scene-view-texts-pane');
+  if (!host || !scene) return;
+  let pane = document.getElementById('text-pane-declarative-custom');
+  if (!pane) {
+    pane = document.createElement('div');
+    pane.id = 'text-pane-declarative-custom';
+    pane.className = 'text-tab-pane';
+    host.appendChild(pane);
+  }
+  const customMap = (window.OverlayTexts && OverlayTexts.currentTexts && OverlayTexts.currentTexts.customScenes && OverlayTexts.currentTexts.customScenes[scene.key]) || {};
+  const fields = Array.isArray(scene.fields) ? scene.fields : [];
+  pane.innerHTML = `
+    <div style="background: rgba(87, 214, 196, 0.08); border: 1px solid rgba(87, 214, 196, 0.3); border-radius: 6px; padding: 12px 14px; margin-bottom: 14px;">
+      <div style="font-family: var(--font-tech); font-size: 11px; font-weight: 800; color: var(--color-accent-cyan);">
+        📝 CAMPOS DECLARATIVOS DE LA ESCENA (${themeEscapeHtml(scene.key)})
+      </div>
+      <div style="font-size: 11px; color: var(--color-text-dim); margin-top: 4px;">
+        Generados automáticamente desde el manifiesto <code>overlay.json</code> del Pack sin acoplamiento con el núcleo.
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px;">
+      ${fields.map(f => {
+        const fKey = String(f.key || '');
+        const fLabel = String(f.label || fKey);
+        const fVal = customMap[fKey] !== undefined ? customMap[fKey] : (f.default !== undefined ? f.default : '');
+        return `
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="font-size: 11px; color: var(--color-text-light); font-weight: 700;">
+              ${themeEscapeHtml(fLabel)} <code style="font-size:10px;color:var(--color-text-dim);">[${themeEscapeHtml(fKey)}]</code>
+            </label>
+            <input type="text" class="form-input" data-custom-scene-key="${themeEscapeHtml(scene.key)}" data-custom-scene-field="${themeEscapeHtml(fKey)}" value="${themeEscapeHtml(String(fVal))}">
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
 }

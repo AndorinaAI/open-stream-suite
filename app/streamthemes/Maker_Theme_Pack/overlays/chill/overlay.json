@@ -1,0 +1,63 @@
+{
+  "id": "chill",
+  "packId": "Maker_Theme_Pack",
+  "name": "Overlay: Charla y Chat (Just Chatting)",
+  "category": "stream",
+  "icon": "💬",
+  "badge": "JUST CHATTING",
+  "description": "Cámara amplia con marco para el chat de Twitch en OBS y cinta inferior con el tema de conversación.",
+  "entry": "index.html",
+  "defaultTheme": "chill",
+  "defaultShape": "original",
+  "hasEmbeddedChat": true,
+  "fields": [
+    {
+      "key": "chill.subtitle",
+      "label": "Subtítulo / Tema de Charla",
+      "type": "text",
+      "default": "CHARLA TRANQUILA · CAFÉ · COMUNIDAD"
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "channel.liveText",
+      "label": "Texto Indicador EN DIRECTO",
+      "type": "text",
+      "default": "EN DIRECTO"
+    },
+    {
+      "key": "chill.chatTitle",
+      "label": "Título de Caja de Chat",
+      "type": "text",
+      "default": "CHAT DEL STREAM"
+    },
+    {
+      "key": "chill.podcastTitle",
+      "label": "Título de Podcast / Charla",
+      "type": "text",
+      "default": "OPEN STREAM PODCAST"
+    },
+    {
+      "key": "chill.chatStatus",
+      "label": "Estado de Conexión de Chat",
+      "type": "text",
+      "default": "CONECTADO A TWITCH"
+    },
+    {
+      "key": "chill.showChatPanel",
+      "label": "Mostrar Panel de Chat Embebido",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "ticker",
+  "name": "Marquesina de Eventos (Ticker)",
+  "icon": "📰",
+  "description": "Cinta continua inferior o superior con últimos eventos de Twitch, mensajes personalizados, avisos flash y fuentes RSS.",
+  "entry": "index.html",
+  "recommendedSize": {
+    "width": 800,
+    "height": 60
+  },
+  "supportsShapes": true,
+  "defaults": {
+    "speedSeconds": 28,
+    "showLatestEvents": true,
+    "separator": " ✦ "
+  },
+  "settingsSchema": [
+    {
+      "key": "speedSeconds",
+      "type": "number",
+      "label": "Velocidad de Desplazamiento (seg)",
+      "min": 5,
+      "max": 120,
+      "default": 28
+    },
+    {
+      "key": "showLatestEvents",
+      "type": "boolean",
+      "label": "Mostrar últimos eventos de Twitch",
+      "default": true
+    },
+    {
+      "key": "separator",
+      "type": "text",
+      "label": "Separador de Frases",
+      "default": " ✦ "
+    }
+  ]
+}

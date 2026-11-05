@@ -1,0 +1,33 @@
+{
+  "id": "oss_desktop",
+  "packId": "Open_stream_Pack",
+  "name": "Overlay: Pantalla Compartida (Escritorio + PiP)",
+  "category": "screen",
+  "icon": "🖥️",
+  "badge": "ESCRITORIO + WEBCAM",
+  "description": "Captura de monitor ultra nítida con webcam en ventana Picture-in-Picture personalizable.",
+  "entry": "index.html",
+  "defaultTheme": "clean_minimal",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    },
+    {
+      "key": "oss.desktopCam",
+      "label": "Etiqueta Cámara PiP Escritorio",
+      "type": "text",
+      "default": "STREAMER PIP"
+    }
+  ]
+}

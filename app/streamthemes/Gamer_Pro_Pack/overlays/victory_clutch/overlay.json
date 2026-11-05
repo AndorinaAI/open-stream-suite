@@ -1,0 +1,33 @@
+{
+  "id": "gamer_victory",
+  "packId": "Gamer_Pro_Pack",
+  "name": "Overlay: Victoria & Clutch Showcase",
+  "category": "event",
+  "icon": "🏆",
+  "badge": "VICTORIA & CLUTCH",
+  "description": "Escena central para celebrar victorias épicas con animaciones doradas y laureles.",
+  "entry": "index.html",
+  "defaultTheme": "golden_glory",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "victory.camLabel",
+      "label": "Etiqueta Cámara Victoria",
+      "type": "text",
+      "default": "CHAMPION CAM"
+    },
+    {
+      "key": "victory.title",
+      "label": "Título de Victoria",
+      "type": "text",
+      "default": "VICTORIA MAGISTRAL"
+    },
+    {
+      "key": "victory.subtitle",
+      "label": "Subtítulo de Victoria / Rango",
+      "type": "text",
+      "default": "CLUTCH & GG EN DIRECTO"
+    }
+  ]
+}

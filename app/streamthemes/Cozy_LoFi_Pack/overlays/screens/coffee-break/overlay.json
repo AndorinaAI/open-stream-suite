@@ -1,0 +1,39 @@
+{
+  "id": "cozy_brb",
+  "packId": "Cozy_LoFi_Pack",
+  "name": "Pantalla: Pausa de Café (Coffee Break)",
+  "category": "screens",
+  "icon": "🫖",
+  "badge": "PAUSA DE CAFÉ",
+  "description": "Pausa acogedora para recargar la taza de café o té y estirar las piernas.",
+  "entry": "index.html",
+  "defaultTheme": "latte_caramel",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "beRightBack.title",
+      "label": "Título de Pausa (BRB)",
+      "type": "text",
+      "default": "YA VUELVO"
+    },
+    {
+      "key": "beRightBack.subtitle",
+      "label": "Subtítulo de Pausa",
+      "type": "text",
+      "default": "UN BREVE DESCANSO · EL STREAM CONTINÚA EN BREVE"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    }
+  ]
+}

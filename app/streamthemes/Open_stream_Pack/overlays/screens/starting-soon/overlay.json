@@ -1,0 +1,51 @@
+{
+  "id": "oss_starting",
+  "packId": "Open_stream_Pack",
+  "name": "Pantalla: Inicio de Stream (Starting Soon)",
+  "category": "screens",
+  "icon": "⏳",
+  "badge": "INICIO DE EMISIÓN",
+  "description": "Pantalla regresiva de espera previa con bienvenida neón y aviso de directo próximo.",
+  "entry": "index.html",
+  "defaultTheme": "crimson_pulse",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "startingSoon.liveStatusText",
+      "label": "Estado de Transmisión",
+      "type": "text",
+      "default": "EMPEZANDO..."
+    },
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    },
+    {
+      "key": "startingSoon.badgeText",
+      "label": "Insignia de Inicio",
+      "type": "text",
+      "default": "STARTING SOON"
+    },
+    {
+      "key": "startingSoon.title",
+      "label": "Título Principal de Inicio",
+      "type": "text",
+      "default": "EL STREAM EMPIEZA PRONTO"
+    },
+    {
+      "key": "startingSoon.subtitle",
+      "label": "Subtítulo de Espera",
+      "type": "text",
+      "default": "PREPARANDO CAFÉ Y REVISANDO CABLES..."
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    }
+  ]
+}

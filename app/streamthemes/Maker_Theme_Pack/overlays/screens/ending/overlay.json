@@ -1,0 +1,57 @@
+{
+  "id": "ending",
+  "packId": "Maker_Theme_Pack",
+  "name": "Pantalla: Despedida (Ending)",
+  "category": "screens",
+  "icon": "🎬",
+  "badge": "FIN DE TRANSMISIÓN",
+  "description": "Cierre de directo con tarjeta de agradecimiento a suscriptores, etiqueta de despedida y redes.",
+  "entry": "index.html",
+  "defaultTheme": "synthwave",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "ending.liveStatusText",
+      "label": "Estado de Fin de Stream",
+      "type": "text",
+      "default": "FIN DEL STREAM"
+    },
+    {
+      "key": "ending.title",
+      "label": "Título de Despedida",
+      "type": "text",
+      "default": "STREAM FINALIZADO"
+    },
+    {
+      "key": "ending.subtitle",
+      "label": "Subtítulo de Despedida",
+      "type": "text",
+      "default": "¡MUCHAS GRACIAS POR ACOMPAÑARME!"
+    },
+    {
+      "key": "ending.credits.0",
+      "label": "Línea de Agradecimiento 1",
+      "type": "text",
+      "default": "Gracias por el apoyo a todos los suscriptores y vips"
+    },
+    {
+      "key": "ending.badgeText",
+      "label": "Insignia de Cierre",
+      "type": "text",
+      "default": "OFFLINE"
+    }
+  ]
+}

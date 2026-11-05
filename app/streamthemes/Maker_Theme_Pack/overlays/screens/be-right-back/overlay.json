@@ -1,0 +1,51 @@
+{
+  "id": "beRightBack",
+  "packId": "Maker_Theme_Pack",
+  "name": "Pantalla: Pausa Técnica (Be Right Back)",
+  "category": "screens",
+  "icon": "☕",
+  "badge": "PAUSA TÉCNICA",
+  "description": "Pausa con escáner técnico animado y rotación automática de frases personalizables.",
+  "entry": "index.html",
+  "defaultTheme": "synthwave",
+  "defaultShape": "original",
+  "hasEmbeddedChat": false,
+  "fields": [
+    {
+      "key": "channel.name",
+      "label": "Nombre del Canal",
+      "type": "text",
+      "default": "ANDORINA"
+    },
+    {
+      "key": "channel.tagline",
+      "label": "Lema / Subtítulo del Canal",
+      "type": "text",
+      "default": "JUGAR · CREAR · TRASTEAR"
+    },
+    {
+      "key": "beRightBack.badgeText",
+      "label": "Insignia de Pausa",
+      "type": "text",
+      "default": "PAUSA TÉCNICA"
+    },
+    {
+      "key": "beRightBack.title",
+      "label": "Título de Pausa (BRB)",
+      "type": "text",
+      "default": "YA VUELVO"
+    },
+    {
+      "key": "beRightBack.subtitle",
+      "label": "Subtítulo de Pausa",
+      "type": "text",
+      "default": "UN BREVE DESCANSO · EL STREAM CONTINÚA EN BREVE"
+    },
+    {
+      "key": "beRightBack.liveStatusText",
+      "label": "Estado en Pausa",
+      "type": "text",
+      "default": "PAUSA"
+    }
+  ]
+}
