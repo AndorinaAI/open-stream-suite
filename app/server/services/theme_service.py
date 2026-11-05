@@ -646,6 +646,30 @@ async def set_overlay_theme_service(overlay_key: str, theme_id: str = None, shap
         )
 
     is_explicit = bool(overlay_explicit.get(overlay_key))
+    appearance_boot = None
+    try:
+        from server.services.appearance_service import (
+            get_appearance_bootstrap,
+            load_appearance_state,
+            parse_target_id,
+            resolve_effective_appearance,
+        )
+        _, _, canonical_tid, legacy_key = parse_target_id(overlay_key)
+        app_state = load_appearance_state()
+        target_entry = app_state["targets"].get(canonical_tid, {})
+        effective = resolve_effective_appearance(canonical_tid, app_state)
+        appearance_boot = get_appearance_bootstrap()
+        await system.broadcast({
+            "type": "appearance_change",
+            "scope": "target",
+            "targetId": canonical_tid,
+            "legacyKey": legacy_key,
+            "target": target_entry,
+            "effective": effective,
+        })
+    except Exception:
+        pass
+
     await system.broadcast({
         "type": "overlay_theme_change",
         "overlayKey": overlay_key,
@@ -674,7 +698,8 @@ async def set_overlay_theme_service(overlay_key: str, theme_id: str = None, shap
         "shapeId": overlay_shapes.get(overlay_key),
         "overlayThemes": overlay_themes,
         "overlayShapes": overlay_shapes,
-        "overlayThemeExplicit": overlay_explicit
+        "overlayThemeExplicit": overlay_explicit,
+        **({"appearanceState": appearance_boot} if appearance_boot else {})
     }
 
 

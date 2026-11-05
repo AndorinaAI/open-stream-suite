@@ -67,6 +67,7 @@ const AlertsStudio = {
 
     this.renderStudio();
     this.selectType(this.currentType);
+    this._initialized = true;
     if (window.i18n && typeof window.i18n.applyTranslations === 'function') {
       window.i18n.applyTranslations(document.getElementById('sec-alerts') || document);
     }

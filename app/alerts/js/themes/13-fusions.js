@@ -968,8 +968,12 @@ function updateFusionFloatingBar() {
       const tr = (k, fb, params) => (window.i18n && window.i18n.tr(k, params)) || fb;
       countEl.textContent = tr('fusions.floating_selected', `${count} OVERLAYS SELECCIONADOS`, { count });
     }
-    if (themeSelect && themeSelect.children.length === 0) {
-      themeSelect.innerHTML = buildThemeOptionsHtml(currentActiveThemeId || 'maker');
+    if (themeSelect) {
+      const prevVal = themeSelect.value || currentActiveThemeId || 'maker';
+      themeSelect.innerHTML = buildThemeOptionsHtml(prevVal);
+      if ([...themeSelect.options].some(o => o.value === prevVal)) {
+        themeSelect.value = prevVal;
+      }
     }
   } else {
     bar.style.display = 'none';

@@ -64,6 +64,10 @@ Object.assign(AlertsStudio, {
               Manda sobre «Estilo de la alerta» cuando está asignado.
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <label style="display:inline-flex; align-items:center; gap:5px; font-size:10px; color:var(--color-text-light); background:rgba(87,214,196,0.08); border:1px solid rgba(87,214,196,0.3); padding:3px 8px; border-radius:4px; cursor:pointer;" title="Aplica automáticamente el mismo tema tanto al Banner compacto como a la Tarjeta completa">
+                <input type="checkbox" id="alert-themes-sync-both" checked style="accent-color:#57D6C4; margin:0;">
+                <span>🔗 Sincronizar tema Tarjeta + Banner</span>
+              </label>
               <button type="button" class="btn-stage-preset" style="font-size:10px; padding:4px 10px; color:#57D6C4; border-color:rgba(87,214,196,0.4);" onclick="ComponentThemes.openColors('alert:card', 'Tarjeta de Alerta')">🎨 Personalizar Colores Tarjeta</button>
               <button type="button" class="btn-stage-preset" style="font-size:10px; padding:4px 10px; color:#FF783F; border-color:rgba(255,120,63,0.4);" onclick="ComponentThemes.openColors('alert:banner', 'Banner Procedural')">🎨 Personalizar Colores Banner</button>
               <button type="button" class="btn-action-test" style="font-size:10px; padding:3px 8px;" onclick="ComponentThemes.load({ force: true })" data-i18n="common.refresh">↻ Actualizar</button>
@@ -545,8 +549,13 @@ Object.assign(AlertsStudio, {
       </div>
     `;
 
-    // El bloque de temas se recrea con la sección: refrescarlo aquí.
-    if (window.ComponentThemes) setTimeout(() => ComponentThemes.load(), 0);
+    // El bloque de temas se recrea con la sección: enlazar acordeón y forzar carga inicial.
+    if (window.ComponentThemes) {
+      setTimeout(() => {
+        ComponentThemes.bindAccordionOnce();
+        ComponentThemes.load({ force: true });
+      }, 0);
+    }
 
     if (window.i18n && typeof window.i18n.applyTranslations === 'function') {
       window.i18n.applyTranslations(container);

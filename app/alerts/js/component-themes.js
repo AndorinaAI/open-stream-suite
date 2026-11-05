@@ -118,15 +118,16 @@ window.ComponentThemes = (function () {
 
   async function load(opts) {
     opts = opts || {};
+    bindAccordionOnce();
     const acc = document.getElementById('widget-themes-accordion');
     const alertAcc = document.getElementById('alert-themes-accordion');
     const closed = [acc, alertAcc].filter(Boolean).every(d => !d.open);
-    // Perezoso: con los acordeones cerrados no se repinta (ni se hace fetch).
-    if (closed && !opts.force) return null;
-    if (inflight) return inflight;
-
     const boxes = Object.values(MOUNTS).map(id => document.getElementById(id)).filter(Boolean);
     if (!boxes.length) return null;
+    const anyEmpty = boxes.some(b => b.children.length === 0);
+    // Perezoso: con los acordeones cerrados y paneles ya poblados no se repinta (ni se hace fetch).
+    if (closed && !opts.force && !anyEmpty) return null;
+    if (inflight) return inflight;
     inflight = (async () => {
       boxes.forEach(box => { box.innerHTML = `<div style="font-size:11px;color:var(--color-text-dim);">${tr('common.loading', 'Cargando…')}</div>`; });
       try {
@@ -179,9 +180,16 @@ window.ComponentThemes = (function () {
     document.querySelectorAll('[data-status-chip]').forEach(el => {
       const kind = el.getAttribute('data-status-chip');
       const id = el.getAttribute('data-status-id') || '';
-      const key = `${kind}:${id}`;
-      const themeId = state.overlayThemes[key] || '';
-      const shapeId = state.overlayShapes[key] || '';
+      let key = `${kind}:${id}`;
+      let themeId = state.overlayThemes[key] || '';
+      let shapeId = state.overlayShapes[key] || '';
+      if (id === 'alerts' || kind === 'alert') {
+        themeId = state.overlayThemes['alert:banner'] || state.overlayThemes['alert:card'] || '';
+        shapeId = state.overlayShapes['alert:banner'] || state.overlayShapes['alert:card'] || '';
+      } else if (id === 'shoutout' && !themeId && !shapeId) {
+        themeId = state.overlayThemes['widget:promo'] || '';
+        shapeId = state.overlayShapes['widget:promo'] || '';
+      }
       const meta = themeMeta[themeId];
       if (window.UI && UI.renderStatusChip) {
         el.innerHTML = UI.renderStatusChip({
@@ -194,6 +202,28 @@ window.ComponentThemes = (function () {
 
   /** Abre el acordeón, hace scroll a la fila y la resalta 2 s. */
   function expandFor(kind, id) {
+    const isAlertTarget = kind === 'alert' || id === 'alerts';
+    if (isAlertTarget) {
+      const alertSec = document.getElementById('sec-alerts');
+      if (alertSec && !alertSec.classList.contains('active') && typeof window.showSection === 'function') {
+        window.showSection('sec-alerts');
+      }
+      setTimeout(() => {
+        const alertAcc = document.getElementById('alert-themes-accordion');
+        if (!alertAcc) return;
+        alertAcc.open = true;
+        bindAccordionOnce();
+        load({ force: true }).then(() => {
+          const targetKey = (id && id !== 'alerts') ? `alert:${id}` : 'alert:banner';
+          const rowEl = alertAcc.querySelector(`[data-ct-key="${targetKey}"]`) || alertAcc.querySelector('[data-ct-key^="alert:"]');
+          if (!rowEl) return;
+          rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          rowEl.classList.add('ct-row-highlight');
+          setTimeout(() => rowEl.classList.remove('ct-row-highlight'), 2000);
+        });
+      }, 60);
+      return;
+    }
     const acc = document.getElementById('widget-themes-accordion');
     if (!acc) return;
     acc.open = true;
@@ -207,26 +237,29 @@ window.ComponentThemes = (function () {
     });
   }
 
-  /** Registra los listeners UNA sola vez (abrir/cerrar N veces no acumula). */
+  /** Registra los listeners UNA sola vez por acordeón (abrir/cerrar N veces no acumula). */
   function bindAccordionOnce() {
-    if (bindCount > 0) return bindCount;
     const acc = document.getElementById('widget-themes-accordion');
     const alertAcc = document.getElementById('alert-themes-accordion');
     [acc, alertAcc].forEach(d => {
-      if (!d) return;
+      if (!d || d.dataset.ossAccordionBound === '1') return;
+      d.dataset.ossAccordionBound = '1';
       d.addEventListener('toggle', () => { if (d.open) load(); });
+      bindCount += 1;
     });
-    bindCount = 1;
     return bindCount;
   }
 
   async function apply(key) {
     const scope = mountFor(key);
+    if (!scope) return;
     const themeSel = scope.querySelector(`select[data-role="theme"][data-key="${key}"]`);
     const shapeSel = scope.querySelector(`select[data-role="shape"][data-key="${key}"]`);
     const themeValue = themeSel ? themeSel.value : '';
     const shapeValue = shapeSel ? shapeSel.value : '';
-    if (!themeValue && !shapeValue) {
+    const prevTheme = state.overlayThemes[key] || '';
+    const prevShape = state.overlayShapes[key] || '';
+    if (!themeValue && !shapeValue && !prevTheme && !prevShape) {
       if (window.OverlayTexts && OverlayTexts.showToast) {
         OverlayTexts.showToast(tr('widgets.select_theme_or_shape', 'Selecciona un tema o una forma'), 'info');
       }
@@ -234,16 +267,40 @@ window.ComponentThemes = (function () {
     }
     try {
       let changed = false;
-      // Solo se envia lo que cambia de verdad: con la auto-aplicacion al
-      // elegir en el desplegable, reenviar el otro campo duplicaba peticiones.
-      if (themeValue && themeValue !== state.overlayThemes[key]) {
-        await API.assignComponent(key, { themeId: themeValue });
-        state.overlayThemes[key] = themeValue;
+      // Solo se envia lo que cambia de verdad (incluyendo volver a "" / sin asignar):
+      if (themeSel && themeValue !== prevTheme) {
+        const res = await API.assignComponent(key, { themeId: themeValue });
+        if (themeValue) state.overlayThemes[key] = themeValue;
+        else delete state.overlayThemes[key];
+        if (res && res.appearanceState && window.OSSAppearance && typeof OSSAppearance.setState === 'function') {
+          OSSAppearance.setState(res.appearanceState);
+        }
         changed = true;
+
+        // Si es una alerta y el switch de sincronizar Tarjeta + Banner está activo,
+        // sincronizamos el tema en el hermano para evitar que el modo por defecto (banner) quede sin tema.
+        if (key === 'alert:card' || key === 'alert:banner') {
+          const syncCb = document.getElementById('alert-themes-sync-both');
+          const siblingKey = key === 'alert:card' ? 'alert:banner' : 'alert:card';
+          if (syncCb && syncCb.checked && (state.overlayThemes[siblingKey] || '') !== themeValue) {
+            const sibRes = await API.assignComponent(siblingKey, { themeId: themeValue });
+            if (themeValue) state.overlayThemes[siblingKey] = themeValue;
+            else delete state.overlayThemes[siblingKey];
+            if (sibRes && sibRes.appearanceState && window.OSSAppearance && typeof OSSAppearance.setState === 'function') {
+              OSSAppearance.setState(sibRes.appearanceState);
+            }
+            const sibSel = scope.querySelector(`select[data-role="theme"][data-key="${siblingKey}"]`);
+            if (sibSel) sibSel.value = themeValue;
+          }
+        }
       }
-      if (shapeValue && shapeValue !== state.overlayShapes[key]) {
-        await API.assignComponent(key, { shapeId: shapeValue });
-        state.overlayShapes[key] = shapeValue;
+      if (shapeSel && shapeValue !== prevShape) {
+        const res = await API.assignComponent(key, { shapeId: shapeValue });
+        if (shapeValue) state.overlayShapes[key] = shapeValue;
+        else delete state.overlayShapes[key];
+        if (res && res.appearanceState && window.OSSAppearance && typeof OSSAppearance.setState === 'function') {
+          OSSAppearance.setState(res.appearanceState);
+        }
         changed = true;
       }
       if (changed) {
@@ -334,7 +391,10 @@ window.ComponentThemes = (function () {
       if (window.OSSAppearance && typeof OSSAppearance.resolveEffective === 'function') {
         eff = OSSAppearance.resolveEffective(key);
       }
-      const themeId = (eff && !eff.inheritGlobal ? eff.theme : state.overlayThemes[key]) || "";
+      const siblingAlertKey = key === 'alert:banner' ? 'alert:card' : (key === 'alert:card' ? 'alert:banner' : '');
+      const directTheme = (eff && !eff.inheritGlobal ? eff.theme : state.overlayThemes[key]) || "";
+      const siblingTheme = siblingAlertKey ? (state.overlayThemes[siblingAlertKey] || "") : "";
+      const themeId = directTheme || siblingTheme || "";
       const shapeId = (eff && eff.shape && eff.shape !== 'original' ? eff.shape : state.overlayShapes[key]) || "";
       const theme = themeMeta[themeId];
       const shape = shapeMeta[shapeId];
@@ -344,6 +404,7 @@ window.ComponentThemes = (function () {
         shape: shapeId,
         shapeName: shape ? shape.name : "",
         shapeTokens: shape && shape.tokens ? shape.tokens : null,
+        archetype: (eff && eff.archetype) || (shape && shape.archetype) || (theme && theme.archetype) || "",
         overrides: (eff && eff.overrides) ? eff.overrides : {},
         // Respaldo para el preview: sin tema propio manda el global.
         globalTheme: state.globalThemeActive ? (state.activeTheme || "") : ""

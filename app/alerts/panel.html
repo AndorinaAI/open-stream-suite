@@ -1745,10 +1745,18 @@
             <button type="button" class="btn-stage-preset" style="font-size:11px;padding:4px 10px;"
               onclick="ComponentThemes.expandFor('widget','shoutout')" title="Asignar un tema del pack a este widget">🎨
               Tema</button>
+            <button type="button" class="btn-stage-preset" style="font-size:11px;padding:4px 10px;color:#57D6C4;border-color:rgba(87,214,196,0.4);"
+              onclick="ComponentThemes.openColors('widget:promo', 'Promoción / QR')" title="Configurar apariencia del widget Promo / QR">🎨
+              Colores Promo</button>
           </div>
           <div class="widget-url-box">
             <span id="widget-url-so" class="widget-url-string">http://localhost:8080/widgets/shoutout/index.html</span>
             <button class="btn-action-copy" onclick="copyText(document.getElementById('widget-url-so').textContent)"
+              data-i18n="widgets.btn_copy_url">📋 Copiar URL</button>
+          </div>
+          <div class="widget-url-box" style="margin-top:4px;">
+            <span id="widget-url-promo" class="widget-url-string">http://localhost:8080/widgets/promo/index.html</span>
+            <button class="btn-action-copy" onclick="copyText(document.getElementById('widget-url-promo').textContent)"
               data-i18n="widgets.btn_copy_url">📋 Copiar URL</button>
           </div>
         </div>

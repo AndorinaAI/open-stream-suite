@@ -13,6 +13,7 @@ function initObsWidgetUrls() {
   setUrl('widget-url-chat', '/widgets/chat/index.html');
   setUrl('widget-url-timer', '/widgets/timer/index.html');
   setUrl('widget-url-so', '/widgets/shoutout/index.html');
+  setUrl('widget-url-promo', '/widgets/promo/index.html');
   setUrl('widget-url-goal', '/widgets/goal/index.html');
   setUrl('widget-url-ticker', '/widgets/ticker/index.html');
   setUrl('widget-url-alerts', '/alerts/index.html');
@@ -41,7 +42,20 @@ function showSection(secId) {
   if (btn) btn.classList.add('active');
 
   if (secId === 'sec-alerts') {
-    if (window.AlertsStudio) AlertsStudio.init();
+    if (window.AlertsStudio) {
+      const hasAlertDom = !!document.getElementById('alert-themes-accordion');
+      if (!AlertsStudio._initialized || !hasAlertDom) {
+        AlertsStudio.init();
+      } else {
+        if (window.ComponentThemes) {
+          ComponentThemes.bindAccordionOnce();
+          ComponentThemes.load({ force: true });
+        }
+        if (typeof AlertsStudio.updatePreview === 'function') {
+          AlertsStudio.updatePreview(false);
+        }
+      }
+    }
   }
   if (secId === 'sec-triggers') {
     loadTriggers();
