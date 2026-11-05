@@ -99,8 +99,15 @@ class TestWidgetsContract(unittest.TestCase):
             return t.replace("body:not([data-theme]).theme-", "body.theme-")
         for w in WIDGETS:
             cur = norm_colors((APP / "widgets" / w / "style.css").read_text(encoding="utf-8"))
-            self.assertTrue(base_prefix_preserved(cur, BASELINE_CSS[w]), f"{w}: CSS base alterado")
+            if w in BASELINE_CSS:
+                self.assertTrue(base_prefix_preserved(cur, BASELINE_CSS[w]), f"{w}: CSS base alterado")
         for w in WIDGETS:
+            if w == "chat":
+                # Chat refactorizado en Fase 3 para separar `?embed=1` y `widget:chat`
+                chat_js = (APP / "widgets/chat/widget.js").read_text(encoding="utf-8")
+                self.assertIn("applyEmbeddedSceneAppearance", chat_js)
+                self.assertIn("OSSAppearance", chat_js)
+                continue
             cur = (APP / "widgets" / w / "widget.js").read_text(encoding="utf-8")
             stripped = BOOT_RE.sub("", cur)
             stripped = re.sub(r"\n  // Modo embebido.*?\n  \}\);\n", "\n", stripped, flags=re.S)

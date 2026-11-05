@@ -438,16 +438,6 @@ async def apply_theme_service(pack_id: str, theme_id: str) -> dict:
     state["globalThemeActive"] = True
     save_theme_state(state)
 
-    theme_file = get_theme_dir(pack_id, theme_id) / "theme.json"
-    if theme_file.exists():
-        try:
-            with open(theme_file, "r", encoding="utf-8") as f:
-                t_data = json.load(f)
-            if t_data.get("chatAnchored", True):
-                sync_chat_with_theme(t_data)
-        except Exception as e:
-            logger.warning(f"Error sincronizando chat con tema: {e}")
-
     archetype = infer_archetype(pack_id, theme_id)
     await system.broadcast({"type": "theme_change", "theme": theme_id, "pack": pack_id, "archetype": archetype})
     logger.info(f"🎨 Tema activado en vivo: {pack_id}/{theme_id} (arquetipo: {archetype})")

@@ -2,10 +2,12 @@
  * app/widgets/chat/js/network.js — Conexión oficial a Twitch IRC y WebSocket local
  */
 
-window.ChatNetwork = (function() {
-  const urlParams = new URLSearchParams(window.location.search);
-  const channelName = (urlParams.get('channel') || window.OSS_CONFIG?.channel?.twitch || window.OSS_CONFIG?.channel?.name || "andorina").toLowerCase().trim();
+window.ChatNetwork = (function () {
+  'use strict';
 
+  const urlParams = new URLSearchParams(window.location.search);
+  const isEmbedded = urlParams.get('embed') === '1';
+  const channelName = (urlParams.get('channel') || window.OSS_CONFIG?.channel?.twitch || window.OSS_CONFIG?.channel?.name || 'andorina').toLowerCase().trim();
   const profileParam = urlParams.get('profile') || urlParams.get('preset');
 
   function resolveChatStyles(chatData) {
@@ -22,20 +24,38 @@ window.ChatNetwork = (function() {
 
   async function fetchInitialConfig() {
     try {
-      const res = await fetch('/api/widgets/config');
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.config && data.config.chat) {
-          if (data.config.chat.shortcuts && window.ChatParser) {
-            window.ChatParser.setShortcuts(data.config.chat.shortcuts);
+      const res = await fetch('/api/widgets/config', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data) return;
+
+      if (!isEmbedded && data.appearanceState && window.OSSAppearance) {
+        window.OSSAppearance.setState(data.appearanceState);
+        const eff = window.OSSAppearance.resolveEffective('widget:chat');
+        if (window.OSSTheme) {
+          const pinnedTheme = urlParams.get('theme');
+          const pinnedShape = urlParams.get('shape');
+          if (!pinnedTheme) {
+            window.OSSTheme.apply(eff.theme, pinnedShape || eff.shape, { explicit: !eff.inheritGlobal });
           }
-          const s = resolveChatStyles(data.config.chat);
-          if (s && window.ChatStyles) {
+        }
+        window.OSSAppearance.applyOverrides(eff.overrides || {});
+      }
+
+      if (data.config && data.config.chat) {
+        if (data.config.chat.shortcuts && window.ChatParser) {
+          window.ChatParser.setShortcuts(data.config.chat.shortcuts);
+        }
+        const s = resolveChatStyles(data.config.chat);
+        if (s && window.ChatStyles) {
+          if (isEmbedded) {
+            window.ChatStyles.applyFunctionalConfig(s);
+          } else {
             window.ChatStyles.applyChatConfig(s);
           }
-          if (data.config.chat.spotlight && window.ChatRenderer) {
-            window.ChatRenderer.handleSpotlightMessage(data.config.chat.spotlight);
-          }
+        }
+        if (!isEmbedded && data.config.chat.spotlight && window.ChatRenderer) {
+          window.ChatRenderer.handleSpotlightMessage(data.config.chat.spotlight);
         }
       }
     } catch (e) {}
@@ -45,7 +65,7 @@ window.ChatNetwork = (function() {
     let socket;
     try {
       socket = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
-    } catch(e) {
+    } catch (e) {
       setTimeout(connectTwitchIRC, 4000);
       return;
     }
@@ -91,11 +111,11 @@ window.ChatNetwork = (function() {
 
   function connectLocalWS() {
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const wsUrl = `${wsProtocol}//${window.location.host}/ws`;
+    const wsUrl = `${wsProtocol}//${window.location.host}/ws`;
     let ws;
     try {
       ws = new WebSocket(wsUrl);
-    } catch(e) {
+    } catch (e) {
       setTimeout(connectLocalWS, 3000);
       return;
     }
@@ -104,10 +124,27 @@ window.ChatNetwork = (function() {
       try {
         const data = JSON.parse(event.data);
 
-        // Tema nativo de packs
-        if ((data.type === 'theme_change' && data.theme) || (data.type === 'widget_theme_change' && (!data.id || data.id === window.OSS_WIDGET_ID))) {
-          window.OSSTheme.handleMessage(data);
-          return;
+        // En modo embebido (`?embed=1`), la apariencia visual viene SIEMPRE de la escena padre;
+        // jamás debe pisarse con eventos del widget de chat independiente.
+        if (!isEmbedded) {
+          if (data.type === 'appearance_change' && window.OSSAppearance) {
+            window.OSSAppearance.updateFromSocketPayload(data);
+            if (data.scope === 'global' || (data.scope === 'target' && (data.targetId === 'widget:chat' || data.legacyKey === 'widget:chat'))) {
+              const eff = (data.scope === 'target' && data.effective) ? data.effective : window.OSSAppearance.resolveEffective('widget:chat');
+              if (window.OSSTheme && !urlParams.get('theme')) {
+                window.OSSTheme.apply(eff.theme, eff.shape, { explicit: !eff.inheritGlobal });
+              }
+              window.OSSAppearance.applyOverrides(eff.overrides || {});
+            }
+            return;
+          }
+          if ((data.type === 'theme_change' && data.theme !== undefined) || (data.type === 'widget_theme_change' && (!data.id || data.id === window.OSS_WIDGET_ID))) {
+            window.OSSTheme.handleMessage(data);
+            if (data.overrides && window.OSSAppearance) {
+              window.OSSAppearance.applyOverrides(data.overrides);
+            }
+            return;
+          }
         }
 
         const R = window.ChatRenderer;
@@ -119,13 +156,16 @@ window.ChatNetwork = (function() {
         } else if (data.type === 'chat_message') {
           if (R) R.renderMessage(data.user || 'Viewer', data.color || '#57D6C4', data.message || '', '', data.badges || '');
         } else if (data.type === 'chat_spotlight') {
-          if (R) R.handleSpotlightMessage(data);
+          if (!isEmbedded && R) R.handleSpotlightMessage(data);
         } else if (data.type === 'chat_clear') {
           if (R) R.clearChat();
         } else if (data.type === 'widgets_config_updated' && data.config?.chat) {
           if (data.config.chat.shortcuts && P) P.setShortcuts(data.config.chat.shortcuts);
           const s = resolveChatStyles(data.config.chat);
-          if (s && S) S.applyChatConfig(s);
+          if (s && S) {
+            if (isEmbedded) S.applyFunctionalConfig(s);
+            else S.applyChatConfig(s);
+          }
         } else if (data.type === 'sub' || data.type === 'raid') {
           if (window.ParticleEngine) window.ParticleEngine.explode('⭐', 40);
         } else if (data.type === 'follow') {

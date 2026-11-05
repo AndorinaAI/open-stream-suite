@@ -1,16 +1,80 @@
 // widgets/chat/widget.js — Coordinador y punto de entrada modular del chat
+// Soporta dos modos limpios y aislados:
+//   1. Embebido en escena (`?embed=1`): esclavo visual puro de la escena padre.
+//   2. Widget independiente (`/widgets/chat/index.html`): miembro autónomo `widget:chat`.
 
-(function() {
+(function () {
+  'use strict';
 
-  window.OSSTheme.init('chat');
+  const urlParams = new URLSearchParams(window.location.search);
+  const isEmbedded = urlParams.get('embed') === '1';
+  window.__OSS_CHAT_EMBEDDED__ = isEmbedded;
 
-  // Modo embebido y sincronización de tema desde la escena (registro inmediato)
-  const embedParams = new URLSearchParams(window.location.search);
-  if (embedParams.get('embed') === '1') document.body.classList.add('embedded');
-  window.addEventListener('message', function (e) {
-    if (!e.data || e.data.type !== 'oss:theme') return;
-    if (window.OSSTheme) window.OSSTheme.apply(e.data.theme || null, e.data.shape || null, { global: true });
-  });
+  function applyEmbeddedSceneAppearance(payload) {
+    if (!payload) return;
+    const theme = payload.theme || null;
+    const shape = (payload.shape && payload.shape !== 'original') ? payload.shape : null;
+    const archetype = payload.archetype || null;
+
+    if (theme) document.body.setAttribute('data-theme', theme);
+    else document.body.removeAttribute('data-theme');
+
+    if (window.OSSSkin && typeof window.OSSSkin.apply === 'function') {
+      window.OSSSkin.apply(theme, archetype, shape);
+    } else if (archetype) {
+      document.body.setAttribute('data-theme-archetype', archetype);
+    }
+
+    if (window.OSSAppearance && typeof window.OSSAppearance.applyOverrides === 'function') {
+      window.OSSAppearance.applyOverrides(payload.overrides || {});
+    }
+  }
+
+  if (isEmbedded) {
+    document.body.classList.add('embedded');
+    document.body.setAttribute('data-oss-embedded', '1');
+    document.body.setAttribute('data-oss-widget', 'chat');
+    window.OSS_WIDGET_ID = 'chat';
+
+    window.addEventListener('message', function (e) {
+      if (!e.data) return;
+      if (e.data.type === 'oss:theme' || e.data.type === 'oss:appearance-preview') {
+        applyEmbeddedSceneAppearance(e.data);
+      }
+    });
+
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'oss:embed-ready' }, '*');
+      }
+    } catch (err) {}
+  } else {
+    window.OSSTheme.init('chat');
+    if (window.OSSAppearance) {
+      const eff = window.OSSAppearance.resolveEffective('widget:chat');
+      if (eff && eff.overrides) {
+        window.OSSAppearance.applyOverrides(eff.overrides);
+      }
+      window.OSSAppearance.enablePreviewBridge('widget:chat', function (preview) {
+        if (window.OSSTheme && (preview.theme !== undefined || preview.shape !== undefined)) {
+          window.OSSTheme.apply(preview.theme, preview.shape, { explicit: true });
+        }
+        if (preview.overrides !== undefined) {
+          window.OSSAppearance.applyOverrides(preview.overrides);
+        }
+      });
+    }
+    window.addEventListener('message', function (e) {
+      if (!e.data || e.data.type !== 'oss:theme') return;
+      if (window.OSSTheme) {
+        window.OSSTheme.apply(e.data.theme || null, e.data.shape || null, { global: true });
+      }
+      if (e.data.overrides && window.OSSAppearance) {
+        window.OSSAppearance.applyOverrides(e.data.overrides);
+      }
+    });
+  }
+
   async function init() {
     if (window.ParticleEngine && typeof window.ParticleEngine.init === 'function') {
       window.ParticleEngine.init('particle-canvas');
@@ -19,7 +83,6 @@
     if (window.ChatNetwork && window.ChatRenderer) {
       await window.ChatNetwork.fetchInitialConfig();
 
-      const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('preview') === 'true') {
         document.body.classList.add('is-preview');
         window.ChatRenderer.renderMessage('AndorinaDev', '#EF4444', '¡Bienvenidos al stream! 🎮', '', 'broadcaster/1');
@@ -28,16 +91,23 @@
         window.ChatRenderer.renderMessage('AnonUser', '#94A3B8', 'Hola a todos, probando el chat sin lag 👤', '', '');
       }
 
+      if (isEmbedded) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'oss:embed-ready' }, '*');
+          }
+        } catch (err) {}
+      }
+
       window.ChatNetwork.connectTwitchIRC();
       window.ChatNetwork.connectLocalWS();
     }
   }
 
-  // Exponer API global
-  window.applyChatConfig = function(cfg) {
+  window.applyChatConfig = function (cfg) {
     if (window.ChatStyles) window.ChatStyles.applyChatConfig(cfg);
   };
-  window.renderChatMessage = function(...args) {
+  window.renderChatMessage = function (...args) {
     if (window.ChatRenderer) window.ChatRenderer.renderMessage(...args);
   };
 
@@ -48,8 +118,7 @@
       init();
     }
   } else {
-    // Si se cargó directamente sin los tags en HTML, cargarlos dinámicamente
-    const basePath = (function() {
+    const basePath = (function () {
       const scripts = document.querySelectorAll('script');
       for (const s of scripts) {
         if (s.src && s.src.includes('chat/widget.js')) {

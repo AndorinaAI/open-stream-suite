@@ -57,16 +57,6 @@ async def execute_deck_knob(knob: str, action: str, ticks: int, delta_param: int
         state["activeTheme"] = new_theme
         save_theme_state(state)
 
-        theme_file = get_theme_dir(new_pack, new_theme) / "theme.json"
-        if theme_file.exists():
-            try:
-                with open(theme_file, "r", encoding="utf-8") as f:
-                    t_data = json.load(f)
-                if t_data.get("chatAnchored", True):
-                    sync_chat_with_theme(t_data)
-            except Exception:
-                pass
-
         await system.broadcast({
             "type": "theme_change",
             "theme": new_theme,

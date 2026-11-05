@@ -789,21 +789,9 @@ def get_all_packs_and_themes():
 
 
 def sync_chat_with_theme(theme_data):
-    """Sincroniza el widget de chat con las variables del tema cuando está anclado"""
-    if not CHAT_CONFIG_FILE.exists():
-        return
-    try:
-        with open(CHAT_CONFIG_FILE, "r", encoding="utf-8") as f:
-            cfg = json.load(f)
-
-        styles = cfg.setdefault("styles", {})
-        styles["borderColor"] = theme_data.get("accentCyan", "#57D6C4")
-        styles["bgColor"] = theme_data.get("bgDark", "#191D21")
-        styles["glowIntensity"] = theme_data.get("glowIntensity", 50)
-
-        atomic_write_json(CHAT_CONFIG_FILE, cfg)
-        logger.info(f"🔗 Estilo de chat anclado sincronizado con tema: {theme_data.get('id')}")
-    except Exception as e:
-        logger.warning(f"Error en sync_chat_with_theme: {e}")
+    """Compatibilidad histórica (no-op): el widget de chat consume directamente
+    `--oss-*` / `OSSAppearance` sin sobrescribir jamás `widgets/chat/config.json`.
+    """
+    return None
 
 

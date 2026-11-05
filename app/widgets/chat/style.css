@@ -321,8 +321,36 @@ html, body {
     }
 
 /* ===== Capa nativa de temas de pack (OSS) ===== */
-body[data-theme] {
-  --chat-accent: var(--color-accent-cyan, #57D6C4);
+body[data-theme],
+body[data-oss-override] {
+  --chat-accent: var(--oss-accent-primary, var(--color-accent-cyan, #57D6C4));
+}
+
+body[data-theme] .chat-msg,
+body[data-oss-override] .chat-msg {
+  background: var(--oss-panel-bg, var(--color-panel-bg, rgba(25, 29, 33, 0.88)));
+  border: var(--oss-border-width, 1px) var(--oss-border-style, solid) var(--oss-border-color, var(--color-border-dim, rgba(87, 214, 196, 0.28)));
+  border-left: 3px solid var(--chat-accent, #57D6C4);
+  box-shadow: var(--oss-glow, 0 4px 16px rgba(0, 0, 0, 0.32));
+  font-family: var(--oss-font-body, var(--font-primary, sans-serif));
+}
+
+body[data-theme] .msg-body,
+body[data-oss-override] .msg-body {
+  color: var(--oss-text-primary, var(--color-text-light, #F1F5F9));
+  font-family: var(--oss-font-body, var(--font-primary, sans-serif));
+}
+
+body[data-theme] .spotlight-card,
+body[data-oss-override] .spotlight-card {
+  background: var(--oss-panel-bg, var(--color-panel-bg, rgba(18, 22, 28, 0.96)));
+  border-color: var(--oss-border-color, var(--chat-accent, #57D6C4));
+  box-shadow: var(--oss-glow, 0 12px 32px rgba(0, 0, 0, 0.6));
+}
+
+body[data-theme] .spotlight-text,
+body[data-oss-override] .spotlight-text {
+  color: var(--oss-text-primary, var(--color-text-light, #FFFFFF));
 }
 
 
@@ -337,11 +365,20 @@ body.embedded .chat-container {
   padding: 0;
   gap: 6px;
   overflow: hidden;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 body.embedded .chat-msg {
-  padding: 6px 8px;
-  font-size: 11px;
+  padding: 6px 10px;
+  font-size: calc(12px * var(--oss-font-scale, 1));
   border-left-width: 2px;
 }
-body.embedded .msg-author { font-size: 11px; }
+body.embedded .msg-body {
+  font-size: calc(12px * var(--oss-font-scale, 1));
+}
+body.embedded .msg-author,
+body.embedded .username-text {
+  font-size: calc(11px * var(--oss-font-scale, 1));
+}
 body.embedded #chat-spotlight-box { display: none; }

@@ -210,4 +210,16 @@ body[data-theme-archetype][data-theme-shape="minimal_ghost"] :is([data-oss-panel
   box-shadow: var(--override-glow, none) !important;
 }
 
+/* Chat embebido en escena (`?embed=1`): el contenedor exterior ya lo dibuja
+   la tarjeta de la escena padre; `#chat-box` es 100% transparente sin doble
+   marco, mientras cada `.chat-msg` adopta el tema, forma y overrides de la escena. */
+body[data-theme-archetype].embedded #chat-box {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-width: 0px !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+
 
