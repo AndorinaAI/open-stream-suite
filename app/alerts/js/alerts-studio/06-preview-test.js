@@ -210,9 +210,31 @@ Object.assign(AlertsStudio, {
       OSSShape.apply(previewEl, previewShapeId);
     }
 
+    this.fitPreviewStage();
+    const stageEl = document.getElementById('preview-stage');
+    if (stageEl && typeof ResizeObserver !== 'undefined' && !stageEl._ossPreviewResizeObs) {
+      stageEl._ossPreviewResizeObs = new ResizeObserver(() => this.fitPreviewStage());
+      stageEl._ossPreviewResizeObs.observe(stageEl);
+    }
+
     if (animate) {
       this.playPreviewAnimation();
     }
+  },
+
+  fitPreviewStage() {
+    const stage = document.getElementById('preview-stage');
+    const box = document.getElementById('preview-alert-box');
+    const el = document.getElementById('preview-alert-element');
+    if (!stage || !box || !el) return;
+    box.style.transform = 'none';
+    const availW = Math.max(200, stage.clientWidth - 36);
+    const availH = Math.max(140, stage.clientHeight - 36);
+    const elW = Math.max(el.scrollWidth || 0, el.offsetWidth || 0, 320);
+    const elH = Math.max(el.scrollHeight || 0, el.offsetHeight || 0, 100);
+    const scale = Math.min(1, availW / elW, availH / elH);
+    box.style.transform = scale < 0.99 ? `scale(${scale.toFixed(3)})` : 'none';
+    box.style.transformOrigin = 'center center';
   },
 
   playPreviewAnimation() {

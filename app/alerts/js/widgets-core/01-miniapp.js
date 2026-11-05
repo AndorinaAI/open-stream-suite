@@ -153,7 +153,12 @@ async function openWidgetMiniApp(widgetId, initialTab = 'controls') {
     ticker: '/widgets/ticker/index.html?preview=true&t=' + Date.now()
   };
   const pip = document.getElementById('miniapp-live-iframe');
-  if (pip) pip.src = iframes[widgetId] || (`/widgets/${encodeURIComponent(widgetId)}/index.html?preview=true&t=` + Date.now());
+  if (pip) {
+    pip.src = iframes[widgetId] || (`/widgets/${encodeURIComponent(widgetId)}/index.html?preview=true&t=` + Date.now());
+    setTimeout(() => {
+      if (typeof setPipZoom === 'function') setPipZoom('fit');
+    }, 30);
+  }
 
   if (widgetId === 'chat') {
     setTimeout(() => {

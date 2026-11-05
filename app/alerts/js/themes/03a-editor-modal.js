@@ -2,6 +2,31 @@
 // EDITOR DE TEMA - PARTE A: MODAL, AJUSTES VISUALES Y PREVIEW EN VIVO
 // ====================================================================
 
+function populateVisualEditorFields(theme) {
+  if (!theme) return;
+  const nameInput = document.getElementById('edit-theme-name');
+  const badgeInput = document.getElementById('edit-theme-badge');
+  if (nameInput) nameInput.value = theme.name || '';
+  if (badgeInput) badgeInput.value = theme.badge || '';
+
+  setPickerAndHex('cyan', theme.accentCyan || '#57D6C4');
+  setPickerAndHex('orange', theme.accentOrange || '#FF783F');
+  setPickerAndHex('bg', theme.bgDark || '#191D21');
+  setPickerAndHex('text', theme.textLight || '#F2EEE5');
+
+  const borderSelect = document.getElementById('edit-theme-border-style');
+  if (borderSelect) borderSelect.value = theme.borderStyle || 'rounded';
+
+  const animSelect = document.getElementById('edit-theme-animation-effect');
+  if (animSelect) animSelect.value = theme.animationEffect || 'none';
+
+  const glowSlider = document.getElementById('edit-theme-glow');
+  const glowLbl = document.getElementById('lbl-theme-glow');
+  if (glowSlider) glowSlider.value = theme.glowIntensity || 60;
+  if (glowLbl) glowLbl.textContent = `${theme.glowIntensity || 60}%`;
+}
+window.populateVisualEditorFields = populateVisualEditorFields;
+
 function openThemeEditor(packId, themeId) {
   const pack = cachedThemePacks.find(p => p.id === packId);
   if (!pack) return;
@@ -21,24 +46,7 @@ function openThemeEditor(packId, themeId) {
   if (mPath) mPath.textContent = `streamthemes/${packId}/styles/${themeId}/style.css & theme.json`;
 
   // 1. Cargar Ajustes Visuales
-  document.getElementById('edit-theme-name').value = theme.name || '';
-  document.getElementById('edit-theme-badge').value = theme.badge || '';
-
-  setPickerAndHex('cyan', theme.accentCyan || '#57D6C4');
-  setPickerAndHex('orange', theme.accentOrange || '#FF783F');
-  setPickerAndHex('bg', theme.bgDark || '#191D21');
-  setPickerAndHex('text', theme.textLight || '#F2EEE5');
-
-  const borderSelect = document.getElementById('edit-theme-border-style');
-  if (borderSelect) borderSelect.value = theme.borderStyle || 'rounded';
-
-  const animSelect = document.getElementById('edit-theme-animation-effect');
-  if (animSelect) animSelect.value = theme.animationEffect || 'none';
-
-  const glowSlider = document.getElementById('edit-theme-glow');
-  const glowLbl = document.getElementById('lbl-theme-glow');
-  if (glowSlider) glowSlider.value = theme.glowIntensity || 60;
-  if (glowLbl) glowLbl.textContent = `${theme.glowIntensity || 60}%`;
+  populateVisualEditorFields(theme);
 
   // 2. Cargar Código Directo
   const cssArea = document.getElementById('theme-code-css-textarea');
@@ -195,15 +203,41 @@ function onVisualSettingChange() {
   refreshThemePreview();
 }
 
+function resolvePreviewScenePath(sceneKey) {
+  const raw = String(sceneKey || 'game').trim();
+  if (raw.startsWith('/')) return raw;
+  const cleanKey = raw.replace(/^screens\//, '');
+  const sc = (typeof window.getSceneByKey === 'function' && (window.getSceneByKey(cleanKey) || window.getSceneByKey(raw)))
+    || ((window.OSS_SCENES || []).find(s => s.key === cleanKey || s.key === raw));
+  return (sc && sc.path) ? sc.path : `/scenes/${cleanKey}/index.html`;
+}
+
+function scaleThemePreviewIframe() {
+  const iframe = document.getElementById('theme-preview-iframe');
+  const wrap = iframe ? iframe.parentElement : null;
+  if (!iframe || !wrap) return;
+  const availW = wrap.clientWidth || 720;
+  const scale = Math.min(0.65, Math.max(0.18, (availW - 24) / 1920));
+  iframe.style.width = '1920px';
+  iframe.style.height = '1080px';
+  iframe.style.transform = `scale(${scale.toFixed(4)})`;
+  iframe.style.transformOrigin = 'center center';
+}
+
 function refreshThemePreview() {
   const iframe = document.getElementById('theme-preview-iframe');
   if (!iframe) return;
 
   const sel = document.getElementById('select-preview-scene');
   const sceneKey = sel ? sel.value : 'game';
-  const cleanKey = sceneKey.replace('screens/', '');
   const themeId = currentEditingTheme ? currentEditingTheme.id : currentActiveThemeId;
-  const targetPath = `/scenes/${cleanKey}/index.html`;
+  const targetPath = resolvePreviewScenePath(sceneKey);
+  scaleThemePreviewIframe();
+  const wrap = iframe.parentElement;
+  if (wrap && typeof ResizeObserver !== 'undefined' && !wrap._ossThemePreviewObs) {
+    wrap._ossThemePreviewObs = new ResizeObserver(() => scaleThemePreviewIframe());
+    wrap._ossThemePreviewObs.observe(wrap);
+  }
 
   const injectStyles = () => {
     try {
@@ -281,8 +315,8 @@ function updatePreviewScene(scenePath) {
 function openFullscreenPreview() {
   const sel = document.getElementById('select-preview-scene');
   const scenePath = sel ? sel.value : 'game';
-  const cleanKey = scenePath.replace('screens/', '');
   const themeId = currentEditingTheme ? currentEditingTheme.id : currentActiveThemeId;
-  const url = `/scenes/${cleanKey}/index.html?theme=${encodeURIComponent(themeId)}`;
+  const targetPath = resolvePreviewScenePath(scenePath);
+  const url = `${targetPath}?theme=${encodeURIComponent(themeId)}`;
   window.open(url, '_blank', 'noopener,noreferrer');
 }

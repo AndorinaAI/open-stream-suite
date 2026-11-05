@@ -317,10 +317,17 @@
   pointer-events: none;
 }
 
+.oss-ai-preview-iframe-wrap.is-widget {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .oss-ai-preview-iframe-wrap.is-widget iframe {
   width: 100%;
   height: 100%;
-  transform: none;
+  transform-origin: center center;
   pointer-events: auto;
+  flex-shrink: 0;
 }
 

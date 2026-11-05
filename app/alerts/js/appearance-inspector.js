@@ -871,10 +871,10 @@ window.AppearanceInspector = (function () {
   function previewUrlForTarget(tid) {
     var sp = splitTarget(tid);
     if (sp.kind === 'widget') {
-      return { url: '/widgets/' + encodeURIComponent(sp.id) + '/index.html?preview=true&t=' + Date.now(), isWidget: true };
+      return { url: '/widgets/' + encodeURIComponent(sp.id) + '/index.html?preview=true&t=' + Date.now(), isWidget: true, widgetId: sp.id };
     }
     if (sp.kind === 'alert') {
-      return { url: '/alerts/index.html?preview=true&t=' + Date.now(), isWidget: true };
+      return { url: '/alerts/index.html?preview=true&mode=' + encodeURIComponent(sp.id) + '&t=' + Date.now(), isWidget: false };
     }
     if (sp.kind === 'scene') {
       var sc = (typeof window.getSceneByKey === 'function' && window.getSceneByKey(sp.id)) ||
@@ -924,15 +924,39 @@ window.AppearanceInspector = (function () {
     return modal;
   }
 
+  var WIDGET_NATURAL_WIDTHS = {
+    ticker: 720,
+    shoutout: 640,
+    promo: 640,
+    goal: 540,
+    timer: 500,
+    chat: 480
+  };
+
   function scaleModalIframe() {
     var wrap = document.getElementById('oss-ai-modal-iframe-wrap');
     var iframe = document.getElementById('oss-ai-modal-iframe');
     if (!wrap || !iframe) return;
+    var w = wrap.clientWidth || 480;
     if (wrap.classList.contains('is-widget')) {
-      iframe.style.transform = 'none';
+      var wid = wrap.getAttribute('data-widget-id') || '';
+      var natW = WIDGET_NATURAL_WIDTHS[wid] || 560;
+      var wScale = Math.min(1, w / natW);
+      if (wScale < 0.99) {
+        iframe.style.width = (100 / wScale).toFixed(2) + '%';
+        iframe.style.height = (100 / wScale).toFixed(2) + '%';
+        iframe.style.transform = 'scale(' + wScale.toFixed(4) + ')';
+        iframe.style.transformOrigin = 'center center';
+      } else {
+        iframe.style.width = '100%';
+        iframe.style.height = '100%';
+        iframe.style.transform = 'none';
+      }
       return;
     }
-    var w = wrap.clientWidth || 480;
+    iframe.style.width = '1920px';
+    iframe.style.height = '1080px';
+    iframe.style.transformOrigin = 'top left';
     var scale = w / 1920;
     iframe.style.transform = 'scale(' + scale.toFixed(4) + ')';
   }
@@ -951,7 +975,14 @@ window.AppearanceInspector = (function () {
     if (subEl) subEl.textContent = tid;
 
     var prevInfo = previewUrlForTarget(tid);
-    if (wrap) wrap.classList.toggle('is-widget', !!prevInfo.isWidget);
+    if (wrap) {
+      wrap.classList.toggle('is-widget', !!prevInfo.isWidget);
+      wrap.setAttribute('data-widget-id', prevInfo.widgetId || '');
+      if (typeof ResizeObserver !== 'undefined' && !wrap._ossResizeObs) {
+        wrap._ossResizeObs = new ResizeObserver(function () { scaleModalIframe(); });
+        wrap._ossResizeObs.observe(wrap);
+      }
+    }
     if (iframe) {
       iframe.src = prevInfo.url;
     }

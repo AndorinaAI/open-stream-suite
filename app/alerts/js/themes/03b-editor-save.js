@@ -31,11 +31,15 @@ async function saveCurrentThemeChanges() {
 
   try {
     await API.saveTheme(payload);
-    alert(`✓ ¡Tema "${payload.name}" guardado en streamthemes/${currentEditingPackId}/styles/${payload.id}/ y common/themes.css sincronizado!`);
+    if (window.UI && typeof UI.showToast === 'function') {
+      UI.showToast(`✓ ¡Tema "${payload.name}" guardado y sincronizado!`, 'success');
+    }
     closeThemeEditor();
     await loadThemePacks();
   } catch (e) {
-    alert('Error al guardar el tema.');
+    if (window.UI && typeof UI.showToast === 'function') {
+      UI.showToast('Error al guardar el tema.', 'error');
+    }
   }
 }
 
@@ -73,12 +77,18 @@ async function resetThemeCodeToDefaults() {
       }
 
       await loadThemePacks();
-      alert(`✓ ¡Estilo "${themeName}" restaurado con éxito a sus valores originales de fábrica!`);
+      if (window.UI && typeof UI.showToast === 'function') {
+        UI.showToast(`✓ ¡Estilo "${themeName}" restaurado a sus valores originales de fábrica!`, 'success');
+      }
     } else {
-      alert(`⚠️ No se pudo restaurar: ${res.error || 'Error desconocido'}`);
+      if (window.UI && typeof UI.showToast === 'function') {
+        UI.showToast(`⚠️ No se pudo restaurar: ${res.error || 'Error desconocido'}`, 'error');
+      }
     }
   } catch (err) {
     console.error('Error restaurando tema:', err);
-    alert('⚠️ Error al comunicarse con el servidor para restaurar el tema.');
+    if (window.UI && typeof UI.showToast === 'function') {
+      UI.showToast('⚠️ Error al comunicarse con el servidor para restaurar el tema.', 'error');
+    }
   }
 }

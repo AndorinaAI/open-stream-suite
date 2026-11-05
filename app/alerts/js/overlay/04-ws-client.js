@@ -162,9 +162,49 @@ function connectWS() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  if (window.location.search.includes('preview=true') || typeof window.obsstudio === 'undefined') {
+  const params = new URLSearchParams(window.location.search);
+  const isExplicitPreview = params.get('preview') === 'true';
+  if (isExplicitPreview || typeof window.obsstudio === 'undefined') {
     document.documentElement.classList.add('preview-mode');
     document.body.classList.add('preview-mode');
+  }
+  if (isExplicitPreview) {
+    const mode = params.get('mode') === 'banner' ? 'banner' : 'card';
+    const cardEl = document.getElementById('alert-card');
+    const bannerEl = document.getElementById('banner-alert-root');
+    if (mode === 'banner' && bannerEl) {
+      if (cardEl) {
+        cardEl.classList.remove('visible');
+        cardEl.style.display = 'none';
+      }
+      bannerEl.style.display = 'flex';
+      bannerEl.classList.add('visible');
+      const bIcon = document.getElementById('banner-icon-container');
+      const bBadge = document.getElementById('banner-alert-badge');
+      const bTitle = document.getElementById('banner-alert-title');
+      const bUser = document.getElementById('banner-alert-user');
+      const bMsg = document.getElementById('banner-alert-msg');
+      if (bIcon && !bIcon.innerHTML.trim()) {
+        bIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>';
+      }
+      if (bBadge) bBadge.textContent = 'SUSCRIPCIÓN';
+      if (bTitle) bTitle.textContent = '¡NUEVO SUSCRIPTOR!';
+      if (bUser) bUser.textContent = 'AndorinaDev';
+      if (bMsg) bMsg.textContent = '«¡Gran directo, me encanta el diseño!»';
+      if (window.AlertShapes) AlertShapes.applyAll('banner');
+    } else if (cardEl) {
+      if (bannerEl) {
+        bannerEl.classList.remove('visible');
+        bannerEl.style.display = 'none';
+      }
+      cardEl.style.display = 'flex';
+      cardEl.classList.add('visible');
+      const cIcon = document.getElementById('alert-icon');
+      if (cIcon && !cIcon.innerHTML.trim()) {
+        cIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+      }
+      if (window.AlertShapes) AlertShapes.applyAll('card');
+    }
   }
   connectWS();
 });
