@@ -429,14 +429,47 @@ const API = {
 
   // Exporta la fusión como pack propio (tema + forma + escenas). El pack
   // aparece solo en el catálogo y en los menús: no hay listas que tocar.
-  async exportFusionPack(id) {
+  async exportFusionPack(id, opts = {}) {
     const res = await fetch(`/api/fusions/${encodeURIComponent(id)}/export-pack`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(opts || {})
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status} al exportar la fusión`);
+    return data;
+  },
+
+  async activateFusion(id) {
+    const res = await fetch(`/api/fusions/${encodeURIComponent(id)}/activate`, {
       method: 'POST',
       headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({})
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || `HTTP ${res.status} al exportar la fusión`);
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status} al activar la fusión`);
+    return data;
+  },
+
+  async applyFusionAppearanceBatch(id, payload) {
+    const res = await fetch(`/api/fusions/${encodeURIComponent(id)}/apply-appearance`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {})
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status} al aplicar apariencia en lote a la fusión`);
+    return data;
+  },
+
+  async saveFusionMemberAppearance(id, targetId, appearance, applyLive = true) {
+    const res = await fetch(`/api/fusions/${encodeURIComponent(id)}/member-appearance`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ targetId, appearance: appearance || {}, applyLive: !!applyLive })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status} al guardar apariencia de miembro de la fusión`);
     return data;
   },
 

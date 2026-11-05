@@ -239,3 +239,4 @@ widgets/mi_widget/
 - **Exportar:** En el Panel (`Biblioteca de Packs` o `Mini-App de Widget`), haz clic en **`📤 .zip`** (o usa `GET /api/library/export?kind=pack|widget&id=<id>`).
 - **Importar:** Haz clic en **`📥 Importar Pack / Widget (.zip)`** en la barra de herramientas de `Biblioteca de Packs` (o usa `POST /api/library/import`).
 - **Recarga en caliente:** Si editas archivos directamente en disco, pulsa **`🔄 Actualizar Biblioteca`** (`POST /api/library/refresh`) para compilar `theme.json -> style.css`, `shapes.css` y registrar nuevos `overlay.json` y `widget.json` al instante sin reiniciar el servidor.
+

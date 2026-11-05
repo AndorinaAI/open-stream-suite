@@ -153,3 +153,4 @@ def register_library_routes(app: web.Application) -> None:
     app.router.add_post("/api/library/refresh", handle_refresh_library)
     app.router.add_get("/api/library/export", handle_export_library_zip)
     app.router.add_post("/api/library/import", handle_import_library_zip)
+

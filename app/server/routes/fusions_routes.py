@@ -13,6 +13,9 @@ from server.services.fusions_service import (
     delete_fusion,
     apply_fusion_theme_batch,
     apply_fusion_shape_batch,
+    apply_fusion_appearance_batch,
+    save_fusion_member_appearance,
+    activate_fusion_profile,
     export_fusion_as_pack,
 )
 
@@ -110,15 +113,81 @@ async def handle_apply_fusion_shape(request):
         return internal_error_response("aplicando forma a la fusión", e)
 
 
-async def handle_export_fusion_pack(request):
-    """Exporta una fusión como pack propio en `streamthemes/`.
+async def handle_apply_fusion_appearance(request):
+    """Aplica tema, forma y/u overrides en lote a todos los miembros de la fusión."""
+    fusion_id = request.match_info.get("id", "").strip()
+    body = await read_json_object(request)
+    if body is None:
+        return web.json_response({"error": "Payload JSON inválido"}, status=400)
 
-    El pack resultante es un pack real (tema + forma + escenas), así que
-    aparece solo en el catálogo y en los menús del panel.
-    """
+    theme_id = body.get("themeId") if "themeId" in body else body.get("theme")
+    shape_id = body.get("shapeId") if "shapeId" in body else body.get("shape")
+    overrides = body.get("overrides")
+    clear_overrides = bool(body.get("clearOverrides", False))
+
+    try:
+        res = await apply_fusion_appearance_batch(
+            fusion_id,
+            theme_id=theme_id,
+            shape_id=shape_id,
+            overrides=overrides,
+            clear_overrides=clear_overrides,
+        )
+        return web.json_response(res)
+    except ValueError as e:
+        return web.json_response({"error": str(e)}, status=_value_error_status(e, fusion_id))
+    except Exception as e:
+        return internal_error_response("aplicando apariencia en lote a la fusión", e)
+
+
+async def handle_save_fusion_member_appearance(request):
+    """Guarda la apariencia individual (tema, forma, overrides) de un miembro dentro de una fusión."""
+    fusion_id = request.match_info.get("id", "").strip()
+    body = await read_json_object(request)
+    if body is None:
+        return web.json_response({"error": "Payload JSON inválido"}, status=400)
+
+    target_id = str(body.get("targetId", "")).strip()
+    if not target_id:
+        return web.json_response({"error": "targetId requerido"}, status=400)
+
+    appearance = body.get("appearance") if isinstance(body.get("appearance"), dict) else body
+    apply_live = bool(body.get("applyLive", True))
+
+    try:
+        res = await save_fusion_member_appearance(fusion_id, target_id, appearance, apply_live=apply_live)
+        return web.json_response(res)
+    except ValueError as e:
+        return web.json_response({"error": str(e)}, status=_value_error_status(e, fusion_id))
+    except Exception as e:
+        return internal_error_response("guardando apariencia del miembro de la fusión", e)
+
+
+async def handle_activate_fusion(request):
+    """Activa en 1 clic todo el perfil de la fusión (escenas, widgets, alertas y sus overrides) en directo."""
     fusion_id = request.match_info.get("id", "").strip()
     try:
-        res = export_fusion_as_pack(fusion_id)
+        res = await activate_fusion_profile(fusion_id)
+        return web.json_response(res)
+    except ValueError as e:
+        return web.json_response({"error": str(e)}, status=_value_error_status(e, fusion_id))
+    except Exception as e:
+        return internal_error_response("activando la fusión en directo", e)
+
+
+async def handle_export_fusion_pack(request):
+    """Exporta una fusión como pack propio standalone en `streamthemes/`.
+
+    El pack resultante es un pack real autocontenido (cero symlinks), así que
+    aparece solo en el catálogo y se puede exportar en .zip para compartir.
+    """
+    fusion_id = request.match_info.get("id", "").strip()
+    body = await read_json_object(request)
+    bake_overrides = True
+    if isinstance(body, dict) and "bakeOverrides" in body:
+        bake_overrides = bool(body.get("bakeOverrides"))
+    try:
+        res = export_fusion_as_pack(fusion_id, bake_overrides=bake_overrides)
         return web.json_response(res)
     except FileNotFoundError as e:
         return web.json_response({"error": str(e)}, status=404)
@@ -138,6 +207,9 @@ def register_fusions_routes(app):
     app.router.add_delete("/api/fusions/{id}", handle_delete_fusion)
     app.router.add_post("/api/fusions/{id}/apply-theme", handle_apply_fusion_theme)
     app.router.add_post("/api/fusions/{id}/apply-shape", handle_apply_fusion_shape)
+    app.router.add_post("/api/fusions/{id}/apply-appearance", handle_apply_fusion_appearance)
+    app.router.add_post("/api/fusions/{id}/member-appearance", handle_save_fusion_member_appearance)
+    app.router.add_post("/api/fusions/{id}/activate", handle_activate_fusion)
     app.router.add_post("/api/fusions/{id}/reset", handle_reset_fusion)
     app.router.add_post("/api/fusions/{id}/export-pack", handle_export_fusion_pack)
 

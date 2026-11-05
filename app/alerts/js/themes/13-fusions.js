@@ -75,17 +75,29 @@ function renderFusionsList() {
   const tr = (k, fb, params) => (window.i18n && window.i18n.tr(k, params)) || fb;
   grid.innerHTML = cachedFusions.map(fusion => {
     const sceneCount = (fusion.scenes || []).length;
-    const badgeText = tr('fusions.card_scene_count', `${sceneCount} OVERLAYS COMBINADOS`, { count: sceneCount });
-    const openBtnText = tr('fusions.btn_open_fusion', '⚡ Abrir Fusión y Gestionar →');
+    const widgetCount = (fusion.widgets || []).length;
+    const alertCount = (fusion.alerts || []).length;
+    const badgeText = tr(
+      'fusions.card_member_count',
+      `${sceneCount} OVERLAYS · ${widgetCount} WIDGETS · ${alertCount} ALERTAS`,
+      { count: sceneCount, scenes: sceneCount, widgets: widgetCount, alerts: alertCount }
+    );
+    const openBtnText = tr('fusions.btn_open_fusion', '⚡ Abrir y Personalizar →');
     const batchBtnText = tr('fusions.btn_batch_style', '🎨 Estilo en Lote');
 
-    // Muestreo de procedencia de packs en la fusión
+    // Muestreo de procedencia de packs y miembros en la fusión
     const scenePackBadges = (fusion.scenes || []).map(scKey => {
       const sc = (typeof window.getSceneByKey === 'function') ? window.getSceneByKey(scKey) : OSS_SCENES.find(s => s.key === scKey);
       if (!sc) return '';
       const pack = OVERLAY_FOLDERS.find(f => f.id === sc.packId) || { name: sc.packId, icon: '📁' };
       return `<span style="font-size: 10px; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.12); color: var(--color-text-light);" title="${themeEscapeHtml(sc.name)}">${themeEscapeHtml(pack.icon)} ${themeEscapeHtml(sc.name)}</span>`;
     }).join(' ');
+    const widgetBadges = (fusion.widgets || []).map(wId =>
+      `<span style="font-size: 10px; background: rgba(87, 214, 196, 0.1); padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(87, 214, 196, 0.28); color: var(--color-accent-cyan);">🧩 ${themeEscapeHtml(wId)}</span>`
+    ).join(' ');
+    const alertBadges = (fusion.alerts || []).map(aId =>
+      `<span style="font-size: 10px; background: rgba(255, 120, 63, 0.12); padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(255, 120, 63, 0.3); color: #FF783F;">🔔 ${themeEscapeHtml(aId)}</span>`
+    ).join(' ');
 
     return `
       <div class="dash-card theme-pack-card" style="padding: 20px; border: 1.5px solid rgba(87, 214, 196, 0.35); border-radius: 10px; background: rgba(14, 18, 24, 0.95); box-shadow: 0 8px 24px rgba(0,0,0,0.45); display: flex; flex-direction: column; justify-content: space-between; gap: 14px; transition: all 0.2s;" onmouseover="this.style.borderColor='var(--color-accent-cyan)'" onmouseout="this.style.borderColor='rgba(87, 214, 196, 0.35)'">
@@ -115,11 +127,14 @@ function renderFusionsList() {
           </div>
 
           <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px;">
-            ${scenePackBadges}
+            ${scenePackBadges} ${widgetBadges} ${alertBadges}
           </div>
         </div>
 
         <div style="display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid rgba(87, 214, 196, 0.15); padding-top: 12px;">
+          <button type="button" class="btn-action-primary" onclick="activateFusionInLive(${themeJsArg(fusion.id)})" style="font-size: 11px; padding: 7px 12px; font-weight: 800; background: linear-gradient(135deg, #57D6C4, #22C55E); color: #0B0F14; border: none;" title="Activar esta fusión completa en directo (escenas, widgets, alertas y overrides)">
+            ⚡ En Directo
+          </button>
           <button type="button" class="btn-action-primary" onclick="openFusionDetails(${themeJsArg(fusion.id)})" style="flex: 2; font-size: 11px; padding: 7px 12px; font-weight: 800;">
             ${openBtnText}
           </button>
@@ -131,8 +146,11 @@ function renderFusionsList() {
               ✨
             </button>
           </div>
-          <button type="button" class="btn-action-test" onclick="exportFusionAsPack(${themeJsArg(fusion.id)})" title="Guardar esta fusión como pack propio" style="font-size: 11px; padding: 5px 10px;">
+          <button type="button" class="btn-action-test" onclick="exportFusionAsPack(${themeJsArg(fusion.id)})" title="Guardar esta fusión como pack propio standalone" style="font-size: 11px; padding: 5px 8px;">
             📦
+          </button>
+          <button type="button" class="btn-action-test" onclick="exportFusionAsZip(${themeJsArg(fusion.id)})" title="Exportar esta fusión como paquete .zip compartible" style="font-size: 11px; padding: 5px 8px;">
+            📤 .zip
           </button>
         </div>
       </div>
@@ -218,31 +236,49 @@ function renderFusionDetails(fusionId) {
     return scene;
   }).filter(Boolean);
 
-  if (scenesInFusion.length === 0) {
+  const widgetsInFusion = (fusion.widgets || []).filter(Boolean);
+  const alertsInFusion = (fusion.alerts || []).filter(Boolean);
+
+  if (scenesInFusion.length === 0 && widgetsInFusion.length === 0 && alertsInFusion.length === 0) {
     scenesGrid.innerHTML = `
       <div style="grid-column: 1 / -1; padding: 30px; text-align: center; color: var(--color-text-dim); background: rgba(0,0,0,0.3); border-radius: 8px;">
-        ${tr('fusions.no_scenes_warning', 'Esta fusión no tiene ningún overlay seleccionado.')}
+        ${tr('fusions.no_scenes_warning', 'Esta fusión no tiene ningún miembro seleccionado.')}
         <br><br>
         <button type="button" class="btn-action-primary" onclick="openEditFusionModal(${themeJsArg(fusion.id)})" style="font-size: 11px; padding: 6px 14px;">
-          ${tr('fusions.btn_select_scenes', '➕ Seleccionar Overlays para esta Fusión')}
+          ${tr('fusions.btn_select_scenes', '➕ Seleccionar Miembros para esta Fusión')}
         </button>
       </div>
     `;
     return;
   }
 
-  scenesGrid.innerHTML = scenesInFusion.map(scene => {
+  const memberAppearances = (fusion && fusion.memberAppearances && typeof fusion.memberAppearances === 'object')
+    ? fusion.memberAppearances
+    : {};
+
+  const resolveMemberEntry = (targetId, fallbackKey) => {
+    const saved = memberAppearances[targetId] || {};
+    const liveTheme = fallbackKey ? getAssignedThemeForScene(fallbackKey) : '';
+    const liveShape = fallbackKey ? getAssignedShapeForScene(fallbackKey) : '';
+    const theme = saved.theme || liveTheme || fusion.defaultTheme || 'maker';
+    const rawShape = saved.shape || liveShape || fusion.defaultShape || 'original';
+    const shape = (rawShape && rawShape !== 'auto') ? rawShape : (fusion.defaultShape || 'original');
+    const overrides = (saved.overrides && typeof saved.overrides === 'object') ? saved.overrides : {};
+    return { theme, shape, overrides };
+  };
+
+  const sceneCardsHtml = scenesInFusion.map(scene => {
     const packObj = OVERLAY_FOLDERS.find(f => f.id === scene.packId) || { name: scene.packId, icon: '📁' };
-    const currentTheme = getAssignedThemeForScene(scene.key) || fusion.defaultTheme || 'maker';
-    const assignedShape = getAssignedShapeForScene(scene.key);
-    const currentShape = (assignedShape && assignedShape !== 'auto') ? assignedShape : (fusion.defaultShape || 'original');
+    const targetId = `scene:${scene.key}`;
+    const entry = resolveMemberEntry(targetId, scene.key);
+    const overrideCount = Object.keys(entry.overrides).length;
 
     return `
       <div class="dash-card scene-card" id="fusion-scene-card-${scene.key}" style="border: 1px solid rgba(87, 214, 196, 0.3); padding: 14px; border-radius: 8px; background: rgba(14, 18, 24, 0.95); display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
         <div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <span style="font-size: 10px; font-family: var(--font-tech); font-weight: 800; background: rgba(255,255,255,0.08); color: var(--color-accent-cyan); padding: 2px 8px; border-radius: 3px; border: 1px solid rgba(87, 214, 196, 0.3);">
-              ${packObj.icon} ${packObj.name}
+              🎬 ${packObj.icon} ${packObj.name}
             </span>
             <span style="font-size: 10px; color: var(--color-text-dim); font-family: var(--font-tech);">
               ${scene.key}
@@ -261,24 +297,27 @@ function renderFusionDetails(fusionId) {
           <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;">
             <div style="display: flex; align-items: center; gap: 6px;">
               <span style="font-size: 10px; color: var(--color-text-dim); font-weight: 700; width: 42px;">Color:</span>
-              <select class="monitor-select" style="font-size: 10px; padding: 3px 6px; flex: 1;" onchange="assignThemeToScene('${scene.key}', this.value)">
-                ${buildThemeOptionsHtml(currentTheme)}
+              <select class="monitor-select" style="font-size: 10px; padding: 3px 6px; flex: 1;" onchange="assignMemberThemeInFusion(${themeJsArg(fusion.id)}, ${themeJsArg(targetId)}, this.value)">
+                ${buildThemeOptionsHtml(entry.theme)}
               </select>
             </div>
             <div style="display: flex; align-items: center; gap: 6px;">
               <span style="font-size: 10px; color: var(--color-text-dim); font-weight: 700; width: 42px;">Forma:</span>
-              <select class="monitor-select" style="font-size: 10px; padding: 3px 6px; flex: 1;" onchange="assignShapeToScene('${scene.key}', this.value)">
-                ${buildShapeOptionsHtml(currentShape)}
+              <select class="monitor-select" style="font-size: 10px; padding: 3px 6px; flex: 1;" onchange="assignMemberShapeInFusion(${themeJsArg(fusion.id)}, ${themeJsArg(targetId)}, this.value)">
+                ${buildShapeOptionsHtml(entry.shape)}
               </select>
             </div>
           </div>
 
-          <div style="display: flex; gap: 6px;">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn-action-test" onclick="openFusionMemberInspector(${themeJsArg(fusion.id)}, ${themeJsArg(targetId)}, ${themeJsArg(scene.name)})" style="font-size: 10px; padding: 5px 8px; color: var(--color-accent-cyan); border-color: rgba(87, 214, 196, 0.45);" title="Personalizar colores y overrides granulares de esta escena en la fusión">
+              🎨 Colores${overrideCount ? ` (${overrideCount})` : ''}
+            </button>
             <button type="button" class="btn-action-primary" onclick="copyOverlaySceneUrl('${scene.key}', '${scene.path}')" style="flex: 1; font-size: 10px; padding: 5px 8px;" title="Copiar URL para OBS">
-              📋 Copiar OBS
+              📋 OBS
             </button>
             <button type="button" class="btn-action-test" onclick="openOverlayFullscreen('${scene.key}', '${scene.path}')" style="font-size: 10px; padding: 5px 8px;" title="Abrir y probar">
-              👁️ Probar
+              👁️
             </button>
             <button type="button" class="btn-action-test" onclick="openSceneEditor('${scene.key}')" style="font-size: 10px; padding: 5px 8px;" title="Editar textos">
               ✏️
@@ -287,7 +326,132 @@ function renderFusionDetails(fusionId) {
         </div>
       </div>
     `;
-  }).join('');
+  });
+
+  const widgetCardsHtml = widgetsInFusion.map(wId => {
+    const targetId = `widget:${wId}`;
+    const entry = resolveMemberEntry(targetId, targetId);
+    const overrideCount = Object.keys(entry.overrides).length;
+    const wMeta = ((cachedComponentCatalog && cachedComponentCatalog.widgets) || []).find(w => w.id === wId) || {};
+    const wLabel = wMeta.name || (window.i18n && window.i18n.tr(`widgets.${wId}.name`)) || wId.toUpperCase();
+    const wPath = `/widgets/${wId}/`;
+
+    return `
+      <div class="dash-card scene-card" id="fusion-widget-card-${escapeHtml(wId)}" style="border: 1px solid rgba(87, 214, 196, 0.35); padding: 14px; border-radius: 8px; background: rgba(14, 18, 24, 0.95); display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 10px; font-family: var(--font-tech); font-weight: 800; background: rgba(87, 214, 196, 0.12); color: var(--color-accent-cyan); padding: 2px 8px; border-radius: 3px; border: 1px solid rgba(87, 214, 196, 0.35);">
+              🧩 WIDGET STREAM
+            </span>
+            <span style="font-size: 10px; color: var(--color-text-dim); font-family: var(--font-tech);">
+              ${escapeHtml(targetId)}
+            </span>
+          </div>
+          <div style="font-size: 15px; font-weight: 800; color: #FFFFFF; margin-bottom: 4px;">
+            ${escapeHtml(wLabel)}
+          </div>
+          <div style="font-size: 11px; color: var(--color-text-dim); margin-bottom: 10px;">
+            Widget modular sincronizado con el perfil de esta fusión.
+          </div>
+        </div>
+
+        <div>
+          <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="font-size: 10px; color: var(--color-text-dim); font-weight: 700; width: 42px;">Color:</span>
+              <select class="monitor-select" style="font-size: 10px; padding: 3px 6px; flex: 1;" onchange="assignMemberThemeInFusion(${themeJsArg(fusion.id)}, ${themeJsArg(targetId)}, this.value)">
+                ${buildThemeOptionsHtml(entry.theme)}
+              </select>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="font-size: 10px; color: var(--color-text-dim); font-weight: 700; width: 42px;">Forma:</span>
+              <select class="monitor-select" style="font-size: 10px; padding: 3px 6px; flex: 1;" onchange="assignMemberShapeInFusion(${themeJsArg(fusion.id)}, ${themeJsArg(targetId)}, this.value)">
+                ${buildShapeOptionsHtml(entry.shape)}
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn-action-test" onclick="openFusionMemberInspector(${themeJsArg(fusion.id)}, ${themeJsArg(targetId)}, ${themeJsArg(wLabel)})" style="font-size: 10px; padding: 5px 8px; color: var(--color-accent-cyan); border-color: rgba(87, 214, 196, 0.45);" title="Personalizar colores y overrides granulares de este widget en la fusión">
+              🎨 Colores${overrideCount ? ` (${overrideCount})` : ''}
+            </button>
+            <button type="button" class="btn-action-primary" onclick="copyOverlaySceneUrl('${escapeHtml(wId)}', '${wPath}')" style="flex: 1; font-size: 10px; padding: 5px 8px;" title="Copiar URL para OBS">
+              📋 OBS
+            </button>
+            <button type="button" class="btn-action-test" onclick="window.open('${wPath}', '_blank')" style="font-size: 10px; padding: 5px 8px;" title="Abrir widget en nueva pestaña">
+              👁️
+            </button>
+            <button type="button" class="btn-action-danger" onclick="removeFusionMember('widget', ${themeJsArg(wId)}, ${themeJsArg(fusion.id)})" style="font-size: 10px; padding: 5px 8px;" title="Quitar widget de la fusión">
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  const alertCardsHtml = alertsInFusion.map(aId => {
+    const targetId = `alert:${aId}`;
+    const entry = resolveMemberEntry(targetId, targetId);
+    const overrideCount = Object.keys(entry.overrides).length;
+    const aLabel = aId === 'banner' ? 'Rótulo / Banner de Alerta' : 'Tarjeta Principal de Alerta';
+    const aPath = '/alerts/';
+
+    return `
+      <div class="dash-card scene-card" id="fusion-alert-card-${escapeHtml(aId)}" style="border: 1px solid rgba(255, 120, 63, 0.35); padding: 14px; border-radius: 8px; background: rgba(14, 18, 24, 0.95); display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 10px; font-family: var(--font-tech); font-weight: 800; background: rgba(255, 120, 63, 0.14); color: #FF783F; padding: 2px 8px; border-radius: 3px; border: 1px solid rgba(255, 120, 63, 0.35);">
+              🔔 ALERTA EN VIVO
+            </span>
+            <span style="font-size: 10px; color: var(--color-text-dim); font-family: var(--font-tech);">
+              ${escapeHtml(targetId)}
+            </span>
+          </div>
+          <div style="font-size: 15px; font-weight: 800; color: #FFFFFF; margin-bottom: 4px;">
+            ${escapeHtml(aLabel)}
+          </div>
+          <div style="font-size: 11px; color: var(--color-text-dim); margin-bottom: 10px;">
+            Componente de alertas sincronizado con el perfil de esta fusión.
+          </div>
+        </div>
+
+        <div>
+          <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="font-size: 10px; color: var(--color-text-dim); font-weight: 700; width: 42px;">Color:</span>
+              <select class="monitor-select" style="font-size: 10px; padding: 3px 6px; flex: 1;" onchange="assignMemberThemeInFusion(${themeJsArg(fusion.id)}, ${themeJsArg(targetId)}, this.value)">
+                ${buildThemeOptionsHtml(entry.theme)}
+              </select>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="font-size: 10px; color: var(--color-text-dim); font-weight: 700; width: 42px;">Forma:</span>
+              <select class="monitor-select" style="font-size: 10px; padding: 3px 6px; flex: 1;" onchange="assignMemberShapeInFusion(${themeJsArg(fusion.id)}, ${themeJsArg(targetId)}, this.value)">
+                ${buildShapeOptionsHtml(entry.shape)}
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn-action-test" onclick="openFusionMemberInspector(${themeJsArg(fusion.id)}, ${themeJsArg(targetId)}, ${themeJsArg(aLabel)})" style="font-size: 10px; padding: 5px 8px; color: #FF783F; border-color: rgba(255, 120, 63, 0.45);" title="Personalizar colores y overrides granulares de esta alerta en la fusión">
+              🎨 Colores${overrideCount ? ` (${overrideCount})` : ''}
+            </button>
+            <button type="button" class="btn-action-primary" onclick="copyOverlaySceneUrl('alerts', '${aPath}')" style="flex: 1; font-size: 10px; padding: 5px 8px;" title="Copiar URL para OBS">
+              📋 OBS
+            </button>
+            <button type="button" class="btn-action-test" onclick="window.open('${aPath}', '_blank')" style="font-size: 10px; padding: 5px 8px;" title="Abrir receptor de alertas en nueva pestaña">
+              👁️
+            </button>
+            <button type="button" class="btn-action-danger" onclick="removeFusionMember('alert', ${themeJsArg(aId)}, ${themeJsArg(fusion.id)})" style="font-size: 10px; padding: 5px 8px;" title="Quitar alerta de la fusión">
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  scenesGrid.innerHTML = [...sceneCardsHtml, ...widgetCardsHtml, ...alertCardsHtml].join('');
 
   // Avisar (en vez de ocultar) de claves de fusión que ya no existen como escena
   if (unknownSceneKeys.length) {
@@ -674,6 +838,7 @@ async function saveFusionFromModal(event) {
     selectedScenes.push(cb.value);
   });
 
+  const existingFusion = cachedFusions.find(f => f.id === (idInput ? idInput.value.trim() : ''));
   const payload = {
     id: idInput ? idInput.value.trim() : '',
     name: name,
@@ -683,7 +848,8 @@ async function saveFusionFromModal(event) {
     defaultShape: shapeSelect ? shapeSelect.value : 'original',
     scenes: selectedScenes,
     widgets: Array.from(document.querySelectorAll('.fusion-widget-checkbox:checked')).map(cb => cb.value),
-    alerts: Array.from(document.querySelectorAll('.fusion-alert-checkbox:checked')).map(cb => cb.value)
+    alerts: Array.from(document.querySelectorAll('.fusion-alert-checkbox:checked')).map(cb => cb.value),
+    memberAppearances: (existingFusion && existingFusion.memberAppearances) ? existingFusion.memberAppearances : {}
   };
 
   const tr = (k, fb, params) => (window.i18n && window.i18n.tr(k, params)) || fb;
@@ -1055,10 +1221,12 @@ async function removeFusionMember(type, key, fusionId) {
   const payload = {
     id: fusion.id, name: fusion.name, icon: fusion.icon, description: fusion.description,
     defaultTheme: fusion.defaultTheme || 'maker', defaultShape: fusion.defaultShape || 'original',
-    scenes: [...(fusion.scenes || [])], widgets: [...(fusion.widgets || [])], alerts: [...(fusion.alerts || [])]
+    scenes: [...(fusion.scenes || [])], widgets: [...(fusion.widgets || [])], alerts: [...(fusion.alerts || [])],
+    memberAppearances: { ...(fusion.memberAppearances || {}) }
   };
   const field = type === 'scene' ? 'scenes' : (type === 'widget' ? 'widgets' : 'alerts');
   payload[field] = payload[field].filter(k => k !== key);
+  delete payload.memberAppearances[`${type}:${key}`];
   try {
     await API.saveFusion(payload);
     await loadAndRenderFusions();
@@ -1076,19 +1244,140 @@ window.assignShapeToScene = assignShapeToScene;
 window.buildShapeOptionsHtml = buildShapeOptionsHtml;
 
 
-/* Exporta la fusión como pack propio (paso 19b). El pack aparece solo en el
-   catálogo y en los menús del panel: no hay listas que mantener. */
+/* Activa en 1 clic todo el perfil de la fusión (escenas, widgets, alertas y sus overrides) en directo */
+async function activateFusionInLive(fusionId) {
+  const targetId = fusionId || currentOpenFusionId;
+  if (!targetId) return;
+  const tr = (k, fb) => (window.i18n && window.i18n.tr(k)) || fb;
+  try {
+    const res = await API.activateFusion(targetId);
+    if (res.ok === false || res.status === 'error') {
+      if (window.OverlayTexts && OverlayTexts.showToast) {
+        OverlayTexts.showToast(tr('fusions.toast_activate_error', 'No se pudo activar la fusión en directo'), 'error');
+      }
+      return;
+    }
+    if (window.AppearanceInspector && typeof window.AppearanceInspector.reload === 'function') {
+      await window.AppearanceInspector.reload();
+    }
+    if (window.ComponentThemes && typeof window.ComponentThemes.load === 'function') {
+      window.ComponentThemes.load();
+    }
+    const summary = formatBatchSummary(res);
+    if (window.OverlayTexts && OverlayTexts.showToast) {
+      OverlayTexts.showToast(`⚡ Fusión "${res.fusionName || targetId}" activa en directo (${summary})`, 'success');
+    }
+  } catch (err) {
+    console.error('Error activando fusión en directo:', err);
+    if (window.OverlayTexts && OverlayTexts.showToast) {
+      OverlayTexts.showToast(`Error activando fusión — ${err.message || err}`, 'error');
+    }
+  }
+}
+window.activateFusionInLive = activateFusionInLive;
+
+async function assignMemberThemeInFusion(fusionId, targetId, themeId) {
+  try {
+    const fusion = cachedFusions.find(f => f.id === fusionId);
+    const existing = (fusion && fusion.memberAppearances && fusion.memberAppearances[targetId]) || {};
+    const nextAppearance = {
+      ...existing,
+      inheritGlobal: false,
+      theme: themeId
+    };
+    const res = await API.saveFusionMemberAppearance(fusionId, targetId, nextAppearance, true);
+    if (res && res.fusion) {
+      const idx = cachedFusions.findIndex(f => f.id === fusionId);
+      if (idx >= 0) cachedFusions[idx] = res.fusion;
+    }
+    if (targetId.startsWith('scene:')) {
+      const scKey = targetId.slice('scene:'.length);
+      cachedOverlayThemes[scKey] = themeId;
+      window.cachedOverlayThemes = cachedOverlayThemes;
+    }
+    if (window.OverlayTexts && OverlayTexts.showToast) {
+      OverlayTexts.showToast(`🎨 Tema "${themeId}" guardado en ${targetId} de la fusión`, 'success');
+    }
+  } catch (err) {
+    console.error('Error asignando tema a miembro de fusión:', err);
+  }
+}
+window.assignMemberThemeInFusion = assignMemberThemeInFusion;
+
+async function assignMemberShapeInFusion(fusionId, targetId, shapeId) {
+  try {
+    const fusion = cachedFusions.find(f => f.id === fusionId);
+    const existing = (fusion && fusion.memberAppearances && fusion.memberAppearances[targetId]) || {};
+    const nextAppearance = {
+      ...existing,
+      inheritGlobal: false,
+      shape: shapeId
+    };
+    const res = await API.saveFusionMemberAppearance(fusionId, targetId, nextAppearance, true);
+    if (res && res.fusion) {
+      const idx = cachedFusions.findIndex(f => f.id === fusionId);
+      if (idx >= 0) cachedFusions[idx] = res.fusion;
+    }
+    if (targetId.startsWith('scene:')) {
+      const scKey = targetId.slice('scene:'.length);
+      if (typeof window.cachedOverlayShapes === 'undefined') window.cachedOverlayShapes = {};
+      if (shapeId === 'auto') delete window.cachedOverlayShapes[scKey];
+      else window.cachedOverlayShapes[scKey] = shapeId;
+    }
+    if (window.OverlayTexts && OverlayTexts.showToast) {
+      OverlayTexts.showToast(`📐 Forma "${shapeId}" guardada en ${targetId} de la fusión`, 'success');
+    }
+  } catch (err) {
+    console.error('Error asignando forma a miembro de fusión:', err);
+  }
+}
+window.assignMemberShapeInFusion = assignMemberShapeInFusion;
+
+function openFusionMemberInspector(fusionId, targetId, label) {
+  if (!window.AppearanceInspector) return;
+  window.AppearanceInspector.openModal({
+    targetId,
+    title: label || targetId,
+    subtitle: `Miembro de Fusión (${fusionId}) · Se guarda también en el perfil de la fusión`,
+    onChange: async () => {
+      try {
+        const stateRes = await API.getAppearanceState();
+        const targetEntry = (stateRes && stateRes.state && stateRes.state.targets && stateRes.state.targets[targetId]) || null;
+        if (targetEntry) {
+          const saved = await API.saveFusionMemberAppearance(fusionId, targetId, targetEntry, false);
+          if (saved && saved.fusion) {
+            const idx = cachedFusions.findIndex(f => f.id === fusionId);
+            if (idx >= 0) cachedFusions[idx] = saved.fusion;
+            if (currentOpenFusionId === fusionId) renderFusionDetails(fusionId);
+          }
+        }
+      } catch (e) {
+        console.warn('No se pudo sincronizar memberAppearance de la fusión:', e);
+      }
+    }
+  });
+}
+window.openFusionMemberInspector = openFusionMemberInspector;
+
+
+/* Exporta la fusión como pack propio standalone (cero symlinks). El pack aparece
+   solo en el catálogo y en los menús del panel: no hay listas que mantener. */
 async function exportFusionAsPack(fusionId) {
   const tr = (k, fb) => (window.i18n && window.i18n.tr(k)) || fb;
   try {
-    const res = await API.exportFusionPack(fusionId);
+    const res = await API.exportFusionPack(fusionId, { bakeOverrides: true });
     const packId = res.packId || '';
     if (window.OverlayTexts && OverlayTexts.showToast) {
       OverlayTexts.showToast(
-        tr('fusions.toast_export_ok', 'Fusión exportada como pack') + (packId ? `: ${packId}` : ''),
+        tr('fusions.toast_export_ok', '✓ Fusión exportada como pack standalone') + (packId ? `: ${packId}` : ''),
         'success');
     }
-    if (typeof loadFusions === 'function') loadFusions();
+    if (typeof window.refreshLibraryHot === 'function') {
+      await window.refreshLibraryHot();
+    } else if (typeof loadFusions === 'function') {
+      loadFusions();
+    }
+    return res;
   } catch (err) {
     console.error('No se pudo exportar la fusión:', err);
     if (window.OverlayTexts && OverlayTexts.showToast) {
@@ -1096,6 +1385,30 @@ async function exportFusionAsPack(fusionId) {
         tr('fusions.toast_export_error', 'No se pudo exportar la fusión') + ` — ${err.message}`,
         'error');
     }
+    return null;
   }
 }
 window.exportFusionAsPack = exportFusionAsPack;
+
+async function exportFusionAsZip(fusionId) {
+  try {
+    let packId = '';
+    try {
+      const res = await API.exportFusionPack(fusionId, { bakeOverrides: true });
+      packId = (res && res.packId) || '';
+    } catch (e) {
+      const fusion = cachedFusions.find(f => f.id === fusionId);
+      if (fusion && fusion.name) {
+        packId = 'Fusion_' + fusion.name.replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+      }
+    }
+    if (packId && typeof window.exportLibraryItemZip === 'function') {
+      window.exportLibraryItemZip('pack', packId);
+    } else if (packId && window.API && typeof window.API.getLibraryExportUrl === 'function') {
+      window.location.href = window.API.getLibraryExportUrl('pack', packId);
+    }
+  } catch (err) {
+    console.error('Error exportando fusión como .zip:', err);
+  }
+}
+window.exportFusionAsZip = exportFusionAsZip;

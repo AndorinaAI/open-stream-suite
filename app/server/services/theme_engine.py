@@ -261,19 +261,37 @@ def load_packs() -> list:
     packs = []
     if not STREAMTHEMES_DIR.is_dir():
         return packs
-    for pack_dir in sorted(p for p in STREAMTHEMES_DIR.iterdir() if p.is_dir()):
+
+    pack_dirs = sorted(p for p in STREAMTHEMES_DIR.iterdir() if p.is_dir())
+    raw_by_dir = {}
+    base_shape_ids = set()
+
+    for pack_dir in pack_dirs:
         raw = _read_json(pack_dir / "pack.json")
+        if not isinstance(raw, dict):
+            continue
+        raw_by_dir[pack_dir] = raw
+        if not raw.get("exportedFromFusion"):
+            for sh in raw.get("shapes") or []:
+                if isinstance(sh, dict) and sh.get("id"):
+                    base_shape_ids.add(str(sh["id"]).strip())
+
+    for pack_dir in pack_dirs:
+        raw = raw_by_dir.get(pack_dir)
         if not isinstance(raw, dict):
             continue
         pack_id = str(raw.get("id") or pack_dir.name)
         pack_archetype = str(raw.get("archetype") or "")
         default_theme = str(raw.get("defaultTheme") or "")
         default_shape = str(raw.get("defaultShape") or "")
+        is_exported_fusion = bool(raw.get("exportedFromFusion"))
 
         shapes = []
         for shape_raw in raw.get("shapes") or []:
             shape = _shape_from_raw(shape_raw, pack_id, pack_archetype)
             if shape is not None:
+                if is_exported_fusion and shape.id in base_shape_ids:
+                    continue
                 if default_shape and shape.id == default_shape:
                     shape = replace(shape, pack_default=True)
                 shapes.append(shape)
@@ -458,6 +476,10 @@ def build_shapes_css() -> str:
 
     parts.append("/* --- Capa 2: decoracion de escena (por pack) --- */\n\n")
     for pack in packs:
+        if not pack.shapes:
+            raw_meta = _read_json(pack.dir / "pack.json")
+            if isinstance(raw_meta, dict) and raw_meta.get("exportedFromFusion"):
+                continue
         shapes_css = pack.dir / "shapes.css"
         if not shapes_css.is_file():
             continue

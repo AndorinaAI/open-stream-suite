@@ -63,13 +63,14 @@ DEFAULT_FUSIONS = [
         "alerts": [],
         "defaultTheme": "maker",
         "defaultShape": "original",
+        "memberAppearances": {},
         "createdAt": "2026-10-22T02:00:00Z"
     }
 ]
 
 
 def _normalize_loaded_fusions(items) -> list:
-    """Contrato de lectura uniforme: toda fusión expone scenes/widgets/alerts como listas.
+    """Contrato de lectura uniforme: toda fusión expone scenes/widgets/alerts como listas y memberAppearances como dict.
 
     Las fusiones antiguas sólo tienen `scenes`; sin esto la API devolvía
     `widgets: null` y cada consumidor tenía que defenderse con `|| []`.
@@ -83,10 +84,58 @@ def _normalize_loaded_fusions(items) -> list:
         item.setdefault("alerts", [])
         item.setdefault("defaultTheme", "maker")
         item.setdefault("defaultShape", "original")
+        item.setdefault("memberAppearances", {})
         for key in ("scenes", "widgets", "alerts"):
             if not isinstance(item.get(key), list):
                 item[key] = []
+        if not isinstance(item.get("memberAppearances"), dict):
+            item["memberAppearances"] = {}
         out.append(item)
+    return out
+
+
+def _sanitize_member_appearances(
+    raw_map: dict | None,
+    existing_map: dict | None,
+    clean_scenes: list[str],
+    clean_widgets: list[str],
+    clean_alerts: list[str],
+    default_theme: str,
+    default_shape: str,
+) -> dict:
+    """Construye y sanea el mapa `memberAppearances` para todos los miembros de la fusión."""
+    from server.services import appearance_service
+
+    merged_input = {}
+    if isinstance(existing_map, dict):
+        merged_input.update(copy.deepcopy(existing_map))
+    if isinstance(raw_map, dict):
+        for k, v in raw_map.items():
+            norm_k = appearance_service.normalize_target_id(k)
+            if norm_k and isinstance(v, dict):
+                merged_input[norm_k] = copy.deepcopy(v)
+
+    valid_targets = (
+        [f"scene:{s}" for s in clean_scenes]
+        + [f"widget:{w}" for w in clean_widgets]
+        + [f"alert:{a}" for a in clean_alerts]
+    )
+
+    out = {}
+    for target_id in valid_targets:
+        raw_entry = merged_input.get(target_id)
+        if isinstance(raw_entry, dict):
+            t_val = str(raw_entry.get("theme") or default_theme or "maker").strip()
+            if not is_valid_theme_id(theme_id=t_val):
+                t_val = default_theme or "maker"
+            s_val = str(raw_entry.get("shape") or default_shape or "original").strip()
+            ov_val = appearance_service.sanitize_overrides(raw_entry.get("overrides") or {})
+            out[target_id] = {
+                "inheritGlobal": bool(raw_entry.get("inheritGlobal", False)),
+                "theme": t_val,
+                "shape": s_val,
+                "overrides": ov_val,
+            }
     return out
 
 
@@ -242,6 +291,24 @@ def _create_or_update_fusion(data: dict) -> dict:
             f"alertas: {unknown_alerts or '—'}"
         )
 
+    existing_idx = None
+    existing_member_apps = {}
+    for idx, item in enumerate(fusions):
+        if item.get("id") == fusion_id:
+            existing_idx = idx
+            existing_member_apps = item.get("memberAppearances") or {}
+            break
+
+    member_appearances = _sanitize_member_appearances(
+        data.get("memberAppearances") if isinstance(data.get("memberAppearances"), dict) else None,
+        existing_member_apps,
+        clean_scenes,
+        clean_widgets,
+        clean_alerts,
+        default_theme,
+        default_shape,
+    )
+
     fusion_obj = {
         "id": fusion_id,
         "name": name,
@@ -257,14 +324,9 @@ def _create_or_update_fusion(data: dict) -> dict:
         "alerts": clean_alerts,
         "defaultTheme": default_theme,
         "defaultShape": default_shape,
+        "memberAppearances": member_appearances,
         "updatedAt": datetime.now(timezone.utc).isoformat()
     }
-
-    existing_idx = None
-    for idx, item in enumerate(fusions):
-        if item.get("id") == fusion_id:
-            existing_idx = idx
-            break
 
     if existing_idx is not None:
         fusion_obj["createdAt"] = fusions[existing_idx].get("createdAt", fusion_obj["updatedAt"])
@@ -383,6 +445,14 @@ async def apply_fusion_theme_batch(fusion_id: str, theme_id: str) -> dict:
     any_failed = failed_scenes or failed_widgets or failed_alerts
     if any_applied or not members:
         fusion["defaultTheme"] = theme_id
+        m_apps = fusion.get("memberAppearances") if isinstance(fusion.get("memberAppearances"), dict) else {}
+        for sc in applied_scenes:
+            m_apps.setdefault(f"scene:{sc}", {})["theme"] = theme_id
+        for wid in applied_widgets:
+            m_apps.setdefault(f"widget:{wid}", {})["theme"] = theme_id
+        for aid in applied_alerts:
+            m_apps.setdefault(f"alert:{aid}", {})["theme"] = theme_id
+        fusion["memberAppearances"] = m_apps
         create_or_update_fusion(fusion)
 
     status = "error" if (any_failed and not any_applied) else ("partial" if any_failed else "ok")
@@ -486,6 +556,14 @@ async def apply_fusion_shape_batch(fusion_id: str, shape_id: str) -> dict:
     any_skipped = skipped_scenes or skipped_widgets or skipped_alerts
     if any_applied or not members:
         fusion["defaultShape"] = shape_id
+        m_apps = fusion.get("memberAppearances") if isinstance(fusion.get("memberAppearances"), dict) else {}
+        for sc in applied_scenes:
+            m_apps.setdefault(f"scene:{sc}", {})["shape"] = shape_id
+        for wid in applied_widgets:
+            m_apps.setdefault(f"widget:{wid}", {})["shape"] = shape_id
+        for aid in applied_alerts:
+            m_apps.setdefault(f"alert:{aid}", {})["shape"] = shape_id
+        fusion["memberAppearances"] = m_apps
         create_or_update_fusion(fusion)
 
     if any_failed and not any_applied:
@@ -516,7 +594,9 @@ async def apply_fusion_shape_batch(fusion_id: str, shape_id: str) -> dict:
     )
 
 async def reset_fusion_batch(fusion_id: str) -> dict:
-    """Restaura tema y forma de fábrica en TODOS los miembros de la fusión."""
+    """Restaura tema, forma y overrides de fábrica en TODOS los miembros de la fusión."""
+    from server.services import appearance_service
+
     fusion = get_fusion_by_id(fusion_id)
     if not fusion:
         raise ValueError(f"Fusión '{fusion_id}' no encontrada")
@@ -528,24 +608,28 @@ async def reset_fusion_batch(fusion_id: str) -> dict:
             continue
         try:
             await reset_overlay_assignment_service(canonical)
+            await appearance_service.reset_target_appearance(f"scene:{canonical}")
             reset_scenes.append(canonical)
         except Exception as e:
             failed.append({"key": canonical, "error": str(e)})
     for wid in fusion.get("widgets", []):
         try:
             await reset_overlay_assignment_service(f"widget:{wid}")
+            await appearance_service.reset_target_appearance(f"widget:{wid}")
             reset_widgets.append(wid)
         except Exception as e:
             failed.append({"key": f"widget:{wid}", "error": str(e)})
     for aid in fusion.get("alerts", []):
         try:
             await reset_overlay_assignment_service(f"alert:{aid}")
+            await appearance_service.reset_target_appearance(f"alert:{aid}")
             reset_alerts.append(aid)
         except Exception as e:
             failed.append({"key": f"alert:{aid}", "error": str(e)})
 
     fusion["defaultTheme"] = "maker"
     fusion["defaultShape"] = "original"
+    fusion["memberAppearances"] = {}
     create_or_update_fusion(fusion)
 
     status = "error" if (failed and not (reset_scenes or reset_widgets or reset_alerts)) else ("partial" if failed else "ok")
@@ -560,8 +644,315 @@ async def reset_fusion_batch(fusion_id: str) -> dict:
     )
 
 
+async def save_fusion_member_appearance(
+    fusion_id: str,
+    target_id: str,
+    payload: dict,
+    *,
+    apply_live: bool = True,
+) -> dict:
+    """Guarda la apariencia (`theme`, `shape`, `overrides`, `inheritGlobal`) de un miembro de la fusión."""
+    from server.services import appearance_service
+    from server.state import system
+
+    fusion = get_fusion_by_id(fusion_id)
+    if not fusion:
+        raise ValueError(f"Fusión '{fusion_id}' no encontrada")
+
+    canonical_target = appearance_service.normalize_target_id(target_id)
+    if not canonical_target:
+        raise ValueError(f"Destino de apariencia inválido: {target_id}")
+
+    m_apps = fusion.get("memberAppearances") if isinstance(fusion.get("memberAppearances"), dict) else {}
+    current_entry = dict(m_apps.get(canonical_target) or {})
+
+    theme_val = str(
+        payload.get("theme")
+        or current_entry.get("theme")
+        or fusion.get("defaultTheme")
+        or "maker"
+    ).strip()
+    if not is_valid_theme_id(theme_id=theme_val):
+        raise ValueError(f"Tema desconocido: {theme_val}")
+
+    shape_val = str(
+        payload.get("shape")
+        or current_entry.get("shape")
+        or fusion.get("defaultShape")
+        or "original"
+    ).strip()
+
+    raw_ov = payload.get("overrides")
+    if isinstance(raw_ov, dict):
+        if payload.get("mergeOverrides", True):
+            merged_ov = dict(current_entry.get("overrides") or {})
+            merged_ov.update(raw_ov)
+            ov_val = appearance_service.sanitize_overrides(merged_ov)
+        else:
+            ov_val = appearance_service.sanitize_overrides(raw_ov)
+    elif payload.get("clearOverrides"):
+        ov_val = {}
+    else:
+        ov_val = appearance_service.sanitize_overrides(current_entry.get("overrides") or {})
+
+    entry = {
+        "inheritGlobal": bool(payload.get("inheritGlobal", False)),
+        "theme": theme_val,
+        "shape": shape_val,
+        "overrides": ov_val,
+    }
+    m_apps[canonical_target] = entry
+    fusion["memberAppearances"] = m_apps
+    updated_fusion = create_or_update_fusion(fusion)
+
+    resolved_eff = entry
+    if apply_live:
+        kind, _, item_id = canonical_target.partition(":")
+        overlay_key = item_id if kind == "scene" else canonical_target
+        try:
+            if components_catalog.supports_shape(kind, item_id, shape_val):
+                await set_overlay_theme_service(overlay_key, theme_val, shape_val)
+            else:
+                await set_overlay_theme_service(overlay_key, theme_val)
+        except Exception as exc:
+            logger.warning(f"Aviso aplicando tema/forma en vivo para {canonical_target}: {exc}")
+
+        set_res = await appearance_service.set_target_appearance(
+            canonical_target,
+            {
+                "inheritGlobal": entry["inheritGlobal"],
+                "theme": theme_val,
+                "shape": shape_val,
+                "overrides": ov_val,
+                "mergeOverrides": False,
+            },
+        )
+        resolved_eff = set_res.get("effective", entry)
+
+    return {
+        "status": "ok",
+        "fusionId": fusion_id,
+        "targetId": canonical_target,
+        "entry": entry,
+        "memberAppearance": entry,
+        "effective": resolved_eff,
+        "fusion": updated_fusion,
+        "appearanceState": appearance_service.get_appearance_bootstrap(),
+    }
+
+
+async def apply_fusion_appearance_batch(
+    fusion_id: str,
+    payload: dict | None = None,
+    *,
+    theme_id: str | None = None,
+    shape_id: str | None = None,
+    overrides: dict | None = None,
+    clear_overrides: bool = False,
+) -> dict:
+    """Aplica en lote `themeId`, `shapeId` y/o `overrides` (o `clearOverrides`) a todos los miembros de la fusión."""
+    from server.services import appearance_service
+    from server.state import system
+
+    fusion = get_fusion_by_id(fusion_id)
+    if not fusion:
+        raise ValueError(f"Fusión '{fusion_id}' no encontrada")
+
+    body = payload if isinstance(payload, dict) else {}
+    theme_id = str(theme_id if theme_id is not None else (body.get("themeId") or body.get("theme") or "")).strip() or None
+    if theme_id and not is_valid_theme_id(theme_id=theme_id):
+        raise ValueError(f"Tema desconocido: {theme_id}")
+
+    shape_id = str(shape_id if shape_id is not None else (body.get("shapeId") or body.get("shape") or "")).strip() or None
+    raw_overrides = overrides if isinstance(overrides, dict) else (body.get("overrides") if isinstance(body.get("overrides"), dict) else None)
+    clear_overrides = bool(clear_overrides or body.get("clearOverrides", False))
+    clean_ov = appearance_service.sanitize_overrides(raw_overrides or {}) if raw_overrides is not None else None
+
+    if theme_id:
+        await apply_fusion_theme_batch(fusion_id, theme_id)
+    if shape_id:
+        await apply_fusion_shape_batch(fusion_id, shape_id)
+
+    fusion = get_fusion_by_id(fusion_id) or fusion
+    m_apps = fusion.get("memberAppearances") if isinstance(fusion.get("memberAppearances"), dict) else {}
+
+    targets = (
+        [f"scene:{scenes_catalog.normalize_scene_key(s) or s}" for s in fusion.get("scenes", [])]
+        + [f"widget:{w}" for w in fusion.get("widgets", [])]
+        + [f"alert:{a}" for a in fusion.get("alerts", [])]
+    )
+
+    updated_targets = []
+    for tid in targets:
+        norm_tid = appearance_service.normalize_target_id(tid)
+        if not norm_tid:
+            continue
+        cur = dict(m_apps.get(norm_tid) or {})
+        t_use = theme_id or cur.get("theme") or fusion.get("defaultTheme") or "maker"
+        s_use = shape_id or cur.get("shape") or fusion.get("defaultShape") or "original"
+        if clear_overrides:
+            ov_use = {}
+        elif clean_ov is not None:
+            merged_ov = dict(cur.get("overrides") or {})
+            merged_ov.update(clean_ov)
+            ov_use = appearance_service.sanitize_overrides(merged_ov)
+        else:
+            ov_use = appearance_service.sanitize_overrides(cur.get("overrides") or {})
+
+        m_apps[norm_tid] = {
+            "inheritGlobal": False,
+            "theme": t_use,
+            "shape": s_use,
+            "overrides": ov_use,
+        }
+        await appearance_service.set_target_appearance(
+            norm_tid,
+            {
+                "inheritGlobal": False,
+                "theme": t_use,
+                "shape": s_use,
+                "overrides": ov_use,
+                "mergeOverrides": False,
+            },
+        )
+        updated_targets.append(norm_tid)
+
+    fusion["memberAppearances"] = m_apps
+    updated_fusion = create_or_update_fusion(fusion)
+
+    await system.broadcast({
+        "action": "appearance_change",
+        "fusionId": fusion_id,
+        "appearanceState": appearance_service.get_appearance_bootstrap(),
+    })
+
+    return _batch_result(
+        "ok",
+        fusionId=fusion_id,
+        updatedTargets=updated_targets,
+        fusion=updated_fusion,
+        appearanceState=appearance_service.get_appearance_bootstrap(),
+    )
+
+
+async def activate_fusion_profile(fusion_id: str) -> dict:
+    """⚡ Activa en directo el perfil completo de la fusión (`memberAppearances`) en OBS Studio."""
+    from server.services import appearance_service
+    from server.state import system
+
+    fusion = get_fusion_by_id(fusion_id)
+    if not fusion:
+        raise ValueError(f"Fusión '{fusion_id}' no encontrada")
+
+    m_apps = fusion.get("memberAppearances") if isinstance(fusion.get("memberAppearances"), dict) else {}
+    def_theme = str(fusion.get("defaultTheme") or "maker")
+    def_shape = str(fusion.get("defaultShape") or "original")
+
+    activated_scenes, activated_widgets, activated_alerts = [], [], []
+
+    for raw_sc in fusion.get("scenes", []):
+        sc = scenes_catalog.normalize_scene_key(raw_sc)
+        if not sc:
+            continue
+        tid = f"scene:{sc}"
+        entry = m_apps.get(tid) or {}
+        t_val = str(entry.get("theme") or def_theme)
+        s_val = str(entry.get("shape") or def_shape)
+        ov_val = appearance_service.sanitize_overrides(entry.get("overrides") or {})
+        try:
+            if components_catalog.supports_shape("scene", sc, s_val):
+                await set_overlay_theme_service(sc, t_val, s_val)
+            else:
+                await set_overlay_theme_service(sc, t_val)
+        except Exception as exc:
+            logger.warning(f"Aviso activando escena {sc} en fusión: {exc}")
+        await appearance_service.set_target_appearance(
+            tid,
+            {
+                "inheritGlobal": False,
+                "theme": t_val,
+                "shape": s_val,
+                "overrides": ov_val,
+                "mergeOverrides": False,
+            },
+        )
+        activated_scenes.append(sc)
+
+    for wid in fusion.get("widgets", []):
+        tid = f"widget:{wid}"
+        entry = m_apps.get(tid) or {}
+        t_val = str(entry.get("theme") or def_theme)
+        s_val = str(entry.get("shape") or def_shape)
+        ov_val = appearance_service.sanitize_overrides(entry.get("overrides") or {})
+        try:
+            if components_catalog.supports_shape("widget", wid, s_val):
+                await set_overlay_theme_service(tid, t_val, s_val)
+            else:
+                await set_overlay_theme_service(tid, t_val)
+        except Exception as exc:
+            logger.warning(f"Aviso activando widget {wid} en fusión: {exc}")
+        await appearance_service.set_target_appearance(
+            tid,
+            {
+                "inheritGlobal": False,
+                "theme": t_val,
+                "shape": s_val,
+                "overrides": ov_val,
+                "mergeOverrides": False,
+            },
+        )
+        activated_widgets.append(wid)
+
+    for aid in fusion.get("alerts", []):
+        tid = f"alert:{aid}"
+        entry = m_apps.get(tid) or {}
+        t_val = str(entry.get("theme") or def_theme)
+        s_val = str(entry.get("shape") or def_shape)
+        ov_val = appearance_service.sanitize_overrides(entry.get("overrides") or {})
+        try:
+            if components_catalog.supports_shape("alert", aid, s_val):
+                await set_overlay_theme_service(tid, t_val, s_val)
+            else:
+                await set_overlay_theme_service(tid, t_val)
+        except Exception as exc:
+            logger.warning(f"Aviso activando alerta {aid} en fusión: {exc}")
+        await appearance_service.set_target_appearance(
+            tid,
+            {
+                "inheritGlobal": False,
+                "theme": t_val,
+                "shape": s_val,
+                "overrides": ov_val,
+                "mergeOverrides": False,
+            },
+        )
+        activated_alerts.append(aid)
+
+    boot = appearance_service.get_appearance_bootstrap()
+    await system.broadcast({
+        "action": "appearance_change",
+        "fusionId": fusion_id,
+        "activated": True,
+        "appearanceState": boot,
+    })
+
+    logger.info(
+        f"⚡ Fusión '{fusion_id}' activada en directo: "
+        f"{len(activated_scenes)} escenas, {len(activated_widgets)} widgets, {len(activated_alerts)} alertas"
+    )
+    return _batch_result(
+        "ok",
+        fusionId=fusion_id,
+        fusionName=fusion.get("name") or fusion_id,
+        appliedScenes=activated_scenes,
+        appliedWidgets=activated_widgets,
+        appliedAlerts=activated_alerts,
+        appearanceState=boot,
+    )
+
+
 # =============================================================================
-# Exportar una fusion como pack propio (paso 19b)
+# Exportar una fusion como pack propio autónomo y sin symlinks (Fase 8)
 # =============================================================================
 
 STREAMTHEMES_DIR = BASE_DIR / "streamthemes"
@@ -583,20 +974,76 @@ def _pack_of_theme(theme_id: str):
     return theme_dir.parent.parent if theme_dir else None
 
 
-def export_fusion_as_pack(fusion_id: str) -> dict:
-    """Guarda una fusion como pack propio en `streamthemes/`.
+def _copy_theme_into_pack(theme_id: str, pack_dir: Path, archetype: str, overrides: dict | None = None, custom_theme_id: str | None = None) -> str:
+    """Copia un tema a `pack_dir/styles/` y, si recibe overrides de color, los hornea en el tema exportado."""
+    import shutil
+    from server.services import theme_render
 
-    Genera un pack real (no una vista): `pack.json` con su tema y su forma por
-    defecto, `styles/<tema>/` copiado del tema de origen y `overlays/` con las
-    escenas de la fusion. Al aparecer en disco, entra solo en el catalogo, en
-    los menus del panel y en `config.js` (nada que registrar a mano).
+    src_dir = _theme_dir_of(theme_id)
+    if not src_dir:
+        return theme_id
+
+    out_id = custom_theme_id or theme_id
+    target_theme = pack_dir / "styles" / out_id
+    target_theme.mkdir(parents=True, exist_ok=True)
+
+    for name in ("theme.json", "theme.default.json", "style.css", "style.default.css"):
+        source = src_dir / name
+        if source.is_file():
+            shutil.copy2(source, target_theme / name)
+
+    if overrides:
+        tj_path = target_theme / "theme.json"
+        try:
+            meta = json.loads(tj_path.read_text(encoding="utf-8")) if tj_path.is_file() else {}
+            meta["id"] = out_id
+            if custom_theme_id:
+                meta["name"] = f"{meta.get('name') or theme_id} (Custom)"
+            if overrides.get("accentPrimary"):
+                meta["accentCyan"] = overrides["accentPrimary"]
+            if overrides.get("accentSecondary"):
+                meta["accentOrange"] = overrides["accentSecondary"]
+            if overrides.get("bgCanvas"):
+                meta["bgDark"] = overrides["bgCanvas"]
+            if overrides.get("textPrimary"):
+                meta["textLight"] = overrides["textPrimary"]
+            if overrides.get("glowIntensity") is not None:
+                meta["glowIntensity"] = int(overrides["glowIntensity"])
+            atomic_write_json(tj_path, meta)
+            spec = theme_render.spec_from_meta(meta, pack_id=pack_dir.name, theme_id=out_id)
+            css_txt = theme_render.render_theme_css(spec)
+            (target_theme / "style.css").write_text(css_txt, encoding="utf-8")
+            (target_theme / "style.default.css").write_text(css_txt, encoding="utf-8")
+        except Exception as exc:
+            logger.warning(f"No se pudieron hornear overrides en tema exportado {out_id}: {exc}")
+
+    try:
+        from server.services.theme_render import regenerate_factory_copy
+        regenerate_factory_copy(target_theme)
+    except Exception:
+        pass
+
+    return out_id
+
+
+def export_fusion_as_pack(fusion_id: str, *, bake_overrides: bool = True) -> dict:
+    """Guarda una fusión como pack propio autónomo en `streamthemes/` (cero symlinks).
+
+    Genera un pack 100% real y compartible:
+      - `pack.json` con su tema y forma física válida (nunca 'original' inválido),
+      - `styles/<tema>/` copiados físicamente (y temas personalizados horneados si hay overrides),
+      - `shapes.css` copiado de los packs de origen,
+      - `overlays/<escena>/` copiados físicamente con `shutil.copytree` (cero symlinks)
+        y su `overlay.json` autónomo con ID sin colisión (`<slug>_<scene>`).
     """
+    import shutil
+
     fusion = get_fusion_by_id(fusion_id)
     if not fusion:
         raise FileNotFoundError("Fusion no encontrada")
 
-    theme_id = str(fusion.get("defaultTheme") or "").strip()
-    shape_id = str(fusion.get("defaultShape") or "").strip()
+    theme_id = str(fusion.get("defaultTheme") or "").strip() or "maker"
+    raw_shape_id = str(fusion.get("defaultShape") or "").strip()
     theme_dir = _theme_dir_of(theme_id)
     if not theme_dir:
         raise ValueError(f"El tema '{theme_id}' no existe en ningun pack")
@@ -608,18 +1055,42 @@ def export_fusion_as_pack(fusion_id: str) -> dict:
     if pack_dir.exists():
         raise FileExistsError(f"Ya existe un pack con ese nombre: {pack_id}")
 
-    # Arquetipo y formas: los del pack de origen del tema por defecto.
     source_pack_json = {}
     try:
         source_pack_json = json.loads((source_pack / "pack.json").read_text(encoding="utf-8"))
     except Exception:
         source_pack_json = {}
-    archetype = str(source_pack_json.get("archetype") or "")
+    archetype = str(source_pack_json.get("archetype") or "maker")
 
-    shapes = []
-    source_shapes = source_pack_json.get("shapes") or []
-    if any(shape.get("id") == shape_id for shape in source_shapes):
-        shapes = source_shapes
+    source_shapes = list(source_pack_json.get("shapes") or [])
+    if raw_shape_id in ("", "original", "auto"):
+        shape_id = str(source_pack_json.get("defaultShape") or (source_shapes[0]["id"] if source_shapes else "maker_blueprint"))
+    else:
+        shape_id = raw_shape_id
+
+    # Reunir las formas del pack origen y cualquier otra forma física referenciada por miembros
+    shapes_by_id = {s["id"]: s for s in source_shapes if isinstance(s, dict) and s.get("id")}
+    m_apps = fusion.get("memberAppearances") if isinstance(fusion.get("memberAppearances"), dict) else {}
+    referenced_shape_ids = {shape_id} | {
+        str(v.get("shape") or "")
+        for v in m_apps.values()
+        if isinstance(v, dict) and v.get("shape") not in (None, "", "original", "auto")
+    }
+    referenced_packs_for_shapes = {source_pack}
+
+    for sid in referenced_shape_ids:
+        if sid and sid not in shapes_by_id:
+            for p_json in sorted(STREAMTHEMES_DIR.glob("*/pack.json")):
+                try:
+                    p_data = json.loads(p_json.read_text(encoding="utf-8"))
+                    for sh in p_data.get("shapes") or []:
+                        if isinstance(sh, dict) and sh.get("id") == sid:
+                            shapes_by_id[sid] = sh
+                            referenced_packs_for_shapes.add(p_json.parent)
+                except Exception:
+                    continue
+
+    shapes = list(shapes_by_id.values())
 
     pack_meta = {
         "id": pack_id,
@@ -631,6 +1102,7 @@ def export_fusion_as_pack(fusion_id: str) -> dict:
         "archetype": archetype,
         "defaultTheme": theme_id,
         "defaultShape": shape_id,
+        "exportedFromFusion": fusion_id,
         "shapes": shapes,
     }
 
@@ -638,24 +1110,26 @@ def export_fusion_as_pack(fusion_id: str) -> dict:
     (pack_dir / "styles").mkdir()
     atomic_write_json(pack_dir / "pack.json", pack_meta)
 
-    # Tema: copia de los 4 ficheros (los .default se regeneran si faltan).
-    target_theme = pack_dir / "styles" / theme_id
-    target_theme.mkdir(parents=True)
-    for name in ("theme.json", "theme.default.json", "style.css", "style.default.css"):
-        source = theme_dir / name
-        if source.is_file():
-            (target_theme / name).write_text(
-                source.read_text(encoding="utf-8"), encoding="utf-8")
-    try:
-        from server.services.theme_render import regenerate_factory_copy
-        regenerate_factory_copy(target_theme)
-    except Exception:
-        pass
+    # Copiar shapes.css de los packs referenciados para que el pack sea 100% autónomo
+    shapes_css_parts = []
+    for sp in sorted(referenced_packs_for_shapes, key=lambda p: p.name):
+        sp_css = sp / "shapes.css"
+        if sp_css.is_file():
+            try:
+                shapes_css_parts.append(sp_css.read_text(encoding="utf-8").strip())
+            except Exception:
+                pass
+    if shapes_css_parts:
+        (pack_dir / "shapes.css").write_text("\n\n".join(shapes_css_parts) + "\n", encoding="utf-8")
 
-    # Escenas de la fusion: enlace (o copia) del overlay de origen.
+    # Copiar el tema por defecto
+    _copy_theme_into_pack(theme_id, pack_dir, archetype)
+
+    # Copiar escenas físicamente (sin symlinks) y generar su overlay.json autónomo
     overlays_dir = pack_dir / "overlays"
     overlays_dir.mkdir()
     exported = []
+    baked_themes = []
     for raw_scene in fusion.get("scenes") or []:
         try:
             scene_key = scenes_catalog.normalize_scene_key(raw_scene)
@@ -664,28 +1138,66 @@ def export_fusion_as_pack(fusion_id: str) -> dict:
             rel = None
         if not rel:
             continue
-        # `scene_path` devuelve una ruta de servidor (`/streamthemes/...`): la
-        # barra inicial descartaria `BASE_DIR` al unir, hay que quitarla.
         source_html = (BASE_DIR / str(rel).lstrip("/")).resolve()
         if not source_html.is_file():
             continue
         folder = str(scene_key).replace("_", "-")
         target = overlays_dir / folder
-        try:
-            target.symlink_to(source_html.parent, target_is_directory=True)
-        except Exception:
-            import shutil
-            shutil.copytree(source_html.parent, target)
+        shutil.copytree(source_html.parent, target, symlinks=False, dirs_exist_ok=True)
+
+        # Resolver tema, forma y overrides de esta escena en la fusión
+        sc_entry = m_apps.get(f"scene:{scene_key}") or {}
+        sc_theme = str(sc_entry.get("theme") or theme_id)
+        sc_shape = str(sc_entry.get("shape") or shape_id)
+        if sc_shape in ("", "original", "auto"):
+            sc_shape = shape_id
+        sc_overrides = sc_entry.get("overrides") if isinstance(sc_entry.get("overrides"), dict) else {}
+
+        if sc_theme != theme_id and not (pack_dir / "styles" / sc_theme).is_dir():
+            _copy_theme_into_pack(sc_theme, pack_dir, archetype)
+
+        if bake_overrides and any(
+            k in sc_overrides for k in ("accentPrimary", "accentSecondary", "bgCanvas", "textPrimary", "glowIntensity")
+        ):
+            baked_theme_id = f"{slug}_{_slugify_ascii(scene_key, 16)}_style"
+            sc_theme = _copy_theme_into_pack(
+                sc_theme, pack_dir, archetype, overrides=sc_overrides, custom_theme_id=baked_theme_id
+            )
+            baked_themes.append(sc_theme)
+
+        # Actualizar overlay.json de la escena exportada con un ID único sin colisión
+        ov_mf_path = target / "overlay.json"
+        ov_meta = {}
+        if ov_mf_path.is_file():
+            try:
+                ov_meta = json.loads(ov_mf_path.read_text(encoding="utf-8"))
+            except Exception:
+                ov_meta = {}
+        ov_meta["id"] = f"{slug}_{scene_key}"
+        ov_meta["packId"] = pack_id
+        ov_meta["name"] = ov_meta.get("name") or scene_key
+        ov_meta["defaultTheme"] = sc_theme
+        ov_meta["defaultShape"] = sc_shape
+        ov_meta.setdefault("entry", "index.html")
+        ov_meta.setdefault("fields", [])
+        atomic_write_json(ov_mf_path, ov_meta)
+
         exported.append(folder)
 
-    # Al ser un pack de disco, el catalogo y config.js se refrescan solos.
+    # Sincronizar themes.css, motor de formas y biblioteca en caliente
     try:
         from server.services.theme_manager import sync_common_themes_css
         sync_common_themes_css()
     except Exception as exc:
         logger.warning(f"No se pudo sincronizar themes.css tras exportar: {exc}")
 
-    logger.info(f"📦 Fusion exportada como pack: {pack_id} ({len(exported)} escenas)")
+    try:
+        from server.services import library_service
+        library_service.refresh_library()
+    except Exception as exc:
+        logger.warning(f"Aviso refrescando biblioteca tras exportar pack: {exc}")
+
+    logger.info(f"📦 Fusion exportada como pack autónomo: {pack_id} ({len(exported)} escenas)")
     return {
         "status": "ok",
         "packId": pack_id,
@@ -693,5 +1205,7 @@ def export_fusion_as_pack(fusion_id: str) -> dict:
         "shape": shape_id,
         "archetype": archetype,
         "scenes": exported,
+        "bakedTheme": baked_themes[0] if baked_themes else None,
+        "bakedThemes": baked_themes,
         "path": str(pack_dir.relative_to(BASE_DIR)),
     }

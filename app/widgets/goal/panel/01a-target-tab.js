@@ -2,7 +2,7 @@
 // GOAL PANEL - SUB-PESTAÑA 1: GESTIÓN DE METAS MÚLTIPLES Y PROGRESO
 // ====================================================================
 
-window.buildGoalTargetTabHtml = function(g, selectedGoal, selId, selGoalColor, tr, activeTab) {
+window.buildGoalTargetTabHtml = function (g, selectedGoal, selId, selGoalColor, tr, activeTab) {
   const isTwitch = selectedGoal.category === 'twitch';
 
   return `
@@ -59,17 +59,17 @@ window.buildGoalTargetTabHtml = function(g, selectedGoal, selId, selGoalColor, t
           </div>
           
           ${g.goals.map(item => {
-            const isSelected = item.id === selId;
-            const isTwitchGoal = item.category === 'twitch';
-            const pct = Math.min(100, Math.round(((item.current || 0) / Math.max(1, item.target || 100)) * 100));
-            const badgeBg = isTwitchGoal ? 'rgba(139,92,246,0.18)' : 'rgba(87,214,196,0.18)';
-            const badgeColor = isTwitchGoal ? '#A78BFA' : '#57D6C4';
-            const badgeBorder = isTwitchGoal ? 'rgba(139,92,246,0.4)' : 'rgba(87,214,196,0.4)';
-            const badgeText = isTwitchGoal ? '🟣 Twitch Oficial 🔒' : '🛠️ Personalizado';
-            const itemColor = item.color || item.barColorStart || '#57D6C4';
-            const isPinned = item.pinnedToCard !== false;
+    const isSelected = item.id === selId;
+    const isTwitchGoal = item.category === 'twitch';
+    const pct = Math.min(100, Math.round(((item.current || 0) / Math.max(1, item.target || 100)) * 100));
+    const badgeBg = isTwitchGoal ? 'rgba(139,92,246,0.18)' : 'rgba(87,214,196,0.18)';
+    const badgeColor = isTwitchGoal ? '#A78BFA' : '#57D6C4';
+    const badgeBorder = isTwitchGoal ? 'rgba(139,92,246,0.4)' : 'rgba(87,214,196,0.4)';
+    const badgeText = isTwitchGoal ? '🟣 Twitch Oficial 🔒' : '🛠️ Personalizado';
+    const itemColor = item.color || item.barColorStart || '#57D6C4';
+    const isPinned = item.pinnedToCard !== false;
 
-            return `
+    return `
               <div onclick="selectGoalItem('${item.id}')" style="cursor: pointer; border-radius: 6px; padding: 10px 12px; background: ${isSelected ? 'rgba(87,214,196,0.08)' : 'rgba(25,29,33,0.6)'}; border: 1px solid ${isSelected ? itemColor : 'var(--color-border-dim)'}; ${isSelected ? `box-shadow: 0 0 10px ${itemColor}30;` : ''} transition: all 0.2s ease;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                   <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
@@ -102,7 +102,7 @@ window.buildGoalTargetTabHtml = function(g, selectedGoal, selId, selGoalColor, t
                 </div>
               </div>
             `;
-          }).join('')}
+  }).join('')}
         </div>
 
         <!-- COLUMNA DERECHA: EDITOR COMPLETO DE LA META SELECCIONADA -->

@@ -165,6 +165,9 @@ def _sanitize_stored_overrides(raw) -> dict:
     return clean
 
 
+sanitize_overrides = _sanitize_stored_overrides
+
+
 def merge_override_patch(existing: dict, patch: dict, *, merge: bool = True) -> dict:
     """Aplica un parche validado por `normalize_overrides` sobre `existing`."""
     base = dict(existing or {}) if merge else {}
@@ -271,6 +274,15 @@ def parse_target_id(raw_target: str) -> tuple[str, str, str, str]:
         return "scene", canonical, f"scene:{canonical}", canonical
 
     raise ValueError(f"Objetivo de apariencia desconocido: {raw_target}")
+
+
+def normalize_target_id(raw_target: str) -> str:
+    """Devuelve el `targetId` canónico (`scene:<key>`, `widget:<id>`, `alert:<id>`, `global`) o `""` si no es válido."""
+    try:
+        _kind, _item_id, canonical_tid, _legacy = parse_target_id(raw_target)
+        return canonical_tid
+    except ValueError:
+        return ""
 
 
 def _read_raw_appearance_file() -> dict:
@@ -440,6 +452,9 @@ def resolve_effective_appearance(target_id: str, state: dict | None = None) -> d
         "targetOverrides": dict(t.get("overrides") or {}),
         "cssVars": overrides_to_css_vars(eff_overrides),
     }
+
+
+resolve_effective = resolve_effective_appearance
 
 
 def get_appearance_bootstrap() -> dict:

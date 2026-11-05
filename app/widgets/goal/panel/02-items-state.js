@@ -27,7 +27,7 @@ function switchGoalSubTab(tab) {
 function selectGoalItem(goalId) {
   if (!cachedWidgetsConfig || !cachedWidgetsConfig.goal) return;
   const g = cachedWidgetsConfig.goal;
-  
+
   // Guardar datos actuales del formulario en la meta previa antes de cambiar
   const curSelected = (g.goals || []).find(item => item.id === window.selectedGoalId);
   if (curSelected) {

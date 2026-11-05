@@ -575,6 +575,16 @@ def sync_common_themes_css():
 
         COMMON_THEMES_CSS.parent.mkdir(parents=True, exist_ok=True)
         atomic_write_text(COMMON_THEMES_CSS, "\n".join(css_blocks))
+        try:
+            from server.services import theme_engine
+            theme_engine.build_all()
+        except Exception as eng_err:
+            logger.debug(f"theme_engine.build_all en sync_common_themes_css: {eng_err}")
+        try:
+            from server.services import scenes_catalog
+            scenes_catalog.reload()
+        except Exception as sc_err:
+            logger.debug(f"scenes_catalog.reload en sync_common_themes_css: {sc_err}")
         logger.info("✓ common/themes.css sincronizado correctamente")
     except Exception as e:
         logger.warning(f"Error sincronizando common/themes.css: {e}")

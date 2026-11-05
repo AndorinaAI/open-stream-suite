@@ -1,6 +1,6 @@
 // widgets/ticker/js/network.js - Conexión WebSocket, Fetch RSS y Sincronización en vivo
 
-window.TickerNetwork = (function() {
+window.TickerNetwork = (function () {
   const S = window.TickerStateData;
   const R = window.TickerRenderer;
 
@@ -168,7 +168,7 @@ window.TickerNetwork = (function() {
     };
 
     ws.onclose = () => setTimeout(connectWS, 2500);
-    ws.onerror = () => { try { ws.close(); } catch(e){} };
+    ws.onerror = () => { try { ws.close(); } catch (e) { } };
   }
 
   function setupEventListeners() {
