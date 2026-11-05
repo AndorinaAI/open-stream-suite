@@ -756,6 +756,17 @@ def get_all_packs_and_themes():
         pack_meta["isActivePack"] = (pack_meta.get("id") == active_pack)
         packs.append(pack_meta)
 
+    try:
+        from server.services.appearance_service import get_appearance_bootstrap
+        appearance_state = get_appearance_bootstrap()
+    except Exception:
+        appearance_state = {}
+    try:
+        from server.services import theme_engine
+        shape_archetypes = theme_engine.get_shape_archetype_map()
+    except Exception:
+        shape_archetypes = {}
+
     return {
         "packs": packs,
         "activePack": active_pack,
@@ -766,7 +777,9 @@ def get_all_packs_and_themes():
         "defaultOverlayThemes": dict(DEFAULT_OVERLAY_THEMES),
         "overlayShapes": state.get("overlayShapes", {}),
         "overlayThemeExplicit": derive_explicit_theme_map(state),
-        "backdrops": state.get("backdrops", {})
+        "backdrops": state.get("backdrops", {}),
+        "shapeArchetypes": shape_archetypes,
+        "appearanceState": appearance_state,
     }
 
 # ====================================================================

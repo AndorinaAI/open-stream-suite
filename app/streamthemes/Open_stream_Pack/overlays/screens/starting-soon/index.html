@@ -30,7 +30,7 @@
       justify-content: space-between;
       overflow: hidden;
       font-family: var(--font-primary, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif);
-      color: #f8fafc;
+      color: var(--oss-text-primary, #f8fafc);
     }
 
     /* Swiss Broadcast Header */
@@ -112,7 +112,7 @@
     }
     .stream-subtitle {
       font-size: 17px;
-      color: #94a3b8;
+      color: var(--oss-text-muted, #94a3b8);
       margin-bottom: 30px;
       line-height: 1.5;
     }
@@ -154,7 +154,7 @@
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 1.5px;
-      color: #94a3b8;
+      color: var(--oss-text-muted, #94a3b8);
       text-transform: uppercase;
       padding-bottom: 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -201,7 +201,7 @@
     .ticker-text {
       font-size: 14px;
       font-weight: 600;
-      color: #f1f5f9;
+      color: var(--oss-text-primary, #f1f5f9);
       flex: 1;
     }
   </style>
@@ -216,7 +216,7 @@
       </div>
       <div class="channel-title" data-text-key="channel.name">OPEN STREAM STUDIO CENTRAL</div>
     </div>
-    <div style="font-size:12px; font-weight:600; color:#94a3b8; font-family:monospace;">
+    <div style="font-size:12px; font-weight:600; color:var(--oss-text-muted, #94a3b8); font-family:monospace;">
       FEED: STUDIO MASTER 1080p60 · SEÑAL TEST OK
     </div>
   </header>
@@ -257,8 +257,8 @@
     <div class="ticker-text" data-text-key="channel.tagline">
       Comprueba el volumen de tus auriculares · El chat ya se encuentra activo para los espectadores
     </div>
-    <div style="font-size:13px; font-weight:600; color:#94a3b8;">
-      CANAL: <strong style="color:#f8fafc;" data-text-key="channel.name">@andorina</strong>
+    <div style="font-size:13px; font-weight:600; color:var(--oss-text-muted, #94a3b8);">
+      CANAL: <strong style="color:var(--oss-text-primary, #f8fafc);" data-text-key="channel.name">@andorina</strong>
     </div>
   </footer>
 
@@ -269,6 +269,7 @@
   <script src="/common/overlay/dom-injector.js?v=50"></script>
   <script src="/common/overlay/interactive-features.js?v=50"></script>
   <script src="/common/oss-skin.js"></script>
+  <script src="/common/oss-appearance.js"></script>
   <script src="/common/overlay.js"></script>
   <script>
     (function() {

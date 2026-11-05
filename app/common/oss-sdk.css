@@ -1,0 +1,21 @@
+/**
+ * ====================================================================
+ * OPEN STREAM SUITE — SDK CSS PÚBLICO PARA CREADORES
+ * ====================================================================
+ * Punto de entrada único para Packs, Escenas y Widgets creados por usuarios.
+ * Importa la pila canónica completa en el orden exacto garantizado por el motor:
+ *   1. Tipografías locales (`fonts.css`)
+ *   2. Base estructural + cascada `--oss-*` (`styles.css` -> `oss-tokens.css`)
+ *   3. Familias de arquetipo (`generated/archetypes.css`)
+ *   4. Catálogo de formas físicas (`generated/shapes.css`)
+ *   5. Paletas de temas (`themes.css`)
+ *   6. Primitivas UI (`components.css`)
+ *   7. Skin transversal de componentes (`oss-skin.css`)
+ */
+@import url('./fonts.css');
+@import url('./styles.css');
+@import url('./generated/archetypes.css');
+@import url('./generated/shapes.css');
+@import url('./themes.css');
+@import url('./components.css');
+@import url('./oss-skin.css');

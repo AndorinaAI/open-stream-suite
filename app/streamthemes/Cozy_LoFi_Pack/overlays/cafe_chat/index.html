@@ -93,7 +93,7 @@
       font-family: 'Comfortaa', cursive, sans-serif;
       font-size: 16px;
       font-weight: 700;
-      color: #4A3B32;
+      color: var(--oss-text-primary, #4A3B32);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -254,7 +254,7 @@
       <div class="cam-viewport cam-inner-viewport" data-oss-viewport="true"></div>
       <div class="polaroid-footer">
         <span class="cam-label polaroid-handwritten" data-oss-cam-label="true" data-text-key="cozy.cafeCamLabel">☕ Café & Charla Tranquila <span class="steam-dot">♨️</span></span>
-        <span style="font-size: 12px; color: #8A7568; font-family: 'Comfortaa';" data-text-key="channel.tagline">@tu_canal · stream chill</span>
+        <span style="font-size: 12px; color: var(--oss-text-muted, #8A7568); font-family: 'Comfortaa';" data-text-key="channel.tagline">@tu_canal · stream chill</span>
       </div>
     </div>
 
@@ -307,6 +307,7 @@
   <script src="/common/overlay/dom-injector.js?v=50"></script>
   <script src="/common/overlay/interactive-features.js?v=50"></script>
   <script src="/common/oss-skin.js"></script>
+  <script src="/common/oss-appearance.js"></script>
   <script src="/common/overlay.js"></script>
   <script src="/common/overlay/scene-chat-embed.js"></script>
 </body>

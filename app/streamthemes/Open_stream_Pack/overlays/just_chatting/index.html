@@ -31,7 +31,7 @@
       justify-content: space-between;
       overflow: hidden;
       font-family: var(--font-primary, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif);
-      color: #f8fafc;
+      color: var(--oss-text-primary, #f8fafc);
     }
 
     /* Swiss Broadcast Neo-Glass Top Header */
@@ -80,12 +80,12 @@
       font-size: 16px;
       font-weight: 800;
       letter-spacing: 0.5px;
-      color: #f8fafc;
+      color: var(--oss-text-primary, #f8fafc);
     }
     .channel-category {
       font-size: 12px;
       font-weight: 500;
-      color: #94a3b8;
+      color: var(--oss-text-muted, #94a3b8);
       border-left: 1px solid rgba(255,255,255,0.2);
       padding-left: 12px;
       margin-left: 4px;
@@ -96,7 +96,7 @@
       gap: 20px;
       font-size: 13px;
       font-weight: 600;
-      color: #cbd5e1;
+      color: var(--oss-text-muted, #cbd5e1);
     }
     .live-time-pill {
       background: rgba(255, 255, 255, 0.06);
@@ -204,7 +204,7 @@
       font-weight: 800;
       letter-spacing: 1.5px;
       text-transform: uppercase;
-      color: #94a3b8;
+      color: var(--oss-text-muted, #94a3b8);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -247,7 +247,7 @@
     .ticker-headline {
       font-size: 14px;
       font-weight: 600;
-      color: #f1f5f9;
+      color: var(--oss-text-primary, #f1f5f9);
       flex: 1;
       display: flex;
       align-items: center;
@@ -262,10 +262,10 @@
       gap: 16px;
       font-size: 13px;
       font-weight: 600;
-      color: #94a3b8;
+      color: var(--oss-text-muted, #94a3b8);
     }
     .ticker-socials span {
-      color: #e2e8f0;
+      color: var(--oss-text-primary, #e2e8f0);
     }
   </style>
 </head>
@@ -282,7 +282,7 @@
     </div>
     <div class="broadcast-telemetry">
       <div class="live-time-pill" id="clock-display">02:15:40 LIVE</div>
-      <div style="color: #64748b;">1080p60 · STUDIO FEED</div>
+      <div style="color: var(--oss-text-muted, #64748b);">1080p60 · STUDIO FEED</div>
     </div>
   </header>
 
@@ -349,6 +349,7 @@
   <script src="/common/overlay/dom-injector.js?v=50"></script>
   <script src="/common/overlay/interactive-features.js?v=50"></script>
   <script src="/common/oss-skin.js"></script>
+  <script src="/common/oss-appearance.js"></script>
   <script src="/common/overlay.js"></script>
   <script src="/common/overlay/scene-chat-embed.js"></script>
   <script>

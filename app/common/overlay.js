@@ -314,6 +314,8 @@
       openstream_glass: 'openstream',
       openstream_studio: 'openstream',
       openstream: 'openstream',
+      minimal_ghost: 'minimal',
+      minimal: 'minimal',
       fantasy_parchment: 'cozy',
       fantasy_runic_stone: 'gamer',
       gothic_vampire: 'gamer',
@@ -533,15 +535,33 @@
             shape: activeShape,
             effectiveShape: res.effectiveShape,
             mode: res.mode,
-            archetype: res.archetype
+            archetype: res.archetype,
+            overrides: window.OSSAppearance ? window.OSSAppearance.currentOverrides() : {}
           }
         }));
       } catch (e) {}
     }
     window.updateOverlayThemeAndShape = updateOverlayThemeAndShape;
 
-    // Inicializar semántica y tema activo
+    // Inicializar semántica, tema activo y capa 2 de overrides
     tagSemanticElements();
+    if (window.OSSAppearance && currentSceneKey && !isLocked) {
+      const bootEff = window.OSSAppearance.resolveEffective('scene:' + currentSceneKey);
+      if (bootEff && bootEff.overrides) {
+        window.OSSAppearance.applyOverrides(bootEff.overrides);
+      }
+      window.OSSAppearance.enablePreviewBridge('scene:' + currentSceneKey, function (preview) {
+        if (preview.theme !== undefined || preview.shape !== undefined) {
+          updateOverlayThemeAndShape(
+            preview.theme !== undefined ? preview.theme : activeTheme,
+            preview.shape !== undefined ? preview.shape : activeShape
+          );
+        }
+        if (preview.overrides !== undefined) {
+          window.OSSAppearance.applyOverrides(preview.overrides);
+        }
+      });
+    }
     updateOverlayThemeAndShape(activeTheme, activeShape);
 
     // Observador para etiquetar elementos dinámicos automáticamente
@@ -572,6 +592,9 @@
               });
             });
           }
+          if (data.appearanceState && window.OSSAppearance) {
+            window.OSSAppearance.setState(data.appearanceState);
+          }
           if (isLocked) return;
           let th = null;
           let sh = null;
@@ -592,6 +615,10 @@
           }
           if (!sh && !rawUrlShape && data.activeShape) {
             sh = data.activeShape;
+          }
+          if (window.OSSAppearance && currentSceneKey) {
+            const eff = window.OSSAppearance.resolveEffective('scene:' + currentSceneKey);
+            window.OSSAppearance.applyOverrides(eff.overrides);
           }
           if (th || sh) {
             updateOverlayThemeAndShape(th, sh);
@@ -661,14 +688,43 @@
       ws.onmessage = (e) => {
         try {
           const msg = JSON.parse(e.data);
-          if (msg.type === 'overlay_theme_change') {
+          if (msg.type === 'appearance_change' && window.OSSAppearance) {
+            window.OSSAppearance.updateFromSocketPayload(msg);
+            if (!isLocked && currentSceneKey) {
+              const sceneTid = 'scene:' + currentSceneKey;
+              if (msg.scope === 'target' && (msg.targetId === sceneTid || msg.legacyKey === currentSceneKey)) {
+                const eff = msg.effective || window.OSSAppearance.resolveEffective(sceneTid);
+                hasExplicitTheme = !eff.inheritGlobal;
+                if (!rawUrlTheme || !rawUrlShape) {
+                  updateOverlayThemeAndShape(
+                    rawUrlTheme ? activeTheme : (eff.theme || activeTheme),
+                    rawUrlShape ? activeShape : (eff.shape || 'original')
+                  );
+                }
+                window.OSSAppearance.applyOverrides(eff.overrides || {});
+              } else if (msg.scope === 'global') {
+                activeGlobalTheme = (msg.global && msg.global.enabled) ? (msg.global.theme || null) : null;
+                const eff = window.OSSAppearance.resolveEffective(sceneTid);
+                if (eff.inheritGlobal) {
+                  updateOverlayThemeAndShape(
+                    rawUrlTheme ? activeTheme : (eff.theme || activeTheme),
+                    rawUrlShape ? activeShape : (eff.shape || 'original')
+                  );
+                }
+                window.OSSAppearance.applyOverrides(eff.overrides || {});
+              }
+            }
+          } else if (msg.type === 'overlay_theme_change') {
             if (!msg.overlayKey || msg.overlayKey === currentSceneKey) {
               hasExplicitTheme = !!msg.explicit;
               if (!isLocked) {
-                const nextShape = (msg.shape !== undefined && msg.shape !== null) ? msg.shape : activeShape;
+                const nextShape = (msg.shape !== undefined) ? (msg.shape || 'original') : activeShape;
                 // Tras un reset, si hay tema global activo, se recupera de inmediato.
                 const nextTheme = (!hasExplicitTheme && activeGlobalTheme) ? activeGlobalTheme : msg.theme;
                 updateOverlayThemeAndShape(nextTheme, nextShape);
+                if (msg.overrides && window.OSSAppearance) {
+                  window.OSSAppearance.applyOverrides(msg.overrides);
+                }
               }
             }
           } else if (msg.type === 'theme_change') {

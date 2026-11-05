@@ -434,6 +434,263 @@ window.OSS_CONFIG = {
     "comic_manga_action": "openstream",
     "pop_synth_neon": "openstream",
     "minimal_ghost": "minimal"
+  },
+  "appearanceState": {
+    "version": 2,
+    "global": {
+      "enabled": false,
+      "pack": "Maker_Theme_Pack",
+      "theme": "maker",
+      "shape": "original",
+      "overrides": {}
+    },
+    "targets": {
+      "scene:maker-desk": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "maker",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:maker-pc": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "terminal",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:print-machine": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "print",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:print-design": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "print",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:game": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "cyberpunk",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:chill": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "chill",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:startingSoon": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "synthwave",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:beRightBack": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "synthwave",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:ending": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "synthwave",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:oss_chatting": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "neon_streamer",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:oss_desktop": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "clean_minimal",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:oss_podcast": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "sunset_glow",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:oss_starting": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "crimson_pulse",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:oss_brb": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "emerald_matrix",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:oss_ending": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "neon_streamer",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:gamer_gameplay": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "cyber_glitch",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:gamer_speedrun": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "toxic_rad",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:gamer_victory": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "golden_glory",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:gamer_starting": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "crimson_esport",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:gamer_brb": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "stealth_mono",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:gamer_ending": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "golden_glory",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:cozy_pomodoro": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "latte_caramel",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:cozy_art": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "sakura_sunset",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:cozy_cafe": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "matcha_bamboo",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:cozy_starting": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "lavender_dream",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:cozy_brb": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "latte_caramel",
+        "shape": null,
+        "overrides": {}
+      },
+      "scene:cozy_ending": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": "nordic_twilight",
+        "shape": null,
+        "overrides": {}
+      },
+      "widget:chat": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": null,
+        "shape": null,
+        "overrides": {}
+      },
+      "widget:goal": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": null,
+        "shape": null,
+        "overrides": {}
+      },
+      "widget:promo": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": null,
+        "shape": null,
+        "overrides": {}
+      },
+      "widget:shoutout": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": null,
+        "shape": null,
+        "overrides": {}
+      },
+      "widget:ticker": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": null,
+        "shape": null,
+        "overrides": {}
+      },
+      "widget:timer": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": null,
+        "shape": null,
+        "overrides": {}
+      },
+      "alert:card": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": null,
+        "shape": null,
+        "overrides": {}
+      },
+      "alert:banner": {
+        "inheritGlobal": true,
+        "pinnedNative": false,
+        "theme": null,
+        "shape": null,
+        "overrides": {}
+      }
+    }
   }
 };
 window.TALLER_CONFIG = window.OSS_CONFIG;  // alias de compatibilidad hacia atrás

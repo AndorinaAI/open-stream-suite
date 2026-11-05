@@ -88,7 +88,7 @@
       bottom: 8px;
       right: 12px;
       background: rgba(0,0,0,0.8);
-      color: #FFF;
+      color: var(--oss-text-primary, #FFF);
       font-size: 10px;
       padding: 3px 10px;
       border-radius: 2px;
@@ -118,7 +118,7 @@
     .game-title {
       font-size: 14px;
       font-weight: 800;
-      color: #FFF;
+      color: var(--oss-text-primary, #FFF);
       letter-spacing: 0.5px;
     }
 
@@ -146,7 +146,7 @@
     }
 
     .split-name {
-      color: #FFF;
+      color: var(--oss-text-primary, #FFF);
     }
 
     .split-delta {
@@ -168,7 +168,7 @@
     }
 
     .split-time {
-      color: #E2E8F0;
+      color: var(--oss-text-primary, #E2E8F0);
       font-weight: 700;
     }
 
@@ -280,6 +280,7 @@
   <script src="/common/overlay/dom-injector.js?v=50"></script>
   <script src="/common/overlay/interactive-features.js?v=50"></script>
   <script src="/common/oss-skin.js"></script>
+  <script src="/common/oss-appearance.js"></script>
   <script src="/common/overlay.js"></script>
   <script>
     // Cronómetro de speedrun con milisegundos en tiempo real

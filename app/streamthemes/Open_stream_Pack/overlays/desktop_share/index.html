@@ -27,7 +27,7 @@
       overflow: hidden;
       position: relative;
       font-family: var(--font-primary, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif);
-      color: #f8fafc;
+      color: var(--oss-text-primary, #f8fafc);
     }
 
     /* Screen Source Indicator Pill */
@@ -138,12 +138,12 @@
       gap: 16px;
       font-size: 13px;
       font-weight: 600;
-      color: #cbd5e1;
+      color: var(--oss-text-muted, #cbd5e1);
       box-shadow: 0 8px 24px rgba(0,0,0,0.4);
       z-index: 20;
     }
     .stream-info-card span.highlight {
-      color: #f8fafc;
+      color: var(--oss-text-primary, #f8fafc);
       font-weight: 800;
     }
   </style>
@@ -182,6 +182,7 @@
   <script src="/common/overlay/dom-injector.js?v=50"></script>
   <script src="/common/overlay/interactive-features.js?v=50"></script>
   <script src="/common/oss-skin.js"></script>
+  <script src="/common/oss-appearance.js"></script>
   <script src="/common/overlay.js"></script>
 </body>
 </html>

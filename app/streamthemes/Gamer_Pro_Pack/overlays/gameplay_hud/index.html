@@ -82,7 +82,7 @@
     }
 
     .tel-val {
-      color: #FFF;
+      color: var(--oss-text-primary, #FFF);
       font-weight: 700;
     }
 
@@ -159,7 +159,7 @@
       right: 14px;
       background: #0E1216;
       border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #FFF;
+      color: var(--oss-text-primary, #FFF);
       font-size: 11px;
       padding: 1px 10px;
       z-index: 12;
@@ -224,7 +224,7 @@
   <!-- Barra Inferior -->
   <footer class="footer-bar bottom-hud-bar" data-oss-bar="bottom">
     <span style="color: var(--color-accent-cyan);">🎯 OBJETIVO:</span>
-    <span style="color: #FFF; font-weight: 700;" data-text-key="channel.tagline">Subir a Top 500 Regional</span>
+    <span style="color: var(--oss-text-primary, #FFF); font-weight: 700;" data-text-key="channel.tagline">Subir a Top 500 Regional</span>
     <span style="color: rgba(255,255,255,0.2);">|</span>
     <span style="color: var(--color-text-dim);" data-text-key="channel.name">🟣 twitch.tv/andorina · @andorina</span>
   </footer>
@@ -236,6 +236,7 @@
   <script src="/common/overlay/dom-injector.js?v=50"></script>
   <script src="/common/overlay/interactive-features.js?v=50"></script>
   <script src="/common/oss-skin.js"></script>
+  <script src="/common/oss-appearance.js"></script>
   <script src="/common/overlay.js"></script>
 </body>
 </html>

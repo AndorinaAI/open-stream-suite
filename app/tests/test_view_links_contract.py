@@ -42,6 +42,8 @@ class TestViewLinksContract(unittest.TestCase):
         offenders = {}
         for path in self.views:
             html = path.read_text(encoding="utf-8")
+            if "common/oss-sdk.css" in html:
+                continue
             for suffix in CANONICAL_TAIL + ("common/oss-skin.css",):
                 if suffix not in html:
                     offenders.setdefault(str(path.relative_to(APP)), []).append(suffix)
@@ -52,8 +54,10 @@ class TestViewLinksContract(unittest.TestCase):
     def test_3_el_orden_es_el_mismo_en_todas(self):
         offenders = {}
         for path in self.views:
-            hrefs = re.findall(r'<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"',
-                               path.read_text(encoding="utf-8"))
+            html = path.read_text(encoding="utf-8")
+            if "common/oss-sdk.css" in html:
+                continue
+            hrefs = re.findall(r'<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"', html)
             common = [h for h in hrefs if N._slot_of(h) is not None]
             slots = [N._slot_of(h) for h in common]
             expected = [slot for slot, _ in N.COMMON_SLOTS] + [N.OSS_SKIN]
@@ -67,6 +71,8 @@ class TestViewLinksContract(unittest.TestCase):
         offenders = []
         for path in self.views:
             html = path.read_text(encoding="utf-8")
+            if "common/oss-sdk.css" in html:
+                continue
             hrefs = re.findall(r'<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"', html)
             slot_hrefs = [h for h in hrefs if N._slot_of(h) == N.OSS_SKIN]
             self.assertEqual(1, len(slot_hrefs), f"{path.name}: oss-skin.css debe aparecer una vez")

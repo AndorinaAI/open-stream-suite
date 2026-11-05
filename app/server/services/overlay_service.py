@@ -200,6 +200,12 @@ def build_config_payload(texts: dict) -> dict:
         logger.warning(f"No se pudo publicar themeCatalog en config.js: {e}")
         payload.setdefault("themeCatalog", {})
         payload.setdefault("shapeArchetypes", {})
+    try:
+        from server.services.appearance_service import get_appearance_bootstrap
+        payload["appearanceState"] = get_appearance_bootstrap()
+    except Exception as e:
+        logger.warning(f"No se pudo publicar appearanceState en config.js: {e}")
+        payload.setdefault("appearanceState", {})
     return payload
 
 
@@ -406,4 +412,9 @@ def build_theme_bootstrap() -> dict:
         out["shapeArchetypes"] = theme_engine.get_shape_archetype_map()
     except Exception:
         out["shapeArchetypes"] = {}
+    try:
+        from server.services.appearance_service import get_appearance_bootstrap
+        out["appearanceState"] = get_appearance_bootstrap()
+    except Exception:
+        out["appearanceState"] = {}
     return out

@@ -30,7 +30,7 @@
       justify-content: space-between;
       overflow: hidden;
       font-family: var(--font-tech, 'JetBrains Mono', 'Segoe UI', monospace);
-      color: #f8fafc;
+      color: var(--oss-text-primary, #f8fafc);
     }
 
     /* Top Bar */
@@ -80,11 +80,11 @@
       font-weight: 900;
       margin: 0 0 10px 0;
       letter-spacing: 2px;
-      color: #fff;
+      color: var(--oss-text-primary, #fff);
     }
     .stream-subtitle {
       font-size: 16px;
-      color: #94a3b8;
+      color: var(--oss-text-muted, #94a3b8);
       margin-bottom: 28px;
     }
 
@@ -104,13 +104,13 @@
     .stat-val {
       font-size: 26px;
       font-weight: 900;
-      color: #f1f5f9;
+      color: var(--oss-text-primary, #f1f5f9);
       font-family: monospace;
     }
     .stat-label {
       font-size: 10px;
       font-weight: 800;
-      color: #94a3b8;
+      color: var(--oss-text-muted, #94a3b8);
       letter-spacing: 1px;
       margin-top: 4px;
     }
@@ -147,7 +147,7 @@
       border-top: 1px solid rgba(255, 255, 255, 0.12);
       padding: 14px 32px;
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--oss-text-muted, #94a3b8);
     }
   </style>
 </head>
@@ -156,7 +156,7 @@
   <header class="header-bar post-top-bar" data-oss-bar="top">
     <div style="display:flex; align-items:center; gap:14px;">
       <div class="mode-badge gg-badge" data-oss-badge="true" data-text-key="ending.badgeText">GG WP</div>
-      <div style="font-size:12px; font-weight:700; color:#cbd5e1;">SESIÓN FINALIZADA // COMBATE COMPLETADO</div>
+      <div style="font-size:12px; font-weight:700; color:var(--oss-text-muted, #cbd5e1);">SESIÓN FINALIZADA // COMBATE COMPLETADO</div>
     </div>
     <div style="font-size:12px; font-weight:700; color:var(--color-accent-cyan, #ff783f);">
       MATCH RESULTS SAVED
@@ -197,15 +197,15 @@
       <div class="schedule-title">PRÓXIMAS TRANSMISIONES</div>
       <div class="schedule-row">
         <span data-text-key="ending.credits.0">MAÑANA: COMPETITIVO TORNEO</span>
-        <strong style="color:#f1f5f9;">20:00 CEST</strong>
+        <strong style="color:var(--oss-text-primary, #f1f5f9);">20:00 CEST</strong>
       </div>
       <div class="schedule-row">
         <span data-text-key="ending.credits.1">VIERNES: DUELO COMUNITARIO</span>
-        <strong style="color:#f1f5f9;">21:30 CEST</strong>
+        <strong style="color:var(--oss-text-primary, #f1f5f9);">21:30 CEST</strong>
       </div>
       <div class="schedule-row" style="border-bottom:none;">
         <span data-text-key="ending.credits.2">DOMINGO: SPEEDRUN SUNDAY</span>
-        <strong style="color:#f1f5f9;">18:00 CEST</strong>
+        <strong style="color:var(--oss-text-primary, #f1f5f9);">18:00 CEST</strong>
       </div>
     </aside>
   </main>
@@ -213,7 +213,7 @@
   <!-- Bottom Bar -->
   <footer class="footer-bar post-bottom-bar" data-oss-bar="bottom">
     <div data-text-key="channel.tagline">REVIVE LAS MEJORES JUGADAS EN YOUTUBE // CANAL OFICIAL</div>
-    <div>SÍGUENOS: <strong style="color:#f1f5f9;" data-text-key="channel.name">@andorina</strong></div>
+    <div>SÍGUENOS: <strong style="color:var(--oss-text-primary, #f1f5f9);" data-text-key="channel.name">@andorina</strong></div>
   </footer>
 
   <script src="/config.js"></script>
@@ -223,6 +223,7 @@
   <script src="/common/overlay/dom-injector.js?v=50"></script>
   <script src="/common/overlay/interactive-features.js?v=50"></script>
   <script src="/common/oss-skin.js"></script>
+  <script src="/common/oss-appearance.js"></script>
   <script src="/common/overlay.js"></script>
 </body>
 </html>

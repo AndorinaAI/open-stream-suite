@@ -30,7 +30,7 @@
       justify-content: space-between;
       overflow: hidden;
       font-family: var(--font-tech, 'JetBrains Mono', 'Segoe UI', monospace);
-      color: #f8fafc;
+      color: var(--oss-text-primary, #f8fafc);
     }
 
     /* Top Tournament Telemetry Bar */
@@ -80,10 +80,10 @@
       gap: 20px;
       font-size: 12px;
       font-weight: 700;
-      color: #94a3b8;
+      color: var(--oss-text-muted, #94a3b8);
     }
     .telemetry-pills span.val {
-      color: #f1f5f9;
+      color: var(--oss-text-primary, #f1f5f9);
     }
 
     /* Center Match Arena Stage */
@@ -122,12 +122,12 @@
       margin: 0;
       letter-spacing: 2px;
       text-transform: uppercase;
-      color: #fff;
+      color: var(--oss-text-primary, #fff);
       line-height: 1.1;
     }
     .stream-subtitle {
       font-size: 16px;
-      color: #94a3b8;
+      color: var(--oss-text-muted, #94a3b8);
       margin: 12px 0 24px 0;
       letter-spacing: 1px;
     }
@@ -210,14 +210,14 @@
       padding: 14px 32px;
       font-size: 12px;
       font-weight: 700;
-      color: #94a3b8;
+      color: var(--oss-text-muted, #94a3b8);
     }
     .social-links {
       display: flex;
       gap: 20px;
     }
     .social-links span {
-      color: #f1f5f9;
+      color: var(--oss-text-primary, #f1f5f9);
     }
   </style>
 </head>
@@ -267,7 +267,7 @@
           </div>
           <div class="map-pill">
             <span>MAP 3: HAVEN</span>
-            <span style="font-size:10px; color:#64748b;">DECIDER</span>
+            <span style="font-size:10px; color:var(--oss-text-muted, #64748b);">DECIDER</span>
           </div>
           <div class="map-pill" style="opacity:0.4;">
             <span>SPLIT</span>
@@ -278,8 +278,8 @@
 
       <div class="panel-card side-panel-box" data-oss-panel="true" style="border-left-color: var(--color-accent-cyan, #57d6c4);">
         <div class="side-panel-title" style="color:var(--color-accent-cyan, #57d6c4);">OBJETIVOS DE LA SESIÓN</div>
-        <div style="font-size:13px; line-height:1.6; color:#cbd5e1;">
-          <div>⚡ Racha actual: <strong style="color:#f1f5f9;">+5 Victorias</strong></div>
+        <div style="font-size:13px; line-height:1.6; color:var(--oss-text-muted, #cbd5e1);">
+          <div>⚡ Racha actual: <strong style="color:var(--oss-text-primary, #f1f5f9);">+5 Victorias</strong></div>
           <div>🎯 Meta de MMR: <strong style="color:var(--color-accent-cyan, #57d6c4);">Ascendant III -> Immortal</strong></div>
         </div>
       </div>
@@ -303,6 +303,7 @@
   <script src="/common/overlay/dom-injector.js?v=50"></script>
   <script src="/common/overlay/interactive-features.js?v=50"></script>
   <script src="/common/oss-skin.js"></script>
+  <script src="/common/oss-appearance.js"></script>
   <script src="/common/overlay.js"></script>
   <script>
     (function() {

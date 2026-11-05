@@ -104,33 +104,51 @@ def desired_hrefs(hrefs: list) -> tuple:
 
 
 def normalize_scripts(text: str) -> tuple:
-    """Garantiza `common/oss-skin.js` ANTES del script de la vista.
+    """Garantiza `common/oss-skin.js` y `common/oss-appearance.js` ANTES del script de la vista.
 
-    El motor de skin (y su auto-etiqueta de textos, `autoTagTexts`) tiene que
-    existir cuando `overlay.js` aplica la configuracion. Las escenas cargaban
-    el CSS pero no el JS, asi que sus componentes nunca recibian el skin y sus
-    textos no se podian etiquetar.
+    El motor de skin (y su auto-etiqueta de textos, `autoTagTexts`) y el resolutor
+    de apariencia (`OSSAppearance`) tienen que existir cuando `overlay.js` o
+    `widget-theme.js` aplican la configuracion. Si una vista de comunidad carga
+    `common/oss-sdk.js`, ya obtiene todo el runtime automaticamente.
     """
-    if "oss-skin.js" in text:
+    if "oss-sdk.js" in text:
         return text, False
+    changed = False
     lines = text.split("\n")
-    target = None
-    for i, line in enumerate(lines):
-        match = SCRIPT_RE.match(line)
-        if not match:
-            continue
-        src = match.group("src")
-        if src.endswith("common/overlay.js") or src.endswith("common/widget-theme.js"):
-            target = i
-            break
-    if target is None:
-        return text, False
-    match = SCRIPT_RE.match(lines[target])
-    src = match.group("src")
-    prefix = src[:src.index("common/")] if "common/" in src else ""
-    indent = match.group("indent")
-    lines.insert(target, f'{indent}<script src="{prefix}common/oss-skin.js"></script>')
-    return "\n".join(lines), True
+
+    if "oss-skin.js" not in text:
+        target = None
+        for i, line in enumerate(lines):
+            match = SCRIPT_RE.match(line)
+            if not match:
+                continue
+            src = match.group("src")
+            if src.endswith("common/overlay.js") or src.endswith("common/widget-theme.js"):
+                target = i
+                break
+        if target is not None:
+            match = SCRIPT_RE.match(lines[target])
+            src = match.group("src")
+            prefix = src[:src.index("common/")] if "common/" in src else ""
+            indent = match.group("indent")
+            lines.insert(target, f'{indent}<script src="{prefix}common/oss-skin.js"></script>')
+            changed = True
+
+    joined = "\n".join(lines)
+    if "oss-appearance.js" not in joined:
+        for i, line in enumerate(lines):
+            match = SCRIPT_RE.match(line)
+            if not match:
+                continue
+            src = match.group("src")
+            if src.endswith("common/oss-skin.js"):
+                prefix = src[:src.index("common/")] if "common/" in src else ""
+                indent = match.group("indent")
+                lines.insert(i + 1, f'{indent}<script src="{prefix}common/oss-appearance.js"></script>')
+                changed = True
+                break
+
+    return "\n".join(lines), changed
 
 
 def normalize_text(text: str) -> tuple:
@@ -138,7 +156,11 @@ def normalize_text(text: str) -> tuple:
 
     Se reescribe el tramo que va del primer al ultimo `<link rel="stylesheet">`
     conservando cualquier linea intermedia que no sea un stylesheet.
+    Si la vista usa el bundle publico `common/oss-sdk.css`, se respeta intacto.
     """
+    if "common/oss-sdk.css" in text:
+        normalized, changed_scripts = normalize_scripts(text)
+        return normalized, changed_scripts
     normalized, changed_links = _normalize_links(text)
     normalized, changed_scripts = normalize_scripts(normalized)
     return normalized, (changed_links or changed_scripts)

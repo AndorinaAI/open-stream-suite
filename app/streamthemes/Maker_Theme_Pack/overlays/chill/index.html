@@ -134,13 +134,13 @@
     <!-- 2. Cámara Principal de Charla (1280 x 720) -->
     <div class="camera-frame camera-chill-main camera-main" data-oss-cam="true" style="top: 112px; left: 32px; width: 1280px; height: 720px; border-color: rgba(137, 180, 250, 0.4);">
       <div class="cam-viewport" data-oss-viewport="true"></div>
-      <div class="cam-label frame-label" data-oss-cam-label="true" style="border-color: rgba(137, 180, 250, 0.4); color: #89B4FA;" data-text-key="chill.chatTitle">
+      <div class="cam-label frame-label" data-oss-cam-label="true" style="border-color: var(--oss-border-color, rgba(137, 180, 250, 0.4)); color: var(--oss-accent-primary, #89B4FA);" data-text-key="chill.chatTitle">
         <span data-icon="chat" style="width:12px;height:12px;display:flex;"></span>
         <span>JUST CHATTING / CÁMARA PRINCIPAL</span>
       </div>
       <div class="frame-corner-tr" style="border-color: #89B4FA;"></div>
       <div class="frame-corner-bl" style="border-color: #89B4FA;"></div>
-      <div class="reg-mark" style="top: 8px; right: 10px; color: #89B4FA;">⌖</div>
+      <div class="reg-mark" style="top: 8px; right: 10px; color: var(--oss-accent-primary, #89B4FA);">⌖</div>
     </div>
 
     <!-- 3. Marco de Chat lateral (544 x 848) -->
@@ -177,6 +177,7 @@
   <script src="/common/overlay/dom-injector.js?v=50"></script>
   <script src="/common/overlay/interactive-features.js?v=50"></script>
   <script src="/common/oss-skin.js"></script>
+  <script src="/common/oss-appearance.js"></script>
   <script src="/common/overlay.js"></script>
   <script src="/common/overlay/scene-chat-embed.js"></script>
 </body>
