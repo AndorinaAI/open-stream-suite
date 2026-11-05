@@ -177,11 +177,11 @@ body[data-theme-archetype][data-oss-widget] .shoutout-eyebrow {
    al material de la forma / tema y luego al aspecto base.
    ==================================================================== */
 body[data-theme-archetype] :is([data-oss-panel], [data-oss-shape-target], #alert-card, #banner-alert-root) {
-  border-color: var(--override-border-color, var(--widget-border, var(--color-border-cyan, rgba(255, 255, 255, 0.16)))) !important;
-  border-width: var(--override-border-width, var(--widget-border-width, var(--frame-border-width, 1px))) !important;
-  background-color: var(--override-panel-bg, var(--widget-bg, var(--color-panel-bg, var(--color-bg-dark, #191D21)))) !important;
+  border-color: var(--override-border-color, var(--shape-border-color, var(--widget-border, var(--color-border-cyan, rgba(255, 255, 255, 0.16))))) !important;
+  border-width: var(--override-border-width, var(--shape-border-width, var(--widget-border-width, var(--frame-border-width, 1px)))) !important;
+  background-color: var(--override-panel-bg, var(--shape-surface-bg, var(--widget-bg, var(--color-panel-bg, var(--color-bg-dark, #191D21))))) !important;
   font-family: var(--override-font-body, var(--widget-font, var(--skin-font-body, inherit))) !important;
-  color: var(--override-text-primary, var(--color-text-light, inherit)) !important;
+  color: var(--override-text-primary, var(--shape-text-primary, var(--color-text-light, inherit))) !important;
 }
 
 /* El contenido hereda los mismos overrides: cambiar el borde, texto o fuente debe

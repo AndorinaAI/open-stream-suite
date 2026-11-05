@@ -96,14 +96,22 @@ Object.assign(AlertsStudio, {
 
     const previewThemeId = previewTheme.theme || previewTheme.globalTheme || (effAppearance && effAppearance.theme) || '';
     const previewShapeId = previewTheme.shape || (effAppearance && effAppearance.shape !== 'original' ? effAppearance.shape : '') || '';
+    const previewArchetype = previewTheme.archetype || (effAppearance && effAppearance.archetype) || '';
     const previewOverrides = (effAppearance && effAppearance.overrides) || previewTheme.overrides || {};
     const hasOverrides = Object.keys(previewOverrides).length > 0;
+
+    if (previewArchetype) {
+      box.setAttribute('data-theme-archetype', previewArchetype);
+    } else {
+      box.removeAttribute('data-theme-archetype');
+    }
 
     const packAttrs = [
       ' data-oss-panel="true"',
       ' data-oss-shape-target="true"',
       previewThemeId ? ` data-theme="${previewEscape(previewThemeId)}"` : '',
       previewShapeId ? ` data-theme-shape="${previewEscape(previewShapeId)}"` : '',
+      previewArchetype ? ` data-theme-archetype="${previewEscape(previewArchetype)}"` : '',
       hasOverrides ? ' data-oss-override="true"' : ''
     ].join('');
 
@@ -119,6 +127,19 @@ Object.assign(AlertsStudio, {
       if (st.textPrimary) inlineParts.push(`--shape-text-primary: ${st.textPrimary}`);
       if (st.textMuted) inlineParts.push(`--shape-text-muted: ${st.textMuted}`);
       if (st.glow) inlineParts.push(`--shape-glow: ${st.glow}`);
+    }
+    if (previewTheme.shapeGeometry && typeof previewTheme.shapeGeometry === 'object') {
+      const sg = previewTheme.shapeGeometry;
+      if (sg.panelRadius) inlineParts.push(`border-radius: ${sg.panelRadius}`);
+      if (sg.panelClip && sg.panelClip !== 'none') inlineParts.push(`clip-path: ${sg.panelClip}`);
+      if (sg.borderWidth) inlineParts.push(`border-width: ${sg.borderWidth}`);
+      if (sg.borderStyle) inlineParts.push(`border-style: ${sg.borderStyle}`);
+    }
+    if (previewShapeId === 'minimal_ghost') {
+      inlineParts.push('--shape-surface-bg: transparent');
+      inlineParts.push('--shape-border-color: transparent');
+      inlineParts.push('--shape-border-width: 0px');
+      inlineParts.push('--shape-glow: none');
     }
     if (hasOverrides && window.OSSAppearance && typeof OSSAppearance.overridesToCssVars === 'function') {
       const ovVars = OSSAppearance.overridesToCssVars(previewOverrides);
@@ -165,8 +186,9 @@ Object.assign(AlertsStudio, {
       const isVideo = effectiveMediaUrl && (effectiveMediaUrl.endsWith('.webm') || effectiveMediaUrl.endsWith('.mp4'));
       const capBorder = (useCustomEventColors && effectiveBorderColor) ? effectiveBorderColor : 'var(--oss-border-color, #57D6C4)';
       const capText = (useCustomEventColors && effectiveTextColor) ? effectiveTextColor : 'var(--oss-text-primary, #FFF)';
+      const mediaStyle = `position: relative; width: 340px; text-align: center; ${inlineParts.join('; ')}`;
       box.innerHTML = `
-        <div id="preview-alert-element" class="preview-media-container anim-${anim}"${packAttrs}${rootStyleAttr} style="position: relative; width: 340px; text-align: center; ${previewEscape(inlineParts.join('; '))}">
+        <div id="preview-alert-element" class="preview-media-container anim-${anim}"${packAttrs} style="${previewEscape(mediaStyle)}">
           ${effectiveMediaUrl ? (isVideo ? `
             <video src="${previewEscape(effectiveMediaUrl)}" autoplay loop muted playsinline style="max-width: 100%; max-height: 180px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.6);"></video>
           ` : `

@@ -404,6 +404,7 @@ window.ComponentThemes = (function () {
         shape: shapeId,
         shapeName: shape ? shape.name : "",
         shapeTokens: shape && shape.tokens ? shape.tokens : null,
+        shapeGeometry: shape && shape.geometry ? shape.geometry : null,
         archetype: (eff && eff.archetype) || (shape && shape.archetype) || (theme && theme.archetype) || "",
         overrides: (eff && eff.overrides) ? eff.overrides : {},
         // Respaldo para el preview: sin tema propio manda el global.

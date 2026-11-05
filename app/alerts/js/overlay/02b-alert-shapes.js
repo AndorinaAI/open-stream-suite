@@ -145,9 +145,10 @@ window.AlertShapes = (function () {
     }
   }
 
-  /** Tema efectivo del miembro: el asignado manda sobre el global. */
+  /** Tema efectivo del miembro: el asignado manda sobre el global; si un modo de alerta no tiene tema propio pero su hermano sí, lo hereda. */
   function effectiveTheme(type) {
-    return themes[type] || globalTheme || null;
+    var sibling = type === 'banner' ? 'card' : 'banner';
+    return (themes[type] || globalTheme) || themes[sibling] || null;
   }
 
   function applyThemeFor(type) {

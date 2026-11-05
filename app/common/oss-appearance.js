@@ -98,6 +98,8 @@ window.OSSAppearance = (function () {
     } else if (msg.scope === 'target' && msg.targetId) {
       if (msg.target) {
         st.targets[msg.targetId] = Object.assign({}, st.targets[msg.targetId] || {}, msg.target);
+      } else if (msg.effective) {
+        st.targets[msg.targetId] = Object.assign({}, st.targets[msg.targetId] || {}, msg.effective);
       }
     }
     stateCache = st;
@@ -220,7 +222,7 @@ window.OSSAppearance = (function () {
     }
 
     var hasAny = Object.keys(cssVars).length > 0;
-    if (hasAny) el.setAttribute('data-oss-override', '1');
+    if (hasAny) el.setAttribute('data-oss-override', 'true');
     else el.removeAttribute('data-oss-override');
 
     if (clean.textPrimary || clean.textMuted) el.setAttribute('data-oss-override-text', '1');
@@ -341,6 +343,7 @@ window.OSSAppearance = (function () {
     getState: getState,
     setState: setState,
     updateFromSocketPayload: updateFromSocketPayload,
+    handleAppearanceEvent: updateFromSocketPayload,
     normalizeTargetId: normalizeTargetId,
     overridesToCssVars: overridesToCssVars,
     applyOverrides: applyOverrides,

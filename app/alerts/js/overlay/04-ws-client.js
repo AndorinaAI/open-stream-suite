@@ -78,7 +78,15 @@ function connectWS() {
           OSSAppearance.handleAppearanceEvent(data);
         }
         if (window.AlertShapes && !AlertShapes.isLocked()) {
-          AlertShapes.syncFromAppearance();
+          if (data.scope === 'target' && (data.targetId === 'alert:card' || data.targetId === 'alert:banner')) {
+            var tType = data.targetId === 'alert:banner' ? 'banner' : 'card';
+            var eff = data.effective || {};
+            AlertShapes.setTheme(tType, eff.theme || null, !eff.inheritGlobal);
+            AlertShapes.set(tType, eff.shape || null);
+            AlertShapes.setOverrides(tType, eff.overrides || {});
+          } else {
+            AlertShapes.syncFromAppearance();
+          }
           var activeVis = AlertShapes.visibleType() || (data.targetId === 'alert:banner' ? 'banner' : 'card');
           AlertShapes.applyAll(activeVis);
         }

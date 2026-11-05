@@ -200,11 +200,11 @@ body[data-theme-archetype]:not([data-theme-shape="original"]) :is(
    ==================================================================== */
 /* Cozy: Píldoras ultra-suaves flotantes */
 body[data-theme-archetype="cozy"]:not([data-theme-shape="original"]) :is([data-oss-bar], .scene-header, .tactical-telemetry-bar, .broadcast-header, .header-bar, .lofi-player-bar, .arena-top-bar, .top-bar, .hud-top-bar, .game-tag-bar, .starting-top-bar, .bottom-project-bar, .tools-palette-bar, .bottom-hud-bar, .broadcast-footer, .footer-bar, .ticker-bar) {
-  background: var(--color-panel-bg, rgba(28, 25, 23, 0.88)) !important;
+  background: var(--oss-bar-bg, var(--color-panel-bg, rgba(28, 25, 23, 0.88))) !important;
   backdrop-filter: blur(14px) !important;
   -webkit-backdrop-filter: blur(14px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
+  border: var(--oss-border-width, 1px) var(--oss-border-style, solid) var(--oss-border-color, rgba(255, 255, 255, 0.15)) !important;
+  box-shadow: var(--oss-glow, 0 10px 30px rgba(0, 0, 0, 0.35)) !important;
 }
 
 /* ====================================================================
@@ -212,11 +212,11 @@ body[data-theme-archetype="cozy"]:not([data-theme-shape="original"]) :is([data-o
    ==================================================================== */
 /* Cozy: Tarjetas redondeadas de 24px con cristal cálido */
 body[data-theme-archetype="cozy"]:not([data-theme-shape="original"]) :is([data-oss-panel], .side-info-panel, .side-panel-box, .panel-card, .pomodoro-card, .tasks-card, .cozy-chat-card, .hud-chat-box, .stream-chat-card, .stream-info-card, .splits-board, .tactical-panel, .victory-podium, .chat-panel-frame, .warm-card, .starting-side-modes, .match-hero-card, .agenda-card, .project-card, .canvas-card, .art-palette-card, .ending-farewell-card, .chat-column, .chat-card, .chat-box) {
-  background: var(--color-panel-bg, rgba(28, 25, 23, 0.88)) !important;
+  background: var(--oss-panel-bg, var(--color-panel-bg, rgba(28, 25, 23, 0.88))) !important;
   backdrop-filter: blur(14px) !important;
   -webkit-backdrop-filter: blur(14px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35) !important;
+  border: var(--oss-border-width, 1px) var(--oss-border-style, solid) var(--oss-border-color, rgba(255, 255, 255, 0.12)) !important;
+  box-shadow: var(--oss-glow, 0 12px 36px rgba(0, 0, 0, 0.35)) !important;
 }
 
 /* --- FORMAS NUEVAS (11 a 20) EN PANELES Y WIDGETS --- */
