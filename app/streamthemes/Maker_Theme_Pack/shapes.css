@@ -27,7 +27,7 @@ body[data-theme-shape="maker_workbench"] :is([data-oss-bar], .scene-header, .tac
   border-radius: 4px !important;
   clip-path: none !important;
   background: var(--oss-bar-bg, rgba(22, 27, 34, 0.95)) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, rgba(255, 255, 255, 0.18)) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.18)) !important;
   border-left: 5px solid var(--oss-accent-secondary, #FF783F) !important;
   box-shadow: var(--override-glow, 0 6px 20px rgba(0,0,0,0.55)) !important;
 }
@@ -55,7 +55,7 @@ body[data-theme-shape="maker_workbench"] :is([data-oss-panel], .side-info-panel,
   border-radius: 4px !important;
   clip-path: none !important;
   background: var(--oss-panel-bg, rgba(22, 27, 34, 0.96)) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, rgba(255, 255, 255, 0.18)) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.18)) !important;
   border-top: 3px solid var(--oss-accent-primary, #57D6C4) !important;
   box-shadow: var(--override-glow, 0 8px 24px rgba(0,0,0,0.55)) !important;
 }
@@ -134,7 +134,7 @@ body[data-theme-shape="maker_blueprint"] :is([data-oss-cam], .camera-frame, .cam
 /* --- FORMA 8: maker_workbench (Banco de Trabajo Studio & Remaches) --- */
 body[data-theme-shape="maker_workbench"]:not([data-theme-shape="original"]) :is([data-oss-cam], .camera-frame, .cam-frame, .camera-main, .camera-face, .camera-aux, .cam-box, .hud-cam-box, .stream-frame, .polaroid-frame, .canvas-frame, .face-frame, .desktop-main-viewport, .gameplay-box, .game-box, .game-viewport-box, .runner-cam-box, .stream-cam-card, .pip-cam-box, [data-cutout="true"]) {
   box-sizing: border-box !important;
-  border: var(--override-border-width, 2px) solid var(--override-border-color, rgba(255, 255, 255, 0.22)) !important;
+  border: var(--override-border-width, 2px) solid var(--oss-border-color, rgba(255, 255, 255, 0.22)) !important;
   border-left: 5px solid var(--oss-accent-secondary, #FF783F) !important;
   border-radius: 4px !important;
   clip-path: none !important;
@@ -175,7 +175,7 @@ body[data-theme-shape="maker_workbench"] :is([data-oss-cam], .camera-frame, .cam
   bottom: auto !important;
   right: auto !important;
   background: var(--oss-panel-bg, rgba(24, 29, 36, 0.92)) !important;
-  border: 1px solid var(--override-border-color, rgba(255, 255, 255, 0.25)) !important;
+  border: 1px solid var(--oss-border-color, rgba(255, 255, 255, 0.25)) !important;
   color: var(--oss-accent-secondary, #FF783F) !important;
   font-family: var(--override-font-display, 'JetBrains Mono', monospace) !important;
   font-size: 10px !important;

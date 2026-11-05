@@ -421,8 +421,12 @@ def _shape_component_rule(shape: ShapeDefinition) -> str:
     declarations = []
     if shape.panel_radius is not None:
         declarations.append(f"  border-radius: {shape.panel_radius};\n")
+    elif shape.panel_clip_path is not None:
+        declarations.append("  border-radius: 0;\n")
     if shape.panel_clip_path is not None:
         declarations.append(f"  clip-path: {shape.panel_clip_path};\n")
+    elif shape.panel_radius is not None:
+        declarations.append("  clip-path: none;\n")
     if not declarations:
         return ""
     selectors = ",\n".join(

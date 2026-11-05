@@ -68,7 +68,7 @@ body[data-theme-shape="vintage_crt_monitor"] :is([data-oss-bar], .scene-header, 
   border-radius: 14px !important;
   clip-path: none !important;
   background: var(--oss-bar-bg, #2D3139) !important;
-  border: var(--override-border-width, 3.5px) solid var(--override-border-color, #1F2228) !important;
+  border: var(--override-border-width, 3.5px) solid var(--oss-border-color, #1F2228) !important;
   box-shadow: var(--override-glow, 0 10px 30px rgba(0,0,0,0.7), inset 0 2px 4px rgba(255,255,255,0.2)) !important;
 }
 
@@ -86,7 +86,7 @@ body[data-theme-shape="fantasy_parchment"] :is([data-oss-panel], .side-info-pane
   border-radius: 8px 18px 10px 20px / 18px 10px 20px 8px !important;
   clip-path: none !important;
   background: var(--override-panel-bg, linear-gradient(145deg, rgba(42, 30, 18, 0.95), rgba(26, 18, 12, 0.98))) !important;
-  border: var(--override-border-width, 2px) solid var(--override-border-color, #A88756) !important;
+  border: var(--override-border-width, 2px) solid var(--oss-border-color, #A88756) !important;
   box-shadow: var(--override-glow, 0 12px 35px rgba(0, 0, 0, 0.8), inset 0 0 25px rgba(0, 0, 0, 0.6)) !important;
 }
 
@@ -223,7 +223,7 @@ body[data-theme-shape="cozy_canvas"] :is([data-oss-cam], .camera-frame, .cam-fra
   border-radius: 50px !important;
   padding: 3px 12px !important;
   font-size: 11px !important;
-  color: var(--override-text-primary, #FDFBF7) !important;
+  color: var(--oss-text-primary, #FDFBF7) !important;
   display: flex !important;
   gap: 6px !important;
 }
@@ -299,7 +299,7 @@ body[data-theme-shape="fantasy_parchment"] :is([data-oss-cam], .camera-frame, .c
   font-family: var(--override-font-display, 'Cinzel', 'Georgia', serif) !important;
   font-size: 10px !important;
   font-weight: 700 !important;
-  color: var(--override-accent-primary, #D4AF37) !important;
+  color: var(--oss-accent-primary, #D4AF37) !important;
   background: #1E140C !important;
   border: 1px solid var(--oss-border-color, #A88756) !important;
   padding: 2px 10px !important;
@@ -332,8 +332,8 @@ body[data-theme-shape="vintage_crt_monitor"]:not([data-theme-shape="original"]) 
   box-sizing: border-box !important;
   border-radius: 28px !important;
   clip-path: none !important;
-  border: 14px solid var(--override-border-color, #2A2E36) !important;
-  border-bottom: 26px solid var(--override-border-color, #242830) !important;
+  border: 14px solid var(--oss-border-color, #2A2E36) !important;
+  border-bottom: 26px solid var(--oss-border-color, #242830) !important;
   background: var(--oss-cam-bg, #080C0E) !important;
   box-shadow: var(--override-glow, 0 18px 45px rgba(0,0,0,0.9), inset 0 0 35px rgba(0, 240, 255, 0.12)) !important;
   outline: 2px solid #16181D !important;
@@ -456,4 +456,19 @@ body[data-theme-shape="cozy_soft"] :is([data-oss-panel], .panel-card, .chat-pane
 
 body:not([data-theme-shape="cozy_polaroid"]):not([data-theme-shape="original"]) .polaroid-handwritten {
   color: var(--oss-text-primary, #F7EFE6) !important;
+}
+
+/* Arquetipo Cozy (cuando no hay forma específica activa) */
+body[data-theme-archetype="cozy"]:not([data-theme-shape]):not([data-theme-shape="original"]) :is([data-oss-bar], .scene-header, .tactical-telemetry-bar, .broadcast-header, .header-bar, .lofi-player-bar, .arena-top-bar, .top-bar, .hud-top-bar, .game-tag-bar, .starting-top-bar, .bottom-project-bar, .tools-palette-bar, .bottom-hud-bar, .broadcast-footer, .footer-bar, .ticker-bar) {
+  border-radius: 18px !important;
+  clip-path: none !important;
+  background: var(--oss-bar-bg, rgba(28, 25, 23, 0.92)) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, rgba(255, 255, 255, 0.22)) !important;
+}
+
+body[data-theme-archetype="cozy"]:not([data-theme-shape]):not([data-theme-shape="original"]) :is([data-oss-panel], .side-info-panel, .side-panel-box, .panel-card, .pomodoro-card, .tasks-card, .cozy-chat-card, .hud-chat-box, .stream-chat-card, .stream-info-card, .splits-board, .tactical-panel, .victory-podium, .chat-panel-frame, .warm-card, .starting-side-modes, .match-hero-card, .agenda-card, .project-card, .canvas-card, .art-palette-card, .ending-farewell-card, .chat-column, .chat-card, .chat-box) {
+  border-radius: 20px !important;
+  clip-path: none !important;
+  background: var(--oss-panel-bg, rgba(28, 25, 23, 0.92)) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, rgba(255, 255, 255, 0.2)) !important;
 }

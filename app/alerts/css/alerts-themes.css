@@ -12,9 +12,6 @@
   max-width: 820px;
   padding: 20px 32px;
   border-radius: 14px;
-  background: var(--oss-panel-bg, rgba(16, 20, 26, 0.92));
-  border: var(--oss-border-width, 2px) var(--oss-border-style, solid) var(--banner-border, var(--oss-border-color, #57D6C4));
-  color: var(--banner-text, var(--oss-text-primary, #F2EEE5));
   display: flex;
   align-items: center;
   gap: 22px;
@@ -354,6 +351,12 @@ body[data-theme] #banner-alert-root .banner-badge-tag {
 }
 
 /* ===== Cascada unificada Tema x Forma x Overrides (OSS v2) ===== */
+.banner-alert-root {
+  background: var(--oss-panel-bg, rgba(16, 20, 26, 0.92));
+  border: var(--oss-border-width, 2px) var(--oss-border-style, solid) var(--banner-border, var(--oss-border-color, #57D6C4));
+  color: var(--banner-text, var(--oss-text-primary, #F2EEE5));
+}
+
 body[data-theme],
 body[data-theme-shape],
 body[data-oss-override="true"],

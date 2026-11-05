@@ -38,10 +38,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(15, 23, 42, 0.78);
+      background: var(--oss-bar-bg, var(--oss-panel-bg, rgba(15, 23, 42, 0.78)));
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--oss-border-color, var(--color-border-cyan, rgba(255, 255, 255, 0.12)));
       border-radius: 12px;
       padding: 12px 28px;
       box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
@@ -167,10 +167,10 @@
 
     /* Broadcast Discussion Agenda Bar */
     .agenda-bar {
-      background: rgba(15, 23, 42, 0.82);
+      background: var(--oss-bar-bg, var(--oss-panel-bg, rgba(15, 23, 42, 0.82)));
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--oss-border-color, var(--color-border-cyan, rgba(255, 255, 255, 0.14)));
       border-radius: 12px;
       padding: 12px 24px;
       display: flex;

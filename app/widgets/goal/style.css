@@ -542,12 +542,6 @@ body:not([data-theme]):not([data-theme-shape]):not([data-oss-override]) .goal-it
   padding: 2px 0;
 }
 
-body[data-theme-archetype][data-oss-widget] #goal-items-container > .goal-item:only-child {
-  border-color: transparent !important;
-  background-color: transparent !important;
-  padding: 2px 0;
-}
-
 .goal-item-header {
   display: flex;
   justify-content: space-between;

@@ -70,7 +70,7 @@ Object.assign(AlertsStudio, {
               </label>
               <button type="button" class="btn-stage-preset" style="font-size:10px; padding:4px 10px; color:#57D6C4; border-color:rgba(87,214,196,0.4);" onclick="ComponentThemes.openColors('alert:card', 'Tarjeta de Alerta')">🎨 Personalizar Colores Tarjeta</button>
               <button type="button" class="btn-stage-preset" style="font-size:10px; padding:4px 10px; color:#FF783F; border-color:rgba(255,120,63,0.4);" onclick="ComponentThemes.openColors('alert:banner', 'Banner Procedural')">🎨 Personalizar Colores Banner</button>
-              <button type="button" class="btn-action-test" style="font-size:10px; padding:3px 8px;" onclick="ComponentThemes.load({ force: true })" data-i18n="common.refresh">↻ Actualizar</button>
+              <button type="button" class="btn-action-test" style="font-size:10px; padding:3px 8px;" onclick="ComponentThemes.load()" data-i18n="common.refresh">↻ Actualizar</button>
             </div>
           </div>
           <div id="alert-themes-panel" style="display:flex; flex-direction:column; gap:8px;"></div>

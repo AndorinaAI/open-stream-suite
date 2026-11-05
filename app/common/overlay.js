@@ -244,7 +244,7 @@
       });
 
       // 3. Barras de cabecera y pie de página
-      document.querySelectorAll('.scene-header, .tactical-telemetry-bar, .broadcast-header, .header-bar, .lofi-player-bar, .arena-top-bar, .top-bar, .hud-top-bar, .game-tag-bar, .starting-top-bar').forEach(el => {
+      document.querySelectorAll('.scene-header, .tactical-telemetry-bar, .broadcast-header, .header-bar, .lofi-player-bar, .arena-top-bar, .top-bar, .hud-top-bar, .starting-top-bar').forEach(el => {
         if (!el.hasAttribute('data-oss-bar')) el.setAttribute('data-oss-bar', 'top');
       });
       document.querySelectorAll('.bottom-project-bar, .daily-goal-pill, .now-playing-pill, .tools-palette-bar, .bottom-hud-bar, .broadcast-footer, .footer-bar, .ticker-bar').forEach(el => {

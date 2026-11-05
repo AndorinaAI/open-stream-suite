@@ -209,8 +209,7 @@ html, body {
 }
 
 /* --- FORMAS --- */
-.shape-rounded,
-.shape-pill {
+.shape-rounded {
   border-radius: 9999px;
   padding: 5px 16px;
 }
@@ -218,8 +217,7 @@ html, body {
   border-radius: 4px;
   padding: 6px 18px;
 }
-.shape-tech_corners,
-.shape-scifi {
+.shape-tech_corners {
   border-radius: 2px;
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   padding: 6px 20px;
@@ -228,8 +226,7 @@ html, body {
   border-radius: 0;
   padding: 4px 12px;
 }
-.shape-edge_to_edge,
-.shape-full_strip {
+.shape-edge_to_edge {
   width: 100% !important;
   border-radius: 0 !important;
   padding: 6px 16px;
@@ -507,4 +504,19 @@ body[data-oss-override] .topic-badge:not(.rss-badge):not(.flash-badge) {
   color: var(--oss-accent-primary, var(--tk-accent));
   border-color: color-mix(in srgb, var(--oss-accent-primary, #57D6C4) 45%, transparent);
   background: color-mix(in srgb, var(--oss-accent-primary, #57D6C4) 16%, transparent);
+}
+
+.shape-pill {
+  border-radius: 9999px;
+  padding: 5px 16px;
+}
+.shape-scifi {
+  border-radius: 2px;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  padding: 6px 20px;
+}
+.shape-full_strip {
+  width: 100%;
+  border-radius: 0;
+  padding: 6px 16px;
 }

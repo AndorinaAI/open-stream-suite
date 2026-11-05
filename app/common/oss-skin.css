@@ -202,6 +202,20 @@ body[data-theme-archetype][data-oss-widget] .prompter-item {
   border-color: transparent !important;
 }
 
+/* En Goal, cuando solo hay una única meta visible (:only-child), el contenedor
+   #goal-card ya dibuja el marco del tema y forma; evitamos una segunda caja interior. */
+body[data-theme-archetype][data-oss-widget] #goal-items-container > .goal-item:only-child {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+/* Un marco de cámara que también tenga data-oss-panel conserva siempre su visor
+   transparente para no tapar la fuente de vídeo de OBS. */
+body[data-theme-archetype] [data-oss-cam][data-oss-panel] {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
 /* El acento del usuario tiñe los textos que el tema marca como acento. */
 body[data-theme-archetype][data-oss-widget] :is(.username-text, .goal-item-title, .shoutout-eyebrow) {
   color: var(--override-accent-primary, var(--widget-accent, var(--color-accent-cyan, inherit))) !important;

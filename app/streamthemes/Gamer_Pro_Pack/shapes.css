@@ -91,7 +91,7 @@ body[data-theme-shape="gamer_stealth"] :is([data-oss-bar], .scene-header, .tacti
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)) !important;
   border-radius: 0px !important;
   background: var(--oss-bar-bg, #0B0E13) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, rgba(255, 255, 255, 0.16)) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.16)) !important;
   box-shadow: var(--override-glow, 0 6px 20px rgba(0,0,0,0.6)) !important;
 }
 
@@ -100,7 +100,7 @@ body[data-theme-shape="gamer_hex_shield"] :is([data-oss-bar], .scene-header, .ta
   clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0% 50%) !important;
   border-radius: 0px !important;
   background: var(--oss-bar-bg, rgba(13, 20, 32, 0.95)) !important;
-  border: var(--override-border-width, 1.5px) solid var(--override-border-color, var(--oss-accent-primary, #00F0FF)) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, var(--oss-accent-primary, #00F0FF)) !important;
   box-shadow: var(--override-glow, 0 8px 30px rgba(0, 240, 255, 0.25), inset 0 0 18px rgba(0, 240, 255, 0.1)) !important;
 }
 
@@ -109,7 +109,7 @@ body[data-theme-shape="gamer_cyber_glitch"] :is([data-oss-bar], .scene-header, .
   clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 12px, calc(100% - 8px) 100%, 18px 100%, 0 calc(100% - 10px)) !important;
   border-radius: 0px !important;
   background: var(--oss-bar-bg, rgba(13, 10, 25, 0.95)) !important;
-  border: var(--override-border-width, 1.5px) solid var(--override-border-color, #00F0FF) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, #00F0FF) !important;
   box-shadow: var(--override-glow, -3px 0 0 #FF0055, 3px 0 0 #00F0FF, 0 8px 30px rgba(255, 0, 85, 0.3)) !important;
 }
 
@@ -118,7 +118,7 @@ body[data-theme-shape="gamer_arcade_retro"] :is([data-oss-bar], .scene-header, .
   border-radius: 0 !important;
   clip-path: none !important;
   background: var(--oss-bar-bg, #000) !important;
-  border: var(--override-border-width, 3px) solid var(--override-border-color, #FFE600) !important;
+  border: var(--override-border-width, 3px) solid var(--oss-border-color, #FFE600) !important;
   box-shadow: var(--override-glow, inset -3px -3px 0 #D97706, inset 3px 3px 0 #FFF, 0 8px 24px rgba(0,0,0,0.8)) !important;
 }
 
@@ -127,7 +127,7 @@ body[data-theme-shape="fantasy_runic_stone"] :is([data-oss-bar], .scene-header, 
   clip-path: polygon(0 6px, 12px 0, calc(100% - 14px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 10px) 100%, 8px 100%, 0 calc(100% - 6px)) !important;
   border-radius: 0px !important;
   background: var(--oss-bar-bg, rgba(18, 20, 26, 0.96)) !important;
-  border: var(--override-border-width, 2px) solid var(--override-border-color, #6366F1) !important;
+  border: var(--override-border-width, 2px) solid var(--oss-border-color, #6366F1) !important;
   box-shadow: var(--override-glow, 0 8px 30px rgba(99, 102, 241, 0.25), inset 0 0 15px rgba(99, 102, 241, 0.12)) !important;
 }
 
@@ -165,7 +165,7 @@ body[data-theme-shape="gamer_stealth"] :is([data-oss-panel], .side-info-panel, .
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%) !important;
   border-radius: 0px !important;
   background: var(--oss-panel-bg, rgba(11, 14, 19, 0.95)) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, rgba(255, 255, 255, 0.14)) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.14)) !important;
   box-shadow: var(--override-glow, 0 10px 28px rgba(0,0,0,0.5)) !important;
 }
 
@@ -174,7 +174,7 @@ body[data-theme-shape="gamer_hex_shield"] :is([data-oss-panel], .side-info-panel
   clip-path: polygon(0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px)) !important;
   border-radius: 0px !important;
   background: var(--oss-panel-bg, rgba(10, 16, 26, 0.95)) !important;
-  border: var(--override-border-width, 1.5px) solid var(--override-border-color, var(--oss-accent-primary, #00F0FF)) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, var(--oss-accent-primary, #00F0FF)) !important;
   box-shadow: var(--override-glow, 0 14px 35px rgba(0, 0, 0, 0.7), inset 0 0 15px rgba(0, 240, 255, 0.08)) !important;
 }
 
@@ -339,7 +339,7 @@ body[data-theme-shape="gamer_stealth"]:not([data-theme-shape="original"]) :is([d
   box-sizing: border-box !important;
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)) !important;
   border-radius: 0px !important;
-  border: var(--override-border-width, 1.5px) solid var(--override-border-color, rgba(255, 255, 255, 0.18)) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, rgba(255, 255, 255, 0.18)) !important;
   box-shadow: var(--override-glow, 0 10px 28px rgba(0,0,0,0.65)) !important;
   background: var(--oss-cam-bg, rgba(11, 14, 18, 0.85)) !important;
   padding: 0 !important;
@@ -357,7 +357,7 @@ body[data-theme-shape="gamer_stealth"] :is([data-oss-cam], .camera-frame, .cam-f
   top: 10px !important;
   left: 14px !important;
   background: var(--oss-panel-bg, rgba(0,0,0,0.7)) !important;
-  border: 1px solid var(--override-border-color, rgba(255,255,255,0.15)) !important;
+  border: 1px solid var(--oss-border-color, rgba(255,255,255,0.15)) !important;
   padding: 2px 8px !important;
   font-size: 10px !important;
   color: var(--oss-text-muted, #8B949E) !important;
@@ -560,7 +560,7 @@ body[data-theme-shape="fantasy_runic_stone"] :is([data-oss-cam], .camera-frame, 
   font-family: var(--override-font-display, 'Cinzel', serif) !important;
   font-size: 11px !important;
   font-weight: 700 !important;
-  color: var(--override-accent-primary, #A5B4FC) !important;
+  color: var(--oss-accent-primary, #A5B4FC) !important;
   letter-spacing: 3px !important;
   z-index: 12 !important;
   text-shadow: 0 0 8px var(--oss-border-color, #6366F1) !important;
@@ -575,7 +575,7 @@ body[data-theme-shape="fantasy_runic_stone"] :is([data-oss-cam], .camera-frame, 
   font-family: var(--override-font-display, 'Cinzel', serif) !important;
   font-size: 10px !important;
   font-weight: 700 !important;
-  color: var(--override-accent-primary, #A5B4FC) !important;
+  color: var(--oss-accent-primary, #A5B4FC) !important;
   letter-spacing: 3px !important;
   z-index: 12 !important;
   text-shadow: 0 0 8px var(--oss-border-color, #6366F1) !important;
@@ -588,7 +588,7 @@ body[data-theme-shape="fantasy_runic_stone"] :is([data-oss-cam], .camera-frame, 
   left: 14px !important;
   background: var(--oss-panel-bg, rgba(15, 17, 26, 0.95)) !important;
   border: 1.5px solid var(--oss-border-color, #818CF8) !important;
-  color: var(--override-text-primary, #E0E7FF) !important;
+  color: var(--oss-text-primary, #E0E7FF) !important;
   font-family: var(--override-font-display, 'Cinzel', serif) !important;
   font-size: 11px !important;
   font-weight: 700 !important;
@@ -621,7 +621,7 @@ body[data-theme-shape="gothic_vampire"] :is([data-oss-cam], .camera-frame, .cam-
   font-family: var(--override-font-display, 'Cinzel', serif) !important;
   font-size: 10px !important;
   font-weight: 800 !important;
-  color: var(--override-accent-primary, #FDA4AF) !important;
+  color: var(--oss-accent-primary, #FDA4AF) !important;
   letter-spacing: 2px !important;
   z-index: 12 !important;
   text-shadow: 0 0 8px var(--oss-border-color, #E11D48) !important;
@@ -646,7 +646,7 @@ body[data-theme-shape="gothic_vampire"] :is([data-oss-cam], .camera-frame, .cam-
   left: 14px !important;
   background: var(--oss-panel-bg, rgba(20, 5, 12, 0.95)) !important;
   border: 1.5px solid var(--oss-border-color, #E11D48) !important;
-  color: var(--override-text-primary, #FFE4E6) !important;
+  color: var(--oss-text-primary, #FFE4E6) !important;
   font-family: var(--override-font-display, 'Cinzel', serif) !important;
   font-size: 11px !important;
   font-weight: 700 !important;

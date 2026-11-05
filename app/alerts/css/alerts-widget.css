@@ -16,17 +16,6 @@ html, body {
 html.preview-mode,
 body.preview-mode {
   background-color: #121518 !important;
-  background-image:
-    radial-gradient(circle at 50% 45%, rgba(87, 214, 196, 0.08) 0%, transparent 65%),
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) !important;
-  background-size: 100% 100%, 40px 40px, 40px 40px !important;
-}
-
-body.preview-mode .alert-box.visible,
-body.preview-mode .banner-alert-root.visible {
-  top: 50%;
-  transform: translate(-50%, -50%) scale(1.35);
 }
 
 .alerts-stage {
@@ -456,4 +445,20 @@ body[data-theme-shape] .alert-corner-bl,
 body[data-oss-override="true"] .alert-corner-bl {
   border-bottom-color: var(--oss-accent-primary);
   border-left-color: var(--oss-accent-primary);
+}
+
+html.preview-mode,
+body.preview-mode {
+  background-color: #121518;
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(87, 214, 196, 0.08) 0%, transparent 65%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+
+body.preview-mode .alert-box.visible,
+body.preview-mode .banner-alert-root.visible {
+  top: 50%;
+  transform: translate(-50%, -50%) scale(1.35);
 }

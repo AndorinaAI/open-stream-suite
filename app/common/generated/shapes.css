@@ -9,18 +9,21 @@ body[data-theme-shape="cozy_polaroid"] #alert-card,
 body[data-theme-shape="cozy_polaroid"] #banner-alert-root,
 body[data-theme-shape="cozy_polaroid"] [data-oss-shape-target] {
   border-radius: 2px;
+  clip-path: none;
 }
 
 body[data-theme-shape="cozy_canvas"] #alert-card,
 body[data-theme-shape="cozy_canvas"] #banner-alert-root,
 body[data-theme-shape="cozy_canvas"] [data-oss-shape-target] {
   border-radius: 18px;
+  clip-path: none;
 }
 
 body[data-theme-shape="cozy_soft"] #alert-card,
 body[data-theme-shape="cozy_soft"] #banner-alert-root,
 body[data-theme-shape="cozy_soft"] [data-oss-shape-target] {
   border-radius: 28px;
+  clip-path: none;
 }
 
 body[data-theme-shape="fantasy_parchment"] {
@@ -32,6 +35,7 @@ body[data-theme-shape="fantasy_parchment"] {
 body[data-theme-shape="fantasy_parchment"] #alert-card,
 body[data-theme-shape="fantasy_parchment"] #banner-alert-root,
 body[data-theme-shape="fantasy_parchment"] [data-oss-shape-target] {
+  border-radius: 0;
   clip-path: polygon(0 8px, 8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
 }
 
@@ -45,6 +49,7 @@ body[data-theme-shape="vintage_crt_monitor"] #alert-card,
 body[data-theme-shape="vintage_crt_monitor"] #banner-alert-root,
 body[data-theme-shape="vintage_crt_monitor"] [data-oss-shape-target] {
   border-radius: 12px;
+  clip-path: none;
 }
 
 body[data-theme-shape="gamer_mecha"] #alert-card,
@@ -65,6 +70,7 @@ body[data-theme-shape="gamer_stealth"] #alert-card,
 body[data-theme-shape="gamer_stealth"] #banner-alert-root,
 body[data-theme-shape="gamer_stealth"] [data-oss-shape-target] {
   border-radius: 2px;
+  clip-path: none;
 }
 
 body[data-theme-shape="gamer_hex_shield"] {
@@ -103,6 +109,7 @@ body[data-theme-shape="gamer_arcade_retro"] #alert-card,
 body[data-theme-shape="gamer_arcade_retro"] #banner-alert-root,
 body[data-theme-shape="gamer_arcade_retro"] [data-oss-shape-target] {
   border-radius: 0;
+  clip-path: none;
 }
 
 body[data-theme-shape="fantasy_runic_stone"] {
@@ -135,12 +142,14 @@ body[data-theme-shape="maker_blueprint"] #alert-card,
 body[data-theme-shape="maker_blueprint"] #banner-alert-root,
 body[data-theme-shape="maker_blueprint"] [data-oss-shape-target] {
   border-radius: 2px;
+  clip-path: none;
 }
 
 body[data-theme-shape="maker_workbench"] #alert-card,
 body[data-theme-shape="maker_workbench"] #banner-alert-root,
 body[data-theme-shape="maker_workbench"] [data-oss-shape-target] {
   border-radius: 4px;
+  clip-path: none;
 }
 
 body[data-theme-shape="maker_circuit_pcb"] {
@@ -166,6 +175,7 @@ body[data-theme-shape="openstream_glass"] #alert-card,
 body[data-theme-shape="openstream_glass"] #banner-alert-root,
 body[data-theme-shape="openstream_glass"] [data-oss-shape-target] {
   border-radius: 16px;
+  clip-path: none;
 }
 
 body[data-theme-shape="openstream_studio"] {
@@ -178,6 +188,7 @@ body[data-theme-shape="openstream_studio"] #alert-card,
 body[data-theme-shape="openstream_studio"] #banner-alert-root,
 body[data-theme-shape="openstream_studio"] [data-oss-shape-target] {
   border-radius: 20px;
+  clip-path: none;
 }
 
 body[data-theme-shape="comic_manga_action"] {
@@ -296,7 +307,7 @@ body[data-theme-shape="vintage_crt_monitor"] :is([data-oss-bar], .scene-header, 
   border-radius: 14px !important;
   clip-path: none !important;
   background: var(--oss-bar-bg, #2D3139) !important;
-  border: var(--override-border-width, 3.5px) solid var(--override-border-color, #1F2228) !important;
+  border: var(--override-border-width, 3.5px) solid var(--oss-border-color, #1F2228) !important;
   box-shadow: var(--override-glow, 0 10px 30px rgba(0,0,0,0.7), inset 0 2px 4px rgba(255,255,255,0.2)) !important;
 }
 
@@ -314,7 +325,7 @@ body[data-theme-shape="fantasy_parchment"] :is([data-oss-panel], .side-info-pane
   border-radius: 8px 18px 10px 20px / 18px 10px 20px 8px !important;
   clip-path: none !important;
   background: var(--override-panel-bg, linear-gradient(145deg, rgba(42, 30, 18, 0.95), rgba(26, 18, 12, 0.98))) !important;
-  border: var(--override-border-width, 2px) solid var(--override-border-color, #A88756) !important;
+  border: var(--override-border-width, 2px) solid var(--oss-border-color, #A88756) !important;
   box-shadow: var(--override-glow, 0 12px 35px rgba(0, 0, 0, 0.8), inset 0 0 25px rgba(0, 0, 0, 0.6)) !important;
 }
 
@@ -451,7 +462,7 @@ body[data-theme-shape="cozy_canvas"] :is([data-oss-cam], .camera-frame, .cam-fra
   border-radius: 50px !important;
   padding: 3px 12px !important;
   font-size: 11px !important;
-  color: var(--override-text-primary, #FDFBF7) !important;
+  color: var(--oss-text-primary, #FDFBF7) !important;
   display: flex !important;
   gap: 6px !important;
 }
@@ -527,7 +538,7 @@ body[data-theme-shape="fantasy_parchment"] :is([data-oss-cam], .camera-frame, .c
   font-family: var(--override-font-display, 'Cinzel', 'Georgia', serif) !important;
   font-size: 10px !important;
   font-weight: 700 !important;
-  color: var(--override-accent-primary, #D4AF37) !important;
+  color: var(--oss-accent-primary, #D4AF37) !important;
   background: #1E140C !important;
   border: 1px solid var(--oss-border-color, #A88756) !important;
   padding: 2px 10px !important;
@@ -560,8 +571,8 @@ body[data-theme-shape="vintage_crt_monitor"]:not([data-theme-shape="original"]) 
   box-sizing: border-box !important;
   border-radius: 28px !important;
   clip-path: none !important;
-  border: 14px solid var(--override-border-color, #2A2E36) !important;
-  border-bottom: 26px solid var(--override-border-color, #242830) !important;
+  border: 14px solid var(--oss-border-color, #2A2E36) !important;
+  border-bottom: 26px solid var(--oss-border-color, #242830) !important;
   background: var(--oss-cam-bg, #080C0E) !important;
   box-shadow: var(--override-glow, 0 18px 45px rgba(0,0,0,0.9), inset 0 0 35px rgba(0, 240, 255, 0.12)) !important;
   outline: 2px solid #16181D !important;
@@ -686,6 +697,21 @@ body:not([data-theme-shape="cozy_polaroid"]):not([data-theme-shape="original"]) 
   color: var(--oss-text-primary, #F7EFE6) !important;
 }
 
+/* Arquetipo Cozy (cuando no hay forma específica activa) */
+body[data-theme-archetype="cozy"]:not([data-theme-shape]):not([data-theme-shape="original"]) :is([data-oss-bar], .scene-header, .tactical-telemetry-bar, .broadcast-header, .header-bar, .lofi-player-bar, .arena-top-bar, .top-bar, .hud-top-bar, .game-tag-bar, .starting-top-bar, .bottom-project-bar, .tools-palette-bar, .bottom-hud-bar, .broadcast-footer, .footer-bar, .ticker-bar) {
+  border-radius: 18px !important;
+  clip-path: none !important;
+  background: var(--oss-bar-bg, rgba(28, 25, 23, 0.92)) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, rgba(255, 255, 255, 0.22)) !important;
+}
+
+body[data-theme-archetype="cozy"]:not([data-theme-shape]):not([data-theme-shape="original"]) :is([data-oss-panel], .side-info-panel, .side-panel-box, .panel-card, .pomodoro-card, .tasks-card, .cozy-chat-card, .hud-chat-box, .stream-chat-card, .stream-info-card, .splits-board, .tactical-panel, .victory-podium, .chat-panel-frame, .warm-card, .starting-side-modes, .match-hero-card, .agenda-card, .project-card, .canvas-card, .art-palette-card, .ending-farewell-card, .chat-column, .chat-card, .chat-box) {
+  border-radius: 20px !important;
+  clip-path: none !important;
+  background: var(--oss-panel-bg, rgba(28, 25, 23, 0.92)) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, rgba(255, 255, 255, 0.2)) !important;
+}
+
 /* Pack: Gamer_Pro_Pack | decoracion de formas */
 /* Decoracion de escena de las formas del pack Gamer_Pro_Pack.
    CSS del pack: lo consume el motor desde common/generated/shapes.css.
@@ -780,7 +806,7 @@ body[data-theme-shape="gamer_stealth"] :is([data-oss-bar], .scene-header, .tacti
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)) !important;
   border-radius: 0px !important;
   background: var(--oss-bar-bg, #0B0E13) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, rgba(255, 255, 255, 0.16)) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.16)) !important;
   box-shadow: var(--override-glow, 0 6px 20px rgba(0,0,0,0.6)) !important;
 }
 
@@ -789,7 +815,7 @@ body[data-theme-shape="gamer_hex_shield"] :is([data-oss-bar], .scene-header, .ta
   clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0% 50%) !important;
   border-radius: 0px !important;
   background: var(--oss-bar-bg, rgba(13, 20, 32, 0.95)) !important;
-  border: var(--override-border-width, 1.5px) solid var(--override-border-color, var(--oss-accent-primary, #00F0FF)) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, var(--oss-accent-primary, #00F0FF)) !important;
   box-shadow: var(--override-glow, 0 8px 30px rgba(0, 240, 255, 0.25), inset 0 0 18px rgba(0, 240, 255, 0.1)) !important;
 }
 
@@ -798,7 +824,7 @@ body[data-theme-shape="gamer_cyber_glitch"] :is([data-oss-bar], .scene-header, .
   clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 12px, calc(100% - 8px) 100%, 18px 100%, 0 calc(100% - 10px)) !important;
   border-radius: 0px !important;
   background: var(--oss-bar-bg, rgba(13, 10, 25, 0.95)) !important;
-  border: var(--override-border-width, 1.5px) solid var(--override-border-color, #00F0FF) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, #00F0FF) !important;
   box-shadow: var(--override-glow, -3px 0 0 #FF0055, 3px 0 0 #00F0FF, 0 8px 30px rgba(255, 0, 85, 0.3)) !important;
 }
 
@@ -807,7 +833,7 @@ body[data-theme-shape="gamer_arcade_retro"] :is([data-oss-bar], .scene-header, .
   border-radius: 0 !important;
   clip-path: none !important;
   background: var(--oss-bar-bg, #000) !important;
-  border: var(--override-border-width, 3px) solid var(--override-border-color, #FFE600) !important;
+  border: var(--override-border-width, 3px) solid var(--oss-border-color, #FFE600) !important;
   box-shadow: var(--override-glow, inset -3px -3px 0 #D97706, inset 3px 3px 0 #FFF, 0 8px 24px rgba(0,0,0,0.8)) !important;
 }
 
@@ -816,7 +842,7 @@ body[data-theme-shape="fantasy_runic_stone"] :is([data-oss-bar], .scene-header, 
   clip-path: polygon(0 6px, 12px 0, calc(100% - 14px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 10px) 100%, 8px 100%, 0 calc(100% - 6px)) !important;
   border-radius: 0px !important;
   background: var(--oss-bar-bg, rgba(18, 20, 26, 0.96)) !important;
-  border: var(--override-border-width, 2px) solid var(--override-border-color, #6366F1) !important;
+  border: var(--override-border-width, 2px) solid var(--oss-border-color, #6366F1) !important;
   box-shadow: var(--override-glow, 0 8px 30px rgba(99, 102, 241, 0.25), inset 0 0 15px rgba(99, 102, 241, 0.12)) !important;
 }
 
@@ -854,7 +880,7 @@ body[data-theme-shape="gamer_stealth"] :is([data-oss-panel], .side-info-panel, .
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%) !important;
   border-radius: 0px !important;
   background: var(--oss-panel-bg, rgba(11, 14, 19, 0.95)) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, rgba(255, 255, 255, 0.14)) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.14)) !important;
   box-shadow: var(--override-glow, 0 10px 28px rgba(0,0,0,0.5)) !important;
 }
 
@@ -863,7 +889,7 @@ body[data-theme-shape="gamer_hex_shield"] :is([data-oss-panel], .side-info-panel
   clip-path: polygon(0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px)) !important;
   border-radius: 0px !important;
   background: var(--oss-panel-bg, rgba(10, 16, 26, 0.95)) !important;
-  border: var(--override-border-width, 1.5px) solid var(--override-border-color, var(--oss-accent-primary, #00F0FF)) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, var(--oss-accent-primary, #00F0FF)) !important;
   box-shadow: var(--override-glow, 0 14px 35px rgba(0, 0, 0, 0.7), inset 0 0 15px rgba(0, 240, 255, 0.08)) !important;
 }
 
@@ -1028,7 +1054,7 @@ body[data-theme-shape="gamer_stealth"]:not([data-theme-shape="original"]) :is([d
   box-sizing: border-box !important;
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)) !important;
   border-radius: 0px !important;
-  border: var(--override-border-width, 1.5px) solid var(--override-border-color, rgba(255, 255, 255, 0.18)) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, rgba(255, 255, 255, 0.18)) !important;
   box-shadow: var(--override-glow, 0 10px 28px rgba(0,0,0,0.65)) !important;
   background: var(--oss-cam-bg, rgba(11, 14, 18, 0.85)) !important;
   padding: 0 !important;
@@ -1046,7 +1072,7 @@ body[data-theme-shape="gamer_stealth"] :is([data-oss-cam], .camera-frame, .cam-f
   top: 10px !important;
   left: 14px !important;
   background: var(--oss-panel-bg, rgba(0,0,0,0.7)) !important;
-  border: 1px solid var(--override-border-color, rgba(255,255,255,0.15)) !important;
+  border: 1px solid var(--oss-border-color, rgba(255,255,255,0.15)) !important;
   padding: 2px 8px !important;
   font-size: 10px !important;
   color: var(--oss-text-muted, #8B949E) !important;
@@ -1249,7 +1275,7 @@ body[data-theme-shape="fantasy_runic_stone"] :is([data-oss-cam], .camera-frame, 
   font-family: var(--override-font-display, 'Cinzel', serif) !important;
   font-size: 11px !important;
   font-weight: 700 !important;
-  color: var(--override-accent-primary, #A5B4FC) !important;
+  color: var(--oss-accent-primary, #A5B4FC) !important;
   letter-spacing: 3px !important;
   z-index: 12 !important;
   text-shadow: 0 0 8px var(--oss-border-color, #6366F1) !important;
@@ -1264,7 +1290,7 @@ body[data-theme-shape="fantasy_runic_stone"] :is([data-oss-cam], .camera-frame, 
   font-family: var(--override-font-display, 'Cinzel', serif) !important;
   font-size: 10px !important;
   font-weight: 700 !important;
-  color: var(--override-accent-primary, #A5B4FC) !important;
+  color: var(--oss-accent-primary, #A5B4FC) !important;
   letter-spacing: 3px !important;
   z-index: 12 !important;
   text-shadow: 0 0 8px var(--oss-border-color, #6366F1) !important;
@@ -1277,7 +1303,7 @@ body[data-theme-shape="fantasy_runic_stone"] :is([data-oss-cam], .camera-frame, 
   left: 14px !important;
   background: var(--oss-panel-bg, rgba(15, 17, 26, 0.95)) !important;
   border: 1.5px solid var(--oss-border-color, #818CF8) !important;
-  color: var(--override-text-primary, #E0E7FF) !important;
+  color: var(--oss-text-primary, #E0E7FF) !important;
   font-family: var(--override-font-display, 'Cinzel', serif) !important;
   font-size: 11px !important;
   font-weight: 700 !important;
@@ -1310,7 +1336,7 @@ body[data-theme-shape="gothic_vampire"] :is([data-oss-cam], .camera-frame, .cam-
   font-family: var(--override-font-display, 'Cinzel', serif) !important;
   font-size: 10px !important;
   font-weight: 800 !important;
-  color: var(--override-accent-primary, #FDA4AF) !important;
+  color: var(--oss-accent-primary, #FDA4AF) !important;
   letter-spacing: 2px !important;
   z-index: 12 !important;
   text-shadow: 0 0 8px var(--oss-border-color, #E11D48) !important;
@@ -1335,7 +1361,7 @@ body[data-theme-shape="gothic_vampire"] :is([data-oss-cam], .camera-frame, .cam-
   left: 14px !important;
   background: var(--oss-panel-bg, rgba(20, 5, 12, 0.95)) !important;
   border: 1.5px solid var(--oss-border-color, #E11D48) !important;
-  color: var(--override-text-primary, #FFE4E6) !important;
+  color: var(--oss-text-primary, #FFE4E6) !important;
   font-family: var(--override-font-display, 'Cinzel', serif) !important;
   font-size: 11px !important;
   font-weight: 700 !important;
@@ -1408,7 +1434,7 @@ body[data-theme-shape="maker_workbench"] :is([data-oss-bar], .scene-header, .tac
   border-radius: 4px !important;
   clip-path: none !important;
   background: var(--oss-bar-bg, rgba(22, 27, 34, 0.95)) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, rgba(255, 255, 255, 0.18)) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.18)) !important;
   border-left: 5px solid var(--oss-accent-secondary, #FF783F) !important;
   box-shadow: var(--override-glow, 0 6px 20px rgba(0,0,0,0.55)) !important;
 }
@@ -1436,7 +1462,7 @@ body[data-theme-shape="maker_workbench"] :is([data-oss-panel], .side-info-panel,
   border-radius: 4px !important;
   clip-path: none !important;
   background: var(--oss-panel-bg, rgba(22, 27, 34, 0.96)) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, rgba(255, 255, 255, 0.18)) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.18)) !important;
   border-top: 3px solid var(--oss-accent-primary, #57D6C4) !important;
   box-shadow: var(--override-glow, 0 8px 24px rgba(0,0,0,0.55)) !important;
 }
@@ -1515,7 +1541,7 @@ body[data-theme-shape="maker_blueprint"] :is([data-oss-cam], .camera-frame, .cam
 /* --- FORMA 8: maker_workbench (Banco de Trabajo Studio & Remaches) --- */
 body[data-theme-shape="maker_workbench"]:not([data-theme-shape="original"]) :is([data-oss-cam], .camera-frame, .cam-frame, .camera-main, .camera-face, .camera-aux, .cam-box, .hud-cam-box, .stream-frame, .polaroid-frame, .canvas-frame, .face-frame, .desktop-main-viewport, .gameplay-box, .game-box, .game-viewport-box, .runner-cam-box, .stream-cam-card, .pip-cam-box, [data-cutout="true"]) {
   box-sizing: border-box !important;
-  border: var(--override-border-width, 2px) solid var(--override-border-color, rgba(255, 255, 255, 0.22)) !important;
+  border: var(--override-border-width, 2px) solid var(--oss-border-color, rgba(255, 255, 255, 0.22)) !important;
   border-left: 5px solid var(--oss-accent-secondary, #FF783F) !important;
   border-radius: 4px !important;
   clip-path: none !important;
@@ -1556,7 +1582,7 @@ body[data-theme-shape="maker_workbench"] :is([data-oss-cam], .camera-frame, .cam
   bottom: auto !important;
   right: auto !important;
   background: var(--oss-panel-bg, rgba(24, 29, 36, 0.92)) !important;
-  border: 1px solid var(--override-border-color, rgba(255, 255, 255, 0.25)) !important;
+  border: 1px solid var(--oss-border-color, rgba(255, 255, 255, 0.25)) !important;
   color: var(--oss-accent-secondary, #FF783F) !important;
   font-family: var(--override-font-display, 'JetBrains Mono', monospace) !important;
   font-size: 10px !important;
@@ -1713,7 +1739,7 @@ body[data-theme-shape="openstream_glass"] :is([data-oss-bar], .scene-header, .ta
   background: var(--oss-bar-bg, rgba(15, 23, 42, 0.78)) !important;
   backdrop-filter: blur(24px) !important;
   -webkit-backdrop-filter: blur(24px) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, var(--theme-border-cyan, rgba(255, 255, 255, 0.16))) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.16)) !important;
   box-shadow: var(--override-glow, 0 10px 30px -10px rgba(0, 0, 0, 0.5)) !important;
 }
 
@@ -1722,7 +1748,7 @@ body[data-theme-shape="openstream_studio"] :is([data-oss-bar], .scene-header, .t
   border-radius: 8px !important;
   clip-path: none !important;
   background: var(--oss-bar-bg, rgba(15, 23, 42, 0.9)) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, rgba(255, 255, 255, 0.18)) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.18)) !important;
   border-bottom: 3px solid var(--oss-accent-primary, #38BDF8) !important;
   box-shadow: var(--override-glow, 0 12px 32px rgba(0, 0, 0, 0.6)) !important;
 }
@@ -1765,7 +1791,7 @@ body[data-theme-shape="openstream_glass"] :is([data-oss-panel], .side-info-panel
   background: var(--oss-panel-bg, rgba(15, 23, 42, 0.8)) !important;
   backdrop-filter: blur(24px) !important;
   -webkit-backdrop-filter: blur(24px) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, var(--theme-border-cyan, rgba(255, 255, 255, 0.14))) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.14)) !important;
   box-shadow: var(--override-glow, 0 16px 40px rgba(0, 0, 0, 0.45)) !important;
 }
 
@@ -1774,7 +1800,7 @@ body[data-theme-shape="openstream_studio"] :is([data-oss-panel], .side-info-pane
   border-radius: 8px !important;
   clip-path: none !important;
   background: var(--oss-panel-bg, rgba(15, 23, 42, 0.88)) !important;
-  border: var(--override-border-width, 1.5px) solid var(--override-border-color, rgba(255, 255, 255, 0.2)) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, rgba(255, 255, 255, 0.2)) !important;
   border-left: 4px solid var(--oss-accent-primary, #38BDF8) !important;
   box-shadow: var(--override-glow, 0 14px 36px rgba(0, 0, 0, 0.5)) !important;
 }
@@ -1814,7 +1840,7 @@ body[data-theme-shape="minimal_ghost"] :is([data-oss-panel], .side-info-panel, .
 body[data-theme-shape="openstream_glass"]:not([data-theme-shape="original"]) :is([data-oss-cam], .camera-frame, .cam-frame, .camera-main, .camera-face, .camera-aux, .cam-box, .hud-cam-box, .stream-frame, .polaroid-frame, .canvas-frame, .face-frame, .desktop-main-viewport, .gameplay-box, .game-box, .game-viewport-box, .runner-cam-box, .stream-cam-card, .pip-cam-box, [data-cutout="true"]) {
   box-sizing: border-box !important;
   border-radius: 16px !important;
-  border: var(--override-border-width, 1.5px) solid var(--override-border-color, rgba(255, 255, 255, 0.22)) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, rgba(255, 255, 255, 0.22)) !important;
   box-shadow: var(--override-glow, 0 16px 40px rgba(0, 0, 0, 0.45)) !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
@@ -1851,7 +1877,7 @@ body[data-theme-shape="openstream_glass"] :is([data-oss-cam], .camera-frame, .ca
   top: 12px !important;
   left: 14px !important;
   background: var(--oss-panel-bg, rgba(15, 23, 42, 0.78)) !important;
-  border: 1px solid var(--override-border-color, rgba(255, 255, 255, 0.18)) !important;
+  border: 1px solid var(--oss-border-color, rgba(255, 255, 255, 0.18)) !important;
   border-radius: 6px !important;
   padding: 3px 10px !important;
   font-size: 11px !important;
@@ -1862,7 +1888,7 @@ body[data-theme-shape="openstream_glass"] :is([data-oss-cam], .camera-frame, .ca
 body[data-theme-shape="openstream_studio"]:not([data-theme-shape="original"]) :is([data-oss-cam], .camera-frame, .cam-frame, .camera-main, .camera-face, .camera-aux, .cam-box, .hud-cam-box, .stream-frame, .polaroid-frame, .canvas-frame, .face-frame, .desktop-main-viewport, .gameplay-box, .game-box, .game-viewport-box, .runner-cam-box, .stream-cam-card, .pip-cam-box, [data-cutout="true"]) {
   box-sizing: border-box !important;
   border-radius: 8px !important;
-  border: var(--override-border-width, 2px) solid var(--override-border-color, rgba(255, 255, 255, 0.28)) !important;
+  border: var(--override-border-width, 2px) solid var(--oss-border-color, rgba(255, 255, 255, 0.28)) !important;
   border-top: 3px solid var(--override-accent-secondary, #EF4444) !important;
   box-shadow: var(--override-glow, 0 14px 38px rgba(0, 0, 0, 0.55)) !important;
   background: var(--oss-cam-bg, rgba(15, 23, 42, 0.6)) !important;
@@ -1899,7 +1925,7 @@ body[data-theme-shape="openstream_studio"] :is([data-oss-cam], .camera-frame, .c
   top: 10px !important;
   left: 12px !important;
   background: var(--oss-panel-bg, rgba(15, 23, 42, 0.85)) !important;
-  border: 1px solid var(--override-border-color, rgba(255, 255, 255, 0.2)) !important;
+  border: 1px solid var(--oss-border-color, rgba(255, 255, 255, 0.2)) !important;
   border-radius: 4px !important;
   padding: 2px 8px !important;
   font-size: 10px !important;
@@ -2061,7 +2087,7 @@ body[data-theme-archetype="openstream"]:not([data-theme-shape]):not([data-theme-
   background: var(--oss-bar-bg, rgba(15, 23, 42, 0.78)) !important;
   backdrop-filter: blur(24px) !important;
   -webkit-backdrop-filter: blur(24px) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, var(--theme-border-cyan, rgba(255, 255, 255, 0.16))) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.16)) !important;
   box-shadow: var(--override-glow, 0 10px 30px -10px rgba(0, 0, 0, 0.5)) !important;
 }
 
@@ -2070,7 +2096,7 @@ body[data-theme-archetype="openstream"]:not([data-theme-shape]):not([data-theme-
   background: var(--oss-panel-bg, rgba(15, 23, 42, 0.8)) !important;
   backdrop-filter: blur(24px) !important;
   -webkit-backdrop-filter: blur(24px) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, var(--theme-border-cyan, rgba(255, 255, 255, 0.14))) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.14)) !important;
   box-shadow: var(--override-glow, 0 16px 40px rgba(0, 0, 0, 0.45)) !important;
 }
 

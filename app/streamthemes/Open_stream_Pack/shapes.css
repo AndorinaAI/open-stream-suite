@@ -55,7 +55,7 @@ body[data-theme-shape="openstream_glass"] :is([data-oss-bar], .scene-header, .ta
   background: var(--oss-bar-bg, rgba(15, 23, 42, 0.78)) !important;
   backdrop-filter: blur(24px) !important;
   -webkit-backdrop-filter: blur(24px) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, var(--theme-border-cyan, rgba(255, 255, 255, 0.16))) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.16)) !important;
   box-shadow: var(--override-glow, 0 10px 30px -10px rgba(0, 0, 0, 0.5)) !important;
 }
 
@@ -64,7 +64,7 @@ body[data-theme-shape="openstream_studio"] :is([data-oss-bar], .scene-header, .t
   border-radius: 8px !important;
   clip-path: none !important;
   background: var(--oss-bar-bg, rgba(15, 23, 42, 0.9)) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, rgba(255, 255, 255, 0.18)) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.18)) !important;
   border-bottom: 3px solid var(--oss-accent-primary, #38BDF8) !important;
   box-shadow: var(--override-glow, 0 12px 32px rgba(0, 0, 0, 0.6)) !important;
 }
@@ -107,7 +107,7 @@ body[data-theme-shape="openstream_glass"] :is([data-oss-panel], .side-info-panel
   background: var(--oss-panel-bg, rgba(15, 23, 42, 0.8)) !important;
   backdrop-filter: blur(24px) !important;
   -webkit-backdrop-filter: blur(24px) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, var(--theme-border-cyan, rgba(255, 255, 255, 0.14))) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.14)) !important;
   box-shadow: var(--override-glow, 0 16px 40px rgba(0, 0, 0, 0.45)) !important;
 }
 
@@ -116,7 +116,7 @@ body[data-theme-shape="openstream_studio"] :is([data-oss-panel], .side-info-pane
   border-radius: 8px !important;
   clip-path: none !important;
   background: var(--oss-panel-bg, rgba(15, 23, 42, 0.88)) !important;
-  border: var(--override-border-width, 1.5px) solid var(--override-border-color, rgba(255, 255, 255, 0.2)) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, rgba(255, 255, 255, 0.2)) !important;
   border-left: 4px solid var(--oss-accent-primary, #38BDF8) !important;
   box-shadow: var(--override-glow, 0 14px 36px rgba(0, 0, 0, 0.5)) !important;
 }
@@ -156,7 +156,7 @@ body[data-theme-shape="minimal_ghost"] :is([data-oss-panel], .side-info-panel, .
 body[data-theme-shape="openstream_glass"]:not([data-theme-shape="original"]) :is([data-oss-cam], .camera-frame, .cam-frame, .camera-main, .camera-face, .camera-aux, .cam-box, .hud-cam-box, .stream-frame, .polaroid-frame, .canvas-frame, .face-frame, .desktop-main-viewport, .gameplay-box, .game-box, .game-viewport-box, .runner-cam-box, .stream-cam-card, .pip-cam-box, [data-cutout="true"]) {
   box-sizing: border-box !important;
   border-radius: 16px !important;
-  border: var(--override-border-width, 1.5px) solid var(--override-border-color, rgba(255, 255, 255, 0.22)) !important;
+  border: var(--override-border-width, 1.5px) solid var(--oss-border-color, rgba(255, 255, 255, 0.22)) !important;
   box-shadow: var(--override-glow, 0 16px 40px rgba(0, 0, 0, 0.45)) !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
@@ -193,7 +193,7 @@ body[data-theme-shape="openstream_glass"] :is([data-oss-cam], .camera-frame, .ca
   top: 12px !important;
   left: 14px !important;
   background: var(--oss-panel-bg, rgba(15, 23, 42, 0.78)) !important;
-  border: 1px solid var(--override-border-color, rgba(255, 255, 255, 0.18)) !important;
+  border: 1px solid var(--oss-border-color, rgba(255, 255, 255, 0.18)) !important;
   border-radius: 6px !important;
   padding: 3px 10px !important;
   font-size: 11px !important;
@@ -204,7 +204,7 @@ body[data-theme-shape="openstream_glass"] :is([data-oss-cam], .camera-frame, .ca
 body[data-theme-shape="openstream_studio"]:not([data-theme-shape="original"]) :is([data-oss-cam], .camera-frame, .cam-frame, .camera-main, .camera-face, .camera-aux, .cam-box, .hud-cam-box, .stream-frame, .polaroid-frame, .canvas-frame, .face-frame, .desktop-main-viewport, .gameplay-box, .game-box, .game-viewport-box, .runner-cam-box, .stream-cam-card, .pip-cam-box, [data-cutout="true"]) {
   box-sizing: border-box !important;
   border-radius: 8px !important;
-  border: var(--override-border-width, 2px) solid var(--override-border-color, rgba(255, 255, 255, 0.28)) !important;
+  border: var(--override-border-width, 2px) solid var(--oss-border-color, rgba(255, 255, 255, 0.28)) !important;
   border-top: 3px solid var(--override-accent-secondary, #EF4444) !important;
   box-shadow: var(--override-glow, 0 14px 38px rgba(0, 0, 0, 0.55)) !important;
   background: var(--oss-cam-bg, rgba(15, 23, 42, 0.6)) !important;
@@ -241,7 +241,7 @@ body[data-theme-shape="openstream_studio"] :is([data-oss-cam], .camera-frame, .c
   top: 10px !important;
   left: 12px !important;
   background: var(--oss-panel-bg, rgba(15, 23, 42, 0.85)) !important;
-  border: 1px solid var(--override-border-color, rgba(255, 255, 255, 0.2)) !important;
+  border: 1px solid var(--oss-border-color, rgba(255, 255, 255, 0.2)) !important;
   border-radius: 4px !important;
   padding: 2px 8px !important;
   font-size: 10px !important;
@@ -403,7 +403,7 @@ body[data-theme-archetype="openstream"]:not([data-theme-shape]):not([data-theme-
   background: var(--oss-bar-bg, rgba(15, 23, 42, 0.78)) !important;
   backdrop-filter: blur(24px) !important;
   -webkit-backdrop-filter: blur(24px) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, var(--theme-border-cyan, rgba(255, 255, 255, 0.16))) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.16)) !important;
   box-shadow: var(--override-glow, 0 10px 30px -10px rgba(0, 0, 0, 0.5)) !important;
 }
 
@@ -412,6 +412,6 @@ body[data-theme-archetype="openstream"]:not([data-theme-shape]):not([data-theme-
   background: var(--oss-panel-bg, rgba(15, 23, 42, 0.8)) !important;
   backdrop-filter: blur(24px) !important;
   -webkit-backdrop-filter: blur(24px) !important;
-  border: var(--override-border-width, 1px) solid var(--override-border-color, var(--theme-border-cyan, rgba(255, 255, 255, 0.14))) !important;
+  border: var(--override-border-width, 1px) solid var(--oss-border-color, rgba(255, 255, 255, 0.14)) !important;
   box-shadow: var(--override-glow, 0 16px 40px rgba(0, 0, 0, 0.45)) !important;
 }
