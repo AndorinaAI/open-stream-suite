@@ -23,4 +23,16 @@ body[data-theme="synthwave"],
   --badge-clip-path: none;
   --header-radius: 4px;
   --header-clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 12px 100%);
+  --theme-bg-dark: #1A1028;
+  --theme-panel-bg: #2B1A42;
+  --theme-text-light: #FCE7F3;
+  --theme-text-dim: #C084FC;
+  --theme-accent-cyan: #00F9FF;
+  --theme-accent-orange: #FF2A85;
+  --theme-border-cyan: rgba(0, 249, 255, 0.45);
+  --theme-border-cyan-bright: #00F9FF;
+  --theme-glow-base: 0 0 18px rgba(255, 42, 133, 0.6);
+  --theme-panel-shadow: 0 0 16px rgba(236, 72, 153, 0.3);
+  --theme-frame-border-width: 2px;
+  --theme-frame-border-style: solid;
 }

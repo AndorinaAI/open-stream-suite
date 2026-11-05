@@ -23,4 +23,16 @@ body[data-theme="stealth_mono"],
   --badge-clip-path: none;
   --header-radius: 0px;
   --header-clip-path: none;
+  --theme-bg-dark: #0A0B0E;
+  --theme-panel-bg: #181A22;
+  --theme-text-light: #F8FAFC;
+  --theme-text-dim: #7A8296;
+  --theme-accent-cyan: #E2E8F0;
+  --theme-accent-orange: #94A3B8;
+  --theme-border-cyan: rgba(226, 232, 240, 0.4);
+  --theme-border-cyan-bright: #E2E8F0;
+  --theme-glow-base: 0 0 14px rgba(226, 232, 240, 0.5);
+  --theme-panel-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+  --theme-frame-border-width: 1px;
+  --theme-frame-border-style: solid;
 }

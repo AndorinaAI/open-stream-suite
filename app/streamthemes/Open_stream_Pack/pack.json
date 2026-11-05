@@ -69,6 +69,22 @@
         "panelRadius": "0",
         "panelClipPath": "polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%)"
       }
+    },
+    {
+      "id": "minimal_ghost",
+      "name": "Minimal Ghost Transparente",
+      "icon": "👻",
+      "archetype": "minimal",
+      "description": "Superficie 100% transparente sin marcos ni adornos para HUDs limpios y widgets flotantes.",
+      "geometry": {
+        "ornaments": [
+          "tape",
+          "brackets",
+          "reticle"
+        ],
+        "panelRadius": "8px",
+        "panelClipPath": "none"
+      }
     }
   ],
   "defaultTheme": "neon_streamer",

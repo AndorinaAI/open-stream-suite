@@ -184,34 +184,51 @@ def _read_json(path: Path) -> Optional[Any]:
         return None
 
 
+def _archetype_from_raw(raw: Any) -> Optional[ArchetypeDefinition]:
+    if not isinstance(raw, dict):
+        return None
+    arch_id = str(raw.get("id") or "").strip()
+    if not arch_id:
+        return None
+    tokens = raw.get("tokens")
+    skin = raw.get("skin")
+    return ArchetypeDefinition(
+        id=arch_id,
+        label=str(raw.get("label") or arch_id),
+        tokens=dict(tokens) if isinstance(tokens, dict) else {},
+        skin=dict(skin) if isinstance(skin, dict) else {},
+        atmosphere=dict(raw.get("atmosphere")) if isinstance(raw.get("atmosphere"), dict) else {},
+    )
+
+
 def load_archetypes() -> dict:
-    """Lee `common/archetypes.json` -> `{id: ArchetypeDefinition}`.
+    """Lee `common/archetypes.json` + arquetipos custom opcionales de `pack.json`.
 
     Devuelve un dict vacio si el fichero falta o esta corrupto (el backend
-    sigue funcionando con los valores por defecto del CSS base).
+    sigue funcionando con los valores por defecto del CSS base). Los packs de
+    comunidad pueden declarar `archetypes: [...]` propios sin tocar archivos
+    del núcleo (los arquetipos base tienen prioridad si el ID colisiona).
     """
-    data = _read_json(ARCHETYPES_FILE)
-    if not isinstance(data, dict):
-        return {}
-    raw_list = data.get("archetypes")
-    if not isinstance(raw_list, list):
-        return {}
     out: dict = {}
-    for raw in raw_list:
-        if not isinstance(raw, dict):
-            continue
-        arch_id = str(raw.get("id") or "").strip()
-        if not arch_id:
-            continue
-        tokens = raw.get("tokens")
-        skin = raw.get("skin")
-        out[arch_id] = ArchetypeDefinition(
-            id=arch_id,
-            label=str(raw.get("label") or arch_id),
-            tokens=dict(tokens) if isinstance(tokens, dict) else {},
-            skin=dict(skin) if isinstance(skin, dict) else {},
-            atmosphere=dict(raw.get("atmosphere")) if isinstance(raw.get("atmosphere"), dict) else {},
-        )
+    data = _read_json(ARCHETYPES_FILE)
+    if isinstance(data, dict) and isinstance(data.get("archetypes"), list):
+        for raw in data["archetypes"]:
+            arch = _archetype_from_raw(raw)
+            if arch is not None:
+                out[arch.id] = arch
+
+    if STREAMTHEMES_DIR.is_dir():
+        for pack_dir in sorted(p for p in STREAMTHEMES_DIR.iterdir() if p.is_dir()):
+            pack_raw = _read_json(pack_dir / "pack.json")
+            if not isinstance(pack_raw, dict):
+                continue
+            custom_list = pack_raw.get("archetypes")
+            if not isinstance(custom_list, list):
+                continue
+            for raw in custom_list:
+                arch = _archetype_from_raw(raw)
+                if arch is not None and arch.id not in out:
+                    out[arch.id] = arch
     return out
 
 
@@ -322,10 +339,6 @@ def validate_manifest() -> list:
                 problems.append(f"tema '{pack.id}/{theme.id}': no declara 'archetype'")
             elif archetypes and theme.archetype not in archetypes:
                 problems.append(f"tema '{pack.id}/{theme.id}': arquetipo '{theme.archetype}' no existe")
-            elif theme.archetype and pack.archetype and theme.archetype != pack.archetype:
-                problems.append(
-                    f"tema '{pack.id}/{theme.id}': archetype '{theme.archetype}' "
-                    f"contradice el del pack '{pack.archetype}'")
 
         for shape in pack.shapes:
             if shape.id in seen_shapes:
@@ -457,6 +470,18 @@ def build_shapes_css() -> str:
         parts.append(f"/* Pack: {pack.id} | decoracion de formas */\n{body}\n\n")
 
     return "".join(parts)
+
+
+def get_shape_archetype_map() -> dict:
+    """Mapa `{shape_id: archetype}` dinámico derivado de todos los packs instalados."""
+    out: dict = {}
+    for arch_id in load_archetypes():
+        out[arch_id] = arch_id
+    for pack in load_packs():
+        for shape in pack.shapes:
+            if shape.id and shape.archetype:
+                out[shape.id] = shape.archetype
+    return out
 
 
 def build_shape_catalog() -> dict:

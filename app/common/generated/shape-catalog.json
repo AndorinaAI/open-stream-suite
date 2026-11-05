@@ -15,6 +15,9 @@
       "modeText": "MAKER MODE",
       "subtitle": "RASPBERRY PI / ELECTRÓNICA / PROGRAMACIÓN"
     },
+    "minimal": {
+      "modeText": "LIVE"
+    },
     "openstream": {
       "modeText": "BROADCAST"
     }
@@ -31,6 +34,10 @@
     {
       "id": "maker",
       "label": "Maker / Taller Tecnológico"
+    },
+    {
+      "id": "minimal",
+      "label": "Minimal / Ghost Transparente"
     },
     {
       "id": "openstream",
@@ -77,6 +84,7 @@
     "maker_blueprint": "maker",
     "maker_circuit_pcb": "maker",
     "maker_workbench": "maker",
+    "minimal_ghost": "minimal",
     "openstream_glass": "openstream",
     "openstream_studio": "openstream",
     "pop_synth_neon": "openstream",
@@ -401,6 +409,29 @@
       "name": "Banco de Trabajo Studio",
       "packDefault": false,
       "packId": "Maker_Theme_Pack",
+      "tokens": {}
+    },
+    {
+      "appliesTo": [
+        "scene",
+        "component"
+      ],
+      "archetype": "minimal",
+      "description": "Superficie 100% transparente sin marcos ni adornos para HUDs limpios y widgets flotantes.",
+      "geometry": {
+        "ornaments": [
+          "tape",
+          "brackets",
+          "reticle"
+        ],
+        "panelClipPath": "none",
+        "panelRadius": "8px"
+      },
+      "icon": "👻",
+      "id": "minimal_ghost",
+      "name": "Minimal Ghost Transparente",
+      "packDefault": false,
+      "packId": "Open_stream_Pack",
       "tokens": {}
     },
     {

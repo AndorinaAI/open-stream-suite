@@ -23,7 +23,7 @@ APP = Path(BASE_DIR)
 WIDGETS = ["chat", "goal", "promo", "shoutout", "ticker", "timer"]
 COMPONENTS = [(f"widgets/{w}/index.html", w) for w in WIDGETS] + [("alerts/index.html", "alerts")]
 HOOKS = ("data-oss-shape-target", "data-oss-panel")
-ARCHETYPES = ("cozy", "gamer", "maker", "openstream")
+ARCHETYPES = ("cozy", "gamer", "maker", "openstream", "minimal")
 # Propiedades donde el `!important` es intencionado (marco y decoración): la
 # apariencia asignada manda sobre el aspecto base, que varios widgets aplican
 # con CSS inyectado o estilos en línea.

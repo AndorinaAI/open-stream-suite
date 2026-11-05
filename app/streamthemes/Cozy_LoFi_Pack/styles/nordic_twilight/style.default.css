@@ -23,4 +23,16 @@ body[data-theme="nordic_twilight"],
   --badge-clip-path: none;
   --header-radius: 20px;
   --header-clip-path: none;
+  --theme-bg-dark: #1A1E22;
+  --theme-panel-bg: rgba(38, 44, 50, 0.88);
+  --theme-text-light: #F6F8FA;
+  --theme-text-dim: #9FAAB2;
+  --theme-accent-cyan: #8C9DA8;
+  --theme-accent-orange: #D6C7B2;
+  --theme-border-cyan: rgba(140, 157, 168, 0.28);
+  --theme-border-cyan-bright: #8C9DA8;
+  --theme-glow-base: none;
+  --theme-panel-shadow: 0 12px 30px rgba(20, 26, 30, 0.12);
+  --theme-frame-border-width: 2.5px;
+  --theme-frame-border-style: solid;
 }

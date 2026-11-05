@@ -23,4 +23,16 @@ body[data-theme="crimson_pulse"],
   --badge-clip-path: none;
   --header-radius: 8px;
   --header-clip-path: none;
+  --theme-bg-dark: #150B10;
+  --theme-panel-bg: #26131D;
+  --theme-text-light: #FFF1F2;
+  --theme-text-dim: #A68896;
+  --theme-accent-cyan: #F43F5E;
+  --theme-accent-orange: #FB7185;
+  --theme-border-cyan: rgba(244, 63, 94, 0.45);
+  --theme-border-cyan-bright: #F43F5E;
+  --theme-glow-base: 0 0 18px rgba(244, 63, 94, 0.6);
+  --theme-panel-shadow: 0 6px 18px rgba(244, 63, 94, 0.2);
+  --theme-frame-border-width: 2px;
+  --theme-frame-border-style: solid;
 }

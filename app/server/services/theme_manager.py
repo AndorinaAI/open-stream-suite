@@ -468,22 +468,45 @@ def _readable_text_variant(accent, background, minimum=4.5):
 
 
 def _derived_theme_tokens(theme_css: str, theme_id: str) -> str:
-    """Bloque con los tokens derivados de legibilidad del tema (o vacío)."""
+    """Bloque con los tokens derivados de legibilidad y fuente Capa 1A del tema."""
     def token(name):
         m = re.search(rf"{name}\s*:\s*([^;]+);", theme_css)
         return m.group(1).strip() if m else ""
 
-    # Se deriva contra el fondo MÁS CLARO posible (el panel, no el bg-dark): las
-    # etiquetas viven sobre tarjetas que pueden ser más claras que el lienzo (p. ej.
-    # `.ending-farewell-card` medía rgb(39,45,52) y dejaba el acento en 3,3:1).
     background = token("--color-panel-bg") or token("--color-bg-dark") or "#0B0E14"
     lines = []
-    for source, derived, on_accent in (("--color-accent-cyan", "--color-accent-cyan-text", "--color-on-accent-cyan"),
-                                       ("--color-accent-orange", "--color-accent-orange-text", "--color-on-accent-orange")):
+    # Si un tema artesanal aportó `style.css` manual sin pasar por `theme_render`,
+    # sintetizamos sus tokens `--theme-*` de Capa 1A para que `oss-tokens.css`
+    # funcione de forma idéntica sin tocar el archivo original del creador.
+    for dst, src in (
+        ("--theme-bg-dark", "--color-bg-dark"),
+        ("--theme-panel-bg", "--color-panel-bg"),
+        ("--theme-text-light", "--color-text-light"),
+        ("--theme-text-dim", "--color-text-dim"),
+        ("--theme-accent-cyan", "--color-accent-cyan"),
+        ("--theme-accent-orange", "--color-accent-orange"),
+        ("--theme-border-cyan", "--color-border-cyan"),
+        ("--theme-border-cyan-bright", "--color-border-cyan-bright"),
+        ("--theme-glow-base", "--theme-glow"),
+        ("--theme-panel-shadow", "--panel-shadow"),
+        ("--theme-frame-border-width", "--frame-border-width"),
+        ("--theme-frame-border-style", "--frame-border-style"),
+    ):
+        if f"{dst}:" not in theme_css:
+            src_val = token(src)
+            if src_val:
+                lines.append(f"  {dst}: {src_val};")
+
+    for source, derived, derived_theme, on_accent in (
+        ("--color-accent-cyan", "--color-accent-cyan-text", "--theme-accent-cyan-text", "--color-on-accent-cyan"),
+        ("--color-accent-orange", "--color-accent-orange-text", "--theme-accent-orange-text", "--color-on-accent-orange"),
+    ):
         value = token(source)
         if not value:
             continue
-        lines.append(f"  {derived}: {_readable_text_variant(value, background)};")
+        readable = _readable_text_variant(value, background)
+        lines.append(f"  {derived}: {readable};")
+        lines.append(f"  {derived_theme}: {readable};")
         # Tinta óptima sobre una placa MACIZA de ese acento (badges/etiquetas).
         accent = _color_to_rgb(value)
         if accent:
@@ -494,6 +517,28 @@ def _derived_theme_tokens(theme_css: str, theme_id: str) -> str:
         return ""
     return (f'body[data-theme="{theme_id}"],\n[data-theme="{theme_id}"] {{\n'
             + "\n".join(lines) + "\n}")
+
+
+def _ensure_theme_css_compiled(theme_dir: Path, pack_id: str) -> None:
+    """Autocompila `theme.json -> style.css` si el creador solo dejó el JSON o lo editó."""
+    meta_file = theme_dir / "theme.json"
+    css_file = theme_dir / "style.css"
+    if not meta_file.is_file():
+        return
+    try:
+        needs_compile = (
+            not css_file.is_file()
+            or css_file.stat().st_size == 0
+            or meta_file.stat().st_mtime > css_file.stat().st_mtime + 0.05
+        )
+        if not needs_compile:
+            return
+        from server.services import theme_render
+        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        spec = theme_render.spec_from_meta(meta, pack_id=pack_id, theme_id=theme_dir.name)
+        theme_render.atomic_write(css_file, theme_render.render_theme_css(spec))
+    except Exception as exc:
+        logger.warning(f"No se pudo autocompilar style.css para {pack_id}/{theme_dir.name}: {exc}")
 
 
 def sync_common_themes_css():
@@ -515,6 +560,7 @@ def sync_common_themes_css():
             for theme_dir in sorted(styles_dir.iterdir()):
                 if not theme_dir.is_dir() or theme_dir.name in RESERVED_PACK_DIRS:
                     continue
+                _ensure_theme_css_compiled(theme_dir, pack_dir.name)
                 css_file = theme_dir / "style.css"
                 if css_file.exists():
                     raw_css = css_file.read_text(encoding="utf-8").strip()
@@ -534,10 +580,11 @@ def sync_common_themes_css():
         logger.warning(f"Error sincronizando common/themes.css: {e}")
 
 def themes_css_is_stale() -> bool:
-    """True si `common/themes.css` falta o es más antiguo que algún `style.css`.
+    """True si `common/themes.css` falta o es más antiguo que algún `style.css` o `theme.json`.
 
     Permite recompilar solo cuando de verdad hace falta (así un tema añadido a
-    mano se sigue detectando) sin reescribir el fichero en cada lectura (V3-04).
+    mano con solo `theme.json` o `style.css` se detecta al vuelo) sin reescribir
+    el fichero en cada lectura (V3-04).
     """
     try:
         if not COMMON_THEMES_CSS.exists():
@@ -545,6 +592,12 @@ def themes_css_is_stale() -> bool:
         css_mtime = COMMON_THEMES_CSS.stat().st_mtime
         for style in STREAMTHEMES_DIR.glob("*/styles/*/style.css"):
             if style.stat().st_mtime > css_mtime:
+                return True
+        for meta in STREAMTHEMES_DIR.glob("*/styles/*/theme.json"):
+            sibling_css = meta.with_name("style.css")
+            if not sibling_css.exists() or sibling_css.stat().st_size == 0:
+                return True
+            if meta.stat().st_mtime > css_mtime or meta.stat().st_mtime > sibling_css.stat().st_mtime + 0.05:
                 return True
     except OSError:
         return True
@@ -561,6 +614,8 @@ def _sync_themes_css_if_stale() -> bool:
 
 def infer_archetype(pack_id: str, theme_id: str = "") -> str:
     combined = f"{pack_id} {theme_id}".lower()
+    if any(k in combined for k in ["minimal", "ghost", "clean_transparent"]):
+        return "minimal"
     if any(k in combined for k in ["cozy", "lofi", "chill", "latte", "matcha", "sakura", "lavender", "nordic", "kawaii"]):
         return "cozy"
     if any(k in combined for k in ["gamer", "esport", "cyber", "toxic", "glory", "stealth", "arcade", "matrix"]):
@@ -621,9 +676,14 @@ def get_theme_archetype_map() -> dict:
 def get_all_packs_and_themes():
     """Escanea el directorio streamthemes/ y devuelve los packs con sus temas, overlays y metadatos"""
     init_themes_directory()
-    # V3-04: lectura sin escritura. Solo se recompila si el CSS compartido está
-    # desfasado respecto a los style.css de los packs.
+    # V3-04: lectura sin escritura salvo cuando el CSS o el catálogo de formas
+    # generado estén desfasados respecto a los manifiestos en disco.
     _sync_themes_css_if_stale()
+    try:
+        from server.services import theme_engine
+        theme_engine.sync_if_stale()
+    except Exception as exc:
+        logger.warning(f"No se pudo sincronizar theme_engine en caliente: {exc}")
     packs = []
     state = load_theme_state()
     active_theme = state.get("activeTheme", "maker")

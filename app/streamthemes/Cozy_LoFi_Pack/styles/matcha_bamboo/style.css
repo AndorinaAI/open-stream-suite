@@ -23,4 +23,16 @@ body[data-theme="matcha_bamboo"],
   --badge-clip-path: none;
   --header-radius: 20px;
   --header-clip-path: none;
+  --theme-bg-dark: #19221B;
+  --theme-panel-bg: rgba(38, 50, 42, 0.88);
+  --theme-text-light: #F4F7F2;
+  --theme-text-dim: #9FAEA2;
+  --theme-accent-cyan: #6D8B74;
+  --theme-accent-orange: #D4A373;
+  --theme-border-cyan: rgba(109, 139, 116, 0.28);
+  --theme-border-cyan-bright: #6D8B74;
+  --theme-glow-base: none;
+  --theme-panel-shadow: 0 12px 30px rgba(20, 30, 22, 0.12);
+  --theme-frame-border-width: 2.5px;
+  --theme-frame-border-style: solid;
 }

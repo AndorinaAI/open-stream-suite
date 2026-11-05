@@ -45,7 +45,7 @@ body[data-pack="gamer"]:not([data-theme-archetype]) {
   --skin-ornament-reticle: block;
   --skin-ornament-brackets: none;
   --skin-bar-radius: 0px;
-  --skin-panel-decor: linear-gradient(var(--color-accent-cyan, #00F0FF), var(--color-accent-cyan, #00F0FF)), linear-gradient(var(--color-accent-cyan, #00F0FF), var(--color-accent-cyan, #00F0FF)), linear-gradient(var(--color-accent-cyan, #00F0FF), var(--color-accent-cyan, #00F0FF)), linear-gradient(var(--color-accent-cyan, #00F0FF), var(--color-accent-cyan, #00F0FF)), linear-gradient(var(--color-accent-cyan, #00F0FF), var(--color-accent-cyan, #00F0FF));
+  --skin-panel-decor: linear-gradient(var(--oss-accent-primary, var(--color-accent-cyan, #00F0FF)), var(--oss-accent-primary, var(--color-accent-cyan, #00F0FF))), linear-gradient(var(--oss-accent-primary, var(--color-accent-cyan, #00F0FF)), var(--oss-accent-primary, var(--color-accent-cyan, #00F0FF))), linear-gradient(var(--oss-accent-primary, var(--color-accent-cyan, #00F0FF)), var(--oss-accent-primary, var(--color-accent-cyan, #00F0FF))), linear-gradient(var(--oss-accent-primary, var(--color-accent-cyan, #00F0FF)), var(--oss-accent-primary, var(--color-accent-cyan, #00F0FF))), linear-gradient(var(--oss-accent-primary, var(--color-accent-cyan, #00F0FF)), var(--oss-accent-primary, var(--color-accent-cyan, #00F0FF)));
   --skin-panel-decor-position: 0 0, 6px 6px, calc(100% - 6px) 6px, 6px calc(100% - 6px), calc(100% - 6px) calc(100% - 6px);
   --skin-panel-decor-size: 100% 2px, 12px 2px, 12px 2px, 12px 2px, 12px 2px;
   --skin-panel-decor-repeat: no-repeat;
@@ -69,9 +69,33 @@ body[data-pack="maker"]:not([data-theme-archetype]) {
   --skin-ornament-reticle: none;
   --skin-ornament-brackets: block;
   --skin-bar-radius: 2px;
-  --skin-panel-decor: linear-gradient(90deg, var(--color-accent-cyan, #57D6C4), var(--color-accent-orange, #FF783F)), linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor);
+  --skin-panel-decor: linear-gradient(90deg, var(--oss-accent-primary, var(--color-accent-cyan, #57D6C4)), var(--oss-accent-secondary, var(--color-accent-orange, #FF783F))), linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor);
   --skin-panel-decor-position: 0 0, 7px 7px, calc(100% - 7px) 7px, 7px calc(100% - 7px), calc(100% - 7px) calc(100% - 7px);
   --skin-panel-decor-size: 100% 3px, 12px 2px, 12px 2px, 12px 2px, 12px 2px;
+  --skin-panel-decor-repeat: no-repeat;
+}
+
+/* Minimal / Ghost Transparente */
+[data-theme-archetype="minimal"],
+body[data-theme-archetype="minimal"],
+body[data-pack="minimal"]:not([data-theme-archetype]) {
+  --skin-font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+  --skin-font-body: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+  --skin-frame-radius: 8px;
+  --skin-frame-clip: none;
+  --skin-header-radius: 8px;
+  --skin-header-clip: none;
+  --skin-panel-radius: 8px;
+  --skin-panel-clip: none;
+  --skin-badge-radius: 6px;
+  --skin-pill-radius: 9999px;
+  --skin-ornament-tape: none;
+  --skin-ornament-reticle: none;
+  --skin-ornament-brackets: none;
+  --skin-bar-radius: 4px;
+  --skin-panel-decor: none;
+  --skin-panel-decor-position: 0 0;
+  --skin-panel-decor-size: auto;
   --skin-panel-decor-repeat: no-repeat;
 }
 

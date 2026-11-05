@@ -23,4 +23,16 @@ body[data-theme="sunset_glow"],
   --badge-clip-path: none;
   --header-radius: 10px;
   --header-clip-path: none;
+  --theme-bg-dark: #181216;
+  --theme-panel-bg: #261922;
+  --theme-text-light: #FFF1F2;
+  --theme-text-dim: #A89BA2;
+  --theme-accent-cyan: #FF5E62;
+  --theme-accent-orange: #FFD97D;
+  --theme-border-cyan: rgba(255, 94, 98, 0.4);
+  --theme-border-cyan-bright: #FF5E62;
+  --theme-glow-base: 0 0 16px rgba(255, 94, 98, 0.5);
+  --theme-panel-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --theme-frame-border-width: 2px;
+  --theme-frame-border-style: solid;
 }

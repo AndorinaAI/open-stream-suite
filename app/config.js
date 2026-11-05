@@ -385,7 +385,8 @@ window.OSS_CONFIG = {
       "openstream_glass": "openstream",
       "openstream_studio": "openstream",
       "comic_manga_action": "openstream",
-      "pop_synth_neon": "openstream"
+      "pop_synth_neon": "openstream",
+      "minimal_ghost": "minimal"
     },
     "archetypeAtmosphere": {
       "cozy": {
@@ -403,10 +404,36 @@ window.OSS_CONFIG = {
         "subtitle": "RASPBERRY PI / ELECTRÓNICA / PROGRAMACIÓN",
         "camLabel": "CÁMARA CENITAL · BANCO DE TRABAJO"
       },
+      "minimal": {
+        "modeText": "LIVE"
+      },
       "openstream": {
         "modeText": "BROADCAST"
       }
     }
+  },
+  "shapeArchetypes": {
+    "cozy_polaroid": "cozy",
+    "cozy_canvas": "cozy",
+    "cozy_soft": "cozy",
+    "fantasy_parchment": "cozy",
+    "vintage_crt_monitor": "cozy",
+    "gamer_mecha": "gamer",
+    "gamer_tactical_hud": "gamer",
+    "gamer_stealth": "gamer",
+    "gamer_hex_shield": "gamer",
+    "gamer_cyber_glitch": "gamer",
+    "gamer_arcade_retro": "gamer",
+    "fantasy_runic_stone": "gamer",
+    "gothic_vampire": "gamer",
+    "maker_blueprint": "maker",
+    "maker_workbench": "maker",
+    "maker_circuit_pcb": "maker",
+    "openstream_glass": "openstream",
+    "openstream_studio": "openstream",
+    "comic_manga_action": "openstream",
+    "pop_synth_neon": "openstream",
+    "minimal_ghost": "minimal"
   }
 };
 window.TALLER_CONFIG = window.OSS_CONFIG;  // alias de compatibilidad hacia atrás

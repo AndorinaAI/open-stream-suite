@@ -23,4 +23,16 @@ body[data-theme="latte_caramel"],
   --badge-clip-path: none;
   --header-radius: 20px;
   --header-clip-path: none;
+  --theme-bg-dark: #221B16;
+  --theme-panel-bg: rgba(48, 38, 30, 0.88);
+  --theme-text-light: #FDFBF7;
+  --theme-text-dim: #B3A091;
+  --theme-accent-cyan: #C48243;
+  --theme-accent-orange: #E0C097;
+  --theme-border-cyan: rgba(196, 130, 67, 0.28);
+  --theme-border-cyan-bright: #C48243;
+  --theme-glow-base: none;
+  --theme-panel-shadow: 0 12px 30px rgba(30, 20, 15, 0.12);
+  --theme-frame-border-width: 2.5px;
+  --theme-frame-border-style: solid;
 }

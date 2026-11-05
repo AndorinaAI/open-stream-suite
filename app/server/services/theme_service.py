@@ -151,6 +151,8 @@ SHAPE_TO_ARCHETYPE = {
     "openstream_glass": "openstream",
     "openstream_studio": "openstream",
     "openstream": "openstream",
+    "minimal_ghost": "minimal",
+    "minimal": "minimal",
     "fantasy_parchment": "cozy",
     "fantasy_runic_stone": "gamer",
     "gothic_vampire": "gamer",
@@ -158,6 +160,21 @@ SHAPE_TO_ARCHETYPE = {
     "pop_synth_neon": "openstream",
     "vintage_crt_monitor": "cozy",
 }
+
+
+def resolve_shape_archetype(shape_id: str) -> str:
+    """Resuelve dinámicamente el arquetipo de cualquier forma (oficial o de comunidad)."""
+    sid = str(shape_id or "").strip()
+    if not sid:
+        return ""
+    try:
+        from server.services import theme_engine
+        dyn = theme_engine.get_shape_archetype_map()
+        if sid in dyn:
+            return dyn[sid]
+    except Exception:
+        pass
+    return SHAPE_TO_ARCHETYPE.get(sid, "")
 
 
 
@@ -626,12 +643,17 @@ async def set_overlay_theme_service(overlay_key: str, theme_id: str = None, shap
     assigned_theme = overlay_themes.get(overlay_key)
     assigned_shape = overlay_shapes.get(overlay_key)
 
-    if assigned_shape and assigned_shape in SHAPE_TO_ARCHETYPE:
-        archetype = SHAPE_TO_ARCHETYPE[assigned_shape]
+    resolved_shape_arch = resolve_shape_archetype(assigned_shape) if assigned_shape else ""
+    if resolved_shape_arch:
+        archetype = resolved_shape_arch
     elif assigned_shape == "original":
         archetype = "original"
     else:
-        archetype = infer_archetype("", assigned_theme or "")
+        from server.services.theme_manager import get_theme_archetype_map
+        archetype = (
+            get_theme_archetype_map().get(assigned_theme or "")
+            or infer_archetype("", assigned_theme or "")
+        )
 
     is_explicit = bool(overlay_explicit.get(overlay_key))
     await system.broadcast({

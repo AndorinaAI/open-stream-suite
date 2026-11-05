@@ -23,4 +23,16 @@ body[data-theme="lavender_dream"],
   --badge-clip-path: none;
   --header-radius: 20px;
   --header-clip-path: none;
+  --theme-bg-dark: #1E1A26;
+  --theme-panel-bg: rgba(45, 38, 58, 0.88);
+  --theme-text-light: #FAF7FD;
+  --theme-text-dim: #AEA4BC;
+  --theme-accent-cyan: #A89AC0;
+  --theme-accent-orange: #E6B89C;
+  --theme-border-cyan: rgba(168, 154, 192, 0.28);
+  --theme-border-cyan-bright: #A89AC0;
+  --theme-glow-base: none;
+  --theme-panel-shadow: 0 12px 30px rgba(28, 22, 36, 0.12);
+  --theme-frame-border-width: 2.5px;
+  --theme-frame-border-style: solid;
 }

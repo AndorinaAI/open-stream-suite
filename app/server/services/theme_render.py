@@ -90,6 +90,25 @@ FIELD_TO_TOKEN = {
     "textDim": "--color-text-dim",
 }
 
+# Capa 1A pura (--theme-*) derivada de la paleta del tema para que
+# `common/oss-tokens.css` resuelva Override > Forma > Tema sin referencias
+# circulares hacia `--color-*`.
+THEME_SOURCE_TOKENS = (
+    ("--theme-bg-dark", "--color-bg-dark"),
+    ("--theme-panel-bg", "--color-panel-bg"),
+    ("--theme-text-light", "--color-text-light"),
+    ("--theme-text-dim", "--color-text-dim"),
+    ("--theme-accent-cyan", "--color-accent-cyan"),
+    ("--theme-accent-orange", "--color-accent-orange"),
+    ("--theme-border-cyan", "--color-border-cyan"),
+    ("--theme-border-cyan-bright", "--color-border-cyan-bright"),
+    ("--theme-glow-base", "--theme-glow"),
+    ("--theme-panel-shadow", "--panel-shadow"),
+    ("--theme-frame-border-width", "--frame-border-width"),
+    ("--theme-frame-border-style", "--frame-border-style"),
+)
+DERIVED_THEME_SOURCE_NAMES = frozenset(dst for dst, _ in THEME_SOURCE_TOKENS)
+
 # Geometria por defecto para temas NUEVOS que no declaren `tokens` (los
 # existentes conservan sus valores exactos, que son los que ya se ven).
 BORDER_STYLES = {
@@ -158,8 +177,11 @@ def tokens_from_css(css: str, theme_id: str = "") -> tuple:
 
     tokens = {}
     for decl in _DECL_RE.finditer(body):
+        name = decl.group(1)
+        if name in DERIVED_THEME_SOURCE_NAMES:
+            continue
         value = re.sub(r"[ \t]*\n[ \t]*", "\n    ", decl.group(2)).strip()
-        tokens[decl.group(1)] = value
+        tokens[name] = value
     return tokens, rest
 
 
@@ -234,10 +256,19 @@ def render_theme_css(spec: ThemeSpec) -> str:
         f'body[data-theme="{spec.id}"],',
         f'[data-theme="{spec.id}"] {{',
     ]
-    for token, value in spec.tokens_in_order():
+    ordered = spec.tokens_in_order()
+    emitted = set()
+    for token, value in ordered:
         if token == "borderStyle":
             continue
         lines.append(f"  {token}: {value};")
+        emitted.add(token)
+    for dst_token, src_token in THEME_SOURCE_TOKENS:
+        if dst_token in emitted:
+            continue
+        src_val = spec.tokens.get(src_token)
+        if src_val is not None and str(src_val).strip():
+            lines.append(f"  {dst_token}: {src_val};")
     lines.append("}")
     css = "\n".join(lines) + "\n"
     if spec.css_extra.strip():

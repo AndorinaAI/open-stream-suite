@@ -18,23 +18,67 @@
 window.OSSSkin = (function () {
   function cfg() { return window.OSS_CONFIG || {}; }
 
+  var BUILTIN_SHAPE_ARCHETYPES = {
+    cozy_polaroid: 'cozy',
+    cozy_canvas: 'cozy',
+    cozy_soft: 'cozy',
+    fantasy_parchment: 'cozy',
+    vintage_crt_monitor: 'cozy',
+    gamer_mecha: 'gamer',
+    gamer_tactical_hud: 'gamer',
+    gamer_stealth: 'gamer',
+    gamer_hex_shield: 'gamer',
+    gamer_cyber_glitch: 'gamer',
+    gamer_arcade_retro: 'gamer',
+    fantasy_runic_stone: 'gamer',
+    gothic_vampire: 'gamer',
+    maker_blueprint: 'maker',
+    maker_workbench: 'maker',
+    maker_circuit_pcb: 'maker',
+    openstream_glass: 'openstream',
+    openstream_studio: 'openstream',
+    comic_manga_action: 'openstream',
+    pop_synth_neon: 'openstream',
+    minimal_ghost: 'minimal',
+    minimal: 'minimal'
+  };
+
   function archetype(theme) {
     if (!theme) return null;
-    var map = cfg().themeArchetypes || {};
+    var boot = (window.ThemeBootstrap && ThemeBootstrap.current && ThemeBootstrap.current()) || {};
+    var map = cfg().themeArchetypes || boot.themeArchetypes || {};
     return map[theme] || null;
   }
 
-  function apply(theme, archetypeOverride) {
-    var arch = archetypeOverride || archetype(theme);
+  function shapeArchetype(shape) {
+    if (!shape || shape === 'original' || shape === 'auto') return null;
+    var boot = (window.ThemeBootstrap && ThemeBootstrap.current && ThemeBootstrap.current()) || {};
+    var dynMap = cfg().shapeArchetypes
+      || ((cfg().themeCatalog || {}).shapeArchetypes)
+      || boot.shapeArchetypes
+      || {};
+    return dynMap[shape] || BUILTIN_SHAPE_ARCHETYPES[shape] || null;
+  }
+
+  function apply(theme, archetypeOverride, shapeOverride) {
     var body = document.body;
     if (!body) return null;
+    if (shapeOverride !== undefined) {
+      if (shapeOverride && shapeOverride !== 'auto') body.setAttribute('data-theme-shape', shapeOverride);
+      else body.removeAttribute('data-theme-shape');
+    }
+    var activeShape = shapeOverride !== undefined ? shapeOverride : body.getAttribute('data-theme-shape');
+    var fromShape = shapeArchetype(activeShape);
+    // El arquetipo estructural sale SIEMPRE primero de la Forma elegida;
+    // solo cae al override/tema cuando no hay forma física o es 'original'.
+    var arch = fromShape || archetypeOverride || archetype(theme);
     if (theme) body.setAttribute('data-theme', theme);
     else body.removeAttribute('data-theme');
     if (arch) body.setAttribute('data-theme-archetype', arch);
     else body.removeAttribute('data-theme-archetype');
     // Los widgets aplican su acento inline DESPUÉS de este punto (su render va
     // aparte), así que se reintenta sin bloquear; la operación es idempotente.
-    if (theme && arch) {
+    if ((theme || activeShape) && arch) {
       [0, 250, 900].forEach(function (delay) {
         setTimeout(function () {
           adoptThemeColors(document);
@@ -63,7 +107,7 @@ window.OSSSkin = (function () {
     for (var i = 0; i < packs.length; i++) {
       if (packs[i] && packs[i].archetype === arch) return true;
     }
-    return arch === 'cozy' || arch === 'gamer' || arch === 'maker' || arch === 'openstream';
+    return arch === 'cozy' || arch === 'gamer' || arch === 'maker' || arch === 'openstream' || arch === 'minimal';
   }
 
   /* ------------------------------------------------------------------
@@ -238,6 +282,7 @@ window.OSSSkin = (function () {
     apply: apply,
     clear: clear,
     archetype: archetype,
+    shapeArchetype: shapeArchetype,
     isKnown: isKnown,
     autoTagTexts: autoTagTexts,
     adoptThemeColors: adoptThemeColors,
@@ -245,6 +290,7 @@ window.OSSSkin = (function () {
     contentScopes: CONTENT_THEME_SCOPES,
     loadStaticRules: loadStaticRules,
     get current() { return document.body ? document.body.getAttribute('data-theme-archetype') : null; },
-    get map() { return cfg().themeArchetypes || {}; }
+    get map() { return cfg().themeArchetypes || {}; },
+    get shapeMap() { return cfg().shapeArchetypes || ((cfg().themeCatalog || {}).shapeArchetypes) || BUILTIN_SHAPE_ARCHETYPES; }
   };
 })();

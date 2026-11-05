@@ -28,4 +28,16 @@ body[data-theme="maker"],
     radial-gradient(circle at 100% 0%, rgba(255, 120, 63, 0.12), transparent 46%);
   --skin-scene-pattern-position: 0 0;
   --skin-scene-pattern-size: auto;
+  --theme-bg-dark: #191D21;
+  --theme-panel-bg: #2E363B;
+  --theme-text-light: #F2EEE5;
+  --theme-text-dim: #8B969C;
+  --theme-accent-cyan: #57D6C4;
+  --theme-accent-orange: #FF783F;
+  --theme-border-cyan: rgba(87, 214, 196, 0.35);
+  --theme-border-cyan-bright: #57D6C4;
+  --theme-glow-base: 0 0 16px rgba(87, 214, 196, 0.5);
+  --theme-panel-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --theme-frame-border-width: 2px;
+  --theme-frame-border-style: solid;
 }

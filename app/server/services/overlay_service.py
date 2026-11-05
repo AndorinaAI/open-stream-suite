@@ -195,9 +195,11 @@ def build_config_payload(texts: dict) -> dict:
     # `overlay.js` no tenga ninguna lista propia: un pack nuevo aparece solo.
     try:
         payload["themeCatalog"] = build_theme_catalog()
+        payload["shapeArchetypes"] = dict(payload["themeCatalog"].get("shapeArchetypes") or {})
     except Exception as e:
         logger.warning(f"No se pudo publicar themeCatalog en config.js: {e}")
         payload.setdefault("themeCatalog", {})
+        payload.setdefault("shapeArchetypes", {})
     return payload
 
 
@@ -399,4 +401,9 @@ def build_theme_bootstrap() -> dict:
         out["themeArchetypes"] = get_theme_archetype_map()
     except Exception:
         out["themeArchetypes"] = {}
+    try:
+        from server.services import theme_engine
+        out["shapeArchetypes"] = theme_engine.get_shape_archetype_map()
+    except Exception:
+        out["shapeArchetypes"] = {}
     return out

@@ -23,4 +23,16 @@ body[data-theme="chill"],
   --badge-clip-path: none;
   --header-radius: 6px;
   --header-clip-path: none;
+  --theme-bg-dark: #181825;
+  --theme-panel-bg: #313244;
+  --theme-text-light: #CDD6F4;
+  --theme-text-dim: #A6ADC8;
+  --theme-accent-cyan: #89B4FA;
+  --theme-accent-orange: #CBA6F7;
+  --theme-border-cyan: rgba(137, 180, 250, 0.4);
+  --theme-border-cyan-bright: #89B4FA;
+  --theme-glow-base: 0 0 14px rgba(137, 180, 250, 0.4);
+  --theme-panel-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  --theme-frame-border-width: 1.5px;
+  --theme-frame-border-style: solid;
 }

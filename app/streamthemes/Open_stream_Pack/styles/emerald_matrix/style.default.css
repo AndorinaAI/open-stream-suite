@@ -23,4 +23,16 @@ body[data-theme="emerald_matrix"],
   --badge-clip-path: none;
   --header-radius: 4px;
   --header-clip-path: none;
+  --theme-bg-dark: #091410;
+  --theme-panel-bg: #13241D;
+  --theme-text-light: #ECFDF5;
+  --theme-text-dim: #8EAA9E;
+  --theme-accent-cyan: #10B981;
+  --theme-accent-orange: #A3E635;
+  --theme-border-cyan: rgba(16, 185, 129, 0.4);
+  --theme-border-cyan-bright: #10B981;
+  --theme-glow-base: 0 0 16px rgba(16, 185, 129, 0.5);
+  --theme-panel-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --theme-frame-border-width: 1.5px;
+  --theme-frame-border-style: solid;
 }

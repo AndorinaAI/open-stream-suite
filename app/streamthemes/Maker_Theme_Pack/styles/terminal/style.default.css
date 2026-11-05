@@ -24,4 +24,16 @@ body[data-theme="terminal"],
   --header-radius: 0px;
   --header-clip-path: none;
   --font-primary: var(--font-tech);
+  --theme-bg-dark: #0A0C0E;
+  --theme-panel-bg: #141A16;
+  --theme-text-light: #4ADE80;
+  --theme-text-dim: #166534;
+  --theme-accent-cyan: #22C55E;
+  --theme-accent-orange: #EAB308;
+  --theme-border-cyan: rgba(34, 197, 94, 0.4);
+  --theme-border-cyan-bright: #22C55E;
+  --theme-glow-base: 0 0 18px rgba(34, 197, 94, 0.6);
+  --theme-panel-shadow: 0 0 14px rgba(34, 197, 94, 0.2);
+  --theme-frame-border-width: 1px;
+  --theme-frame-border-style: dashed;
 }

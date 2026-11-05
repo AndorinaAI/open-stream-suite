@@ -23,4 +23,16 @@ body[data-theme="cyberpunk"],
   --badge-clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   --header-radius: 0px;
   --header-clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  --theme-bg-dark: #0F0F14;
+  --theme-panel-bg: #1B1A24;
+  --theme-text-light: #F8F9FA;
+  --theme-text-dim: #928DA3;
+  --theme-accent-cyan: #FFE600;
+  --theme-accent-orange: #FF0055;
+  --theme-border-cyan: rgba(255, 230, 0, 0.45);
+  --theme-border-cyan-bright: #FFE600;
+  --theme-glow-base: 0 0 20px rgba(255, 230, 0, 0.7);
+  --theme-panel-shadow: 0 0 18px rgba(255, 230, 0, 0.3);
+  --theme-frame-border-width: 2px;
+  --theme-frame-border-style: solid;
 }
