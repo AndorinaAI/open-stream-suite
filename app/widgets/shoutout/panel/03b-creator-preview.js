@@ -182,7 +182,7 @@ function updatePromoPipPreview() {
         glowIntensity: glow,
         fontFamily: font
       },
-      duration: 10000,
+      duration: 0,
       soundChime: false
     });
   }

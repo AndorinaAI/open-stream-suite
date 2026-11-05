@@ -35,8 +35,8 @@ function updateTickerPipPreview(forceRss = false) {
   const shape = document.getElementById('cfg-ticker-shape')?.value || 'rounded';
   const bgType = document.getElementById('cfg-ticker-bg-type')?.value || 'glass';
   const borderStyle = document.getElementById('cfg-ticker-border-style')?.value || 'left_neon';
-  const accentColor = document.getElementById('cfg-ticker-accent')?.value || '#57D6C4';
-  const bgColor = document.getElementById('cfg-ticker-bg')?.value || '#191D21';
+  const accentColor = (document.getElementById('cfg-ticker-border-color') || document.getElementById('cfg-ticker-accent'))?.value || '#57D6C4';
+  const bgColor = (document.getElementById('cfg-ticker-bg-color') || document.getElementById('cfg-ticker-bg'))?.value || '#191D21';
   const bgGradient = document.getElementById('cfg-ticker-bg-grad')?.value || '#0B0D0F';
   const bgOpacity = parseInt(document.getElementById('cfg-ticker-opacity')?.value, 10) || 92;
 
@@ -90,13 +90,15 @@ function updateTickerPipPreview(forceRss = false) {
       bgOpacity,
       topTierShape: document.getElementById('cfg-top-shape')?.value || 'capsule',
       topTierChipStyle: document.getElementById('cfg-top-chip-style')?.value || 'badge_filled',
-      topTierBgColor: document.getElementById('cfg-top-bg')?.value || '#121518',
+      topTierBgType: document.getElementById('cfg-top-bg-type')?.value || 'glass',
+      topTierBgColor: (document.getElementById('cfg-top-bg-color') || document.getElementById('cfg-top-bg'))?.value || '#121518',
       topTierBgOpacity: parseInt(document.getElementById('cfg-top-opacity')?.value, 10) || 88,
-      topTierBorderColor: document.getElementById('cfg-top-border')?.value || '#57D6C4',
+      topTierBorderColor: (document.getElementById('cfg-top-border-color') || document.getElementById('cfg-top-border'))?.value || '#57D6C4',
       topTierFontSize: parseInt(document.getElementById('cfg-top-font-size')?.value, 10) || 12,
       topTierSpacing: parseInt(document.getElementById('cfg-top-spacing')?.value, 10) || 8,
       topTierAlign: document.getElementById('cfg-top-align')?.value || 'center',
       followColor,
+      followerColor: followColor,
       subColor,
       resubColor: document.getElementById('cfg-ticker-col-resub')?.value || '#818CF8',
       bitsColor,
@@ -168,23 +170,26 @@ async function saveTickerControls() {
   tk.styles.bgType = document.getElementById('cfg-ticker-bg-type')?.value || tk.styles.bgType || 'glass';
   tk.styles.borderStyle = document.getElementById('cfg-ticker-border-style')?.value || tk.styles.borderStyle || 'left_neon';
   
-  const accent = document.getElementById('cfg-ticker-accent')?.value || tk.styles.accentColor || '#57D6C4';
+  const accent = (document.getElementById('cfg-ticker-border-color') || document.getElementById('cfg-ticker-accent'))?.value || tk.styles.accentColor || '#57D6C4';
   tk.styles.accentColor = accent;
   tk.styles.borderColor = accent;
-  tk.styles.bgColor = document.getElementById('cfg-ticker-bg')?.value || tk.styles.bgColor || '#191D21';
+  tk.styles.bgColor = (document.getElementById('cfg-ticker-bg-color') || document.getElementById('cfg-ticker-bg'))?.value || tk.styles.bgColor || '#191D21';
   tk.styles.bgGradient = document.getElementById('cfg-ticker-bg-grad')?.value || tk.styles.bgGradient || '#0B0D0F';
   tk.styles.bgOpacity = parseInt(document.getElementById('cfg-ticker-opacity')?.value, 10) || tk.styles.bgOpacity || 92;
+  tk.styles.brandBadge = document.getElementById('cfg-ticker-brand-badge')?.value || tk.styles.brandBadge || '⚡ DIRECTO';
 
   tk.styles.topTierShape = document.getElementById('cfg-top-shape')?.value || tk.styles.topTierShape || 'capsule';
   tk.styles.topTierChipStyle = document.getElementById('cfg-top-chip-style')?.value || tk.styles.topTierChipStyle || 'badge_filled';
-  tk.styles.topTierBgColor = document.getElementById('cfg-top-bg')?.value || tk.styles.topTierBgColor || '#121518';
+  tk.styles.topTierBgType = document.getElementById('cfg-top-bg-type')?.value || tk.styles.topTierBgType || 'glass';
+  tk.styles.topTierBgColor = (document.getElementById('cfg-top-bg-color') || document.getElementById('cfg-top-bg'))?.value || tk.styles.topTierBgColor || '#121518';
   tk.styles.topTierBgOpacity = parseInt(document.getElementById('cfg-top-opacity')?.value, 10) || tk.styles.topTierBgOpacity || 88;
-  tk.styles.topTierBorderColor = document.getElementById('cfg-top-border')?.value || tk.styles.topTierBorderColor || '#57D6C4';
+  tk.styles.topTierBorderColor = (document.getElementById('cfg-top-border-color') || document.getElementById('cfg-top-border'))?.value || tk.styles.topTierBorderColor || '#57D6C4';
   tk.styles.topTierFontSize = parseInt(document.getElementById('cfg-top-font-size')?.value, 10) || tk.styles.topTierFontSize || 12;
   tk.styles.topTierSpacing = parseInt(document.getElementById('cfg-top-spacing')?.value, 10) || tk.styles.topTierSpacing || 8;
   tk.styles.topTierAlign = document.getElementById('cfg-top-align')?.value || tk.styles.topTierAlign || 'center';
 
   tk.styles.followColor = document.getElementById('cfg-ticker-col-follow')?.value || tk.styles.followColor || '#F43F5E';
+  tk.styles.followerColor = tk.styles.followColor;
   tk.styles.subColor = document.getElementById('cfg-ticker-col-sub')?.value || tk.styles.subColor || '#A78BFA';
   tk.styles.resubColor = document.getElementById('cfg-ticker-col-resub')?.value || tk.styles.resubColor || '#818CF8';
   tk.styles.bitsColor = document.getElementById('cfg-ticker-col-bits')?.value || tk.styles.bitsColor || '#FBBF24';
@@ -204,5 +209,7 @@ async function saveTickerControls() {
   await API.saveWidgetsConfig(cachedWidgetsConfig);
   updateTickerPipPreview(true);
   renderTickerShortcuts();
-  alert('✓ Configuración del Ticker guardada correctamente.');
+  if (window.UI && typeof UI.showToast === 'function') {
+    UI.showToast('✓ Configuración del Ticker guardada correctamente.', 'success');
+  }
 }

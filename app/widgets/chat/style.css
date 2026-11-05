@@ -322,11 +322,13 @@ html, body {
 
 /* ===== Capa nativa de temas de pack (OSS) ===== */
 body[data-theme],
+body[data-theme-shape],
 body[data-oss-override] {
   --chat-accent: var(--oss-accent-primary, var(--color-accent-cyan, #57D6C4));
 }
 
 body[data-theme] .chat-msg,
+body[data-theme-shape] .chat-msg,
 body[data-oss-override] .chat-msg {
   background: var(--oss-panel-bg, var(--color-panel-bg, rgba(25, 29, 33, 0.88)));
   border: var(--oss-border-width, 1px) var(--oss-border-style, solid) var(--oss-border-color, var(--color-border-dim, rgba(87, 214, 196, 0.28)));
@@ -335,13 +337,25 @@ body[data-oss-override] .chat-msg {
   font-family: var(--oss-font-body, var(--font-primary, sans-serif));
 }
 
+body[data-chat-shape="box"] .chat-msg { --chat-msg-radius: 2px; --chat-msg-clip: none; border-radius: 2px; }
+body[data-chat-shape="rounded"] .chat-msg { --chat-msg-radius: 6px; --chat-msg-clip: none; border-radius: 6px; }
+body[data-chat-shape="bubble"] .chat-msg { --chat-msg-radius: 20px 20px 20px 4px; --chat-msg-clip: none; border-radius: 20px 20px 20px 4px; padding: 12px 18px; }
+body[data-chat-shape="scifi"] .chat-msg { --chat-msg-radius: 0px; --chat-msg-clip: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); border-radius: 0; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
+body[data-chat-shape="pill"] .chat-msg { --chat-msg-radius: 9999px; --chat-msg-clip: none; border-radius: 9999px; padding: 8px 20px; }
+body[data-chat-shape="arcade"] .chat-msg { --chat-msg-radius: 0px; --chat-msg-clip: none; border-radius: 0; }
+body[data-chat-shape="tag"] .chat-msg { --chat-msg-radius: 0px; --chat-msg-clip: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); border-radius: 0; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); padding: 10px 18px; }
+body[data-chat-shape="slant"] .chat-msg { --chat-msg-radius: 0px; --chat-msg-clip: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); border-radius: 0; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); padding: 10px 22px; }
+body[data-chat-shape="soft_card"] .chat-msg { --chat-msg-radius: 18px; --chat-msg-clip: none; border-radius: 18px; padding: 12px 18px; }
+
 body[data-theme] .msg-body,
+body[data-theme-shape] .msg-body,
 body[data-oss-override] .msg-body {
   color: var(--oss-text-primary, var(--color-text-light, #F1F5F9));
   font-family: var(--oss-font-body, var(--font-primary, sans-serif));
 }
 
 body[data-theme] .spotlight-card,
+body[data-theme-shape] .spotlight-card,
 body[data-oss-override] .spotlight-card {
   background: var(--oss-panel-bg, var(--color-panel-bg, rgba(18, 22, 28, 0.96)));
   border-color: var(--oss-border-color, var(--chat-accent, #57D6C4));
@@ -349,6 +363,7 @@ body[data-oss-override] .spotlight-card {
 }
 
 body[data-theme] .spotlight-text,
+body[data-theme-shape] .spotlight-text,
 body[data-oss-override] .spotlight-text {
   color: var(--oss-text-primary, var(--color-text-light, #FFFFFF));
 }

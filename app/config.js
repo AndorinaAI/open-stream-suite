@@ -208,36 +208,52 @@ window.OSS_CONFIG = {
   "activeShape": "original",
   "globalThemeActive": false,
   "overlayThemes": {
-    "game": "cyberpunk",
-    "maker-desk": "maker",
-    "maker-pc": "terminal",
-    "print-machine": "print",
-    "print-design": "print",
-    "chill": "chill",
-    "startingSoon": "synthwave",
     "beRightBack": "synthwave",
+    "chill": "synthwave",
+    "cozy_art": "sakura_sunset",
+    "cozy_brb": "latte_caramel",
+    "cozy_cafe": "matcha_bamboo",
+    "cozy_ending": "nordic_twilight",
+    "cozy_pomodoro": "latte_caramel",
+    "cozy_starting": "lavender_dream",
     "ending": "synthwave",
-    "oss_chatting": "neon_streamer",
-    "oss_desktop": "clean_minimal",
-    "oss_podcast": "sunset_glow",
-    "oss_starting": "crimson_pulse",
-    "oss_brb": "emerald_matrix",
-    "oss_ending": "neon_streamer",
-    "gamer_gameplay": "cyber_glitch",
-    "gamer_speedrun": "toxic_rad",
-    "gamer_victory": "golden_glory",
-    "gamer_starting": "crimson_esport",
+    "game": "cyberpunk",
     "gamer_brb": "stealth_mono",
     "gamer_ending": "golden_glory",
-    "cozy_pomodoro": "latte_caramel",
-    "cozy_art": "sakura_sunset",
-    "cozy_cafe": "matcha_bamboo",
-    "cozy_starting": "lavender_dream",
-    "cozy_brb": "latte_caramel",
-    "cozy_ending": "nordic_twilight"
+    "gamer_gameplay": "cyber_glitch",
+    "gamer_speedrun": "toxic_rad",
+    "gamer_starting": "crimson_esport",
+    "gamer_victory": "golden_glory",
+    "maker-desk": "maker",
+    "maker-pc": "terminal",
+    "oss_brb": "emerald_matrix",
+    "oss_chatting": "neon_streamer",
+    "oss_desktop": "clean_minimal",
+    "oss_ending": "neon_streamer",
+    "oss_podcast": "sunset_glow",
+    "oss_starting": "crimson_pulse",
+    "print-design": "print",
+    "print-machine": "print",
+    "startingSoon": "synthwave",
+    "alert:card": "maker",
+    "widget:chat": "matcha_bamboo",
+    "alert:banner": "latte_caramel"
   },
-  "overlayShapes": {},
-  "overlayThemeExplicit": {},
+  "overlayShapes": {
+    "cozy_art": "fantasy_parchment",
+    "game": "gamer_mecha",
+    "chill": "maker_circuit_pcb",
+    "oss_podcast": "original",
+    "widget:chat": "maker_circuit_pcb",
+    "alert:card": "minimal_ghost",
+    "alert:banner": "cozy_polaroid"
+  },
+  "overlayThemeExplicit": {
+    "chill": true,
+    "alert:card": true,
+    "widget:chat": true,
+    "alert:banner": true
+  },
   "defaultOverlayThemes": {
     "game": "cyberpunk",
     "maker-desk": "maker",
@@ -477,14 +493,14 @@ window.OSS_CONFIG = {
         "inheritGlobal": true,
         "pinnedNative": false,
         "theme": "cyberpunk",
-        "shape": null,
+        "shape": "gamer_mecha",
         "overrides": {}
       },
       "scene:chill": {
-        "inheritGlobal": true,
+        "inheritGlobal": false,
         "pinnedNative": false,
-        "theme": "chill",
-        "shape": null,
+        "theme": "synthwave",
+        "shape": "maker_circuit_pcb",
         "overrides": {}
       },
       "scene:startingSoon": {
@@ -526,7 +542,7 @@ window.OSS_CONFIG = {
         "inheritGlobal": true,
         "pinnedNative": false,
         "theme": "sunset_glow",
-        "shape": null,
+        "shape": "original",
         "overrides": {}
       },
       "scene:oss_starting": {
@@ -603,7 +619,7 @@ window.OSS_CONFIG = {
         "inheritGlobal": true,
         "pinnedNative": false,
         "theme": "sakura_sunset",
-        "shape": null,
+        "shape": "fantasy_parchment",
         "overrides": {}
       },
       "scene:cozy_cafe": {
@@ -635,10 +651,10 @@ window.OSS_CONFIG = {
         "overrides": {}
       },
       "widget:chat": {
-        "inheritGlobal": true,
+        "inheritGlobal": false,
         "pinnedNative": false,
-        "theme": null,
-        "shape": null,
+        "theme": "matcha_bamboo",
+        "shape": "maker_circuit_pcb",
         "overrides": {}
       },
       "widget:goal": {
@@ -677,18 +693,23 @@ window.OSS_CONFIG = {
         "overrides": {}
       },
       "alert:card": {
-        "inheritGlobal": true,
+        "inheritGlobal": false,
         "pinnedNative": false,
-        "theme": null,
-        "shape": null,
-        "overrides": {}
+        "theme": "maker",
+        "shape": "minimal_ghost",
+        "overrides": {
+          "textPrimary": "#FF2244"
+        }
       },
       "alert:banner": {
-        "inheritGlobal": true,
+        "inheritGlobal": false,
         "pinnedNative": false,
-        "theme": null,
-        "shape": null,
-        "overrides": {}
+        "theme": "latte_caramel",
+        "shape": "cozy_polaroid",
+        "overrides": {
+          "textPrimary": "#22FF88",
+          "accentPrimary": "#FFB800"
+        }
       }
     }
   }

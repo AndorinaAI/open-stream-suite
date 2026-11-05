@@ -23,7 +23,7 @@ window.ShoutoutNetwork = {
           window.OSSTheme.handleMessage(data);
           return;
         }
-        if (data.type === 'shoutout' || data.type === 'promo') {
+        if (data.type === 'promo') {
           if (window.ShoutoutRenderer) {
             window.ShoutoutRenderer.showShoutout(data);
           }

@@ -209,7 +209,8 @@ html, body {
 }
 
 /* --- FORMAS --- */
-.shape-rounded {
+.shape-rounded,
+.shape-pill {
   border-radius: 9999px;
   padding: 5px 16px;
 }
@@ -217,7 +218,8 @@ html, body {
   border-radius: 4px;
   padding: 6px 18px;
 }
-.shape-tech_corners {
+.shape-tech_corners,
+.shape-scifi {
   border-radius: 2px;
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   padding: 6px 20px;
@@ -226,7 +228,8 @@ html, body {
   border-radius: 0;
   padding: 4px 12px;
 }
-.shape-edge_to_edge {
+.shape-edge_to_edge,
+.shape-full_strip {
   width: 100% !important;
   border-radius: 0 !important;
   padding: 6px 16px;

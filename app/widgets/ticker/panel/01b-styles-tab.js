@@ -154,7 +154,7 @@ window.buildTickerStylesTabHtml = function(tk, s, currentTickerTab) {
           <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;">
             <div>
               <label style="font-size: 10px; color: #57D6C4;">❤️ Follow:</label>
-              <input type="color" id="cfg-ticker-col-follow" style="width: 100%; height: 28px;" value="${s.followerColor || '#57D6C4'}" oninput="updateTickerPipPreview()">
+              <input type="color" id="cfg-ticker-col-follow" style="width: 100%; height: 28px;" value="${s.followColor || s.followerColor || '#57D6C4'}" oninput="updateTickerPipPreview()">
             </div>
             <div>
               <label style="font-size: 10px; color: #A855F7;">⭐ Sub:</label>

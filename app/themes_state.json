@@ -5,7 +5,7 @@
   "activeShape": "original",
   "overlayThemes": {
     "beRightBack": "synthwave",
-    "chill": "chill",
+    "chill": "synthwave",
     "cozy_art": "sakura_sunset",
     "cozy_brb": "latte_caramel",
     "cozy_cafe": "matcha_bamboo",
@@ -30,12 +30,21 @@
     "oss_starting": "crimson_pulse",
     "print-design": "print",
     "print-machine": "print",
-    "startingSoon": "synthwave"
+    "startingSoon": "synthwave",
+    "alert:card": "print",
+    "widget:chat": "matcha_bamboo"
   },
   "overlayShapes": {
     "cozy_art": "fantasy_parchment",
-    "game": "gamer_mecha"
+    "game": "gamer_mecha",
+    "chill": "maker_circuit_pcb",
+    "oss_podcast": "original",
+    "widget:chat": "maker_circuit_pcb"
   },
   "backdrops": {},
-  "overlayThemeExplicit": {}
+  "overlayThemeExplicit": {
+    "chill": true,
+    "alert:card": true,
+    "widget:chat": true
+  }
 }

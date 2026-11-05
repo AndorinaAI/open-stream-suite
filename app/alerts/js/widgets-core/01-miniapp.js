@@ -150,7 +150,7 @@ async function openWidgetMiniApp(widgetId, initialTab = 'controls') {
     shoutout: '/widgets/shoutout/index.html?preview=true&t=' + Date.now(),
     chat: '/widgets/chat/index.html?preview=true&t=' + Date.now(),
     goal: '/widgets/goal/index.html?preview=true&t=' + Date.now(),
-    ticker: '/widgets/ticker/index.html?t=' + Date.now()
+    ticker: '/widgets/ticker/index.html?preview=true&t=' + Date.now()
   };
   const pip = document.getElementById('miniapp-live-iframe');
   if (pip) pip.src = iframes[widgetId] || (`/widgets/${encodeURIComponent(widgetId)}/index.html?preview=true&t=` + Date.now());
@@ -257,6 +257,90 @@ function renderMiniAppTheme() {
   if (ThemePicker.ensurePalette) ThemePicker.ensurePalette(state.theme || '');
 }
 
+function injectMiniAppThemeBridgeBanner(container, widgetId) {
+  if (!container || !widgetId) return;
+  const oldBanner = container.querySelector('#miniapp-theme-bridge-banner');
+  if (oldBanner) oldBanner.remove();
+
+  const targetKey = 'widget:' + widgetId;
+  const eff = (window.OSSAppearance && typeof OSSAppearance.resolveEffective === 'function')
+    ? OSSAppearance.resolveEffective(targetKey)
+    : ((window.ComponentThemes && typeof ComponentThemes.themeStateFor === 'function')
+        ? ComponentThemes.themeStateFor(targetKey)
+        : {});
+  const hasTheme = !!(eff && eff.theme);
+  const hasShape = !!(eff && eff.shape && eff.shape !== 'original' && eff.shape !== 'auto');
+  const hasOverrides = !!(eff && eff.overrides && Object.keys(eff.overrides).length > 0);
+  const isManaged = hasTheme || hasShape || hasOverrides;
+
+  const banner = document.createElement('div');
+  banner.id = 'miniapp-theme-bridge-banner';
+  if (isManaged) {
+    const labelParts = [];
+    if (hasTheme) labelParts.push(`Tema: <strong>${escapeWidgetHtml(eff.theme)}</strong>${eff.inheritGlobal ? ' <em>(Global)</em>' : ''}`);
+    if (hasShape) labelParts.push(`Forma: <strong>${escapeWidgetHtml(eff.shape)}</strong>`);
+    if (hasOverrides) labelParts.push(`<strong>Overrides personalizados</strong>`);
+    banner.style.cssText = 'background: rgba(87, 214, 196, 0.1); border: 1px solid rgba(87, 214, 196, 0.4); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;';
+    banner.innerHTML = `
+      <div style="flex: 1; min-width: 220px;">
+        <div style="font-size: 11px; font-weight: 800; color: var(--color-accent-cyan, #57D6C4);">
+          🎨 Apariencia de Pack Activa — ${labelParts.join(' · ')}
+        </div>
+        <div style="font-size: 11px; color: var(--color-text-dim); margin-top: 2px;">
+          Los colores, bordes, fondo y silueta visual están gobernados por el Tema/Forma del Pack. Los controles funcionales de esta pestaña siguen activos.
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn-action-primary" style="font-size: 11px; padding: 5px 10px;" onclick="switchMiniAppTab('theme')">
+          🎨 Editar Tema / Colores del Pack
+        </button>
+        <button type="button" class="btn-stage-preset" style="font-size: 11px; padding: 5px 10px;" onclick="resetMiniAppThemeToLocal('${escapeWidgetHtml(widgetId)}')">
+          ↺ Usar Estilo Libre Local
+        </button>
+      </div>
+    `;
+  } else {
+    banner.style.cssText = 'background: rgba(255, 255, 255, 0.03); border: 1px solid var(--color-border-dim); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;';
+    banner.innerHTML = `
+      <div style="font-size: 11px; color: var(--color-text-dim);">
+        ✨ <strong>Modo de Estilo Libre Local:</strong> Este widget usa los colores y bordes de esta pestaña.
+      </div>
+      <button type="button" class="btn-stage-preset" style="font-size: 11px; padding: 4px 10px; color: var(--color-accent-cyan);" onclick="switchMiniAppTab('theme')">
+        🎨 Asignar Tema o Forma de Pack
+      </button>
+    `;
+  }
+  container.prepend(banner);
+}
+
+async function resetMiniAppThemeToLocal(widgetId) {
+  const w = widgetId || currentMiniAppWidget;
+  if (!w) return;
+  const targetKey = 'widget:' + w;
+  try {
+    if (window.API && typeof API.resetTargetAppearance === 'function') {
+      await API.resetTargetAppearance(targetKey);
+    }
+    if (window.API && typeof API.setComponentTheme === 'function') {
+      await API.setComponentTheme('widget', w, '', '');
+    }
+    if (window.ComponentThemes && typeof ComponentThemes.load === 'function') {
+      await ComponentThemes.load({ force: true });
+    }
+    const pip = document.getElementById('miniapp-live-iframe');
+    if (pip && pip.src) {
+      pip.src = pip.src.replace(/([?&])t=\d+/, '$1t=' + Date.now());
+    }
+    renderMiniAppControls();
+    if (window.UI && typeof UI.showToast === 'function') {
+      UI.showToast('↺ Tema desvinculado: usando estilo libre local.', 'info');
+    }
+  } catch (e) {
+    console.warn('Error al desvincular tema del widget:', e);
+  }
+}
+window.resetMiniAppThemeToLocal = resetMiniAppThemeToLocal;
+
 function renderMiniAppControls() {
   const container = document.getElementById('miniapp-controls-content');
   if (!container || !cachedWidgetsConfig || !currentMiniAppWidget) return;
@@ -264,6 +348,7 @@ function renderMiniAppControls() {
   const mod = window.WidgetModules && window.WidgetModules[currentMiniAppWidget];
   if (mod && typeof mod.renderControls === 'function') {
     mod.renderControls(container);
+    injectMiniAppThemeBridgeBanner(container, currentMiniAppWidget);
     return;
   }
 
@@ -393,7 +478,9 @@ async function saveMiniAppControls(widgetId) {
   if (typeof updateTimerPipPreview === 'function') updateTimerPipPreview();
   if (typeof updatePromoPipPreview === 'function') updatePromoPipPreview();
   if (typeof updateGoalPipPreview === 'function') updateGoalPipPreview();
-  alert('✓ ¡Ajustes guardados con éxito!');
+  if (window.UI && typeof UI.showToast === 'function') {
+    UI.showToast('✓ ¡Ajustes guardados con éxito!', 'success');
+  }
 }
 
 function exportCurrentMiniAppWidget() {
@@ -420,9 +507,13 @@ async function saveMiniAppCodeEditor() {
     cachedWidgetsConfig[currentMiniAppWidget] = parsed;
     await API.saveWidgetsConfig(cachedWidgetsConfig);
     renderWidgetsGrid();
-    alert('✓ ¡Código JSON guardado y sincronizado con OBS Studio!');
+    if (window.UI && typeof UI.showToast === 'function') {
+      UI.showToast('✓ ¡Código JSON guardado y sincronizado con OBS Studio!', 'success');
+    }
   } catch (err) {
-    alert('❌ Error de sintaxis JSON: ' + err.message);
+    if (window.UI && typeof UI.showToast === 'function') {
+      UI.showToast('❌ Error de sintaxis JSON: ' + err.message, 'error');
+    }
   }
 }
 

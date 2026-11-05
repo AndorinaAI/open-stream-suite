@@ -69,10 +69,18 @@ window.OSSTheme = (function () {
     else document.body.removeAttribute('data-theme-shape');
 
     if (generic) {
-      if (window.OSSShape) OSSShape.apply(target, cleanShape);
+      if (id === 'chat') {
+        document.body.setAttribute('data-chat-shape', cleanShape);
+        if (window.OSSShape && target) OSSShape.clear(target);
+      } else if (window.OSSShape) {
+        OSSShape.apply(target, cleanShape);
+      }
       document.body.removeAttribute('data-theme-shape');
-    } else if (window.OSSShape && target) {
-      OSSShape.clear(target);
+    } else {
+      document.body.removeAttribute('data-chat-shape');
+      if (window.OSSShape && target) {
+        OSSShape.clear(target);
+      }
     }
 
     if (id === 'chat') applyChatShape(cleanShape);

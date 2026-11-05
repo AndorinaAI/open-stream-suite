@@ -184,14 +184,17 @@ window.ShoutoutRenderer = {
       this.playChime();
     }
 
-    // Auto-ocultar tras la duración configurada
-    const duration = data.duration || 8000;
-    this.hideTimeout = setTimeout(() => {
-      card.classList.remove('visible');
-      setTimeout(() => {
-        if (clipFrame) clipFrame.src = '';
-        if (clipBox) clipBox.style.display = 'none';
-      }, 500);
-    }, duration);
+    // Auto-ocultar tras la duración configurada (salvo en modo previsualización o duración 0)
+    const isPreview = window.location.search.includes('preview=true');
+    const duration = data.duration !== undefined ? Number(data.duration) : 8000;
+    if (!isPreview && duration > 0) {
+      this.hideTimeout = setTimeout(() => {
+        card.classList.remove('visible');
+        setTimeout(() => {
+          if (clipFrame) clipFrame.src = '';
+          if (clipBox) clipBox.style.display = 'none';
+        }, 500);
+      }, duration);
+    }
   }
 };

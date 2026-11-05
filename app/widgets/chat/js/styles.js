@@ -104,7 +104,11 @@ window.ChatStyles = (function () {
 
     const activeTheme = themeParam || chatConfig.themePreset || chatConfig.activePreset || 'maker_glass';
 
-    document.body.className = '';
+    Array.from(document.body.classList).forEach(function (cls) {
+      if (cls.indexOf('theme-') === 0 || cls.indexOf('pos-') === 0 || cls === 'is-preview' || cls === 'layout-box') {
+        document.body.classList.remove(cls);
+      }
+    });
     if (isPreviewMode) {
       document.body.classList.add('is-preview');
     }
@@ -200,7 +204,7 @@ window.ChatStyles = (function () {
 
     const customStyleEl = document.getElementById('custom-user-css');
     if (customStyleEl) {
-      const baseGuard = 'body:not(.embedded):not([data-theme]):not([data-oss-override])';
+      const baseGuard = 'body:not(.embedded):not([data-theme]):not([data-oss-override]):not([data-theme-shape])';
       const ghostShadow = (bgType === 'transparent' || opacity <= 0.4 || activeTheme === 'ghost' || activeTheme === 'screen_no_overlay')
         ? 'text-shadow: 0 1px 3px #000, 0 2px 8px rgba(0,0,0,0.95), 0 0 14px #000; font-weight: 600;'
         : '';
