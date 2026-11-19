@@ -15,6 +15,17 @@ window.ShoutoutNetwork = {
       try {
         const data = JSON.parse(event.data);
 
+        // Estilos independientes en vivo: al guardar en el panel llega el
+        // config y se re-aplica la apariencia al widget (misma cascada).
+        if ((data.type === 'widgets_config_update' || data.type === 'widgets_config_updated') && data.config) {
+          const my = data.config['promo'];
+          if (my && window.ShoutoutStyles) {
+            window.ShoutoutStyles.applyPromoStyles(my.styles || {});
+            if (window.OSSTheme && OSSTheme.reapplyShape) OSSTheme.reapplyShape();
+          }
+          return;
+        }
+
         if (
           data.type === 'appearance_change' ||
           (data.type === 'theme_change' && data.theme) ||
@@ -38,21 +49,30 @@ window.ShoutoutNetwork = {
 
   checkPreviewMode() {
     if (window.location.search.includes('preview=true')) {
-      setTimeout(() => {
-        if (window.ShoutoutRenderer) {
-          window.ShoutoutRenderer.showShoutout({
-            promo_type: 'product',
-            title: 'Pegatinas Holográficas Maker',
-            subtitle: 'Vinilo troquelado impermeable para portátil',
-            price: '3.50€',
-            link: 'https://twitch.tv/andorina',
-            message: '¡Nuevos diseños disponibles este mes!',
-            show_qr: true,
-            soundChime: false,
-            duration: 600000
-          });
-        }
-      }, 250);
+      // El preview debe reflejar los estilos GUARDADOS (no los de fábrica).
+      fetch('/api/widgets/config', { headers: { 'Accept': 'application/json' } })
+        .then(r => r.ok ? r.json() : null)
+        .catch(() => null)
+        .then(cfg => {
+          const styles = (cfg && cfg.promo && cfg.promo.styles) || {};
+          if (window.ShoutoutStyles) window.ShoutoutStyles.applyPromoStyles(styles);
+          setTimeout(() => {
+            if (window.ShoutoutRenderer) {
+              window.ShoutoutRenderer.showShoutout({
+                promo_type: 'product',
+                title: 'Pegatinas Holográficas Maker',
+                subtitle: 'Vinilo troquelado impermeable para portátil',
+                price: '3.50€',
+                link: 'https://twitch.tv/andorina',
+                message: '¡Nuevos diseños disponibles este mes!',
+                show_qr: true,
+                soundChime: false,
+                duration: 600000,
+                styles: styles
+              });
+            }
+          }, 250);
+        });
     }
   }
 };

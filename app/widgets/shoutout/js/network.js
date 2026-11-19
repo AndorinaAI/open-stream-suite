@@ -15,6 +15,17 @@ window.ShoutoutNetwork = {
       try {
         const data = JSON.parse(event.data);
 
+        // Estilos independientes en vivo: al guardar en el panel llega el
+        // config y se re-aplica la apariencia al widget (misma cascada).
+        if ((data.type === 'widgets_config_update' || data.type === 'widgets_config_updated') && data.config) {
+          const my = data.config['shoutout'];
+          if (my && window.ShoutoutStyles) {
+            window.ShoutoutStyles.applyPromoStyles(my.styles || {});
+            if (window.OSSTheme && OSSTheme.reapplyShape) OSSTheme.reapplyShape();
+          }
+          return;
+        }
+
         if (
           data.type === 'appearance_change' ||
           (data.type === 'theme_change' && data.theme) ||
