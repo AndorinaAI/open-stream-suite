@@ -20,69 +20,12 @@ window.buildGoalStylesTabHtml = function(g, gs, tr, activeTab) {
       </div>
 
       <!-- CONTROLES VISUALES 100% DISPONIBLES Y EDITABLES -->
-      <details id="goal-style-controls-wrapper" style="margin-bottom:0;"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#57D6C4;padding:8px 0;">🎨 Apariencia y ajustes del contenedor (la apariencia del pack se edita en 🎨 Tema)</summary>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+      <details id="goal-style-controls-wrapper" style="margin-bottom:0;"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#57D6C4;padding:8px 0;">Barra de Progreso & CSS del widget (la apariencia del pack se edita en 🎨 Tema)</summary>
+        <div style="display: grid; grid-template-columns: 1fr; gap: 14px;">
           
-          <!-- Columna 1: Forma, Fondo y Bordes -->
-          <div style="display: flex; flex-direction: column; gap: 10px; background: rgba(25, 29, 33, 0.4); border: 1px solid var(--color-border-dim); border-radius: 8px; padding: 12px;">
-            <span style="font-size: 11px; font-weight: 700; color: #57D6C4; text-transform: uppercase;">1. Estructura & Contenedor</span>
-            
-            <div class="form-group" style="margin-bottom: 0;">
-              <label style="font-size: 11px;">Silueta / Forma del Widget:</label>
-              <select id="cfg-goal-shape" class="form-select" onchange="updateGoalPipPreview()">
-                <option value="rounded" ${gs.shape === 'rounded' ? 'selected' : ''}>🟦 Redondeado Estándar (Glassmorphism)</option>
-                <option value="scifi" ${gs.shape === 'scifi' ? 'selected' : ''}>📐 Sci-Fi (Esquinas Biseladas)</option>
-                <option value="arcade" ${gs.shape === 'arcade' ? 'selected' : ''}>👾 Arcade Retro Pixel</option>
-                <option value="pill" ${gs.shape === 'pill' ? 'selected' : ''}>💊 Pill / Cápsula</option>
-                <option value="slant" ${gs.shape === 'slant' ? 'selected' : ''}>⚡ Slant (Inclinado Dinámico)</option>
-                <option value="soft_card" ${gs.shape === 'soft_card' ? 'selected' : ''}>☁️ Soft Card (Flotante Moderno)</option>
-              </select>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-              <div class="form-group" style="margin-bottom: 0;">
-                <label style="font-size: 11px;">Fondo:</label>
-                <select id="cfg-goal-bg-type" class="form-select" onchange="updateGoalPipPreview()">
-                  <option value="glass" ${gs.bgType === 'glass' ? 'selected' : ''}>Glassmorphism</option>
-                  <option value="gradient" ${gs.bgType === 'gradient' ? 'selected' : ''}>Degradado</option>
-                  <option value="solid" ${gs.bgType === 'solid' ? 'selected' : ''}>Sólido</option>
-                  <option value="transparent" ${gs.bgType === 'transparent' ? 'selected' : ''}>Transparente</option>
-                </select>
-              </div>
-              <div class="form-group" style="margin-bottom: 0;">
-                <label style="font-size: 11px;">Color Fondo:</label>
-                <input type="color" id="cfg-goal-bg-color" value="${gs.bgColor || '#191D21'}" style="height: 34px; width: 100%; border: 1px solid var(--color-border-dim); border-radius: 4px; background: transparent; cursor: pointer;" oninput="updateGoalPipPreview()">
-              </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-              <div class="form-group" style="margin-bottom: 0;">
-                <label style="font-size: 11px;">Estilo de Borde:</label>
-                <select id="cfg-goal-border-style" class="form-select" onchange="updateGoalPipPreview()">
-                  <option value="left_neon" ${gs.borderStyle === 'left_neon' ? 'selected' : ''}>Neón Izquierdo</option>
-                  <option value="all_neon" ${gs.borderStyle === 'all_neon' ? 'selected' : ''}>Neón Completo</option>
-                  <option value="tech_corners" ${gs.borderStyle === 'tech_corners' ? 'selected' : ''}>Esquinas Tech</option>
-                  <option value="none" ${gs.borderStyle === 'none' ? 'selected' : ''}>Sin Borde</option>
-                </select>
-              </div>
-              <div class="form-group" style="margin-bottom: 0;">
-                <label style="font-size: 11px;">Color Borde / Acento:</label>
-                <input type="color" id="cfg-goal-border-color" value="${gs.borderColor || '#57D6C4'}" style="height: 34px; width: 100%; border: 1px solid var(--color-border-dim); border-radius: 4px; background: transparent; cursor: pointer;" oninput="updateGoalPipPreview()">
-              </div>
-            </div>
-
-            <div class="form-group" style="margin-bottom: 0;">
-              <div style="display: flex; justify-content: space-between; font-size: 11px;">
-                <label>Brillo Neón (Glow):</label>
-                <span id="cfg-goal-glow-val">${gs.glowIntensity !== undefined ? gs.glowIntensity : 40}%</span>
-              </div>
-              <input type="range" id="cfg-goal-glow-intensity" min="0" max="100" value="${gs.glowIntensity !== undefined ? gs.glowIntensity : 40}" class="form-range" oninput="document.getElementById('cfg-goal-glow-val').textContent = this.value + '%'; updateGoalPipPreview();">
-            </div>
-          </div>
-
           <!-- Columna 2: Barra, Patrones y Tipografía -->
           <div style="display: flex; flex-direction: column; gap: 10px; background: rgba(25, 29, 33, 0.4); border: 1px solid var(--color-border-dim); border-radius: 8px; padding: 12px;">
-            <span style="font-size: 11px; font-weight: 700; color: #57D6C4; text-transform: uppercase;">2. Barra de Progreso & Tipografía</span>
+            <span style="font-size: 11px; font-weight: 700; color: #57D6C4; text-transform: uppercase;">Barra de Progreso & CSS (ajustes del widget)</span>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
               <div class="form-group" style="margin-bottom: 0;">
@@ -114,20 +57,6 @@ window.buildGoalStylesTabHtml = function(g, gs, tr, activeTab) {
                 <label style="font-size: 11px;">Color Barra Fin:</label>
                 <input type="color" id="cfg-goal-bar-end" value="${gs.barColorEnd || '#38BDF8'}" style="height: 34px; width: 100%; border: 1px solid var(--color-border-dim); border-radius: 4px; background: transparent; cursor: pointer;" oninput="updateGoalPipPreview()">
               </div>
-            </div>
-
-            <div class="form-group" style="margin-bottom: 0;">
-              <label style="font-size: 11px;">Tipografía:</label>
-              <select id="cfg-goal-font-family" class="form-select" onchange="updateGoalPipPreview()">
-                <option value="outfit" ${gs.fontFamily === 'outfit' ? 'selected' : ''}>Outfit (Moderna & Limpia)</option>
-                <option value="inter" ${gs.fontFamily === 'inter' ? 'selected' : ''}>Inter (UI Profesional)</option>
-                <option value="rajdhani" ${gs.fontFamily === 'rajdhani' ? 'selected' : ''}>Rajdhani (Técnica & Bold)</option>
-                <option value="orbitron" ${gs.fontFamily === 'orbitron' ? 'selected' : ''}>Orbitron (Futurista Sci-Fi)</option>
-                <option value="space_grotesk" ${gs.fontFamily === 'space_grotesk' ? 'selected' : ''}>Space Grotesk (Tech Editorial)</option>
-                <option value="arcade" ${gs.fontFamily === 'arcade' ? 'selected' : ''}>Press Start 2P (Pixel 8-Bit)</option>
-                <option value="fredoka" ${gs.fontFamily === 'fredoka' ? 'selected' : ''}>Fredoka (Amigable & Redonda)</option>
-                <option value="montserrat" ${gs.fontFamily === 'montserrat' ? 'selected' : ''}>Montserrat (Elegante & Sólida)</option>
-              </select>
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
