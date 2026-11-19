@@ -35,17 +35,26 @@ async function savePromoControls() {
   if (!pr.styles) pr.styles = {};
   const s = pr.styles;
   s.themePreset = activePresetId;
-  s.shape = document.getElementById('cfg-promo-shape')?.value || 'rounded';
-  s.bgType = document.getElementById('cfg-promo-bgtype')?.value || 'glass';
-  s.bgColor = document.getElementById('cfg-promo-bgcolor')?.value || '#191D21';
-  s.bgGradient = document.getElementById('cfg-promo-bggrad')?.value || '#0B0D0F';
-  s.borderStyle = document.getElementById('cfg-promo-borderstyle')?.value || 'left_neon';
-  s.borderColor = document.getElementById('cfg-promo-border')?.value || '#57D6C4';
-  s.accentColor = s.borderColor;
-  s.glowIntensity = parseInt(document.getElementById('cfg-promo-glow')?.value, 10) || 45;
-  s.fontFamily = document.getElementById('cfg-promo-font')?.value || 'outfit';
-  s.animation = document.getElementById('cfg-promo-anim')?.value || 'slide_up';
-  s.customCSS = document.getElementById('cfg-promo-custom-css')?.value || '';
+  // Solo se actualiza lo que tiene control visible; la apariencia (forma,
+  // colores, borde, brillo, fuente) se edita en el inspector unificado de
+  // Tema y se conserva aquí si su control ya no existe en esta pestaña.
+  const gv = (id) => { const el = document.getElementById(id); return el ? el.value : null; };
+  const setIf = (id, key, def, parse) => {
+    const v = gv(id);
+    if (v === null) { if (s[key] === undefined) s[key] = def; return; }
+    s[key] = parse ? parse(v) : v;
+  };
+  setIf('cfg-promo-shape', 'shape', 'rounded');
+  setIf('cfg-promo-bgtype', 'bgType', 'glass');
+  setIf('cfg-promo-bgcolor', 'bgColor', '#191D21');
+  setIf('cfg-promo-bggrad', 'bgGradient', '#0B0D0F');
+  setIf('cfg-promo-borderstyle', 'borderStyle', 'left_neon');
+  setIf('cfg-promo-border', 'borderColor', '#57D6C4');
+  if (gv('cfg-promo-border') !== null) s.accentColor = s.borderColor;
+  setIf('cfg-promo-glow', 'glowIntensity', 45, (v) => parseInt(v, 10) || 0);
+  setIf('cfg-promo-font', 'fontFamily', 'outfit');
+  setIf('cfg-promo-anim', 'animation', 'slide_up');
+  setIf('cfg-promo-custom-css', 'customCSS', '');
 
   // Actualizar preset en la lista de presets
   const curP = (pr.presets || []).find(p => p.id === activePresetId);

@@ -3,6 +3,17 @@
 (function() {
 
   window.OSSTheme.init('timer');
+  // Apariencia unificada: overrides guardados + puente de preview en vivo.
+  if (window.OSSAppearance) {
+    var eff = window.OSSAppearance.resolveEffective('widget:timer');
+    if (eff && eff.overrides) window.OSSAppearance.applyOverrides(eff.overrides);
+    window.OSSAppearance.enablePreviewBridge('widget:timer', function (preview) {
+      if (window.OSSTheme && (preview.theme !== undefined || preview.shape !== undefined)) {
+        window.OSSTheme.apply(preview.theme, preview.shape, { explicit: true });
+      }
+      if (preview.overrides !== undefined) window.OSSAppearance.applyOverrides(preview.overrides);
+    });
+  }
   async function init() {
     if (window.TimerNetwork && window.TimerRenderer) {
       await window.TimerNetwork.fetchInitialConfig();

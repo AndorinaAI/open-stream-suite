@@ -38,94 +38,16 @@ window.buildPromoStylesTabHtml = function(activeTab, s) {
           </div>
         </div>
 
-        <!-- ACCESO DIRECTO AL INSPECTOR UNIFICADO DE APARIENCIA -->
-        <div style="background: rgba(87,214,196,0.08); border: 1px solid rgba(87,214,196,0.35); border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-          <div style="font-size: 11px; color: #CBD5E1; line-height: 1.45;">
-            <strong style="color: #57D6C4;">🎨 Cascada de Apariencia Unificada (Tema × Forma × Overrides)</strong><br>
-            <span>Asigna tema, forma artesanal y colores granulares independientes desde la pestaña <strong>🎨 Tema</strong>.</span>
-          </div>
-          <button type="button" class="btn-action-primary" style="font-size: 11px; padding: 6px 12px; white-space: nowrap;" onclick="switchMiniAppTab('theme')">
-            🎨 Abrir Inspector de Tema, Forma y Colores
-          </button>
-        </div>
-
-        <!-- CONTROLES VISUALES INDEPENDIENTES -->
+        <!-- APARIENCIA: se edita en el inspector unificado (pestaña Tema) -->
         <div id="promo-style-controls-wrapper">
-          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 10px;">
-            <div class="form-group" style="margin-bottom: 0;">
-              <label style="font-size: 11px; font-weight: 600; color: #fff; margin-bottom: 4px; display: block;">Silueta / Forma:</label>
-              <select id="cfg-promo-shape" class="form-select" onchange="updatePromoPipPreview()">
-                <option value="rounded" ${(s.shape || 'rounded') === 'rounded' ? 'selected' : ''}>⏹️ Redondeado Moderno</option>
-                <option value="scifi" ${s.shape === 'scifi' ? 'selected' : ''}>⚡ Sci-Fi Cyber (Corte Biselado)</option>
-                <option value="arcade" ${s.shape === 'arcade' ? 'selected' : ''}>🕹️ Arcade Retro (Píxel Clásico)</option>
-                <option value="pill" ${s.shape === 'pill' ? 'selected' : ''}>💊 Cápsula Suave (Píldora)</option>
-                <option value="slant" ${s.shape === 'slant' ? 'selected' : ''}>📐 Slant Inclinado Dinámico</option>
-                <option value="soft_card" ${s.shape === 'soft_card' ? 'selected' : ''}>🃏 Tarjeta Minimalista</option>
-              </select>
+          <div style="background: rgba(87,214,196,0.08); border: 1px solid rgba(87,214,196,0.35); border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <div style="font-size: 11px; color: #CBD5E1; line-height: 1.45;">
+              <strong style="color: #57D6C4;">🎨 Forma, colores, borde, brillo y fuente</strong><br>
+              <span>Se editan en el inspector unificado <strong>Tema × Forma × Overrides</strong> (se aplican en vivo y se guardan por widget).</span>
             </div>
-            <div class="form-group" style="margin-bottom: 0;">
-              <label style="font-size: 11px; font-weight: 600; color: #fff; margin-bottom: 4px; display: block;">Tipo de Fondo:</label>
-              <select id="cfg-promo-bgtype" class="form-select" onchange="updatePromoPipPreview()">
-                <option value="glass" ${(s.bgType || 'glass') === 'glass' ? 'selected' : ''}>💎 Cristal Esmerilado (Glass Blur)</option>
-                <option value="gradient" ${s.bgType === 'gradient' ? 'selected' : ''}>🌈 Degradado de Color</option>
-                <option value="solid" ${s.bgType === 'solid' ? 'selected' : ''}>⬛ Sólido Mate</option>
-                <option value="transparent" ${s.bgType === 'transparent' ? 'selected' : ''}>🚫 Transparente</option>
-              </select>
-            </div>
-            <div class="form-group" style="margin-bottom: 0;">
-              <label style="font-size: 11px; font-weight: 600; color: #fff; margin-bottom: 4px; display: block;">Tipografía:</label>
-              <select id="cfg-promo-font" class="form-select" onchange="updatePromoPipPreview()">
-                <option value="outfit" ${(s.fontFamily || 'outfit') === 'outfit' ? 'selected' : ''}>Outfit (Moderna & Redonda)</option>
-                <option value="inter" ${s.fontFamily === 'inter' ? 'selected' : ''}>Inter (Limpia & Minimalista)</option>
-                <option value="rajdhani" ${s.fontFamily === 'rajdhani' ? 'selected' : ''}>Rajdhani (Técnica & Cyber)</option>
-                <option value="orbitron" ${s.fontFamily === 'orbitron' ? 'selected' : ''}>Orbitron (Futurista Sci-Fi)</option>
-                <option value="press_start" ${s.fontFamily === 'press_start' ? 'selected' : ''}>Press Start 2P (Retro Gaming)</option>
-                <option value="jetbrains_mono" ${s.fontFamily === 'jetbrains_mono' ? 'selected' : ''}>JetBrains Mono (Terminal)</option>
-              </select>
-            </div>
+            <button type="button" class="btn-action-primary" style="font-size: 11px; padding: 6px 12px; white-space: nowrap;" onclick="switchMiniAppTab('theme')">🎨 Abrir inspector de apariencia</button>
           </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 10px;">
-            <div class="form-group" style="margin-bottom: 0;">
-              <label style="font-size: 11px; font-weight: 600; color: #fff; margin-bottom: 4px; display: block;">Color de Fondo:</label>
-              <div style="display: flex; gap: 4px;">
-                <input type="color" id="cfg-promo-bgcolor" value="${s.bgColor || '#191D21'}" style="height: 32px; width: 40px; background: transparent; cursor: pointer; border: 1px solid var(--color-border-dim); border-radius: 4px;" onchange="updatePromoPipPreview()">
-                <input type="text" id="cfg-promo-bgcolor-hex" class="form-input" value="${s.bgColor || '#191D21'}" style="flex: 1; font-family: monospace; font-size: 11px;" oninput="document.getElementById('cfg-promo-bgcolor').value=this.value; updatePromoPipPreview()">
-              </div>
-            </div>
-            <div class="form-group" style="margin-bottom: 0;">
-              <label style="font-size: 11px; font-weight: 600; color: #fff; margin-bottom: 4px; display: block;">Degradado Secundario:</label>
-              <div style="display: flex; gap: 4px;">
-                <input type="color" id="cfg-promo-bggrad" value="${s.bgGradient || '#0B0D0F'}" style="height: 32px; width: 40px; background: transparent; cursor: pointer; border: 1px solid var(--color-border-dim); border-radius: 4px;" onchange="updatePromoPipPreview()">
-                <input type="text" id="cfg-promo-bggrad-hex" class="form-input" value="${s.bgGradient || '#0B0D0F'}" style="flex: 1; font-family: monospace; font-size: 11px;" oninput="document.getElementById('cfg-promo-bggrad').value=this.value; updatePromoPipPreview()">
-              </div>
-            </div>
-            <div class="form-group" style="margin-bottom: 0;">
-              <label style="font-size: 11px; font-weight: 600; color: #fff; margin-bottom: 4px; display: block;">Estilo de Borde:</label>
-              <select id="cfg-promo-borderstyle" class="form-select" onchange="updatePromoPipPreview()">
-                <option value="left_neon" ${(s.borderStyle || 'left_neon') === 'left_neon' ? 'selected' : ''}>▎ Línea Lateral Neón</option>
-                <option value="full_neon" ${s.borderStyle === 'full_neon' ? 'selected' : ''}>🔲 Marco Completo Neón</option>
-                <option value="subtle" ${s.borderStyle === 'subtle' ? 'selected' : ''}>◽ Borde Sutil Minimalista</option>
-                <option value="none" ${s.borderStyle === 'none' ? 'selected' : ''}>🚫 Sin Borde</option>
-              </select>
-            </div>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 10px;">
-            <div class="form-group" style="margin-bottom: 0;">
-              <label style="font-size: 11px; font-weight: 600; color: #fff; margin-bottom: 4px; display: block;">Color de Borde / Acento:</label>
-              <div style="display: flex; gap: 4px;">
-                <input type="color" id="cfg-promo-border" value="${s.borderColor || '#57D6C4'}" style="height: 32px; width: 40px; background: transparent; cursor: pointer; border: 1px solid var(--color-border-dim); border-radius: 4px;" onchange="updatePromoPipPreview()">
-                <input type="text" id="cfg-promo-border-hex" class="form-input" value="${s.borderColor || '#57D6C4'}" style="flex: 1; font-family: monospace; font-size: 11px;" oninput="document.getElementById('cfg-promo-border').value=this.value; updatePromoPipPreview()">
-              </div>
-            </div>
-            <div class="form-group" style="margin-bottom: 0;">
-              <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                <label style="font-size: 11px; font-weight: 600; color: #fff;">Brillo Neón:</label>
-                <span id="lbl-promo-glow" style="font-size: 11px; font-family: var(--font-tech); font-weight: 700; color: #57D6C4;">${s.glowIntensity !== undefined ? s.glowIntensity : 45}%</span>
-              </div>
-              <input type="range" id="cfg-promo-glow" min="0" max="100" value="${s.glowIntensity !== undefined ? s.glowIntensity : 45}" oninput="document.getElementById('lbl-promo-glow').textContent = this.value + '%'; updatePromoPipPreview();" style="width: 100%;">
-            </div>
+          <div style="display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 10px;">
             <div class="form-group" style="margin-bottom: 0;">
               <label style="font-size: 11px; font-weight: 600; color: #fff; margin-bottom: 4px; display: block;">Animación Entrada:</label>
               <select id="cfg-promo-anim" class="form-select" onchange="updatePromoPipPreview()">
@@ -136,7 +58,6 @@ window.buildPromoStylesTabHtml = function(activeTab, s) {
               </select>
             </div>
           </div>
-
           <!-- CSS Personalizado Adicional -->
           <div class="form-group" style="margin-top: 8px; margin-bottom: 0;">
             <label style="font-size: 10px; font-weight: 600; color: var(--color-text-dim); display: block; margin-bottom: 2px;">CSS Personalizado Adicional:</label>

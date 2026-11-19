@@ -196,28 +196,80 @@ window.ThemePicker = (function () {
         '</div>' +
       '</div>' +
 
-      // ---------------- PERSONALIZACIÓN ----------------
+      // ---------------- PERSONALIZACIÓN (override unificado, persistido) ----------------
       '<div class="miniapp-section-card">' +
         '<div class="miniapp-section-header"><div class="miniapp-section-title">' +
-          '<span>🎛️</span><span>Personalización (encima de todo)</span>' +
+          '<span>🎛️</span><span>Personalización independiente (encima del pack)</span>' +
         '</div></div>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
-          '<div class="form-group" style="margin-bottom:0;">' +
-            '<label for="cfg-ov-accent" style="font-size:11px;display:block;margin-bottom:4px;">Color de acento</label>' +
-            '<input type="color" id="cfg-ov-accent" value="' + esc(o.accentColor || '#57D6C4') + '" ' +
-              'style="height:32px;width:100%;border:1px solid var(--color-border-dim);background:transparent;border-radius:4px;" ' +
-              'oninput="WidgetOverrides.set(\'' + esc(widgetId) + '\', \'accentColor\', this.value)">' +
-          '</div>' +
-          '<div class="form-group" style="margin-bottom:0;">' +
-            '<label for="cfg-ov-border" style="font-size:11px;display:block;margin-bottom:4px;">Color de borde</label>' +
-            '<input type="color" id="cfg-ov-border" value="' + esc(o.borderColor || '#57D6C4') + '" ' +
-              'style="height:32px;width:100%;border:1px solid var(--color-border-dim);background:transparent;border-radius:4px;" ' +
-              'oninput="WidgetOverrides.set(\'' + esc(widgetId) + '\', \'borderColor\', this.value)">' +
-          '</div>' +
+        '<div style="font-size:10px;color:var(--color-text-dim);margin-bottom:8px;line-height:1.5;">' +
+          'Cada control se guarda como <strong>override</strong> del widget y se aplica en vivo ' +
+          'sin perder el tema/forma del pack. «Restaurar» vuelve al pack.' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">' +
+          ovColor('cfg-ov-accent', 'Acento', 'accentPrimary', o.accentPrimary, widgetId) +
+          ovColor('cfg-ov-border', 'Borde', 'borderColor', o.borderColor, widgetId) +
+          ovColor('cfg-ov-bg', 'Fondo', 'panelBg', o.panelBg, widgetId) +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">' +
+          ovRange('cfg-ov-opacity', 'Opacidad fondo', 'panelOpacity', o.panelOpacity, 0, 100, 100, '%', widgetId) +
+          ovRange('cfg-ov-glow', 'Brillo neón', 'glowIntensity', o.glowIntensity, 0, 100, 0, '%', widgetId) +
+          ovRange('cfg-ov-bw', 'Grosor borde', 'borderWidth', o.borderWidth, 0, 8, 1.5, 'px', widgetId) +
+          ovRange('cfg-ov-fs', 'Escala texto', 'fontScale', o.fontScale, 0.75, 1.5, 1, '×', widgetId, 0.05) +
         '</div>' +
         '<button type="button" class="btn-action-test" style="font-size:11px;padding:5px 10px;margin-top:10px;" ' +
-          'onclick="WidgetOverrides.clear()">↺ Volver al tema del pack</button>' +
+          'onclick="ThemePicker.clearOverrides(\'' + esc(widgetId) + '\')">↺ Restaurar apariencia del pack</button>' +
       '</div>';
+  }
+
+  function ovColor(id, label, key, val, widgetId) {
+    return '<div class="form-group" style="margin-bottom:0;">' +
+      '<label for="' + id + '" style="font-size:11px;display:block;margin-bottom:4px;">' + label + '</label>' +
+      '<input type="color" id="' + id + '" value="' + esc(val || '#57D6C4') + '" ' +
+        'style="height:32px;width:100%;border:1px solid var(--color-border-dim);background:transparent;border-radius:4px;" ' +
+        'onchange="ThemePicker.setOverride(\'' + esc(widgetId) + '\', \'' + key + '\', this.value)">' +
+      '</div>';
+  }
+
+  function ovRange(id, label, key, val, min, max, def, unit, widgetId, step) {
+    var v = (val === undefined || val === null || val === '') ? def : val;
+    return '<div class="form-group" style="margin-bottom:0;">' +
+      '<label for="' + id + '" style="font-size:11px;display:block;margin-bottom:4px;">' + label +
+        ' <span id="' + id + '-lbl" style="color:var(--color-accent-cyan);">' + esc(v) + unit + '</span></label>' +
+      '<input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + (step || 1) + '" value="' + esc(v) + '" ' +
+        'style="width:100%;" ' +
+        'oninput="document.getElementById(\'' + id + '-lbl\').textContent=this.value+\'' + unit + '\'; ThemePicker.setOverride(\'' + esc(widgetId) + '\', \'' + key + '\', this.value)">' +
+      '</div>';
+  }
+
+  /** Persiste un override granular del widget (capa --override-*, en vivo). */
+  var _ovTimers = {};
+  async function setOverride(widgetId, key, value) {
+    var api = (typeof API !== 'undefined' && API) || window.API || null;
+    if (!api || typeof api.saveTargetAppearance !== 'function') return false;
+    clearTimeout(_ovTimers[widgetId + key]);
+    _ovTimers[widgetId + key] = setTimeout(async function () {
+      try {
+        var ov = {}; ov[key] = value;
+        await api.saveTargetAppearance({ targetId: 'widget:' + widgetId, overrides: ov });
+      } catch (e) {
+        if (window.UI && UI.showToast) UI.showToast('Override no aplicado: ' + e.message, 'error');
+      }
+    }, 120);
+    return true;
+  }
+
+  /** Borra todos los overrides del widget (vuelve al pack). */
+  async function clearOverrides(widgetId) {
+    var api = (typeof API !== 'undefined' && API) || window.API || null;
+    if (!api || typeof api.resetTargetAppearance !== 'function') return false;
+    try {
+      await api.resetTargetAppearance('widget:' + widgetId);
+      if (window.UI && UI.showToast) UI.showToast('↺ Apariencia del pack restaurada', 'success');
+      return true;
+    } catch (e) {
+      if (window.UI && UI.showToast) UI.showToast('No se pudo restaurar: ' + e.message, 'error');
+      return false;
+    }
   }
 
   /** Carga las formas del componente la primera vez y rellena el selector. */
@@ -336,6 +388,7 @@ window.ThemePicker = (function () {
   return {
     render: render, onChange: onChange, catalog: catalog,
     ensureShapes: ensureShapes, ensurePalette: ensurePalette,
-    loadShapes: loadShapes, loadPalette: loadPalette
+    loadShapes: loadShapes, loadPalette: loadPalette,
+    setOverride: setOverride, clearOverrides: clearOverrides
   };
 })();
