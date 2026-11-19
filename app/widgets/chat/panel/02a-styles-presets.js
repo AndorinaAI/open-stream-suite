@@ -66,6 +66,7 @@ function buildChatStylesPresetsHtml(c, presets, activePresetId) {
         </div>
       </div>
 
+      <details style="margin-bottom:12px;background:rgba(0,0,0,0.2);border:1px solid var(--color-border-dim);border-radius:6px;padding:10px;"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#57D6C4;">🎨 Apariencia del contenedor (fondo, borde, glow, fuente) — se edita en 🎨 Tema</summary>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 12px;">
         <!-- 3. Colores de Fondo -->
         <div class="form-group" style="margin-bottom: 0;">
@@ -162,6 +163,8 @@ function buildChatStylesPresetsHtml(c, presets, activePresetId) {
           <input type="range" id="cfg-chat-opacity" min="0" max="100" value="${c.bgOpacity !== undefined ? c.bgOpacity : 88}" oninput="document.getElementById('lbl-chat-op').textContent = this.value + '%'; updateChatPipPreview();" style="width: 100%;">
         </div>
       </div>
+
+      </details>
 
       <div style="display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 12px;">
         <div class="form-group" style="margin-bottom: 0;">
