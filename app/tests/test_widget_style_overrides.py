@@ -61,9 +61,15 @@ class ContentAspectSeparationContract(unittest.TestCase):
 
 class OverridesLayerContract(unittest.TestCase):
     def test_mapping_is_complete(self):
-        js = (APP / "common/widget-overrides.js").read_text(encoding="utf-8")
-        for key in OVERRIDE_KEYS:
-            self.assertIn(f"{key}:", js, f"falta {key} en el MAP de overrides")
+        # v4: el mapeo override->variable vive en el backend unificado
+        # (appearance_service), no en un módulo JS por widget.
+        py = (APP / "server/services/appearance_service.py").read_text(encoding="utf-8")
+        self.assertIn("def overrides_to_css_vars", py)
+        for key in ("accentPrimary", "borderColor", "panelBg", "panelOpacity",
+                    "borderWidth", "glowIntensity", "fontScale"):
+            self.assertIn(f'"{key}"', py, f"falta {key} en el mapeo unificado")
+        for var in ("--override-accent-primary", "--override-border-color", "--override-panel-bg"):
+            self.assertIn(var, py, f"falta {var} en el mapeo unificado")
 
     def test_css_consumes_override_variables(self):
         # Contrato v3: el aspecto independiente vive en la cascada unica de

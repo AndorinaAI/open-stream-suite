@@ -20,7 +20,7 @@ window.buildGoalStylesTabHtml = function(g, gs, tr, activeTab) {
       </div>
 
       <!-- CONTROLES VISUALES 100% DISPONIBLES Y EDITABLES -->
-      <div id="goal-style-controls-wrapper">
+      <details id="goal-style-controls-wrapper" style="margin-bottom:0;"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#57D6C4;padding:8px 0;">🎨 Apariencia y ajustes del contenedor (la apariencia del pack se edita en 🎨 Tema)</summary>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
           
           <!-- Columna 1: Forma, Fondo y Bordes -->
@@ -148,7 +148,7 @@ window.buildGoalStylesTabHtml = function(g, gs, tr, activeTab) {
           </button>
           <button type="button" class="btn-action-primary" style="font-size: 12px; padding: 8px 16px;" onclick="saveMiniAppControls('goal')">💾 Guardar Estilos</button>
         </div>
-      </div>
+      </details>
     </div>
   `;
 };

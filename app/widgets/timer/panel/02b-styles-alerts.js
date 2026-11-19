@@ -121,7 +121,7 @@ function buildTimerStylesPresetsHtml(t, s, presets, activePresetId) {
       </div>
 
       <!-- CONTROLES VISUALES -->
-      <div id="timer-style-controls-wrapper">
+      <details id="timer-style-controls-wrapper" style="margin-bottom:0;"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#57D6C4;padding:8px 0;">🎨 Apariencia y ajustes del contenedor (la apariencia del pack se edita en 🎨 Tema)</summary>
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 12px;">
           <div class="form-group" style="margin-bottom: 0;">
             <label style="font-size: 12px; font-weight: 600; color: #fff; margin-bottom: 6px; display: block;">Silueta / Forma:</label>
@@ -211,7 +211,7 @@ function buildTimerStylesPresetsHtml(t, s, presets, activePresetId) {
         <input type="hidden" id="cfg-timer-bar-height" value="6">
         <input type="hidden" id="cfg-timer-bar-color" value="${borderColor}">
         <input type="hidden" id="cfg-timer-bar-track" value="#2E363B">
-      </div>
+      </details>
 
       <div style="margin-top: 12px;">
         <details style="font-size: 11px; color: var(--color-text-dim);">

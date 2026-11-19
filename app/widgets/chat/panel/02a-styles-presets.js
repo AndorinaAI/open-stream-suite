@@ -9,6 +9,13 @@ function buildChatStylesPresetsHtml(c, presets, activePresetId) {
   });
 
   return `
+      <div style="background: rgba(87,214,196,0.08); border: 1px solid rgba(87,214,196,0.35); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+        <div>
+          <div style="font-size: 12px; font-weight: 700; color: #57D6C4;">🎨 Apariencia unificada (Tema × Forma × Overrides)</div>
+          <div style="font-size: 11px; color: var(--color-text-dim); line-height: 1.5; margin-top: 4px;">El tema, la forma y los colores granulares del pack se editan en la pestaña <strong>🎨 Tema</strong> y se aplican en vivo. Los ajustes de abajo son específicos de este widget.</div>
+        </div>
+        <button type="button" class="btn-action-primary" style="font-size: 11px; padding: 6px 12px; white-space: nowrap;" onclick="switchMiniAppTab('theme')">🎨 Abrir inspector de apariencia</button>
+      </div>
     <!-- 1. Presets de Diseño y Apariencia -->
     <div class="miniapp-section-card">
       <div class="miniapp-section-header">

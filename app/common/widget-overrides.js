@@ -1,5 +1,5 @@
 /**
- * Overrides de estilo por widget + selector de temas del pack.
+ * Selector de temas/forma del pack + personalización unificada (overrides).
  *
  * Un tema del pack define el aspecto; `styleOverrides` permite cambiarlo
  * encima sin perderlo. Este fichero es el ÚNICO sitio que decide qué variable
@@ -8,68 +8,6 @@
  * Los temas salen de `config.js.themeCatalog` (generado desde disco): un pack
  * o un tema nuevos aparecen solos en el desplegable.
  */
-window.WidgetOverrides = (function () {
-  'use strict';
-
-  var MAP = {
-    accentColor: '--widget-accent',
-    bgColor: '--widget-bg',
-    bgOpacity: '--widget-bg-opacity',
-    borderColor: '--widget-border',
-    borderWidth: '--widget-border-width',
-    borderStyle: '--widget-border-style',
-    glowIntensity: '--widget-glow',
-    fontFamily: '--widget-font',
-    fontSize: '--widget-font-size',
-    barPattern: '--widget-bar-pattern',
-    barHeight: '--widget-bar-height'
-  };
-
-  function clear() {
-    var s = document.body.style;
-    Object.keys(MAP).forEach(function (k) { s.removeProperty(MAP[k]); });
-    s.removeProperty('--oss-bg-opacity');
-  }
-
-  function resolve(overrides) {
-    var out = {};
-    var o = overrides || {};
-    Object.keys(MAP).forEach(function (k) {
-      if (o[k] !== undefined && o[k] !== null && o[k] !== '') out[MAP[k]] = o[k];
-    });
-    return out;
-  }
-
-  function apply(widgetId, overrides) {
-    clear();
-    var resolved = resolve(overrides);
-    var s = document.body.style;
-    Object.keys(resolved).forEach(function (k) { s.setProperty(k, resolved[k]); });
-    // glowIntensity (0-100) -> --widget-glow con el acento resuelto
-    if (resolved['--widget-glow'] != null) {
-      var n = Number(resolved['--widget-glow']);
-      var accent = resolved['--widget-accent'] || 'currentColor';
-      s.setProperty('--widget-glow', '0 0 ' + (isFinite(n) ? n / 2 : 20) + 'px ' + accent);
-    }
-    if (resolved['--widget-bg-opacity'] != null) {
-      s.setProperty('--oss-bg-opacity', resolved['--widget-bg-opacity'] + '%');
-    }
-    return resolved;
-  }
-
-  function set(widgetId, key, value) {
-    if (!MAP[key]) return null;
-    if (value === '' || value === null || value === undefined) {
-      document.body.style.removeProperty(MAP[key]);
-    } else {
-      document.body.style.setProperty(MAP[key], value);
-    }
-    return value;
-  }
-
-  return { MAP: MAP, apply: apply, clear: clear, set: set, resolve: resolve };
-})();
-
 window.ThemePicker = (function () {
   'use strict';
 
