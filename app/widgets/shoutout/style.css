@@ -91,33 +91,6 @@
     }
 
     /* Siluetas / Formas */
-    .shape-rounded {
-      border-radius: 14px;
-    }
-    .shape-scifi {
-      border-radius: 0;
-      clip-path: polygon(16px 0%, 100% 0%, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0% 100%, 0% 16px);
-    }
-    .shape-arcade {
-      border-radius: 0;
-      border: 3px solid #FFFFFF !important;
-      box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.85) !important;
-    }
-    .shape-pill {
-      border-radius: 9999px;
-      padding: 16px 28px;
-    }
-    .shape-slant {
-      border-radius: 8px;
-      transform: skewX(-4deg);
-    }
-    .shape-slant > * {
-      transform: skewX(4deg);
-    }
-    .shape-soft_card {
-      border-radius: 22px;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
-    }
 
     /* Avatar con halo neón y giro cibernético */
     .avatar-wrapper {

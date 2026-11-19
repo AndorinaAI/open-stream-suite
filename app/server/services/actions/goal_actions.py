@@ -11,7 +11,7 @@ async def handle_goal_action(action, params):
 
     # 1. Protección de metas oficiales de Twitch contra manipulación manual
     if action in ["increment", "add", "quick_adjust", "set", "reset"]:
-        target_id = params.get("goal_id") or goal_cfg.get("activeGoalId")
+        target_id = params.get("goal_id") or params.get("goalId") or goal_cfg.get("activeGoalId")
         target_goal = None
         for g in goals_list:
             if g.get("id") == target_id:
@@ -124,6 +124,7 @@ async def handle_goal_action(action, params):
     await system.broadcast(payload)
     await system.broadcast({
         "type": "update_goal",
+        "goalId": primary_goal.get("id") if primary_goal else active_id,
         "current": payload["current"],
         "target": payload["target"],
         "title": payload["title"]

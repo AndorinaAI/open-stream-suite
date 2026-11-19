@@ -66,15 +66,18 @@ class OverridesLayerContract(unittest.TestCase):
             self.assertIn(f"{key}:", js, f"falta {key} en el MAP de overrides")
 
     def test_css_consumes_override_variables(self):
-        css = (APP / "common/oss-skin.css").read_text(encoding="utf-8")
+        # Contrato v3: el aspecto independiente vive en la cascada unica de
+        # tokens (--override-* > --widget-* > --shape-* > --theme-*).
+        css = (APP / "common" / "oss-tokens.css").read_text(encoding="utf-8")
         for var in ("--widget-border", "--widget-bg", "--widget-font", "--widget-accent"):
-            self.assertIn(var, css, f"oss-skin.css no consume {var}")
+            self.assertIn(var, css, f"oss-tokens.css no consume {var}")
 
     def test_no_overrides_means_no_change(self):
-        """Sin `--widget-*` definidas, la cadena cae al tema."""
-        css = (APP / "common/oss-skin.css").read_text(encoding="utf-8")
-        self.assertIn("var(--widget-border, var(--color-border-cyan", css)
-        self.assertIn("var(--widget-bg, var(--color-panel-bg", css)
+        """Sin `--widget-*`/`--override-*` definidas, la cadena cae al tema."""
+        css = (APP / "common" / "oss-tokens.css").read_text(encoding="utf-8")
+        self.assertIn("var(--widget-border,", css)
+        self.assertIn("var(--widget-bg,", css)
+        self.assertIn("var(--theme-panel-bg,", css)
 
 
 if __name__ == "__main__":

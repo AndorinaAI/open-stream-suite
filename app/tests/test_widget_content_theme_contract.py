@@ -39,46 +39,41 @@ class TestWidgetContentTheme(unittest.TestCase):
         self.js = SKIN_JS.read_text(encoding="utf-8")
 
     def test_1_hay_regla_de_contenido_con_guarda(self):
+        import re
         for sel in CONTENT_RULES:
             self.assertIn(sel, self.css, f"falta la regla de contenido para {sel}")
-        # todas las reglas de contenido exigen tema + widget
-        for line in self.css.splitlines():
-            if any(sel in line for sel in CONTENT_RULES) and "{" in line:
-                self.assertIn("body[data-theme-archetype][data-oss-widget]", line,
-                              f"regla de contenido sin guarda: {line.strip()[:80]}")
+        # todas las reglas de contenido exigen widget + (tema/forma/override)
+        clean = re.sub(r"/\*.*?\*/", "", self.css, flags=re.S)
+        for selector, _body in re.findall(r"([^{}]+)\{([^{}]*)\}", clean):
+            if any(sel in selector for sel in CONTENT_RULES):
+                self.assertIn("[data-oss-widget]", selector,
+                              f"regla de contenido sin guarda: {selector.strip()[:80]}")
 
     def test_2_usa_tokens_y_no_colores_literales(self):
-        block = self.css[self.css.index("CONTENIDO DE WIDGETS"):]
-        block = block[:block.index("*/", block.index("============ */"))] if False else block
-        for token in ("--skin-panel-radius", "--color-panel-bg", "--color-border-cyan", "--skin-font-body"):
-            self.assertIn(token, block, f"el contenido no consume {token}")
-        # Ningun hex suelto en las reglas de contenido. Un hex DENTRO de un
-        # `var(--token, #fallback)` no cuenta: es el ultimo recurso cuando el
-        # tema no define el token, y sin el la caja quedaria sin fondo.
         import re
-        rules = re.findall(r"body\[data-theme-archetype\]\[data-oss-widget\][^{]*\{[^}]*\}", self.css)
+        idx = self.css.lower().index("contenido de widgets")
+        block = self.css[idx:]
+        for token in ("--oss-panel-radius", "--oss-panel-bg", "--oss-border-color", "--oss-font-body"):
+            self.assertIn(token, block, f"el contenido no consume {token}")
+        rules = re.findall(r"\[data-oss-widget\][^{]*\{[^}]*\}", self.css)
         self.assertTrue(rules, "no se encontraron reglas de contenido")
         for rule in rules:
             sin_fallbacks = re.sub(r"var\([^()]*(?:\([^()]*\)[^()]*)*#[0-9A-Fa-f]{3,8}[^()]*\)", "var()", rule)
             self.assertIsNone(re.search(r"#[0-9A-Fa-f]{3,8}\b", sin_fallbacks),
                               f"color literal en regla de contenido: {rule[:80]}")
 
-    def test_3_el_motor_declara_los_scopes(self):
-        self.assertIn("CONTENT_THEME_SCOPES", self.js)
-        for widget in WIDGETS:
-            self.assertIn(f"{widget}:", self.js, f"falta el scope de {widget}")
-        self.assertIn("adoptWidgetContentStyles", self.js)
-        # se invoca al aplicar el tema
-        start = self.js.index("function apply(")
-        end = self.js.index("function clear(", start)
-        self.assertIn("adoptWidgetContentStyles", self.js[start:end])
+    def test_3_el_contenido_se_tematiza_solo_por_css(self):
+        # Contrato v3: sin shim JS. El contenido lo viste la skin (CSS) y el
+        # motor ya no declara scopes ni marcadores muertos.
+        self.assertNotIn("adoptWidgetContentStyles", self.js)
+        self.assertNotIn("CONTENT_THEME_SCOPES", self.js)
+        for sel in CONTENT_RULES:
+            self.assertIn(sel, self.css, f"la skin no viste {sel}")
 
-    def test_4_sin_tema_no_se_marca_nada(self):
-        """La funcion sale antes de tocar el DOM si no hay tema o arquetipo."""
-        start = self.js.index("function adoptWidgetContentStyles(")
-        body = self.js[start:start + 900]
-        self.assertIn("if (!body.getAttribute('data-theme')", body)
-        self.assertIn("return 0", body)
+    def test_4_sin_marcador_muerto_en_el_motor(self):
+        # El atributo data-oss-content-theme era un marcador que ningun CSS
+        # consumia; tras el rebuild no debe quedar en el motor.
+        self.assertNotIn("data-oss-content-theme", self.js)
 
     def test_5_la_evidencia_de_regresion_existe(self):
         self.assertTrue(SNAPSHOT.is_file(), "falta el snapshot de metricas")

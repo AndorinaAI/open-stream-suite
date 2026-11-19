@@ -40,7 +40,7 @@ class TestPhase4BootstrapAndWidgetThemeContract(unittest.TestCase):
     def test_3_minimal_ghost_compiles_transparent_shape_tokens(self):
         shapes_css = (APP / "common/generated/shapes.css").read_text(encoding="utf-8")
         self.assertIn('body[data-theme-shape="minimal_ghost"]', shapes_css)
-        self.assertIn("--shape-surface-bg: transparent;", shapes_css)
+        self.assertNotIn("--shape-surface-bg:", shapes_css)
         self.assertIn("--shape-border-width: 0px;", shapes_css)
 
 

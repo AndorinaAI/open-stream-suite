@@ -17,15 +17,14 @@ APP = ROOT / "app"
 #   * BASELINE_JS: sha256 del JS base normalizado tras quitar el arranque de tema.
 #   * BASELINE_ALERTS: igual que BASELINE_CSS para las hojas de alertas.
 BASELINE_CSS = {
-    # ticker/promo/shoutout se refrescaron tras un cambio INTENCIONADO de la capa
-    # base (auditoría 1.0.2): el acento de texto usa `--color-accent-orange-text`
-    # y el azul de PayPal del ticker se aclaró a #268DCA para leerse sobre el panel.
-    "ticker": (11551, "de8f511532233b4ee1fddac2450d791ba93beb43cc4e5be6201c7aad3b62338e"),
-    "promo": (8290, "7de1200d38197a3ecdfb9d829da3f72475568620961e23abb6df6625cd8353ba"),
-    "goal": (15346, "f19e6d26e4e11498b461f99bb219aa421d1d7a1a9ff4b710b1d7a7cec3b87311"),
-    "chat": (10084, "543f1fcbea1db7cff4717d2fe02201d6f14387bc4cd335a793cdb4a27f2b48e0"),
-    "timer": (7052, "97bee5b1d5232d5e4dde84fee334902932ea973886f9a46b2da5aa3c83585ccc"),
-    "shoutout": (8290, "7de1200d38197a3ecdfb9d829da3f72475568620961e23abb6df6625cd8353ba"),
+    # Re-baselizado tras el rebuild v3: se retiro la geometria `.shape-*`
+    # duplicada/divergente de cada widget (fuente unica: tokens/OSSShape).
+    "ticker": (10840, "8899cb0d0774dfcd311951f6275182e0689749f10f34ec29f49a70f080b04639"),
+    "promo": (7442, "f6507fbe9a2ca050a3b16f161448f8ed00c3346b75436c518bc1a1e34f56e6a9"),
+    "goal": (14698, "7a12794fa50e4b45c3ce43e29d37592ebcf83f242ea0e32d846b32d0a98f9eca"),
+    "chat": (10211, "58c3f63826f8e819c92d9a943a53d4ad7191d3c9d639485e786be69e7d4bfc58"),
+    "timer": (6347, "aa48f03ac71ef55c5e5ec856e60c43f5b9e3d92eb61c86db786b244ceae8e984"),
+    "shoutout": (7442, "f6507fbe9a2ca050a3b16f161448f8ed00c3346b75436c518bc1a1e34f56e6a9"),
 }
 BASELINE_JS = {
     "ticker": "3db1567dfe04a75acc56bfb4997dfc9912f9253966b118229a7bf414330f8049",
@@ -80,7 +79,7 @@ class TestWidgetsContract(unittest.TestCase):
 
     def test_4_css_theme_layer(self):
         shape_mod = (APP / "common" / "oss-shape.js").read_text(encoding="utf-8")
-        for token in ("border-radius", "clip-path", "ossShapeSaved", "apply"):
+        for token in ("--shape-panel-radius", "--shape-panel-clip", "ossShapeSaved", "apply"):
             self.assertIn(token, shape_mod, f"oss-shape.js: falta {token}")
         for w in WIDGETS:
             css = (APP / "widgets" / w / "style.css").read_text(encoding="utf-8")

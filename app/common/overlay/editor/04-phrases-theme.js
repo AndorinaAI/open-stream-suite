@@ -703,10 +703,12 @@ window.OSSEditor = window.OSSEditor || {};
       if (podSwitcher) podSwitcher.style.display = 'flex';
       hud.querySelectorAll('.hud-pod-cam-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
-          const cams = parseInt(btn.dataset.cams) || 2;
-          const camGrid = document.querySelector('.cam-grid');
+          const cams = parseInt(btn.dataset.cams, 10) || 2;
+          const camGrid = document.querySelector('.cam-grid, .cam-stage');
           if (!camGrid) return;
-          let currentCams = camGrid.querySelectorAll('.guest-cam');
+          const isCamStage = camGrid.classList.contains('cam-stage');
+          const camSelector = isCamStage ? '.stream-frame' : '.guest-cam';
+          let currentCams = camGrid.querySelectorAll(camSelector);
           if (cams === 2) {
             camGrid.style.gridTemplateColumns = '1fr 1fr';
             camGrid.style.gridTemplateRows = 'none';
@@ -717,18 +719,42 @@ window.OSSEditor = window.OSSEditor || {};
             camGrid.style.gridTemplateColumns = '1fr 1fr';
             camGrid.style.gridTemplateRows = '1fr 1fr';
           }
+          const micColors = ['#10b981', '#38bdf8', '#a855f7', '#f59e0b'];
           while (currentCams.length < cams) {
             const idx = currentCams.length + 1;
+            const guestNum = idx - 1;
             const newCam = document.createElement('div');
-            newCam.className = 'guest-cam';
-            const colors = ['', 'var(--color-accent-orange)', '#A371F7', '#3FB950'];
-            newCam.innerHTML = `<div class="guest-nameplate" style="border-left-color: ${colors[idx-1] || 'var(--color-accent-cyan)'};">INVITADO ${idx - 1}</div>`;
+            if (isCamStage) {
+              const micColor = micColors[(idx - 1) % micColors.length];
+              newCam.className = 'camera-frame stream-frame camera-face guest-cam';
+              newCam.setAttribute('data-oss-cam', 'true');
+              newCam.innerHTML = `
+                <div class="cam-viewport" data-oss-viewport="true"></div>
+                <div class="nameplate cam-bottom-bar" data-oss-cam-label="bar">
+                  <div class="nameplate-left">
+                    <div class="mic-indicator" style="background:${micColor}; box-shadow:0 0 8px ${micColor};" title="Guest Mic Active"></div>
+                    <div>
+                      <div class="person-name guest-nameplate" data-text-key="chill.guestNameplates.${guestNum - 1}">INVITADO ${guestNum}</div>
+                      <div class="person-role">PARTICIPANTE ${idx}</div>
+                    </div>
+                  </div>
+                  <div class="person-social">@Invitado${guestNum}</div>
+                </div>
+              `;
+            } else {
+              newCam.className = 'guest-cam';
+              const colors = ['', 'var(--color-accent-orange)', '#A371F7', '#3FB950'];
+              newCam.innerHTML = `<div class="guest-nameplate" style="border-left-color: ${colors[idx - 1] || 'var(--color-accent-cyan)'};">INVITADO ${guestNum}</div>`;
+            }
             camGrid.appendChild(newCam);
-            currentCams = camGrid.querySelectorAll('.guest-cam');
+            currentCams = camGrid.querySelectorAll(camSelector);
           }
           while (currentCams.length > cams) {
             currentCams[currentCams.length - 1].remove();
-            currentCams = camGrid.querySelectorAll('.guest-cam');
+            currentCams = camGrid.querySelectorAll(camSelector);
+          }
+          if (window.OSSSkin && typeof window.OSSSkin.apply === 'function') {
+            window.OSSSkin.apply();
           }
           if (window.OSSEditor.saveTexts) await window.OSSEditor.saveTexts();
           window.OSSEditor.showHudToast(`🎙️ Configuración cambiada a ${cams} cámaras`);

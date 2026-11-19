@@ -174,6 +174,11 @@ window.TickerRenderer = (function() {
     const root = document.documentElement;
     const accent = s.accentColor || s.borderColor || '#57D6C4';
     const bg = s.bgColor || '#191D21';
+    if (window.WidgetStyleBridge) WidgetStyleBridge.apply({
+      bg: bg, border: s.borderColor || accent, accent: accent, glow: s.glowIntensity,
+      font: s.fontFamily, radius: s.borderRadius, opacity: s.bgOpacity, borderWidth: s.borderWidth
+    });
+
     const bgGrad = s.bgGradient || '#0B0D0F';
     const opacity = (s.bgOpacity !== undefined ? s.bgOpacity : 92) / 100;
 
@@ -221,12 +226,18 @@ window.TickerRenderer = (function() {
     root.style.setProperty('--tk-top-font-size', `${s.topTierFontSize || 12}px`);
     root.style.setProperty('--tk-top-spacing', `${s.topTierSpacing || 8}px`);
 
+    const activeShape = window.OSS_WIDGET_SHAPE || s.shape || 'rounded';
     bottomTier.className = 'ticker-bottom-tier';
-    bottomTier.classList.add(`shape-${s.shape || 'rounded'}`);
-    bottomTier.classList.add(`bg-${s.bgType || 'glass'}`);
-    bottomTier.classList.add(`border-${s.borderStyle || 'left_neon'}`);
+    if (!document.body.hasAttribute('data-theme-shape')) {
+      bottomTier.classList.add(`shape-${activeShape}`);
+    }
     if (!hasManagedAppearance()) {
+      bottomTier.classList.add(`bg-${s.bgType || 'glass'}`);
+      bottomTier.classList.add(`border-${s.borderStyle || 'left_neon'}`);
       bottomTier.classList.add(`font-${s.fontFamily || 'rajdhani'}`);
+    }
+    if (window.OSSTheme && typeof window.OSSTheme.reapplyShape === 'function') {
+      window.OSSTheme.reapplyShape();
     }
 
     if (cfg.pauseOnHover) {
@@ -256,19 +267,10 @@ window.TickerRenderer = (function() {
     renderTopTier();
     renderBottomTier();
     adjustPreviewScale();
-    if (window.OSSSkin && typeof window.OSSSkin.adoptWidgetContentStyles === 'function') {
-      window.OSSSkin.adoptWidgetContentStyles(document);
-    }
   }
 
   window.addEventListener('oss:widget-appearance', () => {
-    const bottomTier = document.getElementById('ticker-bottom-tier');
-    if (!bottomTier) return;
-    const s = (S.state && S.state.config && S.state.config.styles) || {};
-    bottomTier.className = bottomTier.className.replace(/\bfont-[a-z_]+\b/g, '').trim();
-    if (!hasManagedAppearance()) {
-      bottomTier.classList.add(`font-${s.fontFamily || 'rajdhani'}`);
-    }
+    renderTicker();
   });
 
   function adjustPreviewScale() {

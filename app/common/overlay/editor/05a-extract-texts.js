@@ -196,7 +196,12 @@ window.OSSEditor = window.OSSEditor || {};
       if (topVal) texts.chill.topic = topVal;
       const podTitle = document.querySelector('.podcast-title')?.textContent?.trim();
       if (podTitle) texts.chill.podcastTitle = podTitle;
-      const nameplates = Array.from(document.querySelectorAll('.guest-nameplate'))
+      const podCamContainer = document.querySelector('.cam-stage, .cam-grid');
+      if (podCamContainer) {
+        const camCount = podCamContainer.querySelectorAll('.stream-frame, .guest-cam').length;
+        if (camCount >= 2) texts.chill.podcastCameras = camCount;
+      }
+      const nameplates = Array.from(document.querySelectorAll('.guest-nameplate, .cam-stage .camera-face .person-name'))
         .map(el => el.textContent.trim())
         .filter(Boolean);
       if (nameplates.length > 0) texts.chill.guestNameplates = nameplates;

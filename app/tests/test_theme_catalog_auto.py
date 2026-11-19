@@ -85,12 +85,17 @@ class TestThemeCatalogAuto(unittest.TestCase):
 
     def test_pack_sin_codigo_genera_su_css(self):
         css = theme_engine.build_shapes_css()
-        # Capa 1: la geometria del manifiesto se traduce a reglas de componente.
-        for target in ("#alert-card", "#banner-alert-root", "[data-oss-shape-target]"):
-            self.assertIn(f'body[data-theme-shape="demo_sticker"] {target}', css,
-                          f"falta el destino {target}")
-        self.assertIn("border-radius: 13px;", css)
-        self.assertIn("--skin-ornament-tape: none !important;", css)
+        # Contrato v3: la geometria viaja como TOKENS por forma (no reglas
+        # directas de componente). La capa unica oss-skin.css los consume.
+        self.assertIn('body[data-theme-shape="demo_sticker"] {', css)
+        self.assertIn("--shape-panel-radius: 13px;", css)
+        self.assertIn("--shape-panel-clip: polygon(", css)
+        self.assertIn("--skin-ornament-tape: none;", css)
+        self.assertNotIn("!important", css.split("/* --- Capa 2")[0])
+        # clip-path normalizado: todos los polygon con el mismo nº de vertices.
+        import re as _re
+        for poly in _re.findall(r"--shape-panel-clip: (polygon\([^;]*\));", css):
+            self.assertEqual(poly.count(",") + 1, theme_engine.CLIP_VERTEX_COUNT)
         # Capa 2: la decoracion de escena del pack se concatena tal cual.
         self.assertIn("Pack: Demo_New_Pack", css)
         self.assertIn("outline: 1px solid red;", css)

@@ -1,99 +1,110 @@
 /* ====================================================================
-   OPEN STREAM SUITE — MOTOR UNIFICADO DE TOKENS (Tema × Forma × Overrides)
+   OPEN STREAM SUITE — MOTOR UNIFICADO DE TOKENS (v3, limpio)
    --------------------------------------------------------------------
-   Prioridad resuelta en un único punto mediante cascada estándar de CSS:
-     1. Capa 2  (--override-*) : Edición libre del usuario en el Panel (Manda siempre)
-     2. Capa 1B (--shape-* / --skin-*) : Materiales opcionales y tipografía de la Forma Física
-     3. Capa 1A (--theme-*)    : Paleta cromática y brillo del Tema activo
-     4. Fallback               : Valores base de Open Stream Suite
+   Una sola fuente de verdad por capa, resuelta con cascada estándar:
+     1. --override-* : edición libre del usuario por componente (manda)
+     2. --shape-* / --skin-* : geometría y materiales de la Forma/Arquetipo
+     3. --theme-*    : paleta cromática del Tema activo
+     4. fallback     : base de Open Stream Suite
+   Sin !important: el override gana porque es el primer var() de la cadena.
    ==================================================================== */
+
+/* Tokens interpolables registrados: el morphing puede interpolar radio,
+   grosores y escala aunque se consuman vía var(). */
+@property --oss-panel-radius { syntax: "<length>"; inherits: true; initial-value: 12px; }
+@property --oss-border-width { syntax: "<length>"; inherits: true; initial-value: 1.5px; }
+@property --oss-font-scale   { syntax: "<number>"; inherits: true; initial-value: 1; }
 
 :root,
 body,
 [data-theme],
 [data-theme-shape],
 [data-oss-override] {
-  /* Paleta efectiva --oss-* (Cero referencias circulares hacia --color-*) */
-  --oss-bg-canvas:             var(--override-bg-canvas,        var(--shape-bg-canvas,        var(--theme-bg-dark, #191D21)));
-  --oss-panel-bg-raw:          var(--override-panel-bg,         var(--shape-surface-bg,       var(--theme-panel-bg, #2E363B)));
-  --oss-panel-opacity:         var(--override-panel-opacity,    var(--oss-bg-opacity,         100%));
-  --oss-panel-bg:              color-mix(in srgb, var(--oss-panel-bg-raw) var(--oss-panel-opacity), transparent);
-  --oss-bar-bg:                var(--override-bar-bg,           var(--override-panel-bg,      var(--shape-bar-bg, var(--oss-panel-bg))));
-  --oss-cam-bg:                var(--override-cam-bg,           var(--shape-cam-bg,           rgba(16, 20, 26, 0.65)));
+  /* EJE COLOR: override > (alias widget) > TEMA > base. La FORMA no aporta
+     color: cambiar la combinación de colores cambia borde/fondo/acento siempre. */
+  --oss-bg-canvas:        var(--override-bg-canvas,       var(--theme-bg-dark, #191D21)));
+  --oss-panel-bg-raw:     var(--override-panel-bg,        var(--widget-bg,             var(--theme-panel-bg, #2E363B)));
+  --oss-panel-opacity:    var(--override-panel-opacity,   var(--oss-bg-opacity, 100%));
+  --oss-panel-bg:         color-mix(in srgb, var(--oss-panel-bg-raw) var(--oss-panel-opacity), transparent);
+  --oss-bar-bg:           var(--override-bar-bg,          var(--override-panel-bg,     var(--theme-panel-bg, var(--oss-panel-bg))));
+  --oss-cam-bg:           var(--override-cam-bg,          var(--theme-cam-bg,          rgba(16, 20, 26, 0.65)));
 
-  --oss-text-primary:          var(--override-text-primary,     var(--shape-text-primary,     var(--theme-text-light, #F2EEE5)));
-  --oss-text-muted:            var(--override-text-muted,       var(--shape-text-muted,       var(--theme-text-dim, #8B969C)));
+  --oss-text-primary:     var(--override-text-primary,    var(--theme-text-light, #F2EEE5));
+  --oss-text-muted:       var(--override-text-muted,      var(--theme-text-dim, #8B969C));
 
-  --oss-accent-primary:        var(--override-accent-primary,   var(--shape-accent-primary,   var(--theme-accent-cyan, #57D6C4)));
-  --oss-accent-secondary:      var(--override-accent-secondary, var(--shape-accent-secondary, var(--theme-accent-orange, #FF783F)));
-  --oss-accent-primary-text:   var(--override-accent-primary,   var(--shape-accent-primary,   var(--theme-accent-cyan-text, var(--oss-accent-primary))));
-  --oss-accent-secondary-text: var(--override-accent-secondary, var(--shape-accent-secondary, var(--theme-accent-orange-text, var(--oss-accent-secondary))));
+  --oss-accent-primary:   var(--override-accent-primary,  var(--widget-accent,         var(--theme-accent-cyan, #57D6C4)));
+  --oss-accent-secondary: var(--override-accent-secondary,var(--theme-accent-orange, #FF783F));
 
-  --oss-border-color:          var(--override-border-color,     var(--shape-border-color,     var(--theme-border-cyan, var(--oss-accent-primary))));
-  --oss-border-bright:         var(--override-border-color,     var(--shape-border-bright,    var(--theme-border-cyan-bright, var(--oss-accent-primary))));
-  --oss-border-width:          var(--override-border-width,     var(--shape-border-width,     var(--theme-frame-border-width, 1.5px)));
-  --oss-border-style:          var(--override-border-style,     var(--shape-border-style,     var(--theme-frame-border-style, solid)));
+  --oss-border-color:     var(--override-border-color,    var(--widget-border,         var(--theme-border-cyan, var(--oss-accent-primary))));
+  --oss-border-bright:    var(--override-border-color,    var(--theme-border-cyan-bright, var(--oss-accent-primary)));
+  --oss-glow:             var(--override-glow,            var(--theme-glow-base, none));
+  --oss-panel-shadow:     var(--override-panel-shadow,    var(--theme-panel-shadow, none));
 
-  --oss-glow:                  var(--override-glow,             var(--shape-glow,             var(--theme-glow-base, none)));
-  --oss-panel-shadow:          var(--override-panel-shadow,     var(--shape-panel-shadow,     var(--theme-panel-shadow, none)));
+  /* EJE GEOMETRÍA: override > FORMA > skin(arquetipo) > base. */
+  --oss-border-width:     var(--override-border-width,    var(--widget-border-width,   var(--shape-border-width,    var(--theme-frame-border-width, 1.5px))));
+  --oss-border-style:     var(--override-border-style,    var(--shape-border-style,    var(--theme-frame-border-style, solid)));
+  --oss-panel-radius:     var(--override-panel-radius,    var(--shape-panel-radius,    var(--skin-panel-radius, 12px)));
+  --oss-panel-clip:       var(--override-panel-clip,      var(--shape-panel-clip,      var(--skin-panel-clip, none)));
 
-  --oss-font-display:          var(--override-font-display,     var(--shape-font-display,     var(--skin-font-display, 'Inter', sans-serif)));
-  --oss-font-body:             var(--override-font-body,        var(--shape-font-body,        var(--skin-font-body, 'Inter', sans-serif)));
-  --oss-font-scale:            var(--override-font-scale,       1);
+  /* EJE MATERIAL: override > skin(arquetipo) > base. Tipografía/blur/decor. */
+  --oss-font-display:     var(--override-font-display,    var(--skin-font-display, 'Inter', sans-serif));
+  --oss-font-body:        var(--override-font-body,       var(--widget-font,           var(--skin-font-body, 'Inter', sans-serif)));
+  --oss-font-scale:       var(--override-font-scale,      1);
 }
 
-/* ====================================================================
-   PUENTE DE COMPATIBILIDAD UNIVERSAL (--color-* <- --oss-*)
-   Especificidad (0,2,1) / (0,2,0) superior a `body[data-theme="..."]` (0,1,1)
-   para que cualquier escena, widget o alerta que lea `--color-*` reciba
-   automáticamente la cascada completa (Override > Forma > Tema).
-   ==================================================================== */
+/* --- IDENTIDAD SEMÁNTICA (no sigue al pack; fuente única) ------------
+   Roles de Twitch, plataformas de donación y estados del timer. Son
+   identidad funcional, no apariencia tematizable: el pack no los cambia y
+   la skin no los pisa. Los widgets los consumen en vez de hex sueltos. */
+:root {
+  --sem-role-broadcaster: #EF4444;
+  --sem-role-moderator:   #22C55E;
+  --sem-role-vip:         #EC4899;
+  --sem-role-subscriber:  #F59E0B;
+  --sem-role-artist:      #8B5CF6;
+  --sem-role-follower:    #38BDF8;
+  --sem-role-viewer:      #94A3B8;
+  --sem-state-running:    #22C55E;
+  --sem-state-paused:     #F59E0B;
+  --sem-state-warning:    #EF4444;
+  --sem-state-finished:   #FF5555;
+  --sem-plat-follow:      #9146FF;
+  --sem-plat-sub:         #22C55E;
+  --sem-plat-bits:        #F59E0B;
+  --sem-plat-tip:         #38BDF8;
+  --sem-plat-kofi:        #FF5E5B;
+  --sem-plat-paypal:      #268DCA;
+  --sem-plat-bmc:         #FFDD00;
+}
+
+/* Puente universal: cualquier código legacy que lea --color-* recibe la
+   cascada completa (Override > Forma > Tema) sin enterarse de nada. */
 body[data-theme][data-theme],
 body[data-theme-shape][data-theme-shape],
 body[data-oss-override][data-oss-override],
 [data-theme][data-theme],
 [data-theme-shape][data-theme-shape],
 [data-oss-override][data-oss-override] {
-  --color-bg-dark:             var(--oss-bg-canvas);
-  --color-panel-bg:            var(--oss-panel-bg);
-  --color-panel-bg-trans:      var(--oss-panel-bg);
-  --color-text-light:          var(--oss-text-primary);
-  --color-text-dim:            var(--oss-text-muted);
-  --color-accent-cyan:         var(--oss-accent-primary);
-  --color-accent-orange:       var(--oss-accent-secondary);
-  --color-accent-cyan-text:    var(--oss-accent-primary-text);
-  --color-accent-orange-text:  var(--oss-accent-secondary-text);
-  --color-border-cyan:         var(--oss-border-color);
-  --color-border-cyan-bright:  var(--oss-border-bright);
-  --color-border-orange:       var(--oss-accent-secondary);
+  --color-bg-dark:            var(--oss-bg-canvas);
+  --color-panel-bg:           var(--oss-panel-bg);
+  --color-panel-bg-trans:     var(--oss-panel-bg);
+  --color-text-light:         var(--oss-text-primary);
+  --color-text-dim:           var(--oss-text-muted);
+  --color-accent-cyan:        var(--oss-accent-primary);
+  --color-accent-orange:      var(--oss-accent-secondary);
+  --color-accent-cyan-text:   var(--oss-accent-primary);
+  --color-accent-orange-text: var(--oss-accent-secondary);
+  --color-border-cyan:        var(--oss-border-color);
+  --color-border-cyan-bright: var(--oss-border-bright);
+  --color-border-orange:      var(--oss-accent-secondary);
   --color-border-orange-bright:var(--oss-accent-secondary);
-  --theme-glow:                var(--oss-glow);
-  --panel-shadow:              var(--oss-panel-shadow);
-  --frame-border-width:        var(--oss-border-width);
-  --frame-border-style:        var(--oss-border-style);
+  --theme-glow:               var(--oss-glow);
+  --panel-shadow:             var(--oss-panel-shadow);
+  --frame-border-width:       var(--oss-border-width);
+  --frame-border-style:       var(--oss-border-style);
 }
 
-/* ====================================================================
-   HOOKS ACTIVOS DE EDICIÓN DEL USUARIO (Solo actúan cuando hay override)
-   ==================================================================== */
-body[data-oss-override-text] {
-  color: var(--oss-text-primary);
-}
-
-body[data-oss-override-font-body][data-oss-override-font-body] {
-  --font-primary: var(--override-font-body);
-  --skin-font-body: var(--override-font-body);
-  font-family: var(--override-font-body);
-}
-
-body[data-oss-override-font-display][data-oss-override-font-display] {
-  --font-tech: var(--override-font-display);
-  --skin-font-display: var(--override-font-display);
-}
-
-body[data-oss-override-font-scale][data-oss-override] :is(
-  [data-oss-panel], [data-oss-shape-target], #alert-card, #banner-alert-root,
-  .scene-header, .side-info-panel, .panel-card, .bottom-project-bar
-) {
-  font-size: calc(100% * var(--oss-font-scale, 1));
+/* Escala tipográfica independiente del usuario (override), sin !important. */
+body[data-oss-override-font-scale] :is([data-oss-panel], [data-oss-shape-target], #alert-card, #banner-alert-root) {
+  font-size: calc(1em * var(--oss-font-scale, 1));
 }

@@ -1,259 +1,160 @@
 /* ====================================================================
-   OPEN STREAM SUITE — CAPA DE SKIN DE COMPONENTES (WIDGETS Y ALERTAS)
+   OPEN STREAM SUITE — CAPA ÚNICA DE SKIN + MORPHING (v3, limpio)
    --------------------------------------------------------------------
-   UNA SOLA CONVENCIÓN: el pack/tema declara **tokens** y esta capa los
-   consume en los selectores universales. Por eso:
+   UNA sola convención: el pack/tema/forma declara TOKENS y esta capa los
+   consume en hooks semánticos (data-oss-*). Ningún componente escribe CSS
+   por tema; ningún tema conoce los componentes. Por eso cualquier overlay,
+   widget o alerta de cualquier pack adopta cualquier tema/forma y morphing.
 
-     * Un componente se programa normal, con su aspecto base, y adopta el
-       skin que se le asigne sin escribir CSS por tema.
-     * Un tema nuevo no necesita saber qué widgets existen: aparece solo en
-       los menús (el catálogo sale de disco) y su apariencia llega a todos
-       los componentes a la vez.
-
-   Tokens consumidos (todos con fallback; ninguno obligatorio):
-     Geometría, por arquetipo (definidos en `common/styles.css`):
-       --skin-panel-radius, --skin-panel-clip
-     Marco y halo, por tema (`streamthemes/<Pack>/styles/<tema>/style.css`):
-       --frame-border-width, --frame-border-style, --color-border-cyan,
-       --panel-shadow, --theme-glow
-     Decoración, por arquetipo:
-       --skin-panel-decor, -position, -size, -repeat
-     Textura, por ESCENA (`--skin-scene-pattern`, -position, -size):
-       las texturas (cuadrícula blueprint, papel, PCB) son **ornamento de
-       escena**: por defecto NO se pintan en widgets/chat/alertas. Un
-       componente que quiera textura la declara con opt-in explícito.
-     Tipografía e insignias, por arquetipo:
-       --skin-font-display, --skin-badge-radius, --skin-pill-radius
-
-   REGLA DE ORO: sin `data-theme-archetype` (sin skin asignado o arquetipo
-   desconocido) NO se aplica ninguna regla, así que la apariencia por
-   defecto de cada componente queda intacta. Y como toda la decoración se
-   pinta con `background`, nunca se altera el layout ni se pisan los
-   pseudo-elementos que cada componente ya use.
-
-   Orden de prioridad frente al resto del sistema:
-     forma física (`body[data-theme-shape]`) > skin de arquetipo > base.
+   * Sin !important: esta hoja se carga AL FINAL; gana por orden de cascada.
+   * Sin clases de pack: solo hooks + ids universales de alerta.
+   * Guard: solo actúa si hay tema, forma u override asignado; sin nada,
+     cada componente conserva su aspecto base.
+   * Morphing: transiciones sobre las propiedades interpolables; el
+     clip-path llega normalizado (mismo nº de vértices) desde el generador.
    ==================================================================== */
 
-body[data-theme-archetype] :is([data-oss-panel], [data-oss-shape-target], #alert-card, #banner-alert-root,
-  .panel-card, .chat-card, .chat-column, .chat-box, .side-info-panel, .tasks-card) {
-  /* `!important` deliberado y documentado en GUIA_DESARROLLO_Y_TEMAS.md: la
-     apariencia ASIGNADA manda sobre el aspecto base del componente, que en
-     varios widgets se aplica con CSS inyectado o estilos en línea (y sin esto
-     la decoración se quedaba por el camino). Mientras no haya skin asignado
-     esta regla no existe, así que cada componente conserva su look original.
-     El radio y el recorte NO llevan `!important`: la forma física elegida
-     (`body[data-theme-shape]`) siempre gana. */
-  border-width: var(--frame-border-width, 1px) !important;
-  border-style: var(--frame-border-style, solid) !important;
-  border-color: var(--color-border-cyan, var(--color-accent-cyan, rgba(255, 255, 255, 0.16))) !important;
-  box-shadow: var(--panel-shadow, none), var(--theme-glow, none) !important;
-  /* Capa decorativa: SOLO el adorno del arquetipo. La textura del tema
-     (`--skin-scene-pattern`) es de ESCENA y no se pinta aquí: por eso el
-     chat deja de salir "cuadriculado" al aplicar el tema maker. */
-  background-image: var(--skin-panel-decor, none) !important;
-  background-position: var(--skin-panel-decor-position, 0 0) !important;
-  background-size: var(--skin-panel-decor-size, auto) !important;
-  background-repeat: var(--skin-panel-decor-repeat, no-repeat) !important;
+/* --- Componentes (paneles, tarjetas, alertas, widgets) --------------- */
+:is(body[data-theme], body[data-theme-shape], body[data-oss-override])
+  :where([data-oss-panel], [data-oss-shape-target], #alert-card, #banner-alert-root,
+         .panel-card, .chat-card, .chat-column, .side-info-panel, .tasks-card,
+         .side-panel-box, .pomodoro-card, .cozy-chat-card, .hud-chat-box, .stream-chat-card,
+         .stream-info-card, .splits-board, .tactical-panel, .victory-podium, .chat-panel-frame,
+         .warm-card, .starting-side-modes, .match-hero-card, .agenda-card, .project-card,
+         .canvas-card, .art-palette-card, .ending-farewell-card, .chat-box) {
+  background-color: var(--oss-panel-bg);
+  color: var(--oss-text-primary);
+  border-width: var(--oss-border-width);
+  border-style: var(--oss-border-style);
+  border-color: var(--oss-border-color);
+  border-radius: var(--oss-panel-radius);
+  clip-path: var(--oss-panel-clip);
+  box-shadow: var(--oss-panel-shadow), var(--oss-glow);
+  backdrop-filter: var(--oss-blur, blur(14px));
+  -webkit-backdrop-filter: var(--oss-blur, blur(14px));
+  font-family: var(--oss-font-body);
+  background-image: var(--skin-panel-decor, none);
+  background-position: var(--skin-panel-decor-position, 0 0);
+  background-size: var(--skin-panel-decor-size, auto);
+  background-repeat: var(--skin-panel-decor-repeat, no-repeat);
+  transition:
+    clip-path .45s cubic-bezier(.16,1,.3,1),
+    border-radius .45s cubic-bezier(.16,1,.3,1),
+    background-color .35s ease,
+    color .35s ease,
+    border-color .35s ease,
+    border-width .35s ease,
+    box-shadow .4s ease,
+    backdrop-filter .35s ease;
 }
 
-/* Radio y recorte del arquetipo SOLO si no hay forma física elegida: la forma
-   (`body[data-theme-shape]`, en `common/styles.css`) siempre manda. */
-body[data-theme-archetype]:not([data-theme-shape]) :is([data-oss-panel], [data-oss-shape-target], #alert-card, #banner-alert-root) {
-  border-radius: var(--skin-panel-radius, var(--panel-radius, 8px));
-  clip-path: var(--skin-panel-clip, none);
+/* --- Marco de cámara ------------------------------------------------ */
+:is(body[data-theme], body[data-theme-shape], body[data-oss-override])
+  :is([data-oss-cam], .camera-frame, .cam-frame, .cam-box, .hud-cam-box,
+      .stream-frame, .canvas-frame, .face-frame, .gameplay-box) {
+  border-radius: var(--skin-frame-radius, var(--oss-panel-radius));
+  clip-path: var(--skin-frame-clip, var(--oss-panel-clip));
+  border-color: var(--oss-border-color);
+  transition: clip-path .45s cubic-bezier(.16,1,.3,1), border-radius .45s cubic-bezier(.16,1,.3,1), border-color .35s ease;
+}
+/* El visor de cámara NUNCA se tapa: fondo transparente siempre. */
+:is(body[data-theme], body[data-theme-shape], body[data-oss-override])
+  :is([data-oss-viewport], [data-oss-cam][data-oss-panel]) {
+  background-color: transparent;
+  background-image: none;
 }
 
-/* Insignias y títulos de panel: tipografía del arquetipo mediante hooks
-   universales (`data-oss-badge` / `data-oss-panel-title`), sin nombrar a
-   ningún componente concreto. */
-body[data-theme-archetype] :is([data-oss-badge], [data-oss-panel-title]) {
-  font-family: var(--skin-font-display, inherit);
-  border-radius: var(--skin-badge-radius, var(--badge-radius, inherit));
+/* --- Insignias / títulos / píldoras / barras (vocabularios distintos) - */
+:is(body[data-theme], body[data-theme-shape], body[data-oss-override])
+  :is([data-oss-badge], [data-oss-panel-title]) {
+  font-family: var(--oss-font-display);
+  border-radius: var(--skin-badge-radius, 6px);
+  color: var(--oss-accent-primary);
 }
-
-/* --------------------------------------------------------------------
-   PÍLDORAS: `--skin-pill-radius` (el token que estaba muerto).
-   El vocabulario de píldoras es un `display:flex` dentro de un contenedor
-   flexible: sin `inline-flex` + `width:max-content` se estiran a todo el
-   ancho (`.daily-goal-pill` medía 500×43 px en cozy). Con esto abrazan su
-   contenido y el arquetipo decide su geometría.
-   -------------------------------------------------------------------- */
-body[data-theme-archetype] :is([data-oss-pill], .daily-goal-pill, .now-playing-pill,
-    .on-air-pill, .badge-pill, .live-time-pill) {
+:is(body[data-theme], body[data-theme-shape], body[data-oss-override])
+  :is([data-oss-pill], .daily-goal-pill, .now-playing-pill, .on-air-pill, .badge-pill, .live-time-pill) {
   border-radius: var(--skin-pill-radius, 9999px);
-  /* Abrazar el contenido: sin esto la píldora se estira a todo el ancho del
-     contenedor (`.daily-goal-pill` medía 500x43 px en cozy). */
-  display: inline-flex;
-  align-items: center;
-  width: max-content;
-  max-width: 100%;
+  display: inline-flex; align-items: center; width: max-content; max-width: 100%;
 }
-
-/* Un BADGE (`.mode-badge` lleva `data-oss-badge`) es otro vocabulario: usa su
-   token de badge y tampoco se estira. Antes heredaba el radio de píldora y
-   medía 147x35 px en cozy. */
-body[data-theme-archetype] .mode-badge {
-  border-radius: var(--skin-badge-radius, var(--badge-radius, inherit));
-  display: inline-flex;
-  align-items: center;
-  width: max-content;
-  max-width: 100%;
-}
-
-/* --------------------------------------------------------------------
-   BARRAS: NO heredan el radio de badge/píldora.
-   Una barra de 8 px de alto con radio de 50 px se convierte en una píldora
-   achatada. El vocabulario de barras y el de píldoras son distintos.
-   -------------------------------------------------------------------- */
-body[data-theme-archetype] :is([data-oss-bar], .pomo-bar, .pomo-progress,
-    .cozy-progress-bar, .progress-bar, .lofi-player-bar, .header-bar) {
+:is(body[data-theme], body[data-theme-shape], body[data-oss-override])
+  :is([data-oss-bar], .pomo-bar, .pomo-progress, .cozy-progress-bar, .progress-bar, .lofi-player-bar, .header-bar,
+      .scene-header, .tactical-telemetry-bar, .broadcast-header, .arena-top-bar, .top-bar, .hud-top-bar,
+      .game-tag-bar, .starting-top-bar, .bottom-project-bar, .tools-palette-bar, .bottom-hud-bar,
+      .broadcast-footer, .footer-bar, .ticker-bar) {
   border-radius: var(--skin-bar-radius, 4px);
+  background-color: var(--oss-bar-bg);
+  border: var(--oss-border-width) var(--oss-border-style) var(--oss-border-color);
+  box-shadow: var(--oss-glow);
+  backdrop-filter: var(--oss-blur, blur(14px));
+  -webkit-backdrop-filter: var(--oss-blur, blur(14px));
+  transition: background-color .35s ease, border-color .35s ease, border-radius .45s cubic-bezier(.16,1,.3,1), box-shadow .4s ease;
 }
 
-/* --------------------------------------------------------------------
-   MARCO DE CAMARA: `--skin-frame-radius` / `--skin-frame-clip`
-   Son los dos tokens del arquetipo que quedaban sin consumir: el marco
-   usaba solo `--frame-*` (del tema), asi que la forma del arquetipo no
-   llegaba a la camara. El token del tema queda como respaldo.
-   -------------------------------------------------------------------- */
-body[data-theme-archetype] :is([data-oss-cam], .camera-frame, .cam-frame,
-    .cam-box, .hud-cam-box, .stream-frame, .stream-cam-card,
-    .canvas-frame, .face-frame, .gameplay-box) {
-  border-radius: var(--skin-frame-radius, var(--frame-radius, 3px));
-  clip-path: var(--skin-frame-clip, var(--frame-clip-path, none));
+/* --- Contenido de widgets: el tema llega DENTRO ---------------------- */
+:is(body[data-theme], body[data-theme-shape], body[data-oss-override])[data-oss-widget]
+  :is(.chat-msg, .goal-item, .shoutout-card-body, .timer-card) {
+  background-color: var(--oss-panel-bg);
+  color: var(--oss-text-primary);
+  border: var(--oss-border-width) var(--oss-border-style) var(--oss-border-color);
+  border-radius: var(--chat-msg-radius, var(--oss-panel-radius));
+  clip-path: var(--chat-msg-clip, var(--oss-panel-clip));
+  font-family: var(--oss-font-body);
+  transition: clip-path .45s cubic-bezier(.16,1,.3,1), border-radius .45s cubic-bezier(.16,1,.3,1),
+              background-color .35s ease, color .35s ease, border-color .35s ease;
+}
+:is(body[data-theme], body[data-theme-shape], body[data-oss-override])[data-oss-widget]
+  :is(.goal-item-title, .goal-title, .shoutout-eyebrow, .timer-prefix-text, .topic-badge) {
+  color: var(--oss-accent-primary);
+  font-family: var(--oss-font-display);
 }
 
-/* --------------------------------------------------------------------
-   FONDO DE WIDGETS DESDE EL TEMA
-   Los widgets fijaban un gris oscuro propio en su CSS (`rgba(25,29,33,.94)`),
-   asi que un widget con tema cozy seguia teniendo el fondo del maker. Con el
-   tema asignado el fondo pasa a `--color-panel-bg` (que ya trae el alfa del
-   tema) y, si el usuario configuro una opacidad, se respeta con `color-mix`.
-
-   Solo afecta a widgets (`data-oss-widget`): las ESCENAS y las ALERTAS ya
-   pintan su fondo desde el tema o desde la forma fisica.
-   -------------------------------------------------------------------- */
-body[data-theme-archetype][data-oss-widget] :is([data-oss-panel], [data-oss-shape-target]) {
-  background-color: var(--color-panel-bg, var(--color-bg-dark, #191D21)) !important;
-  background-color: color-mix(in srgb, var(--color-panel-bg, var(--color-bg-dark, #191D21)) var(--oss-bg-opacity, 100%), transparent) !important;
+/* Wrappers de layout invisibles (chat/ticker): el tema se pinta en las
+   burbujas/barras, no en una caja exterior opaca. */
+:is(body[data-theme], body[data-theme-shape], body[data-oss-override])
+  :is(#chat-box, #ticker-wrapper) {
+  background-color: transparent; background-image: none;
+  border-width: 0; border-color: transparent; box-shadow: none;
+}
+/* Ticker: el item interior no crea segunda caja. */
+:is(body[data-theme], body[data-theme-shape], body[data-oss-override])[data-oss-widget] .prompter-item {
+  background-color: transparent; border-color: transparent;
+}
+/* Goal con una sola meta: el contenedor ya dibuja el marco. */
+:is(body[data-theme], body[data-theme-shape], body[data-oss-override])[data-oss-widget]
+  #goal-items-container > .goal-item:only-child {
+  background-color: transparent; border-color: transparent;
+}
+/* Chat embebido en escena: sin doble marco. */
+:is(body[data-theme], body[data-theme-shape], body[data-oss-override]).embedded #chat-box {
+  background-color: transparent; background-image: none; border-width: 0; box-shadow: none;
 }
 
-/* ====================================================================
-   CONTENIDO DE WIDGETS — el tema llega DENTRO, no solo al contenedor
-   Antes solo se pintaba el contenedor (`.chat-container`, `.timer-card`): los
-   mensajes del chat, las filas del ticker y las tarjetas del goal seguian con
-   el estilo base del widget, asi que "aplicar un tema" no se notaba.
-
-   La guarda `body[data-theme-archetype][data-oss-widget]` hace que, SIN tema
-   asignado, no exista ni una regla: el comportamiento actual queda intacto.
-   La especificidad (0,3,1 + !important) gana al CSS que el widget inyecta en
-   `#custom-user-css` (`.chat-msg`, 0,1,0).
-   ==================================================================== */
-body[data-theme-archetype][data-oss-widget] .chat-msg,
-body[data-theme-archetype][data-oss-widget] .prompter-item,
-body[data-theme-archetype][data-oss-widget] .goal-item,
-body[data-theme-archetype][data-oss-widget] .shoutout-card-body {
-  border-radius: var(--chat-msg-radius, var(--skin-panel-radius, var(--panel-radius, 6px))) !important;
-  clip-path: var(--chat-msg-clip, var(--skin-panel-clip, none)) !important;
-  border: 1px solid var(--color-border-cyan, rgba(255, 255, 255, 0.16)) !important;
-  background-color: var(--color-panel-bg, var(--color-bg-dark, #191D21)) !important;
-  font-family: var(--skin-font-body, inherit) !important;
+/* --- Ornamentos del arquetipo: crossfade por opacidad (no display) ---- */
+:is(body[data-theme], body[data-theme-shape], body[data-oss-override])
+  :where([data-oss-panel], [data-oss-shape-target])::before {
+  opacity: var(--skin-ornament-tape, 0);
+  transition: opacity .3s ease;
+}
+:is(body[data-theme], body[data-theme-shape], body[data-oss-override])
+  :where([data-oss-panel], [data-oss-shape-target])::after {
+  opacity: var(--skin-ornament-brackets, 0);
+  transition: opacity .3s ease;
 }
 
-/* La cifra/usuario del chat y los titulos llevan la fuente de DISPLAY. */
-body[data-theme-archetype][data-oss-widget] .chat-msg .username-text,
-body[data-theme-archetype][data-oss-widget] .goal-item-title,
-body[data-theme-archetype][data-oss-widget] .shoutout-eyebrow {
-  font-family: var(--skin-font-display, var(--skin-font-body, inherit)) !important;
-  color: var(--color-accent-cyan, inherit) !important;
+/* --- Forma minimal ghost: caja transparente por defecto -------------- */
+body[data-theme-shape="minimal_ghost"]
+  :is([data-oss-panel], [data-oss-shape-target], #alert-card, #banner-alert-root) {
+  background-color: var(--override-panel-bg, transparent);
+  background-image: none;
+  border-width: var(--override-border-width, 0px);
+  border-color: var(--override-border-color, transparent);
+  box-shadow: var(--override-glow, none);
 }
 
-/* ====================================================================
-   OVERRIDES DEL USUARIO — el tema/forma manda de base, esto se aplica ENCIMA
-   --------------------------------------------------------------------
-   `common/oss-tokens.css` resuelve `--override-* > --shape-* > --theme-*` y
-   `common/widget-overrides.js` mantiene compatibilidad con `--widget-*`.
-   Mientras el usuario no toque nada la variable no existe y la cadena cae
-   al material de la forma / tema y luego al aspecto base.
-   ==================================================================== */
-body[data-theme-archetype] :is([data-oss-panel], [data-oss-shape-target], #alert-card, #banner-alert-root) {
-  border-color: var(--override-border-color, var(--shape-border-color, var(--widget-border, var(--color-border-cyan, rgba(255, 255, 255, 0.16))))) !important;
-  border-width: var(--override-border-width, var(--shape-border-width, var(--widget-border-width, var(--frame-border-width, 1px)))) !important;
-  background-color: var(--override-panel-bg, var(--shape-surface-bg, var(--widget-bg, var(--color-panel-bg, var(--color-bg-dark, #191D21))))) !important;
-  font-family: var(--override-font-body, var(--widget-font, var(--skin-font-body, inherit))) !important;
-  color: var(--override-text-primary, var(--shape-text-primary, var(--color-text-light, inherit))) !important;
+/* --- Accesibilidad / OBS: sin animaciones si el usuario lo pide ------ */
+@media (prefers-reduced-motion: reduce) {
+  :is(body[data-theme], body[data-theme-shape], body[data-oss-override]) * {
+    transition: none;
+  }
 }
-
-/* El contenido hereda los mismos overrides: cambiar el borde, texto o fuente debe
-   notarse dentro del mensaje y no solo en el marco. */
-body[data-theme-archetype][data-oss-widget] :is(.chat-msg, .prompter-item, .goal-item, .shoutout-card-body) {
-  border-color: var(--override-border-color, var(--shape-border-color, var(--widget-border, var(--color-border-cyan, rgba(255, 255, 255, 0.16))))) !important;
-  background-color: var(--override-panel-bg, var(--shape-surface-bg, var(--widget-bg, var(--color-panel-bg, var(--color-bg-dark, #191D21))))) !important;
-  font-family: var(--override-font-body, var(--widget-font, var(--skin-font-body, inherit))) !important;
-  font-size: var(--widget-font-size, inherit) !important;
-  color: var(--override-text-primary, var(--shape-text-primary, var(--color-text-light, inherit))) !important;
-}
-
-/* En el Ticker, el contenedor visual es #ticker-bottom-tier; cada .prompter-item
-   interior hereda tipografía y color sin crear una segunda caja dentro de la barra. */
-body[data-theme-archetype][data-oss-widget] .prompter-item {
-  background-color: transparent !important;
-  border-color: transparent !important;
-}
-
-/* En Goal, cuando solo hay una única meta visible (:only-child), el contenedor
-   #goal-card ya dibuja el marco del tema y forma; evitamos una segunda caja interior. */
-body[data-theme-archetype][data-oss-widget] #goal-items-container > .goal-item:only-child {
-  background-color: transparent !important;
-  border-color: transparent !important;
-}
-
-/* Un marco de cámara que también tenga data-oss-panel conserva siempre su visor
-   transparente para no tapar la fuente de vídeo de OBS. */
-body[data-theme-archetype] [data-oss-cam][data-oss-panel] {
-  background-color: transparent !important;
-  background-image: none !important;
-}
-
-/* El acento del usuario tiñe los textos que el tema marca como acento. */
-body[data-theme-archetype][data-oss-widget] :is(.username-text, .goal-item-title, .shoutout-eyebrow) {
-  color: var(--override-accent-primary, var(--widget-accent, var(--color-accent-cyan, inherit))) !important;
-  font-family: var(--override-font-display, var(--skin-font-display, var(--skin-font-body, inherit))) !important;
-}
-
-/* Forma Minimal Ghost: caja 100% transparente y sin marco por defecto,
-   cediendo limpiamente si el usuario define un override explícito encima. */
-body[data-theme-archetype][data-theme-shape="minimal_ghost"] :is([data-oss-panel], [data-oss-shape-target], #alert-card, #banner-alert-root) {
-  background-color: var(--override-panel-bg, transparent) !important;
-  background-image: none !important;
-  border-width: var(--override-border-width, 0px) !important;
-  border-color: var(--override-border-color, transparent) !important;
-  box-shadow: var(--override-glow, none) !important;
-}
-
-/* Chat embebido en escena (`?embed=1`): el contenedor exterior ya lo dibuja
-   la tarjeta de la escena padre; `#chat-box` es 100% transparente sin doble
-   marco, mientras cada `.chat-msg` adopta el tema, forma y overrides de la escena. */
-body[data-theme-archetype].embedded #chat-box {
-  background-color: transparent !important;
-  background-image: none !important;
-  border-width: 0px !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-/* En Chat y Ticker independientes, los contenedores exteriores (#chat-box y
-   #ticker-wrapper) son wrappers de layout invisibles; el tema y la forma se
-   pintan en las burbujas (.chat-msg) y en las barras (.ticker-top-tier /
-   .ticker-bottom-tier), evitando el doble/triple marco opaco exterior. */
-body[data-theme-archetype] :is(#chat-box, #ticker-wrapper) {
-  background-color: transparent !important;
-  background-image: none !important;
-  border-width: 0px !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-
-
+body.no-animations * { transition: none; }

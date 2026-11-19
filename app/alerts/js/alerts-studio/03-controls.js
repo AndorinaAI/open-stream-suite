@@ -143,6 +143,9 @@ Object.assign(AlertsStudio, {
   setMediaMode(mode, triggerPreview = true) {
     if (!this.config || !this.config.alerts[this.currentType]) return;
     this.config.alerts[this.currentType].mediaMode = mode;
+    if (triggerPreview) {
+      this._lastEditedAlertKey = mode === 'banner' ? 'alert:banner' : 'alert:card';
+    }
 
     const bannerBtn = document.getElementById('btn-mode-banner');
     const mediaBtn = document.getElementById('btn-mode-media');

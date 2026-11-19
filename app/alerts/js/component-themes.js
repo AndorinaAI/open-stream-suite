@@ -139,8 +139,14 @@ window.ComponentThemes = (function () {
         packs = packsRes.packs || [];
         shapeMeta = {};
         packs.forEach(p => (p.shapes || []).forEach(sh => { if (sh && sh.id) shapeMeta[sh.id] = sh; }));
+        ((catRes && catRes.packShapes) || []).forEach(sh => {
+          if (sh && sh.id) shapeMeta[sh.id] = Object.assign({}, shapeMeta[sh.id] || {}, sh);
+        });
         themeMeta = {};
         packs.forEach(p => (p.themes || []).forEach(th => { if (th && th.id) themeMeta[th.id] = th; }));
+        ((catRes && catRes.packs) || []).forEach(p => (p.themes || []).forEach(th => {
+          if (th && th.id) themeMeta[th.id] = Object.assign({}, themeMeta[th.id] || {}, th);
+        }));
         fusions = (fusRes && fusRes.fusions) || [];
         state.overlayThemes = packsRes.overlayThemes || {};
         state.overlayShapes = packsRes.overlayShapes || {};
@@ -302,8 +308,25 @@ window.ComponentThemes = (function () {
           OSSAppearance.setState(res.appearanceState);
         }
         changed = true;
+        if (key === 'alert:card' || key === 'alert:banner') {
+          const syncCb = document.getElementById('alert-themes-sync-both');
+          const siblingKey = key === 'alert:card' ? 'alert:banner' : 'alert:card';
+          if (syncCb && syncCb.checked && (state.overlayShapes[siblingKey] || '') !== shapeValue) {
+            const sibRes = await API.assignComponent(siblingKey, { shapeId: shapeValue });
+            if (shapeValue) state.overlayShapes[siblingKey] = shapeValue;
+            else delete state.overlayShapes[siblingKey];
+            if (sibRes && sibRes.appearanceState && window.OSSAppearance && typeof OSSAppearance.setState === 'function') {
+              OSSAppearance.setState(sibRes.appearanceState);
+            }
+            const sibShapeSel = scope.querySelector(`select[data-role="shape"][data-key="${siblingKey}"]`);
+            if (sibShapeSel) sibShapeSel.value = shapeValue;
+          }
+        }
       }
       if (changed) {
+        if (window.AlertsStudio && (key === 'alert:card' || key === 'alert:banner')) {
+          window.AlertsStudio._lastEditedAlertKey = key;
+        }
         paintStatusChips();
         // Refrescar el simulador: el cambio se ve al instante, sin recargar.
         if (window.AlertsStudio && typeof AlertsStudio.updatePreview === 'function') {
@@ -364,6 +387,9 @@ window.ComponentThemes = (function () {
   }
 
   function openColors(key, labelText) {
+    if (window.AlertsStudio && (key === 'alert:card' || key === 'alert:banner')) {
+      window.AlertsStudio._lastEditedAlertKey = key;
+    }
     if (window.AppearanceInspector && typeof AppearanceInspector.openModal === 'function') {
       AppearanceInspector.openModal({
         targetId: key,
@@ -395,7 +421,9 @@ window.ComponentThemes = (function () {
       const directTheme = (eff && !eff.inheritGlobal ? eff.theme : state.overlayThemes[key]) || "";
       const siblingTheme = siblingAlertKey ? (state.overlayThemes[siblingAlertKey] || "") : "";
       const themeId = directTheme || siblingTheme || "";
-      const shapeId = (eff && eff.shape && eff.shape !== 'original' ? eff.shape : state.overlayShapes[key]) || "";
+      const directShape = (eff && eff.shape && eff.shape !== 'original' ? eff.shape : state.overlayShapes[key]) || "";
+      const siblingShape = siblingAlertKey ? (state.overlayShapes[siblingAlertKey] || "") : "";
+      const shapeId = directShape || siblingShape || "";
       const theme = themeMeta[themeId];
       const shape = shapeMeta[shapeId];
       return {

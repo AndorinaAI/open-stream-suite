@@ -81,12 +81,17 @@ class SingleBootstrapPathContract(unittest.TestCase):
 
 class NoTransparentFallbackContract(unittest.TestCase):
     def test_background_never_falls_back_to_transparent(self):
-        css = SKIN_CSS.read_text(encoding="utf-8")
-        self.assertNotIn("color-panel-bg, transparent", css,
+        # Contrato v3: el fondo efectivo se resuelve en oss-tokens.css con un
+        # ultimo recurso opaco (--theme-panel-bg / --theme-bg-dark), nunca
+        # transparent; la skin solo consume --oss-panel-bg.
+        css = (APP / "common" / "oss-tokens.css").read_text(encoding="utf-8")
+        self.assertNotIn("panel-bg, transparent", css,
                          "un fallback transparent deja la caja invisible cuando "
                          "el tema no define el token")
-        self.assertIn("--color-bg-dark", css,
-                      "falta el ultimo recurso de fondo (--color-bg-dark)")
+        self.assertIn("--theme-bg-dark", css,
+                      "falta el ultimo recurso de fondo (--theme-bg-dark)")
+        skin = SKIN_CSS.read_text(encoding="utf-8")
+        self.assertIn("--oss-panel-bg", skin)
 
 
 if __name__ == "__main__":

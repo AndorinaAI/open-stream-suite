@@ -150,9 +150,8 @@ window.OSSTheme = (function () {
       if (data.scope === 'global' || (data.scope === 'target' && data.targetId === targetKey)) {
         OSSAppearance.updateFromSocketPayload(data);
         var eff = OSSAppearance.resolveEffective(targetKey);
-        apply(eff.theme || null, eff.shape || null, { explicit: !eff.inheritGlobal });
         OSSAppearance.applyOverrides(eff.overrides || {});
-        emitAppearanceEvent();
+        apply(eff.theme || null, eff.shape || null, { explicit: !eff.inheritGlobal });
       }
       return;
     }
@@ -163,6 +162,7 @@ window.OSSTheme = (function () {
       return;
     }
     if (type !== 'widget_theme_change') return;
+    if (data.id && id && data.id !== id) return;
     if (data.reset) {
       apply(null, null, { reset: true, explicit: false });
       if (window.OSSAppearance) OSSAppearance.clearOverrides();
@@ -170,10 +170,13 @@ window.OSSTheme = (function () {
       if (globalTheme()) apply(globalTheme(), undefined, {});
       return;
     }
+    var hasTheme = Object.prototype.hasOwnProperty.call(data, 'theme');
     var hasShape = Object.prototype.hasOwnProperty.call(data, 'shape');
     var explicit = (typeof data.explicit === 'boolean') ? data.explicit : undefined;
     if (data.theme != null) {
       apply(data.theme, hasShape ? data.shape : undefined, { explicit: explicit === undefined ? true : explicit });
+    } else if (hasTheme && data.theme === null) {
+      apply(globalTheme() || null, hasShape ? data.shape : undefined, { explicit: false });
     } else if (hasShape) {
       // Sólo forma: conserva el tema actual.
       apply(undefined, data.shape, { explicit: explicit === undefined ? false : explicit });
@@ -240,6 +243,7 @@ window.OSSTheme = (function () {
   return {
     init: init,
     apply: apply,
+    reapplyShape: function () { return applyShape(window.OSS_WIDGET_SHAPE); },
     handleMessage: handleMessage,
     get id() { return id; },
     current: function () {

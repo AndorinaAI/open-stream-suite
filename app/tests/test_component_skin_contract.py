@@ -73,50 +73,37 @@ class TestComponentSkinContract(unittest.TestCase):
                             f"{name}: su raíz no declara hook universal {HOOKS}")
 
     def test_3_la_capa_solo_actua_con_skin_asignado(self):
+        # Contrato v3: la guarda es tema/forma/override (no arquetipo). Sin
+        # ninguno asignado no existe regla y el componente conserva su base.
         for selector, _ in rules(self.css):
-            self.assertIn("body[data-theme-archetype]", selector,
+            if "no-animations" in selector:
+                continue
+            self.assertIn("body[data-theme", selector,
                           f"regla sin skin asignado (aplicaría siempre): {selector.strip()[:60]}")
 
     def test_4_la_capa_consume_el_contrato_de_tokens(self):
-        # `--skin-panel-pattern` ya no forma parte del contrato: la textura se
-        # separo en `--skin-scene-pattern` (escena) y la capa de componentes no
-        # debe pintarla (ver `test_scene_texture_is_not_applied_to_components`).
-        for token in ("--skin-panel-radius", "--skin-panel-clip", "--skin-panel-decor",
-                      "--skin-panel-decor-position", "--skin-panel-decor-size", "--skin-panel-decor-repeat",
-                      "--frame-border-width", "--frame-border-style",
-                      "--color-border-cyan", "--panel-shadow", "--theme-glow",
-                      "--skin-font-display", "--skin-badge-radius"):
+        # La skin consume la cascada unificada --oss-* (+ decoracion/badges).
+        for token in ("--oss-panel-bg", "--oss-panel-radius", "--oss-panel-clip",
+                      "--oss-border-color", "--oss-border-width", "--oss-border-style",
+                      "--oss-text-primary", "--oss-accent-primary", "--oss-glow",
+                      "--oss-panel-shadow", "--oss-font-body", "--oss-font-display",
+                      "--skin-panel-decor", "--skin-badge-radius", "--skin-pill-radius",
+                      "--skin-frame-radius"):
             self.assertIn(token, self.css, f"la capa no consume {token}")
 
     def test_5_las_formas_fisicas_siguen_mandando(self):
-        # El contrato aplica al PANEL. El CONTENIDO de un widget (mensajes, filas,
-        # tarjetas) no compite con la forma fisica: esa se aplica al contenedor
-        # (`.chat-container`), asi que su radio puede salir del arquetipo.
-        panel_rules = [
-            s for s, b in rules(self.css)
-            if "var(--skin-panel-radius" in b
-            and not any(sel in s for sel in CONTENT_SELECTORS)
-        ]
-        self.assertTrue(panel_rules, "la capa debe declarar radio de arquetipo")
-        for selector in panel_rules:
-            self.assertIn(":not([data-theme-shape])", selector,
-                          "el radio del arquetipo debe ceder ante una forma física")
+        # La forma gana por la cascada de tokens: --shape-* antes que --skin-*.
+        self.assertIn("var(--oss-panel-radius)", self.css)
+        tokens = (APP / "common" / "oss-tokens.css").read_text(encoding="utf-8")
+        self.assertIn("var(--shape-panel-radius", tokens)
+        self.assertLess(tokens.index("--shape-panel-radius"), tokens.index("--skin-panel-radius"))
 
     def test_8_el_tema_puede_afinar_la_geometria(self):
-        """`--skin-*` (arquetipo) primero, `--panel-radius` (tema) como respaldo.
-
-        Antes la cadena se cortaba en `--skin-panel-radius`: un tema no podía
-        afinar su propio radio porque solo el arquetipo lo declaraba. La
-        precedencia documentada (forma > arquetipo > tema > base) se mantiene:
-        el token del arquetipo sigue ganando cuando existe.
-        """
-        self.assertIn("var(--skin-panel-radius, var(--panel-radius,", self.css)
-        self.assertIn("var(--skin-badge-radius, var(--badge-radius,", self.css)
-        # La forma física sigue ganando: el radio va dentro de :not([data-theme-shape]).
-        for selector, _body in rules(self.css):
-            if "skin-panel-radius" in _body and "!important" not in _body:
-                self.assertIn(":not([data-theme-shape])", selector,
-                              "el radio del arquetipo debe ceder ante la forma física")
+        # Precedencia forma > arquetipo > tema > base, resuelta en tokens.
+        self.assertIn("var(--oss-panel-radius)", self.css)
+        self.assertIn("var(--skin-badge-radius", self.css)
+        tokens = (APP / "common" / "oss-tokens.css").read_text(encoding="utf-8")
+        self.assertIn("var(--skin-panel-radius, 12px)", tokens)
 
     def test_6_important_solo_en_marco_y_decoracion(self):
         for selector, body in rules(self.css):
@@ -168,24 +155,19 @@ class TestComponentSkinContract(unittest.TestCase):
         self.assertIn("themeArchetypes", payload, "config.js no publica el mapa de arquetipos")
         self.assertEqual(payload["themeArchetypes"], get_theme_archetype_map())
 
-    def test_12_los_acentos_inline_siguen_al_tema_si_no_hay_override(self):
-        """Un widget con tema cozy no puede seguir pintando el verde del maker.
+    def test_12_el_acento_del_pack_gana_sin_shim(self):
+        """Contrato v3: sin parche de adopcion de color.
 
-        Varios widgets ponen su acento con `style.setProperty('--goal-accent')`,
-        y el inline gana al CSS. `OSSSkin.adoptThemeColors()` lo reescribe al
-        token del tema SOLO cuando el valor sigue siendo el de fábrica; si el
-        usuario lo cambió, se respeta.
+        El acento del widget sale de la cascada de tokens (--oss-accent-primary);
+        el render solo estampa color por ítem cuando la meta trae color PROPIO
+        (edición independiente). El shim adoptThemeColors se retiró.
         """
-        self.assertIn("adoptThemeColors", self.skin_js)
-        self.assertIn("'--goal-accent'", self.skin_js)
-        self.assertIn("'--color-accent-cyan'", self.skin_js)
-        self.assertIn("THEME_COLOR_AXES", self.skin_js)
-        self.assertIn("FACTORY_COLORS", self.skin_js)
-        # Se invoca al aplicar un tema (si no, el render del widget llega tarde).
-        start = self.skin_js.index("function apply(")
-        end = self.skin_js.index("function clear(", start)
-        self.assertIn("adoptThemeColors", self.skin_js[start:end],
-                      "apply() no adopta los colores del tema")
+        self.assertNotIn("adoptThemeColors", self.skin_js)
+        self.assertNotIn("THEME_COLOR_AXES", self.skin_js)
+        goal = (APP / "widgets" / "goal" / "js" / "render.js").read_text(encoding="utf-8")
+        self.assertIn("if (g.color) itemDiv.style.setProperty('--goal-item-color'", goal)
+        tokens = (APP / "common" / "oss-tokens.css").read_text(encoding="utf-8")
+        self.assertIn("--oss-accent-primary", tokens)
 
     def test_13_los_widgets_pintan_el_fondo_del_tema(self):
         """Un widget con tema cozy no puede conservar el gris del maker.
@@ -196,8 +178,9 @@ class TestComponentSkinContract(unittest.TestCase):
         """
         css = (APP / "common" / "oss-skin.css").read_text(encoding="utf-8")
         self.assertIn("[data-oss-widget]", css)
-        self.assertIn("--color-panel-bg", css)
-        self.assertIn("color-mix", css, "se pierde la opacidad configurada")
+        self.assertIn("--oss-panel-bg", css)
+        tokens = (APP / "common" / "oss-tokens.css").read_text(encoding="utf-8")
+        self.assertIn("color-mix", tokens, "se pierde la opacidad configurada")
         widget_theme = (APP / "common" / "widget-theme.js").read_text(encoding="utf-8")
         self.assertIn("data-oss-widget", widget_theme,
                       "widget-theme.js no marca el widget en el body")

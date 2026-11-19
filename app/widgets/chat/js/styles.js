@@ -138,6 +138,12 @@ window.ChatStyles = (function () {
     const bgColor = chatConfig.bgColor || '#191D21';
     const bgGradient = chatConfig.bgGradient || '#0B0D0F';
     const glow = (chatConfig.glowIntensity !== undefined) ? chatConfig.glowIntensity : 35;
+    if (window.WidgetStyleBridge && !document.body.classList.contains('embedded')) WidgetStyleBridge.apply({
+      bg: bgColor, border: borderColor, accent: borderColor, glow: glow,
+      font: chatConfig.fontFamily, radius: chatConfig.borderRadius,
+      opacity: Math.round(opacity*100), borderWidth: borderWidth
+    });
+
     const opacity = (opacityParam !== null && opacityParam !== undefined
       ? parseInt(opacityParam, 10)
       : (chatConfig.bgOpacity !== undefined ? chatConfig.bgOpacity : (activeTheme === 'ghost' ? 0 : 88))) / 100;
@@ -212,6 +218,9 @@ window.ChatStyles = (function () {
         body:not(.embedded) .chat-msg,
         body:not(.embedded) .msg-body {
           font-size: calc(${fSize}px * var(--oss-font-scale, 1));
+        }
+        body:not(.embedded):not([data-theme-shape]) .chat-msg {
+          ${shapeCss}
         }
         ${baseGuard} {
           --chat-accent: ${borderColor};

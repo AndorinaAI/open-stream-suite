@@ -76,13 +76,13 @@ html, body {
     }
 
     :root {
-      --color-broadcaster: #EF4444;
-      --color-moderator: #22C55E;
-      --color-vip: #EC4899;
-      --color-subscriber: #F59E0B;
-      --color-artist: #8B5CF6;
-      --color-follower: #38BDF8;
-      --color-viewer: #94A3B8;
+      --color-broadcaster: var(--sem-role-broadcaster);
+      --color-moderator: var(--sem-role-moderator);
+      --color-vip: var(--sem-role-vip);
+      --color-subscriber: var(--sem-role-subscriber);
+      --color-artist: var(--sem-role-artist);
+      --color-follower: var(--sem-role-follower);
+      --color-viewer: var(--sem-role-viewer);
     }
 
     .badge-chip.broadcaster { background: rgba(239, 68, 68, 0.25); border-color: var(--color-broadcaster); }

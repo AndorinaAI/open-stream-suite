@@ -67,8 +67,8 @@ window.ThemeBootstrap = (function () {
 
       if (cfg.appearanceState && window.OSSAppearance && typeof OSSAppearance.resolveEffective === 'function') {
         var eff = OSSAppearance.resolveEffective('widget:' + id);
-        OSSTheme.apply(eff.theme || null, eff.shape || null, { explicit: !eff.inheritGlobal });
         OSSAppearance.applyOverrides(eff.overrides || {});
+        OSSTheme.apply(eff.theme || null, eff.shape || null, { explicit: !eff.inheritGlobal });
         return true;
       }
 

@@ -182,42 +182,23 @@ body[data-theme-shape="original"] {
    escena cuando se elige la forma "original". */
 body[data-theme-archetype]:not([data-theme-shape="original"]),
 body[data-pack]:not([data-theme-archetype]):not([data-theme-shape="original"]) {
-  font-family: var(--skin-font-body, var(--skin-font-display, inherit)) !important;
+  font-family: var(--oss-font-body, inherit);
 }
-body[data-theme-archetype]:not([data-theme-shape="original"]) *:not(code):not(pre) {
-  font-family: var(--skin-font-body, var(--skin-font-display, inherit)) !important;
-}
-/* Títulos e insignias: la familia de DISPLAY del arquetipo. */
+/* Títulos e insignias: la familia de DISPLAY del arquetipo (sin !important;
+   la herencia y la capa de skin bastan, y el override del usuario gana). */
 body[data-theme-archetype]:not([data-theme-shape="original"]) :is(
     [data-oss-badge], [data-oss-panel-title], [data-oss-pill],
     .brand-badge, .mode-badge, .scene-title, .panel-title,
     h1, h2, h3, h4) {
-  font-family: var(--skin-font-display, var(--skin-font-body, inherit)) !important;
+  font-family: var(--oss-font-display, var(--oss-font-body, inherit));
 }
 
 /* ====================================================================
-   2. BARRAS SUPERIORES E INFERIORES ([data-oss-bar])
+   2/3. BARRAS Y PANELES DE ESCENA
+   La piel de barras/paneles (todas las clases legacy de escena) vive ahora
+   en la capa única common/oss-skin.css, consumiendo tokens --oss-* sin
+   !important. Aquí ya no hay reglas por arquetipo que compitan.
    ==================================================================== */
-/* Cozy: Píldoras ultra-suaves flotantes */
-body[data-theme-archetype="cozy"]:not([data-theme-shape="original"]) :is([data-oss-bar], .scene-header, .tactical-telemetry-bar, .broadcast-header, .header-bar, .lofi-player-bar, .arena-top-bar, .top-bar, .hud-top-bar, .game-tag-bar, .starting-top-bar, .bottom-project-bar, .tools-palette-bar, .bottom-hud-bar, .broadcast-footer, .footer-bar, .ticker-bar) {
-  background: var(--oss-bar-bg, var(--color-panel-bg, rgba(28, 25, 23, 0.88))) !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
-  border: var(--oss-border-width, 1px) var(--oss-border-style, solid) var(--oss-border-color, rgba(255, 255, 255, 0.15)) !important;
-  box-shadow: var(--oss-glow, 0 10px 30px rgba(0, 0, 0, 0.35)) !important;
-}
-
-/* ====================================================================
-   3. PANELES, TARJETAS DE CHAT Y WIDGETS ([data-oss-panel])
-   ==================================================================== */
-/* Cozy: Tarjetas redondeadas de 24px con cristal cálido */
-body[data-theme-archetype="cozy"]:not([data-theme-shape="original"]) :is([data-oss-panel], .side-info-panel, .side-panel-box, .panel-card, .pomodoro-card, .tasks-card, .cozy-chat-card, .hud-chat-box, .stream-chat-card, .stream-info-card, .splits-board, .tactical-panel, .victory-podium, .chat-panel-frame, .warm-card, .starting-side-modes, .match-hero-card, .agenda-card, .project-card, .canvas-card, .art-palette-card, .ending-farewell-card, .chat-column, .chat-card, .chat-box) {
-  background: var(--oss-panel-bg, var(--color-panel-bg, rgba(28, 25, 23, 0.88))) !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
-  border: var(--oss-border-width, 1px) var(--oss-border-style, solid) var(--oss-border-color, rgba(255, 255, 255, 0.12)) !important;
-  box-shadow: var(--oss-glow, 0 12px 36px rgba(0, 0, 0, 0.35)) !important;
-}
 
 /* --- FORMAS NUEVAS (11 a 20) EN PANELES Y WIDGETS --- */
 

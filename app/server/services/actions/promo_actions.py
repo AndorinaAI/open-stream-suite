@@ -87,8 +87,9 @@ async def handle_promo_action(action, params):
 
     color = params.get("color") or None
 
+    ws_event_type = "shoutout" if promo_type == "shoutout" else "promo"
     payload = {
-        "type": "shoutout",
+        "type": ws_event_type,
         "promo_type": promo_type,
         "streamer": streamer,
         "display_name": display_name or streamer or title or "Promoción",

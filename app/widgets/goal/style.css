@@ -48,33 +48,6 @@
     }
 
     /* --- Formas de la tarjeta --- */
-    .shape-rounded {
-      border-radius: 12px;
-    }
-    .shape-scifi {
-      border-radius: 0;
-      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
-    }
-    .shape-arcade {
-      border-radius: 4px;
-      border-width: 3px;
-      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.7);
-    }
-    .shape-pill {
-      border-radius: 30px;
-      padding: 14px 26px;
-    }
-    .shape-slant {
-      transform: skewX(-4deg);
-      border-radius: 8px;
-    }
-    .shape-slant > * {
-      transform: skewX(4deg);
-    }
-    .shape-soft_card {
-      border-radius: 16px;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
-    }
 
     /* --- Estilos de bordes --- */
     .border-left_neon {

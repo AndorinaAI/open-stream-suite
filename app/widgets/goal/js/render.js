@@ -45,6 +45,11 @@ window.GoalRenderer = (function() {
     const barStart = s.barColorStart || accent;
     const barEnd = s.barColorEnd || '#38BDF8';
     const glow = s.glowIntensity !== undefined ? s.glowIntensity : 40;
+    if (window.WidgetStyleBridge) WidgetStyleBridge.apply({
+      bg: s.bgColor, border: s.borderColor || accent, accent: accent, glow: glow,
+      font: s.fontFamily, radius: s.borderRadius, opacity: s.bgOpacity, borderWidth: s.borderWidth
+    });
+
     const barPattern = s.barPattern || 'smooth';
     const barHeight = s.barHeight || 'medium';
 
@@ -99,8 +104,11 @@ window.GoalRenderer = (function() {
     const glowAlpha = Math.min(0.9, (glow / 100) * 0.7);
     const shadowRule = `box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 ${glow * 0.4}px ${hexToRgba(bColor, glowAlpha)};`;
 
-    card.classList.remove('shape-rounded', 'shape-scifi', 'shape-arcade', 'shape-pill', 'shape-slant', 'shape-soft_card');
-    card.classList.add(`shape-${s.shape || 'rounded'}`);
+    card.classList.remove('shape-rounded', 'shape-scifi', 'shape-arcade', 'shape-pill', 'shape-slant', 'shape-soft_card', 'shape-box', 'shape-bubble', 'shape-tag');
+    const activeShape = window.OSS_WIDGET_SHAPE || s.shape || 'rounded';
+    if (!document.body.hasAttribute('data-theme-shape')) {
+      card.classList.add(`shape-${activeShape}`);
+    }
 
     // Reglas por defecto solo activas cuando NO hay Tema, Forma ni Overrides asignados (Cero !important)
     const guard = 'body:not([data-theme]):not([data-theme-shape]):not([data-oss-override])';
@@ -173,11 +181,11 @@ window.GoalRenderer = (function() {
       const gBarStart = g.barColorStart || barStart;
       const gBarEnd = g.barColorEnd || barEnd;
 
-      // Variables CSS por ítem (no propiedades directas color/background inline),
-      // para que Tema × Forma × Overrides gobierne en cascada limpia en tiempo real.
-      itemDiv.style.setProperty('--goal-item-color', gColor);
-      itemDiv.style.setProperty('--goal-item-bar-start', gBarStart);
-      itemDiv.style.setProperty('--goal-item-bar-end', gBarEnd);
+      // Solo se estampa color por ítem si la meta trae color PROPIO (edición
+      // independiente). Sin él, manda el acento del pack vía tokens --oss-*.
+      if (g.color) itemDiv.style.setProperty('--goal-item-color', gColor);
+      if (g.barColorStart) itemDiv.style.setProperty('--goal-item-bar-start', gBarStart);
+      if (g.barColorEnd) itemDiv.style.setProperty('--goal-item-bar-end', gBarEnd);
 
       itemDiv.innerHTML = `
         <div class="goal-item-header goal-top-row">
@@ -205,8 +213,8 @@ window.GoalRenderer = (function() {
       itemsContainer.appendChild(itemDiv);
     });
 
-    if (window.OSSSkin && typeof window.OSSSkin.adoptWidgetContentStyles === 'function') {
-      window.OSSSkin.adoptWidgetContentStyles(document);
+    if (window.OSSTheme && typeof window.OSSTheme.reapplyShape === 'function') {
+      window.OSSTheme.reapplyShape();
     }
 
     return anyCompleted;

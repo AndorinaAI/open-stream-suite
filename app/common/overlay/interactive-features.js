@@ -751,26 +751,33 @@
     // 🌐 4. PACK OPEN STREAM: Agenda, Podcasts y Compartir
     // =============================================================
     function setupOpenStreamFeatures() {
-      // A) Agenda de Tareas de Escritorio (.agenda-item)
-      const agendaItems = document.querySelectorAll('.agenda-item, .desktop-task-pill');
+      // A) Agenda de Tareas de Escritorio y Podcast (.agenda-item, .desktop-task-pill, .agenda-pill)
+      const agendaItems = document.querySelectorAll('.agenda-item, .desktop-task-pill, .agenda-pill');
       agendaItems.forEach(item => {
         item.style.cursor = 'pointer';
-        item.setAttribute('title', 'Haz clic para alternar tarea completada');
+        item.setAttribute('title', 'Haz clic para alternar tema / tarea activa');
         item.addEventListener('click', () => {
           if (isEditingMode()) return;
-          item.classList.toggle('done');
-          notify(item.classList.contains('done') ? '✅ Tarea completada' : '○ Tarea pendiente');
+          if (item.classList.contains('agenda-pill')) {
+            document.querySelectorAll('.agenda-pill').forEach(p => p.classList.remove('active'));
+            item.classList.add('active');
+            notify(`📌 Tema activo: ${item.textContent.trim()}`);
+          } else {
+            item.classList.toggle('done');
+            notify(item.classList.contains('done') ? '✅ Tarea completada' : '○ Tarea pendiente');
+          }
         });
       });
 
-      // B) Selector de Orador en Podcast Talk (.pod-cam-box)
-      const podCams = document.querySelectorAll('.pod-cam-box, .podcast-cam');
+      // B) Selector de Orador en Podcast Talk (.pod-cam-box, .podcast-cam, .cam-stage .stream-frame)
+      const podCams = document.querySelectorAll('.pod-cam-box, .podcast-cam, .cam-stage .stream-frame');
       podCams.forEach(cam => {
         cam.style.cursor = 'pointer';
         cam.setAttribute('title', 'Haz clic para destacar al orador activo');
         cam.addEventListener('click', () => {
           if (isEditingMode()) return;
-          podCams.forEach(c => {
+          const allCams = document.querySelectorAll('.pod-cam-box, .podcast-cam, .cam-stage .stream-frame');
+          allCams.forEach(c => {
             c.classList.remove('speaker-active');
             c.style.borderColor = '';
             c.style.boxShadow = '';
@@ -778,7 +785,7 @@
           cam.classList.add('speaker-active');
           cam.style.borderColor = 'var(--color-accent-cyan, #57D6C4)';
           cam.style.boxShadow = '0 0 16px rgba(87, 214, 196, 0.4)';
-          const name = cam.querySelector('.guest-nameplate')?.textContent?.trim() || 'Orador';
+          const name = cam.querySelector('.guest-nameplate, .person-name')?.textContent?.trim() || 'Orador';
           notify(`🎙️ Orador activo: ${name}`);
         });
       });

@@ -107,8 +107,9 @@ window.GoalNetwork = (function() {
         }
 
         if (data.type === 'goal_update' || data.type === 'update_goal') {
-          if (data.goalId && Array.isArray(goalState.goals)) {
-            const found = goalState.goals.find(g => g.id === data.goalId);
+          if (Array.isArray(goalState.goals) && goalState.goals.length > 0) {
+            const targetId = data.goalId || goalState.activeGoalId;
+            const found = (targetId && goalState.goals.find(g => g.id === targetId)) || goalState.goals[0];
             if (found) {
               if (data.current !== undefined) found.current = data.current;
               if (data.target !== undefined) found.target = data.target;
@@ -143,6 +144,9 @@ window.GoalNetwork = (function() {
   }
 
   function setupEventListeners() {
+    window.addEventListener('oss:widget-appearance', () => {
+      update();
+    });
     window.addEventListener('message', (e) => {
       if (e.data && e.data.type === 'apply_goal_config') {
         setState(e.data.config);

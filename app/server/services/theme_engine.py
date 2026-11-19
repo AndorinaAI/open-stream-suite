@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import re
 from dataclasses import dataclass, field, replace
@@ -98,6 +99,55 @@ GEOMETRY_PROPERTIES = (
     "glow",
     "inset",
 )
+
+# Nº fijo de vertices para TODOS los polygon() generados. CSS solo interpola
+# clip-path entre poligonos del mismo tipo y con el mismo numero de puntos;
+# igualar el conteo (repitiendo vertices colineales, sin cambiar la silueta)
+# es lo que permite el morphing suave entre formas.
+CLIP_VERTEX_COUNT = 24
+_RECT_POINTS = ("0 0", "100% 0", "100% 100%", "0 100%")
+
+
+def _split_top_level(inner: str) -> list:
+    """Separa por comas respetando parentesis anidados (calc(...))."""
+    parts, depth, cur = [], 0, []
+    for ch in inner:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+        if ch == "," and depth == 0:
+            parts.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+    if "".join(cur).strip():
+        parts.append("".join(cur).strip())
+    return parts
+
+
+def normalize_clip_path(value: Optional[str], n: int = CLIP_VERTEX_COUNT) -> Optional[str]:
+    """Devuelve un polygon() con exactamente n vertices (o None).
+
+    * none/vacio -> rectangulo equivalente con n vertices.
+    * polygon(...) -> se rellena con vertices repetidos hasta n (silueta intacta).
+    * otras funciones (circle/inset/path) se dejan tal cual (no interpolables).
+    """
+    if value is None:
+        pts = list(_RECT_POINTS)
+    else:
+        v = str(value).strip()
+        if not v or v == "none":
+            pts = list(_RECT_POINTS)
+        elif v.startswith("polygon(") and v.endswith(")"):
+            pts = _split_top_level(v[len("polygon("):-1])
+            if not pts:
+                pts = list(_RECT_POINTS)
+        else:
+            return v
+    if len(pts) < n:
+        pts = pts + [pts[-1]] * (n - len(pts))
+    return "polygon(" + ", ".join(pts[:n] if len(pts) > n else pts) + ")"
 
 
 
@@ -417,21 +467,83 @@ def _kebab(name: str) -> str:
 
 
 def _shape_component_rule(shape: ShapeDefinition) -> str:
-    """Regla de la forma para los componentes (alerta, banner, widget)."""
-    declarations = []
-    if shape.panel_radius is not None:
-        declarations.append(f"  border-radius: {shape.panel_radius};\n")
-    elif shape.panel_clip_path is not None:
-        declarations.append("  border-radius: 0;\n")
-    if shape.panel_clip_path is not None:
-        declarations.append(f"  clip-path: {shape.panel_clip_path};\n")
-    elif shape.panel_radius is not None:
-        declarations.append("  clip-path: none;\n")
-    if not declarations:
-        return ""
-    selectors = ",\n".join(
-        f'body[data-theme-shape="{shape.id}"] {target}' for target in COMPONENT_TARGETS)
-    return f"{selectors} {{\n{''.join(declarations)}}}\n\n"
+    """Las formas YA NO escriben propiedades directas sobre componentes.
+
+    Toda la geometría viaja como tokens (--shape-*) y es la capa única de skin
+    (common/oss-skin.css) la que la consume vía hooks semánticos. Así cualquier
+    overlay/widget/alerta de cualquier pack se repinta solo y puede morphear.
+    """
+    return ""
+
+
+_COLOR_TOKEN_MARKERS = ("bg", "color", "accent", "surface", "glow", "shadow")
+_COMPONENT_SEL_MARKERS = (
+    "data-oss-panel", "data-oss-cam", "data-oss-bar", "data-oss-shape-target",
+    "data-oss-badge", "data-oss-pill", ".camera-frame", ".cam-", ".panel-card",
+    ".chat-card", ".chat-box", ".chat-column", ".side-info-panel", ".tasks-card",
+    ".prompter-item", ".goal-item", ".timer-card", ".shoutout-card", ".alert-box",
+)
+_APPEARANCE_PROPS = ("background", "border", "radius", "clip", "box-shadow", "color", "!important")
+
+
+def _is_color_token(name: str) -> bool:
+    return any(m in name for m in _COLOR_TOKEN_MARKERS)
+
+
+def _css_blocks(css: str):
+    """Itera (selector, cuerpo) de reglas de nivel superior (sin anidar @media)."""
+    depth = 0
+    sel_start = 0
+    selector = ""
+    body_start = 0
+    i = 0
+    n = len(css)
+    while i < n:
+        ch = css[i]
+        if ch == "{":
+            if depth == 0:
+                selector = css[sel_start:i]
+                body_start = i + 1
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                yield selector, css[body_start:i]
+                sel_start = i + 1
+        i += 1
+
+
+def _is_component_skin(selector: str, body: str) -> bool:
+    sel = selector.lower()
+    bod = body.lower()
+    if not any(m in sel for m in _COMPONENT_SEL_MARKERS):
+        return False
+    return any(p in bod for p in _APPEARANCE_PROPS)
+
+
+def _sanitize_pack_decor(css: str) -> str:
+    """La decoracion de escena del pack viaja con el pack, pero NO puede traer
+    piel de componente ni color de forma/arquetipo: eso lo pone la skin unica
+    desde tokens (tema=color, forma=geometria). Se conservan solo reglas de
+    escena/decoracion, sin tokens de color y sin !important."""
+    out = []
+    for selector, body in _css_blocks(css):
+        if _is_component_skin(selector, body):
+            continue
+        decls = []
+        for decl in body.split(";"):
+            d = decl.strip()
+            if not d:
+                continue
+            prop = d.split(":", 1)[0].strip().lower()
+            if prop.startswith(("--shape-", "--skin-")) and _is_color_token(prop):
+                continue  # el color no vive en la forma/arquetipo
+            d = d.replace("!important", "").strip()
+            decls.append("  " + d + ";")
+        if not decls:
+            continue
+        out.append(selector.strip() + " {\n" + "\n".join(decls) + "\n}\n")
+    return "\n".join(out)
 
 
 def _shape_token_rule(shape: ShapeDefinition) -> str:
@@ -447,15 +559,35 @@ def _shape_token_rule(shape: ShapeDefinition) -> str:
     """
     tokens = shape.tokens
     ornaments = [str(o) for o in (shape.geometry.get("ornaments") or [])]
-    if not tokens and not ornaments:
+    has_geom = shape.panel_radius is not None or shape.panel_clip_path is not None
+    if not tokens and not ornaments and not has_geom:
         return ""
     lines = [f'body[data-theme-shape="{shape.id}"] {{\n']
     for name, value in tokens.items():
+        # Contrato v4: la FORMA no aporta color; el color vive en el tema.
+        if _is_color_token(_kebab(name)):
+            continue
         lines.append(f"  --shape-{_kebab(name)}: {value};\n")
+    if shape.panel_radius is not None:
+        lines.append(f"  --shape-panel-radius: {shape.panel_radius};\n")
+        lines.append(f"  --chat-msg-radius: {shape.panel_radius};\n")
+    elif shape.panel_clip_path is not None:
+        lines.append("  --shape-panel-radius: 0px;\n")
+        lines.append("  --chat-msg-radius: 0px;\n")
+    # clip-path normalizado al mismo nº de vertices -> interpolable (morphing).
+    norm_clip = normalize_clip_path(shape.panel_clip_path)
+    if norm_clip is not None:
+        lines.append(f"  --shape-panel-clip: {norm_clip};\n")
+        lines.append(f"  --chat-msg-clip: {norm_clip};\n")
+    elif shape.panel_radius is not None:
+        lines.append(f"  --shape-panel-clip: {normalize_clip_path(None)};\n")
+        lines.append(f"  --chat-msg-clip: {normalize_clip_path(None)};\n")
+    # Sin !important: shapes.css se carga DESPUES de archetypes.css, asi que la
+    # forma gana por orden de cascada, no por fuerza bruta.
     for ornament in ornaments:
         token = ORNAMENT_TOKENS.get(ornament)
         if token:
-            lines.append(f"  {token}: none !important;\n")
+            lines.append(f"  {token}: none;\n")
     lines.append("}\n\n")
     return "".join(lines)
 
@@ -492,6 +624,9 @@ def build_shapes_css() -> str:
         except OSError:
             continue
         if not body:
+            continue
+        body = _sanitize_pack_decor(body)
+        if not body.strip():
             continue
         parts.append(f"/* Pack: {pack.id} | decoracion de formas */\n{body}\n\n")
 

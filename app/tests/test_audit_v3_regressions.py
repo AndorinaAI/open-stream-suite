@@ -71,8 +71,11 @@ class TestAuditV3Regressions(unittest.TestCase):
         styles_css = (APP / "common/styles.css").read_text(encoding="utf-8")
         skin_css = (APP / "common/oss-skin.css").read_text(encoding="utf-8")
 
-        self.assertIn("var(--oss-bar-bg, var(--color-panel-bg", styles_css)
-        self.assertIn("var(--override-panel-bg, var(--shape-surface-bg", skin_css)
+        self.assertIn("var(--oss-bar-bg", skin_css)
+        tokens_css = (APP / "common" / "oss-tokens.css").read_text(encoding="utf-8")
+        self.assertIn("var(--override-panel-bg,", tokens_css)
+        self.assertIn("var(--theme-panel-bg,", tokens_css)
+        self.assertNotIn("var(--shape-surface-bg,", tokens_css)
 
     # --- Fase 3: Adaptación de MiniApps y Aislamiento de Promo ---
 
@@ -127,11 +130,12 @@ class TestAuditV3Regressions(unittest.TestCase):
         maker_shapes = (APP / "streamthemes/Maker_Theme_Pack/shapes.css").read_text(encoding="utf-8")
         oss_shapes = (APP / "streamthemes/Open_stream_Pack/shapes.css").read_text(encoding="utf-8")
 
-        self.assertIn("body[data-theme-archetype] [data-oss-cam][data-oss-panel]", skin_css)
+        self.assertIn("[data-oss-cam][data-oss-panel]", skin_css)
         self.assertNotIn(".hud-top-bar, .game-tag-bar, .starting-top-bar", ov_js)
-        self.assertIn('body[data-theme-archetype="cozy"]:not([data-theme-shape])', cozy_shapes)
-        self.assertIn("var(--oss-border-color, rgba(255, 255, 255, 0.18))", maker_shapes)
-        self.assertIn("var(--oss-border-color, rgba(255, 255, 255, 0.16))", oss_shapes)
+        # v4: los packs son datos; su shapes.css ya no trae piel de componente.
+        for _css in (cozy_shapes, maker_shapes, oss_shapes):
+            self.assertNotIn("!important", _css)
+            self.assertNotIn("data-oss-panel", _css)
 
 
 if __name__ == "__main__":

@@ -47,11 +47,12 @@ class TestPhase1TokensCascade(unittest.TestCase):
         self.assertNotIn("var(--color-", first_block,
                          "Referencia circular detectada entre --oss-* y --color-*")
         self.assertIn("var(--override-text-primary", first_block)
-        self.assertIn("var(--shape-text-primary", first_block)
+        self.assertNotIn("var(--shape-text-primary", first_block)
+        self.assertIn("var(--theme-text-light", first_block)
         self.assertIn("var(--theme-text-light", first_block)
         # Puente de compatibilidad con especificidad (0,2,1)
         self.assertIn("body[data-theme][data-theme]", self.tokens_css)
-        self.assertIn("--color-text-light:          var(--oss-text-primary);", self.tokens_css)
+        self.assertRegex(self.tokens_css, r"--color-text-light:\s*var\(--oss-text-primary\);")
 
     def test_3_theme_render_emite_capa_1a_y_roundtrip_limpio(self):
         meta = {

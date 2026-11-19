@@ -17,7 +17,6 @@
   <link rel="stylesheet" href="../common/generated/shapes.css">
   <link rel="stylesheet" href="../common/themes.css">
   <link rel="stylesheet" href="../common/components.css">
-  <link rel="stylesheet" href="css/alerts-themes.css?v=3">
   <link rel="stylesheet" href="css/alerts-widget.css">
   <link rel="stylesheet" href="../common/oss-skin.css">
 </head>
@@ -25,7 +24,7 @@
   <div class="alerts-stage">
     
     <!-- Alerta tipo Banner / Tarjeta Maker Tradicional -->
-    <div id="alert-card" class="alert-box" data-oss-panel="true">
+    <div id="alert-card" class="alert-box" data-oss-panel="true" data-oss-shape-target="true">
       <div class="alert-corner-tr"></div>
       <div class="alert-corner-bl"></div>
 
@@ -33,20 +32,20 @@
         <!-- Icono SVG inyectado -->
       </div>
       <div class="alert-content">
-        <span id="alert-title" class="alert-type-title">¡NUEVO SEGUIDOR!</span>
+        <span id="alert-title" class="alert-type-title" data-oss-badge>¡NUEVO SEGUIDOR!</span>
         <span id="alert-user" class="alert-username">NombreDeUsuario</span>
         <span id="alert-msg" class="alert-message">Bienvenido al stream</span>
       </div>
     </div>
 
     <!-- Creador de Alertas por Banner Procedural (Moderno y Personalizable) -->
-    <div id="banner-alert-root" class="banner-alert-root" data-oss-panel="true" style="display: none;">
+    <div id="banner-alert-root" class="banner-alert-root" data-oss-panel="true" data-oss-shape-target="true" style="display: none;">
       <div id="banner-icon-container" class="banner-icon-box">
         <!-- SVG Icono del evento -->
       </div>
       <div class="banner-text-col">
-        <div id="banner-alert-badge" class="banner-badge-tag">NUEVA ALERTA</div>
-        <div id="banner-alert-title" class="banner-primary-title">¡GRACIAS POR EL APOYO!</div>
+        <div id="banner-alert-badge" class="banner-badge-tag" data-oss-badge>NUEVA ALERTA</div>
+        <div id="banner-alert-title" class="banner-primary-title" data-oss-panel-title>¡GRACIAS POR EL APOYO!</div>
         <div id="banner-alert-user" class="banner-user-display">Usuario</div>
         <div id="banner-alert-msg" class="banner-subtitle-msg"></div>
       </div>

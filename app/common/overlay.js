@@ -491,6 +491,17 @@
     );
     window.__DEFAULT_OVERLAY_THEMES = DEFAULT_OVERLAY_THEMES;
 
+    // Carga del motor FLIP relativa a la ubicación de overlay.js (sin tocar
+    // los 27 HTML de escena). Así el morphing de layout llega a todas.
+    (function loadFlip() {
+      if (window.OSSFlip) return;
+      var s = document.querySelector('script[src*="overlay.js"]');
+      if (!s) return;
+      var d = document.createElement('script');
+      d.src = s.src.replace(/overlay\.js.*$/, 'oss-flip.js');
+      document.head.appendChild(d);
+    })();
+
     function updateOverlayThemeAndShape(newTheme, newShape) {
       if (newTheme) {
         activeTheme = newTheme;
@@ -516,6 +527,7 @@
         theme: activeTheme, shape: res.effectiveShape, archetype: res.archetype, mode: res.mode
       };
 
+      if (window.OSSFlip) window.OSSFlip.capture();
       document.body.setAttribute('data-theme-archetype', res.archetype);
       document.body.setAttribute('data-theme-shape-mode', res.mode);
       document.body.setAttribute('data-theme-shape', res.effectiveShape);
@@ -527,6 +539,7 @@
       if (window.OSSAperture && typeof window.OSSAperture.recalculateApertures === 'function') {
         window.OSSAperture.recalculateApertures();
       }
+      if (window.OSSFlip) window.OSSFlip.play();
 
       try {
         window.dispatchEvent(new CustomEvent('oss:themechange', {

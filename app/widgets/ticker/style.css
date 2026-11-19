@@ -17,19 +17,19 @@
   --tk-sub: #A78BFA;
   --tk-resub: #818CF8;
   --tk-bits: #FBBF24;
-  --tk-top-bits: #F59E0B;
-  --tk-raid: #38BDF8;
+  --tk-top-bits: var(--sem-plat-bits);
+  --tk-raid: var(--sem-plat-tip);
   --tk-tip: #10B981;
   --tk-kofi: #29ABE2;
-  --tk-paypal: #268DCA;
-  --tk-bmc: #FFDD00;
+  --tk-paypal: var(--sem-plat-paypal);
+  --tk-bmc: var(--sem-plat-bmc);
   --tk-top-bg: rgba(18, 21, 24, 0.88);
   --tk-top-border: rgba(255, 255, 255, 0.14);
   --tk-top-glow: 15px;
   --tk-top-font-size: 12px;
   --tk-top-spacing: 8px;
   --tk-goal: var(--color-accent-cyan, #57D6C4);
-  --tk-viewers: #38BDF8;
+  --tk-viewers: var(--sem-plat-tip);
   --tk-chat: #E2E8F0;
 }
 
@@ -209,28 +209,6 @@ html, body {
 }
 
 /* --- FORMAS --- */
-.shape-rounded {
-  border-radius: 9999px;
-  padding: 5px 16px;
-}
-.shape-tech {
-  border-radius: 4px;
-  padding: 6px 18px;
-}
-.shape-tech_corners {
-  border-radius: 2px;
-  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-  padding: 6px 20px;
-}
-.shape-minimal {
-  border-radius: 0;
-  padding: 4px 12px;
-}
-.shape-edge_to_edge {
-  width: 100% !important;
-  border-radius: 0 !important;
-  padding: 6px 16px;
-}
 
 /* --- FONDOS --- */
 .bg-glass {
@@ -506,17 +484,3 @@ body[data-oss-override] .topic-badge:not(.rss-badge):not(.flash-badge) {
   background: color-mix(in srgb, var(--oss-accent-primary, #57D6C4) 16%, transparent);
 }
 
-.shape-pill {
-  border-radius: 9999px;
-  padding: 5px 16px;
-}
-.shape-scifi {
-  border-radius: 2px;
-  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-  padding: 6px 20px;
-}
-.shape-full_strip {
-  width: 100%;
-  border-radius: 0;
-  padding: 6px 16px;
-}

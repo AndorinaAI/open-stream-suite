@@ -257,7 +257,10 @@ window.AppearanceInspector = (function () {
     var effTheme = (!draft.inheritGlobal || inst.targetId === 'global')
       ? (draft.theme || '')
       : ((catalogCache && catalogCache.state && catalogCache.state.global && catalogCache.state.global.enabled && catalogCache.state.global.theme) || draft.theme || '');
-    var effShape = draft.shape || 'original';
+    var globalShape = (catalogCache && catalogCache.state && catalogCache.state.global && catalogCache.state.global.enabled && catalogCache.state.global.shape) || 'original';
+    var effShape = (draft.shape && draft.shape !== 'original')
+      ? draft.shape
+      : ((draft.inheritGlobal && inst.targetId !== 'global') ? globalShape : (draft.shape || 'original'));
     var msg = {
       type: 'oss:appearance-preview',
       targetId: inst.targetId,
@@ -792,14 +795,8 @@ window.AppearanceInspector = (function () {
       if (baseRole === 'shape') {
         var chosenShape = t.value || 'original';
         inst.draft.shape = chosenShape;
-        if (inst.targetId !== 'global' && chosenShape !== 'original') {
-          inst.draft.inheritGlobal = false;
-        }
         postLivePreview(inst);
         var shapePatch = { shape: chosenShape };
-        if (inst.targetId !== 'global' && chosenShape !== 'original') {
-          shapePatch.inheritGlobal = false;
-        }
         await persistChange(inst, shapePatch, chosenShape !== 'original' ? '✓ Forma aplicada' : '↺ Forma original del tema');
         renderInstance(inst);
         return;

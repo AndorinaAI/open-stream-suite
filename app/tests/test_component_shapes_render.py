@@ -15,21 +15,28 @@ from server.services import components_catalog as C
 APP = Path(BASE_DIR)
 STYLES = APP / "common" / "styles.css"
 SHAPES_CSS = APP / "common" / "generated" / "shapes.css"
+SKIN_CSS = APP / "common" / "oss-skin.css"
 
 
 def effective_css() -> str:
-    """CSS de formas que se sirve de verdad: base + generado.
-
-    Desde el motor declarativo, las reglas fisicas de pack ya no viven en
-    `styles.css`: se generan en `common/generated/shapes.css` a partir del
-    manifiesto. El contrato se sigue midiendo sobre el CSS efectivo, asi que
-    el test no depende de donde este el fichero, solo de que exista.
-    """
+    """CSS efectivo del contrato v3: tokens por forma (generado) + la capa
+    unica de skin que los consume en hooks universales. El test no depende
+    de donde viva cada fichero, solo de que el contrato exista."""
     base = STYLES.read_text(encoding="utf-8")
+    shapes = SHAPES_CSS.read_text(encoding="utf-8") if SHAPES_CSS.is_file() else ""
+    skin = SKIN_CSS.read_text(encoding="utf-8") if SKIN_CSS.is_file() else ""
+    return base + "\n" + shapes + "\n" + skin
+
+
+def shapes_css() -> str:
     if SHAPES_CSS.is_file():
-        return base + "\n" + SHAPES_CSS.read_text(encoding="utf-8")
+        return SHAPES_CSS.read_text(encoding="utf-8")
     from server.services import theme_engine
-    return base + "\n" + theme_engine.build_shapes_css()
+    return theme_engine.build_shapes_css()
+
+
+def skin_css() -> str:
+    return SKIN_CSS.read_text(encoding="utf-8")
 
 
 def pack_shape_ids() -> set:
@@ -59,19 +66,21 @@ class TestComponentShapesRender(unittest.TestCase):
             self.assertIn(f'body[data-theme-shape="{sid}"]', self.css, f"escena sin regla: {sid}")
 
     def test_3_alertas_pintan_cada_forma_fisica(self):
+        # Contrato v3: cada forma publica sus tokens y la skin universal
+        # (#alert-card / #banner-alert-root) los consume una sola vez.
+        sh, sk = shapes_css(), skin_css()
+        for sel in ("#alert-card", "#banner-alert-root"):
+            self.assertIn(sel, sk, f"skin sin destino de alerta: {sel}")
+        self.assertIn("var(--oss-panel-clip)", sk)
         for sid in sorted(self.physical):
-            for sel in ("#alert-card", "#banner-alert-root"):
-                self.assertIn(
-                    f'body[data-theme-shape="{sid}"] {sel}', self.css,
-                    f"alerta sin regla: {sid} -> {sel}",
-                )
+            self.assertIn(f'body[data-theme-shape="{sid}"] {{', sh, f"forma sin tokens: {sid}")
 
     def test_4_widgets_pintan_cada_forma_fisica(self):
+        sh, sk = shapes_css(), skin_css()
+        self.assertIn("[data-oss-shape-target]", sk)
+        self.assertIn("var(--oss-panel-clip)", sk)
         for sid in sorted(self.physical):
-            self.assertIn(
-                f'body[data-theme-shape="{sid}"] [data-oss-shape-target]', self.css,
-                f"widget sin regla: {sid}",
-            )
+            self.assertIn(f'body[data-theme-shape="{sid}"] {{', sh, f"forma sin tokens: {sid}")
 
     def test_5_genericas_se_pintan_desde_oss_shape(self):
         oss = (APP / "common" / "oss-shape.js").read_text(encoding="utf-8")
@@ -79,29 +88,29 @@ class TestComponentShapesRender(unittest.TestCase):
             self.assertIn(f"{sid}:", oss, f"genérica sin render en oss-shape.js: {sid}")
 
     def test_6_catalogo_ofrece_lo_que_se_pinta(self):
+        sh, sk = shapes_css(), skin_css()
         for wid in C.widget_ids():
             shapes = C.shape_ids_for("widget", wid)
-            # TODOS los widgets, chat incluido, ofrecen las 20 fisicas: su vista
-            # carga shapes.css y su contenedor tiene [data-oss-shape-target].
             self.assertTrue(self.physical <= shapes, f"{wid} no ofrece las formas físicas")
             for sid in sorted(shapes):
                 if sid in C.WIDGET_SHAPE_SET:
                     continue  # genéricas: inline vía oss-shape.js
                 self.assertTrue(
                     C.supports_shape("widget", wid, sid)
-                    and f'body[data-theme-shape="{sid}"] [data-oss-shape-target]' in self.css,
+                    and f'body[data-theme-shape="{sid}"] {{' in sh
+                    and "[data-oss-shape-target]" in sk,
                     f"widget {wid}: {sid} ofrecida sin render",
                 )
         for aid in C.alert_ids():
             shapes = C.shape_ids_for("alert", aid)
             self.assertTrue(self.physical <= shapes, f"alerta {aid} sin formas físicas")
+            target = "#alert-card" if aid == "card" else "#banner-alert-root"
+            self.assertIn(target, sk)
             for sid in sorted(shapes):
                 if sid in C.WIDGET_SHAPE_SET:
                     continue
-                self.assertIn(
-                    f'body[data-theme-shape="{sid}"] #{"alert-card" if aid == "card" else "banner-alert-root"}',
-                    self.css, f"alerta {aid}: {sid} ofrecida sin render",
-                )
+                self.assertIn(f'body[data-theme-shape="{sid}"] {{', sh,
+                              f"alerta {aid}: {sid} ofrecida sin render")
 
     def test_7_formas_invalidas_siguen_rechazandose(self):
         self.assertFalse(C.supports_shape("widget", "goal", "no-existe"))

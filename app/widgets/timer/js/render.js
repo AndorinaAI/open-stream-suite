@@ -177,8 +177,15 @@ window.TimerRenderer = (function() {
     if (cfg.alerts) S.config.alerts = Object.assign({}, S.config.alerts, cfg.alerts);
 
     const s = cfg.styles || {};
-    const shape = s.shape || 'rounded';
-    if (cardEl) cardEl.className = `timer-card shape-${shape}`;
+    const shape = window.OSS_WIDGET_SHAPE || s.shape || 'rounded';
+    if (cardEl) {
+      cardEl.className = document.body.hasAttribute('data-theme-shape')
+        ? 'timer-card'
+        : `timer-card shape-${shape}`;
+    }
+    if (window.OSSTheme && typeof window.OSSTheme.reapplyShape === 'function') {
+      window.OSSTheme.reapplyShape();
+    }
 
     const bgType = s.bgType || 'glass';
     const bgColor = s.bgColor || '#191D21';
@@ -223,6 +230,10 @@ window.TimerRenderer = (function() {
     const prefixColor = s.prefix?.color || bColor;
     const subColor = s.subtitle?.color || '#8B969C';
     const progressColor = s.progressBar?.color || bColor;
+    if (window.WidgetStyleBridge) WidgetStyleBridge.apply({
+      bg: bgColor, border: bColor, accent: bColor, borderWidth: bw,
+      radius: s.borderRadius, opacity: Math.round(op*100), font: s.fontFamily, glow: glowPct
+    });
     const unthemedGuard = 'body:not([data-theme]):not([data-theme-shape]):not([data-oss-override])';
 
     const customStyleEl = document.getElementById('custom-user-css');
@@ -268,6 +279,12 @@ window.TimerRenderer = (function() {
 
     renderTimerLayout();
   }
+
+  window.addEventListener('oss:widget-appearance', () => {
+    if (window.TimerState && window.TimerState.config) {
+      applyTimerConfig(window.TimerState.config);
+    }
+  });
 
   return {
     renderTimerLayout,

@@ -274,8 +274,61 @@ window.OSSDomInjector = (function() {
       if (config.chill.podcastTitle) {
         document.querySelectorAll('.podcast-title').forEach(el => el.textContent = config.chill.podcastTitle);
       }
+      if (config.chill.podcastCameras) {
+        const cams = parseInt(config.chill.podcastCameras, 10) || 2;
+        const camGrid = document.querySelector('.cam-grid, .cam-stage');
+        if (camGrid && cams >= 2 && cams <= 4) {
+          const isCamStage = camGrid.classList.contains('cam-stage');
+          const camSelector = isCamStage ? '.stream-frame' : '.guest-cam';
+          let currentCams = camGrid.querySelectorAll(camSelector);
+          if (cams === 2) {
+            camGrid.style.gridTemplateColumns = '1fr 1fr';
+            camGrid.style.gridTemplateRows = 'none';
+          } else if (cams === 3) {
+            camGrid.style.gridTemplateColumns = '1fr 1fr 1fr';
+            camGrid.style.gridTemplateRows = 'none';
+          } else if (cams === 4) {
+            camGrid.style.gridTemplateColumns = '1fr 1fr';
+            camGrid.style.gridTemplateRows = '1fr 1fr';
+          }
+          const micColors = ['#10b981', '#38bdf8', '#a855f7', '#f59e0b'];
+          while (currentCams.length < cams) {
+            const idx = currentCams.length + 1;
+            const guestNum = idx - 1;
+            const newCam = document.createElement('div');
+            if (isCamStage) {
+              const micColor = micColors[(idx - 1) % micColors.length];
+              newCam.className = 'camera-frame stream-frame camera-face guest-cam';
+              newCam.setAttribute('data-oss-cam', 'true');
+              newCam.innerHTML = `
+                <div class="cam-viewport" data-oss-viewport="true"></div>
+                <div class="nameplate cam-bottom-bar" data-oss-cam-label="bar">
+                  <div class="nameplate-left">
+                    <div class="mic-indicator" style="background:${micColor}; box-shadow:0 0 8px ${micColor};" title="Guest Mic Active"></div>
+                    <div>
+                      <div class="person-name guest-nameplate" data-text-key="chill.guestNameplates.${guestNum - 1}">INVITADO ${guestNum}</div>
+                      <div class="person-role">PARTICIPANTE ${idx}</div>
+                    </div>
+                  </div>
+                  <div class="person-social">@Invitado${guestNum}</div>
+                </div>
+              `;
+            } else {
+              newCam.className = 'guest-cam';
+              const colors = ['', 'var(--color-accent-orange)', '#A371F7', '#3FB950'];
+              newCam.innerHTML = `<div class="guest-nameplate" style="border-left-color: ${colors[idx - 1] || 'var(--color-accent-cyan)'};">INVITADO ${guestNum}</div>`;
+            }
+            camGrid.appendChild(newCam);
+            currentCams = camGrid.querySelectorAll(camSelector);
+          }
+          while (currentCams.length > cams) {
+            currentCams[currentCams.length - 1].remove();
+            currentCams = camGrid.querySelectorAll(camSelector);
+          }
+        }
+      }
       if (Array.isArray(config.chill.guestNameplates)) {
-        const plates = document.querySelectorAll('.guest-nameplate');
+        const plates = document.querySelectorAll('.guest-nameplate, .cam-stage .camera-face .person-name');
         plates.forEach((p, idx) => {
           if (config.chill.guestNameplates[idx]) p.textContent = config.chill.guestNameplates[idx];
         });

@@ -5,7 +5,11 @@
  */
 
 window.ShoutoutStyles = {
+  _lastStyles: null,
+  _lastFallback: '#57D6C4',
   applyPromoStyles(styles = {}, fallbackColor = '#57D6C4') {
+    this._lastStyles = styles;
+    this._lastFallback = fallbackColor;
     const card = document.getElementById('so-card');
     const corner = document.getElementById('so-corner');
     const avatar = document.getElementById('so-avatar');
@@ -28,11 +32,17 @@ window.ShoutoutStyles = {
     const color = styles.borderColor || styles.accentColor || fallbackColor || '#57D6C4';
     const glow = styles.glowIntensity !== undefined ? styles.glowIntensity : 40;
     const font = styles.fontFamily || 'outfit';
-    const shape = styles.shape || 'rounded';
+    const shape = window.OSS_WIDGET_SHAPE || styles.shape || 'rounded';
     const bgType = styles.bgType || 'glass';
     const bgColor = styles.bgColor || '#191D21';
     const bgGrad = styles.bgGradient || '#0B0D0F';
     const bgOpacity = (styles.bgOpacity !== undefined ? styles.bgOpacity : 94) / 100;
+    if (window.WidgetStyleBridge) WidgetStyleBridge.apply({
+      bg: bgColor, border: styles.borderColor, accent: styles.accentColor || styles.borderColor,
+      glow: styles.glowIntensity, font: styles.fontFamily, radius: styles.borderRadius,
+      opacity: Math.round(bgOpacity*100), borderWidth: styles.borderWidth
+    });
+
     const borderStyle = styles.borderStyle || 'left_neon';
     const borderWidth = styles.borderWidth || 4;
 
@@ -47,7 +57,12 @@ window.ShoutoutStyles = {
     const chosenFont = fontMap[font] || fontMap['outfit'];
 
     card.className = card.className.replace(/\bshape-\w+/g, '').trim();
-    card.classList.add(`shape-${shape}`);
+    if (!document.body.hasAttribute('data-theme-shape')) {
+      card.classList.add(`shape-${shape}`);
+    }
+    if (window.OSSTheme && typeof window.OSSTheme.reapplyShape === 'function') {
+      window.OSSTheme.reapplyShape();
+    }
 
     let bgCss = `background: rgba(25, 29, 33, ${bgOpacity});`;
     if (bgType === 'solid') {
@@ -84,3 +99,9 @@ window.ShoutoutStyles = {
     }
   }
 };
+
+window.addEventListener('oss:widget-appearance', () => {
+  if (window.ShoutoutStyles && window.ShoutoutStyles._lastStyles) {
+    window.ShoutoutStyles.applyPromoStyles(window.ShoutoutStyles._lastStyles, window.ShoutoutStyles._lastFallback);
+  }
+});

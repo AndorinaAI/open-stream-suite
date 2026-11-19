@@ -32,7 +32,8 @@ window.AlertShapes = (function () {
     if (!el) return;
     if (window.OSSShape) OSSShape.clear(el);
     clearBodyShape();
-    var effShape = shape || (!explicit[type] ? globalShape : null);
+    var sibling = type === 'banner' ? 'card' : 'banner';
+    var effShape = shape || (!explicit[type] ? globalShape : null) || assigned[sibling] || null;
     if (!effShape || effShape === 'original') return;
     if (isGeneric(effShape)) {
       if (window.OSSShape) OSSShape.apply(el, effShape);

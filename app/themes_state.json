@@ -30,12 +30,18 @@
     "oss_starting": "crimson_pulse",
     "print-design": "print",
     "print-machine": "print",
-    "startingSoon": "synthwave"
+    "startingSoon": "synthwave",
+    "alert:banner": "cyberpunk"
   },
   "overlayShapes": {
     "cozy_art": "fantasy_parchment",
-    "game": "gamer_mecha"
+    "game": "gamer_mecha",
+    "chill": "cozy_polaroid",
+    "alert:banner": "maker_circuit_pcb"
   },
   "backdrops": {},
-  "overlayThemeExplicit": {}
+  "overlayThemeExplicit": {
+    "chill": true,
+    "alert:banner": true
+  }
 }

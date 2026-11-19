@@ -177,9 +177,6 @@ window.ShoutoutRenderer = {
 
     // Mostrar Tarjeta y emitir sonido
     card.classList.add('visible');
-    if (window.OSSSkin && typeof window.OSSSkin.adoptWidgetContentStyles === 'function') {
-      window.OSSSkin.adoptWidgetContentStyles(document);
-    }
     if (data.soundChime !== false) {
       this.playChime();
     }

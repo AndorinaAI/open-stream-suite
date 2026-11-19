@@ -139,6 +139,12 @@ window.ThemePicker = (function () {
 
   /** Panel completo: tema + forma + personalización, todo en el mismo sitio. */
   function render(widgetId, current, currentShape, overrides) {
+    // No reconstruir mientras el usuario tiene un <select> abierto/enfocado:
+    // reemplazar el DOM cerraba el desplegable al soltar el clic.
+    var ae = document.activeElement;
+    if (ae && ae.tagName === 'SELECT' && ae.classList.contains('form-select')) {
+      return;
+    }
     var packs = catalog().packs || [];
     var opts = '<option value="">— Heredar tema global —</option>';
     packs.forEach(function (p) {

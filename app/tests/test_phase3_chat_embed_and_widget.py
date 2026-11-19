@@ -51,7 +51,7 @@ class Phase3ChatEmbedAndWidgetTests(unittest.TestCase):
 
     def test_4_oss_skin_prevents_double_panel_frame_in_embedded_chat(self):
         skin_css = (APP_DIR / "common/oss-skin.css").read_text(encoding="utf-8")
-        self.assertIn("body[data-theme-archetype].embedded #chat-box", skin_css)
+        self.assertIn(".embedded #chat-box", skin_css)
 
     def test_5_sync_chat_with_theme_never_mutates_chat_config_json(self):
         before = CHAT_CONFIG_FILE.read_bytes()

@@ -85,7 +85,9 @@ Object.assign(AlertsStudio, {
     const userText = previewEscape(user);
     const anim = previewClass(c.bannerAnimation || 'pop', 'pop');
 
-    const previewKey = effectiveMediaMode === 'banner' ? 'alert:banner' : 'alert:card';
+    const previewKey = (this._lastEditedAlertKey === 'alert:card' || this._lastEditedAlertKey === 'alert:banner')
+      ? this._lastEditedAlertKey
+      : (effectiveMediaMode === 'banner' ? 'alert:banner' : 'alert:card');
     const previewTheme = (window.ComponentThemes && ComponentThemes.themeStateFor)
       ? (ComponentThemes.themeStateFor(previewKey) || {})
       : {};
@@ -104,6 +106,16 @@ Object.assign(AlertsStudio, {
       box.setAttribute('data-theme-archetype', previewArchetype);
     } else {
       box.removeAttribute('data-theme-archetype');
+    }
+    if (previewThemeId) {
+      box.setAttribute('data-theme', previewThemeId);
+    } else {
+      box.removeAttribute('data-theme');
+    }
+    if (previewShapeId) {
+      box.setAttribute('data-theme-shape', previewShapeId);
+    } else {
+      box.removeAttribute('data-theme-shape');
     }
 
     const packAttrs = [
@@ -130,10 +142,27 @@ Object.assign(AlertsStudio, {
     }
     if (previewTheme.shapeGeometry && typeof previewTheme.shapeGeometry === 'object') {
       const sg = previewTheme.shapeGeometry;
-      if (sg.panelRadius) inlineParts.push(`border-radius: ${sg.panelRadius}`);
-      if (sg.panelClip && sg.panelClip !== 'none') inlineParts.push(`clip-path: ${sg.panelClip}`);
-      if (sg.borderWidth) inlineParts.push(`border-width: ${sg.borderWidth}`);
-      if (sg.borderStyle) inlineParts.push(`border-style: ${sg.borderStyle}`);
+      const clip = sg.panelClipPath || sg.panelClip;
+      if (sg.panelRadius) {
+        inlineParts.push(`--shape-panel-radius: ${sg.panelRadius}`);
+        inlineParts.push(`border-radius: ${sg.panelRadius} !important`);
+      } else if (clip && clip !== 'none') {
+        inlineParts.push('border-radius: 0px !important');
+      }
+      if (clip && clip !== 'none') {
+        inlineParts.push(`--shape-panel-clip: ${clip}`);
+        inlineParts.push(`clip-path: ${clip} !important`);
+      }
+      if (sg.borderWidth) {
+        inlineParts.push(`--shape-border-width: ${sg.borderWidth}`);
+        inlineParts.push(`border-width: ${sg.borderWidth} !important`);
+      }
+      if (sg.borderStyle) {
+        inlineParts.push(`--shape-border-style: ${sg.borderStyle}`);
+        inlineParts.push(`border-style: ${sg.borderStyle} !important`);
+      }
+      if (sg.shadow) inlineParts.push(`--shape-panel-shadow: ${sg.shadow}`);
+      if (sg.glow) inlineParts.push(`--shape-glow: ${sg.glow}`);
     }
     if (previewShapeId === 'minimal_ghost') {
       inlineParts.push('--shape-surface-bg: transparent');
