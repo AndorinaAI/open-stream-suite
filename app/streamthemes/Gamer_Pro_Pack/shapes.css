@@ -1,47 +1,71 @@
-/* Decoracion de escena de las formas del pack Gamer_Pro_Pack.
-   CSS del pack: lo consume el motor desde common/generated/shapes.css.
-   - Formas geometricas (gamer_mecha, gamer_tactical_hud, gamer_stealth, gamer_hex_shield):
-     heredan la paleta del Tema via var(--oss-*).
-   - Formas artesanales (gamer_cyber_glitch, gamer_arcade_retro, fantasy_runic_stone, gothic_vampire):
-     declaran sus materiales por defecto en --shape-* y ceden limpiamente ante --override-*.
-*/
+/* ====================================================================
+   GAMER PRO PACK — Formas Artesanales 100% Recoloreables (v5)
+   CERO colores hex literales, CERO !important, CERO wildcards de fuente.
+   ==================================================================== */
 
-body[data-theme-shape="gamer_stealth"] {
-  --skin-ornament-tape: none;
-  --skin-ornament-brackets: none;
-  --skin-ornament-reticle: none;
+:root[data-shape="gamer_mecha"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  content: "◈ MECHA HUD";
+  position: absolute;
+  top: 7px;
+  right: 16px;
+  font-family: var(--oss-font-display);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--oss-accent);
+  opacity: 0.78;
+  pointer-events: none;
+  z-index: 4;
 }
 
-body[data-theme-shape="gamer_arcade_retro"] {
-  --shape-font-display: 'Courier New', 'Share Tech Mono', monospace;
-  --shape-font-body: 'Courier New', 'Share Tech Mono', monospace;
+:root[data-shape="gamer_tactical_hud"] :is([data-oss-surface], [data-oss-bar]) {
+  border-left-width: calc(var(--oss-border-width) * 2.5);
+  border-left-color: var(--oss-accent);
 }
 
-body[data-theme-shape="fantasy_runic_stone"] {
-  --shape-font-display: 'Cinzel', 'Georgia', serif;
-  --shape-font-body: 'Cinzel', 'Georgia', serif;
+:root[data-shape="gamer_hex_shield"] :is([data-oss-surface], [data-oss-cam]) {
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--oss-accent) 11%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
-body[data-theme-shape="gothic_vampire"] {
-  --shape-font-display: 'Cinzel', 'Georgia', serif;
-  --shape-font-body: 'Cinzel', 'Georgia', serif;
+:root[data-shape="gamer_cyber_glitch"] :is([data-oss-surface], [data-oss-cam]) {
+  box-shadow:
+    -3px 0 12px color-mix(in srgb, var(--oss-accent) 45%, transparent),
+    3px 0 12px color-mix(in srgb, var(--oss-accent-2) 45%, transparent),
+    var(--oss-shadow),
+    var(--oss-glow);
 }
 
-/* Tipografías Temáticas Específicas para Formas Especiales (ceden ante --override-font-body) */
-body[data-theme-shape="fantasy_runic_stone"]:not([data-theme-shape="original"]),
-body[data-theme-shape="gothic_vampire"]:not([data-theme-shape="original"]) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Cinzel', 'Georgia', serif));
+:root[data-shape="gamer_arcade_retro"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+  box-shadow:
+    4px 4px 0 color-mix(in srgb, var(--oss-border) 75%, transparent),
+    var(--oss-glow);
 }
 
-body[data-theme-shape="fantasy_runic_stone"]:not([data-theme-shape="original"]) *:not(code):not(pre),
-body[data-theme-shape="gothic_vampire"]:not([data-theme-shape="original"]) *:not(code):not(pre) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Cinzel', 'Georgia', serif));
+:root[data-shape="fantasy_runic_stone"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  content: "ᛟ ᚱᚢᚾᛖ";
+  position: absolute;
+  top: 7px;
+  right: 14px;
+  font-family: var(--oss-font-display);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--oss-accent);
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 4;
 }
 
-body[data-theme-shape="gamer_arcade_retro"]:not([data-theme-shape="original"]) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Courier New', 'Share Tech Mono', monospace));
-}
-
-body[data-theme-shape="gamer_arcade_retro"]:not([data-theme-shape="original"]) *:not(code):not(pre) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Courier New', 'Share Tech Mono', monospace));
+:root[data-shape="gothic_vampire"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  content: "❖ NOCTURNE ❖";
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  font-family: var(--oss-font-display);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--oss-accent-2);
+  opacity: 0.8;
+  pointer-events: none;
+  z-index: 4;
 }

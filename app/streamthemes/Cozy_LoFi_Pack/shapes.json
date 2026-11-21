@@ -1,0 +1,69 @@
+{
+  "shapes": [
+    {
+      "id": "cozy_polaroid",
+      "name": "Polaroid Vintage con Cinta",
+      "icon": "☕",
+      "description": "Marco fotográfico ancho en la base con cinta washi superior decorativa.",
+      "radius": "16px",
+      "clip": "none",
+      "borderWidth": "2px",
+      "borderStyle": "solid",
+      "blur": "blur(16px)",
+      "fontDisplay": "'Comfortaa', cursive, sans-serif",
+      "fontBody": "'Outfit', sans-serif"
+    },
+    {
+      "id": "cozy_canvas",
+      "name": "Lienzo de Arte",
+      "icon": "🎨",
+      "description": "Textura de lienzo suave artesanal con bordes redondeados cálidos.",
+      "radius": "18px",
+      "clip": "none",
+      "borderWidth": "1.5px",
+      "borderStyle": "solid",
+      "blur": "blur(14px)",
+      "fontDisplay": "'Comfortaa', cursive, sans-serif",
+      "fontBody": "'Quicksand', sans-serif"
+    },
+    {
+      "id": "cozy_soft",
+      "name": "Píldora Soft Minimal",
+      "icon": "☁️",
+      "description": "Esquinas muy redondeadas estilo píldora y vidrio limpio sin textura.",
+      "radius": "28px",
+      "clip": "none",
+      "borderWidth": "1.5px",
+      "borderStyle": "solid",
+      "blur": "blur(18px)",
+      "fontDisplay": "'Outfit', sans-serif",
+      "fontBody": "'Inter', sans-serif"
+    },
+    {
+      "id": "fantasy_parchment",
+      "name": "Pergamino Rol & Sello",
+      "icon": "📜",
+      "description": "Cortes suaves de pergamino antiguo con emblema clásico y tipografía serif.",
+      "radius": "4px",
+      "clip": "polygon(0 8px, 8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%)",
+      "borderWidth": "2px",
+      "borderStyle": "solid",
+      "blur": "blur(12px)",
+      "fontDisplay": "'Cinzel', 'Georgia', serif",
+      "fontBody": "'Cinzel', 'Georgia', serif"
+    },
+    {
+      "id": "vintage_crt_monitor",
+      "name": "Monitor CRT Retro 90s",
+      "icon": "📺",
+      "description": "Scanlines analógicas sutiles, bisel de monitor noventero e indicador POWER.",
+      "radius": "14px",
+      "clip": "none",
+      "borderWidth": "3px",
+      "borderStyle": "solid",
+      "blur": "blur(8px)",
+      "fontDisplay": "'JetBrains Mono', monospace",
+      "fontBody": "'Inter', sans-serif"
+    }
+  ]
+}

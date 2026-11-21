@@ -645,6 +645,66 @@ body[data-theme="maker"],
   --color-on-accent-orange: #0B0E14;
 }
 
+/* Pack: Maker_Theme_Pack | Tema: pcb_classic */
+body[data-theme="pcb_classic"],
+[data-theme="pcb_classic"] {
+  --color-bg-dark: #04120b;
+  --color-text-light: #ecfdf5;
+  --color-accent-cyan: #d4af37;
+  --color-accent-orange: #10b981;
+  --color-panel-bg: #072214;
+  --color-text-dim: #6ee7b7;
+  --color-border-cyan: #d4af3766;
+  --color-border-cyan-bright: #d4af37;
+  --theme-glow: none;
+  --frame-radius: 4px;
+  --frame-border-width: 2px;
+  --frame-border-style: solid;
+  --frame-clip-path: none;
+  --frame-shadow: none;
+  --frame-corner-display: none;
+  --panel-radius: 8px;
+  --panel-clip-path: none;
+  --panel-backdrop: blur(10px);
+  --panel-shadow: none;
+  --badge-radius: 4px;
+  --badge-clip-path: none;
+  --header-radius: 8px;
+  --header-clip-path: none;
+  bg: #04120b;
+  surface: #072214;
+  barBg: #092b1a;
+  camBg: #061a10;
+  text: #ecfdf5;
+  textMuted: #6ee7b7;
+  accent: #d4af37;
+  accent2: #10b981;
+  border: #d4af37;
+  glow: 0 0 18px rgba(212, 175, 55, 0.35);
+  shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  --theme-bg-dark: #04120b;
+  --theme-panel-bg: #072214;
+  --theme-text-light: #ecfdf5;
+  --theme-text-dim: #6ee7b7;
+  --theme-accent-cyan: #d4af37;
+  --theme-accent-orange: #10b981;
+  --theme-border-cyan: #d4af3766;
+  --theme-border-cyan-bright: #d4af37;
+  --theme-glow-base: none;
+  --theme-panel-shadow: none;
+  --theme-frame-border-width: 2px;
+  --theme-frame-border-style: solid;
+}
+body[data-theme="pcb_classic"],
+[data-theme="pcb_classic"] {
+  --color-accent-cyan-text: #d4af37;
+  --theme-accent-cyan-text: #d4af37;
+  --color-on-accent-cyan: #0B0E14;
+  --color-accent-orange-text: #10b981;
+  --theme-accent-orange-text: #10b981;
+  --color-on-accent-orange: #0B0E14;
+}
+
 /* Pack: Maker_Theme_Pack | Tema: print */
 body[data-theme="print"],
 [data-theme="print"] {

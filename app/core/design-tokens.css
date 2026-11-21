@@ -1,0 +1,36 @@
+/* ====================================================================
+   OPEN STREAM SUITE v5 — DESIGN TOKENS (Tema x Forma x Overrides)
+   Layer: base
+   Cascada por eje sin ciclos y sin !important:
+     Color:               --ov-* > --th-* > base
+     Geometria/Material:  --ov-* > --sh-* > base
+   ==================================================================== */
+
+:root {
+  /* Eje Color (gobierna el Tema activo + Overrides del usuario) */
+  --oss-bg:          var(--ov-bg,          var(--th-bg, #0f1419));
+  --oss-surface-raw: var(--ov-surface,     var(--th-surface, #1a222b));
+  --oss-opacity:     var(--ov-opacity,     var(--th-opacity, 92%));
+  --oss-surface:     color-mix(in srgb, var(--oss-surface-raw) var(--oss-opacity), transparent);
+  --oss-bar-raw:     var(--ov-bar-bg,      var(--ov-surface, var(--th-bar-bg, var(--oss-surface-raw))));
+  --oss-cam-raw:     var(--ov-cam-bg,      var(--ov-surface, var(--th-cam-bg, var(--oss-surface-raw))));
+  --oss-bar-bg:      color-mix(in srgb, var(--oss-bar-raw) var(--oss-opacity), transparent);
+  --oss-cam-bg:      color-mix(in srgb, var(--oss-cam-raw) var(--oss-opacity), transparent);
+  --oss-text:        var(--ov-text,        var(--th-text, #f1f5f9));
+  --oss-text-muted:  var(--ov-text-muted,  var(--th-text-muted, #94a3b8));
+  --oss-accent:      var(--ov-accent,      var(--th-accent, #57d6c4));
+  --oss-accent-2:    var(--ov-accent-2,    var(--th-accent-2, #ff783f));
+  --oss-border:      var(--ov-border,      var(--th-border, var(--oss-accent)));
+  --oss-glow:        var(--ov-glow,        var(--th-glow, none));
+  --oss-shadow:      var(--ov-shadow,      var(--th-shadow, 0 10px 28px rgba(0, 0, 0, 0.45)));
+
+  /* Eje Geometria & Material (gobierna la Forma fisica + Overrides) */
+  --oss-border-width: var(--ov-border-width, var(--sh-border-width, 1.5px));
+  --oss-border-style: var(--ov-border-style, var(--sh-border-style, solid));
+  --oss-radius:       var(--ov-radius,       var(--sh-radius, 12px));
+  --oss-clip:         var(--ov-clip,         var(--sh-clip, none));
+  --oss-blur:         var(--ov-blur,         var(--sh-blur, blur(14px)));
+  --oss-font-display: var(--ov-font-display, var(--sh-font-display, 'Outfit', sans-serif));
+  --oss-font-body:    var(--ov-font-body,    var(--sh-font-body, 'Inter', sans-serif));
+  --oss-font-scale:   var(--ov-font-scale,   1);
+}

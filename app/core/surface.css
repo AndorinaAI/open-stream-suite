@@ -1,0 +1,114 @@
+/* ====================================================================
+   OPEN STREAM SUITE v5 — SUPERFICIE ÚNICA DE HOOKS (data-oss-*)
+   Layer: surface
+   REGLA ESTRICTA: nunca anidar [data-oss-surface] dentro de otro.
+   ==================================================================== */
+
+[data-oss-surface] {
+  position: relative;
+  background-color: var(--oss-surface);
+  color: var(--oss-text);
+  border-width: var(--oss-border-width);
+  border-style: var(--oss-border-style);
+  border-color: var(--oss-border);
+  border-radius: var(--oss-radius);
+  clip-path: var(--oss-clip);
+  box-shadow: var(--oss-shadow), var(--oss-glow);
+  backdrop-filter: var(--oss-blur);
+  -webkit-backdrop-filter: var(--oss-blur);
+  font-family: var(--oss-font-body);
+  font-size: calc(1rem * var(--oss-font-scale, 1));
+  transition:
+    clip-path 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    border-radius 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    border-width 0.3s ease,
+    box-shadow 0.35s ease,
+    backdrop-filter 0.3s ease;
+}
+
+[data-oss-bar] {
+  position: relative;
+  background-color: var(--oss-bar-bg);
+  color: var(--oss-text);
+  border-width: var(--oss-border-width);
+  border-style: var(--oss-border-style);
+  border-color: var(--oss-border);
+  border-radius: var(--oss-radius);
+  box-shadow: var(--oss-shadow), var(--oss-glow);
+  backdrop-filter: var(--oss-blur);
+  -webkit-backdrop-filter: var(--oss-blur);
+  font-family: var(--oss-font-body);
+  transition:
+    border-radius 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    border-width 0.3s ease,
+    box-shadow 0.35s ease;
+}
+
+[data-oss-cam] {
+  position: relative;
+  background-color: var(--oss-cam-bg);
+  border-width: var(--oss-border-width);
+  border-style: var(--oss-border-style);
+  border-color: var(--oss-border);
+  border-radius: var(--oss-radius);
+  clip-path: var(--oss-clip);
+  box-shadow: var(--oss-shadow), var(--oss-glow);
+  transition:
+    clip-path 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    border-radius 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    border-width 0.3s ease,
+    box-shadow 0.35s ease;
+}
+
+/* El visor interior de camara NUNCA tapa la fuente OBS ni recibe bordes extra */
+[data-oss-viewport] {
+  background: transparent;
+  background-image: none;
+  border: 0;
+}
+
+[data-oss-title],
+[data-oss-badge] {
+  font-family: var(--oss-font-display);
+  color: var(--oss-accent);
+}
+
+[data-oss-accent-2] {
+  color: var(--oss-accent-2);
+}
+
+[data-oss-muted] {
+  color: var(--oss-text-muted);
+}
+
+[data-oss-pill] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--oss-border) 55%, transparent);
+  background: color-mix(in srgb, var(--oss-accent) 14%, transparent);
+  color: var(--oss-accent);
+  font-family: var(--oss-font-display);
+  padding: 4px 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none;
+  }
+}
+
+:root.no-animations *,
+:root.no-animations *::before,
+:root.no-animations *::after {
+  transition: none;
+}

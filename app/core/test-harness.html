@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Open Stream Suite v5 — Banco de Pruebas de Diseño</title>
+  <link rel="stylesheet" href="/core/oss-core.css">
+  <style>
+    body {
+      padding: 32px;
+      background: #0b0e14;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(260px, 1fr));
+      gap: 24px;
+      min-height: 100vh;
+    }
+    .test-panel {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .test-bar {
+      grid-column: 1 / -1;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .test-cam {
+      padding: 12px;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+    }
+    .test-viewport {
+      flex: 1;
+      min-height: 120px;
+    }
+  </style>
+</head>
+<body>
+  <header id="harness-bar" class="test-bar" data-oss-bar>
+    <span data-oss-badge>OPEN STREAM v5 // TEST HARNESS</span>
+    <span data-oss-muted>Tema × Forma × Overrides en tiempo real</span>
+  </header>
+
+  <section id="harness-panel" class="test-panel" data-oss-surface="panel">
+    <h2 data-oss-title style="margin: 0;">Panel Principal</h2>
+    <p style="margin: 0;">Texto cuerpo adaptado con fuente y color efectivo.</p>
+    <span data-oss-pill>Píldora acento</span>
+  </section>
+
+  <section id="harness-cam" class="test-cam" data-oss-cam>
+    <div id="harness-viewport" class="test-viewport" data-oss-viewport></div>
+    <span data-oss-title style="font-size: 12px; margin-top: 8px;">CÁMARA 01 // OBS</span>
+  </section>
+
+  <section id="harness-compact" class="test-panel" data-oss-surface="compact">
+    <strong data-oss-title>Mensaje Compacto</strong>
+    <span data-oss-muted>Superficie sin tapar texto</span>
+  </section>
+
+  <script type="module">
+    import { initDesign } from '/core/oss-runtime.js';
+    initDesign({ target: 'global' });
+  </script>
+</body>
+</html>

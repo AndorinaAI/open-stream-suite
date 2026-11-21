@@ -3,9 +3,7 @@ import aiohttp
 from aiohttp import web
 from server.config import CLIENT_ID, logger
 from server.state import system
-from server.services.theme_manager import STREAMTHEMES_DIR
-from server.services.validation_utils import is_valid_theme_id
-from server.services.theme_service import apply_theme_service
+from server.services import design_service
 
 
 async def _json_body(request):
@@ -111,22 +109,17 @@ async def handle_shoutout(request):
     return web.json_response({"status": "ok", "shoutout": payload})
 
 async def handle_theme_switch(request):
-    """Compatibilidad legacy: aplica un tema validado, no un broadcast ciego."""
+    """Aplica un tema global validado mediante design_service."""
     data = await _json_body(request)
     if data is None:
         return web.json_response({"error": "Payload JSON inválido"}, status=400)
     theme = str(data.get("theme", "maker")).strip()
-    pack = None
-    if theme:
-        for candidate in sorted(STREAMTHEMES_DIR.iterdir()):
-            if candidate.is_dir() and is_valid_theme_id(candidate.name, theme):
-                pack = candidate.name
-                break
-    if not pack:
+    theme_obj = design_service.find_theme(theme)
+    if not theme_obj:
         return web.json_response({"error": f"Tema desconocido: {theme}"}, status=400)
-    result = await apply_theme_service(pack, theme)
-    logger.info(f"🎨 Tema cambiado a: {theme} ({pack})")
-    return web.json_response({"status": "ok", "theme": theme, "pack": pack, **result})
+    await design_service.set_global_design(theme=theme_obj["id"])
+    logger.info(f"🎨 Tema cambiado a: {theme_obj['id']} ({theme_obj['packId']})")
+    return web.json_response({"status": "ok", "theme": theme_obj["id"], "pack": theme_obj["packId"]})
 
 async def handle_play_sound(request):
     """Reproduce un efecto de sonido directamente en OBS."""

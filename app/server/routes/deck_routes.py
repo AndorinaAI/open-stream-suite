@@ -4,16 +4,7 @@ from server.config import logger
 from server.state import system
 from server.routes.widgets_routes import handle_widget_action
 from server.routes.errors import read_json_object
-from server.services.theme_manager import (
-    save_theme_state,
-    load_theme_state,
-    get_theme_dir,
-    sync_chat_with_theme,
-    THEMES_DIR,
-    STREAMTHEMES_DIR,
-)
-from server.services.theme_service import apply_theme_service
-from server.services.validation_utils import is_valid_pack_id, is_valid_theme_id
+from server.services import design_service
 from server.services.deck_service import (
     execute_deck_knob,
     get_deck_actions_catalog,
@@ -76,32 +67,19 @@ async def handle_deck_theme(request):
             "message": "Falta parámetro 'id'. Ejemplo: /api/deck/theme?id=maker"
         }, status=400)
 
-    if explicit_pack:
-        pack_id = str(explicit_pack).strip()
-        if not is_valid_pack_id(pack_id) or not is_valid_theme_id(pack_id, theme_id):
-            return web.json_response({
-                "status": "error",
-                "message": f"El tema '{theme_id}' no existe en el pack '{pack_id}'"
-            }, status=404)
-    else:
-        pack_id = None
-        for candidate in sorted(STREAMTHEMES_DIR.iterdir()):
-            if candidate.is_dir() and is_valid_theme_id(candidate.name, theme_id):
-                pack_id = candidate.name
-                break
-        if not pack_id:
-            return web.json_response({
-                "status": "error",
-                "message": f"El tema '{theme_id}' no existe en ningún pack de temas"
-            }, status=404)
+    theme_obj = design_service.find_theme(theme_id, pack_id=str(explicit_pack).strip() if explicit_pack else None)
+    if not theme_obj:
+        return web.json_response({
+            "status": "error",
+            "message": f"El tema '{theme_id}' no existe" + (f" en el pack '{explicit_pack}'" if explicit_pack else " en ningún pack de temas")
+        }, status=404)
 
-    result = await apply_theme_service(pack_id, theme_id)
+    await design_service.set_global_design(theme=theme_obj["id"])
     return web.json_response({
         "status": "ok",
         "action": "theme_applied",
-        "theme": theme_id,
-        "pack": pack_id,
-        "archetype": result.get("archetype"),
+        "theme": theme_obj["id"],
+        "pack": theme_obj["packId"],
     })
 
 async def handle_deck_timer(request):

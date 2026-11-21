@@ -1,14 +1,7 @@
 import json
 from server.config import logger, TRIGGERS_FILE
 from server.state import system
-from server.services.theme_manager import (
-    load_theme_state,
-    save_theme_state,
-    get_all_packs_and_themes,
-    get_theme_dir,
-    sync_chat_with_theme,
-    THEMES_DIR,
-)
+from server.services import design_service
 from server.services.widgets_service import load_widgets_config, save_widgets_config
 
 async def execute_deck_knob(knob: str, action: str, ticks: int, delta_param: int | None, raw_params: dict) -> dict:
@@ -29,18 +22,19 @@ async def execute_deck_knob(knob: str, action: str, ticks: int, delta_param: int
             return {"status": "ok", "knob": "timer", "action": "step", "seconds_delta": delta}
 
     elif knob == "theme":
-        packs_data = get_all_packs_and_themes()
-        themes_list = []
-        for p in packs_data.get("packs", []):
-            for t in p.get("themes", []):
-                themes_list.append((p.get("id"), t.get("id"), t.get("name")))
+        packs = design_service.load_packs()
+        themes_list = [
+            (p["id"], t["id"], t["name"])
+            for p in packs
+            for t in p.get("themes", [])
+        ]
 
         if not themes_list:
             return {"status": "error", "message": "No hay temas disponibles", "code": 404}
 
-        current_active = load_theme_state().get("activeTheme", "maker")
+        current_active = design_service.load_state()["global"].get("theme", "maker")
         current_idx = 0
-        for idx, (p_id, t_id, name) in enumerate(themes_list):
+        for idx, (_p_id, t_id, _name) in enumerate(themes_list):
             if t_id == current_active:
                 current_idx = idx
                 break
@@ -52,16 +46,7 @@ async def execute_deck_knob(knob: str, action: str, ticks: int, delta_param: int
             new_idx = (current_idx + ticks) % len(themes_list)
             new_pack, new_theme, new_name = themes_list[new_idx]
 
-        state = load_theme_state()
-        state["activePack"] = new_pack
-        state["activeTheme"] = new_theme
-        save_theme_state(state)
-
-        await system.broadcast({
-            "type": "theme_change",
-            "theme": new_theme,
-            "pack": new_pack
-        })
+        await design_service.set_global_design(theme=new_theme)
         logger.info(f"🎛️ [Knob Theme] Tema cambiado a: {new_theme} ({new_name})")
         return {
             "status": "ok",
@@ -150,13 +135,16 @@ def get_deck_actions_catalog() -> dict:
 
 def get_deck_system_status() -> dict:
     """Devuelve el estado en tiempo real para el Launcher y decks."""
-    theme_state = load_theme_state()
+    st = design_service.load_state()["global"]
+    active_theme = st.get("theme", "maker")
+    theme_obj = design_service.find_theme(active_theme)
     return {
         "status": "ok",
         "running": True,
         "connectedClients": len(system.connected_clients),
-        "activeTheme": theme_state.get("activeTheme", "maker"),
-        "activePack": theme_state.get("activePack", "Maker_Theme_Pack"),
+        "activeTheme": active_theme,
+        "activePack": theme_obj["packId"] if theme_obj else "Maker_Theme_Pack",
+        "activeShape": st.get("shape", "maker_blueprint"),
         "twitchConnected": bool(system.user_info),
         "user": system.user_info.get("display_name") if system.user_info else None
     }

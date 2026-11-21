@@ -195,166 +195,28 @@ body[data-theme-shape="minimal_ghost"] {
 /* --- Capa 2: decoracion de escena (por pack) --- */
 
 /* Pack: Cozy_LoFi_Pack | decoracion de formas */
-/* Decoracion de escena de las formas del pack Cozy_LoFi_Pack.
-   CSS del pack: lo consume el motor desde common/generated/shapes.css.
-   - Formas geometricas (cozy_soft): heredan la paleta del Tema via var(--oss-*).
-   - Formas artesanales (cozy_polaroid, cozy_canvas, fantasy_parchment, vintage_crt_monitor):
-     exponen sus materiales fisicos por defecto en --shape-* y ceden ante --override-*.
-*/
-
-/* Overrides de Ornamentos y Materiales por Defecto según la Forma Física */
-body[data-theme-shape="cozy_polaroid"] {
-  --skin-ornament-tape: block;
-  --skin-ornament-brackets: none;
-  --skin-ornament-reticle: none;
-}
-
-body[data-theme-shape="cozy_canvas"] {
-  --skin-ornament-tape: none;
-  --skin-ornament-brackets: none;
-  --skin-ornament-reticle: none;
-  --shape-text-primary: #3A2E24;
-  --shape-text-muted: #6E5A48;
-}
-
-body[data-theme-shape="cozy_soft"] {
-  --skin-ornament-tape: none;
-  --skin-ornament-brackets: none;
-  --skin-ornament-reticle: none;
-}
-
-body[data-theme-shape="fantasy_parchment"] {
-  --shape-text-primary: #F5E6D3;
-  --shape-font-display: 'Cinzel', 'Georgia', serif;
-  --shape-font-body: 'Cinzel', 'Georgia', serif;
-}
-
-/* Tipografías Temáticas Específicas para Formas Especiales (ceden ante --override-font-body) */
-body[data-theme-shape="fantasy_parchment"]:not([data-theme-shape="original"]) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Cinzel', 'Georgia', serif));
-}
-
-body[data-theme-shape="fantasy_parchment"]:not([data-theme-shape="original"]) *:not(code):not(pre) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Cinzel', 'Georgia', serif));
-}
-
-body[data-theme-shape="cozy_polaroid"]:not([data-theme-shape="original"]) :is(.camera-face, .camera-aux, .floating-cam, .pip-cam-box, .runner-cam-box, .host-cam-frame, .guest-cam-frame) {
-  box-sizing: border-box;
-  background: var(--oss-cam-bg, #181412);
-  border: 10px solid var(--override-border-color, #FDFBF7);
-  border-bottom: 36px solid var(--override-border-color, #FDFBF7);
-  border-radius: 20px;
-  clip-path: none;
-  box-shadow: var(--override-glow, 0 14px 35px rgba(35, 25, 20, 0.22));
-  outline: 1.5px solid rgba(220, 200, 185, 0.6);
-  overflow: visible;
-}
-
-/* Si la forma activa NO es cozy_polaroid ni original, oculta washi-tape nativa y pie polaroid */
-body:not([data-theme-shape="cozy_polaroid"]):not([data-theme-shape="original"]) .washi-tape,
-body:not([data-theme-shape="cozy_polaroid"]):not([data-theme-shape="original"]) .polaroid-footer,
-body:not([data-theme-shape="cozy_polaroid"]):not([data-theme-shape="original"]) .polaroid-handwritten,
-body:not([data-theme-shape="cozy_polaroid"]):not([data-theme-shape="original"]) .steam-dot,
-body:not([data-theme-shape="cozy_polaroid"]):not([data-theme-shape="original"]) .steam-vapor {
-  display: none;
-}
-
-body:not([data-theme-shape="cozy_polaroid"]):not([data-theme-shape="original"]) .polaroid-handwritten {
-  color: var(--oss-text-primary, #F7EFE6);
-}
-
-
-/* Pack: Gamer_Pro_Pack | decoracion de formas */
-/* Decoracion de escena de las formas del pack Gamer_Pro_Pack.
-   CSS del pack: lo consume el motor desde common/generated/shapes.css.
-   - Formas geometricas (gamer_mecha, gamer_tactical_hud, gamer_stealth, gamer_hex_shield):
-     heredan la paleta del Tema via var(--oss-*).
-   - Formas artesanales (gamer_cyber_glitch, gamer_arcade_retro, fantasy_runic_stone, gothic_vampire):
-     declaran sus materiales por defecto en --shape-* y ceden limpiamente ante --override-*.
-*/
-
-body[data-theme-shape="gamer_stealth"] {
-  --skin-ornament-tape: none;
-  --skin-ornament-brackets: none;
-  --skin-ornament-reticle: none;
-}
-
-body[data-theme-shape="gamer_arcade_retro"] {
-  --shape-font-display: 'Courier New', 'Share Tech Mono', monospace;
-  --shape-font-body: 'Courier New', 'Share Tech Mono', monospace;
-}
-
-body[data-theme-shape="fantasy_runic_stone"] {
-  --shape-font-display: 'Cinzel', 'Georgia', serif;
-  --shape-font-body: 'Cinzel', 'Georgia', serif;
-}
-
-body[data-theme-shape="gothic_vampire"] {
-  --shape-font-display: 'Cinzel', 'Georgia', serif;
-  --shape-font-body: 'Cinzel', 'Georgia', serif;
-}
-
-/* Tipografías Temáticas Específicas para Formas Especiales (ceden ante --override-font-body) */
-body[data-theme-shape="fantasy_runic_stone"]:not([data-theme-shape="original"]),
-body[data-theme-shape="gothic_vampire"]:not([data-theme-shape="original"]) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Cinzel', 'Georgia', serif));
-}
-
-body[data-theme-shape="fantasy_runic_stone"]:not([data-theme-shape="original"]) *:not(code):not(pre),
-body[data-theme-shape="gothic_vampire"]:not([data-theme-shape="original"]) *:not(code):not(pre) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Cinzel', 'Georgia', serif));
-}
-
-body[data-theme-shape="gamer_arcade_retro"]:not([data-theme-shape="original"]) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Courier New', 'Share Tech Mono', monospace));
-}
-
-body[data-theme-shape="gamer_arcade_retro"]:not([data-theme-shape="original"]) *:not(code):not(pre) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Courier New', 'Share Tech Mono', monospace));
+:root[data-shape="cozy_polaroid"] [data-oss-surface="panel"] {
+  border-bottom-width: calc(var(--oss-border-width) * 2.5 + 8px);
 }
 
 
 /* Pack: Maker_Theme_Pack | decoracion de formas */
-/* Si la forma activa NO es maker_blueprint ni original, oculta esquinas CAD nativas */
-body:not([data-theme-shape="maker_blueprint"]):not([data-theme-shape="original"]) :is(.frame-corner-tr, .frame-corner-bl, .reg-mark) {
-  display: none;
+/* 2. Maker Workbench: banda de acento técnico en borde superior */
+:root[data-shape="maker_workbench"] [data-oss-surface] {
+  border-top-width: calc(var(--oss-border-width) * 2.2);
+  border-top-color: var(--oss-accent-2);
+}
+
+:root[data-shape="maker_circuit_pcb"] [data-oss-surface] {
+  border-top-width: calc(var(--oss-border-width) * 1.8);
+  border-top-color: var(--oss-accent-2);
 }
 
 
 /* Pack: Open_stream_Pack | decoracion de formas */
-/* Decoracion de escena de las formas del pack Open_stream_Pack.
-   CSS del pack: lo consume el motor desde common/generated/shapes.css.
-   - Formas geometricas (openstream_glass, openstream_studio, minimal_ghost): heredan Tema via var(--oss-*).
-   - Formas artesanales (comic_manga_action, pop_synth_neon): exponen --shape-* por defecto
-     y ceden limpiamente ante cualquier --override-* del usuario.
-*/
-
-body[data-theme-shape="comic_manga_action"] {
-  --shape-text-primary: #000000;
-  --shape-text-muted: #27272A;
-  --shape-font-display: 'Impact', 'Arial Black', sans-serif;
-  --shape-font-body: 'Impact', 'Arial Black', sans-serif;
-}
-
-body[data-theme-shape="pop_synth_neon"] {
-  --shape-font-display: 'Orbitron', 'Rajdhani', sans-serif;
-  --shape-font-body: 'Orbitron', 'Rajdhani', sans-serif;
-}
-
-body[data-theme-shape="minimal_ghost"] {
-  --shape-border-width: 0px;
-}
-
-body[data-theme-shape="comic_manga_action"]:not([data-theme-shape="original"]) *:not(code):not(pre) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Impact', 'Arial Black', sans-serif));
-}
-
-body[data-theme-shape="pop_synth_neon"]:not([data-theme-shape="original"]) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Orbitron', 'Rajdhani', sans-serif));
-}
-
-body[data-theme-shape="pop_synth_neon"]:not([data-theme-shape="original"]) *:not(code):not(pre) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Orbitron', 'Rajdhani', sans-serif));
+:root[data-shape="openstream_studio"] [data-oss-surface="panel"] {
+  border-top-width: calc(var(--oss-border-width) * 2);
+  border-top-color: var(--oss-accent);
 }
 
 

@@ -1,0 +1,42 @@
+/* ====================================================================
+   OPEN STREAM SUITE v5 — RESET & SEMANTIC TOKENS
+   Layer: reset
+   ==================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--oss-text, #f1f5f9);
+  font-family: var(--oss-font-body, 'Inter', sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tokens semánticos funcionales (NO cambian al cambiar pack/tema) */
+:root {
+  --sem-role-broadcaster: #ef4444;
+  --sem-role-moderator:   #22c55e;
+  --sem-role-vip:         #ec4899;
+  --sem-role-subscriber:  #f59e0b;
+  --sem-role-artist:      #8b5cf6;
+  --sem-role-follower:    #38bdf8;
+  --sem-role-viewer:      #94a3b8;
+
+  --sem-state-running:    #22c55e;
+  --sem-state-paused:     #f59e0b;
+  --sem-state-warning:    #ef4444;
+  --sem-state-finished:   #ff5555;
+
+  --sem-plat-follow:      #9146ff;
+  --sem-plat-sub:         #22c55e;
+  --sem-plat-bits:        #f59e0b;
+  --sem-plat-raid:        #38bdf8;
+  --sem-plat-tip:         #10b981;
+  --sem-plat-kofi:        #ff5e5b;
+  --sem-plat-paypal:      #268dca;
+  --sem-plat-bmc:         #ffdd00;
+}

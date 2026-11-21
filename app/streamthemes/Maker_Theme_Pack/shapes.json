@@ -1,0 +1,43 @@
+{
+  "shapes": [
+    {
+      "id": "maker_blueprint",
+      "name": "Blueprint Técnico CAD",
+      "icon": "🛠️",
+      "description": "Cuadrícula técnica CAD milimétrica y escuadras de precisión en las esquinas.",
+      "radius": "4px",
+      "clip": "none",
+      "borderWidth": "1.5px",
+      "borderStyle": "solid",
+      "blur": "blur(12px)",
+      "fontDisplay": "'JetBrains Mono', monospace",
+      "fontBody": "'Inter', sans-serif"
+    },
+    {
+      "id": "maker_workbench",
+      "name": "Banco de Trabajo Studio",
+      "icon": "📐",
+      "description": "Borde técnico superior destacado y estética limpia de taller modular.",
+      "radius": "6px",
+      "clip": "none",
+      "borderWidth": "1.5px",
+      "borderStyle": "solid",
+      "blur": "blur(14px)",
+      "fontDisplay": "'JetBrains Mono', monospace",
+      "fontBody": "'Inter', sans-serif"
+    },
+    {
+      "id": "maker_circuit_pcb",
+      "name": "Placa de Circuito PCB",
+      "icon": "📟",
+      "description": "Pistas electrónicas recoloreables, chaflán de esquina, pines +5V GND y serigrafía REV 2.4.",
+      "radius": "0px",
+      "clip": "polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%)",
+      "borderWidth": "2px",
+      "borderStyle": "solid",
+      "blur": "blur(10px)",
+      "fontDisplay": "'JetBrains Mono', monospace",
+      "fontBody": "'JetBrains Mono', monospace"
+    }
+  ]
+}

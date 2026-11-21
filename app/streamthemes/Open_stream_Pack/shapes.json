@@ -1,0 +1,69 @@
+{
+  "shapes": [
+    {
+      "id": "openstream_glass",
+      "name": "Swiss Frosted Glass",
+      "icon": "⚡",
+      "description": "Cristal glaseado suizo con desenfoque intenso y bordes sutiles.",
+      "radius": "16px",
+      "clip": "none",
+      "borderWidth": "1.5px",
+      "borderStyle": "solid",
+      "blur": "blur(22px)",
+      "fontDisplay": "'Outfit', sans-serif",
+      "fontBody": "'Inter', sans-serif"
+    },
+    {
+      "id": "openstream_studio",
+      "name": "Broadcast Pro Studio",
+      "icon": "🎙️",
+      "description": "Diseño profesional de estudio con franja de acento broadcast.",
+      "radius": "12px",
+      "clip": "none",
+      "borderWidth": "1.5px",
+      "borderStyle": "solid",
+      "blur": "blur(16px)",
+      "fontDisplay": "'Outfit', sans-serif",
+      "fontBody": "'Inter', sans-serif"
+    },
+    {
+      "id": "comic_manga_action",
+      "name": "Manga / Shonen Comic",
+      "icon": "💥",
+      "description": "Trazos de tinta gruesa, sombra sólida dura y trama cómic.",
+      "radius": "0px",
+      "clip": "polygon(0 0, 100% 0, 100% 100%, 94% 94%, 86% 100%, 78% 94%, 70% 100%, 62% 94%, 54% 100%, 46% 94%, 38% 100%, 30% 94%, 22% 100%, 14% 94%, 6% 100%, 0 94%)",
+      "borderWidth": "3px",
+      "borderStyle": "solid",
+      "blur": "none",
+      "fontDisplay": "'Impact', 'Arial Black', sans-serif",
+      "fontBody": "'Inter', sans-serif"
+    },
+    {
+      "id": "pop_synth_neon",
+      "name": "Synthwave 80s Grid",
+      "icon": "🌆",
+      "description": "Bisel inclinado synthwave con rejilla neón horizontal sutil.",
+      "radius": "4px",
+      "clip": "polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%)",
+      "borderWidth": "2px",
+      "borderStyle": "solid",
+      "blur": "blur(14px)",
+      "fontDisplay": "'Orbitron', 'Rajdhani', sans-serif",
+      "fontBody": "'Inter', sans-serif"
+    },
+    {
+      "id": "minimal_ghost",
+      "name": "Minimal Ghost Transparente",
+      "icon": "👻",
+      "description": "100% transparente y sin marco por defecto; admite overrides encima.",
+      "radius": "8px",
+      "clip": "none",
+      "borderWidth": "0px",
+      "borderStyle": "none",
+      "blur": "none",
+      "fontDisplay": "'Inter', sans-serif",
+      "fontBody": "'Inter', sans-serif"
+    }
+  ]
+}

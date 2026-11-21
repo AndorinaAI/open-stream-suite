@@ -1,0 +1,108 @@
+{
+  "shapes": [
+    {
+      "id": "gamer_mecha",
+      "name": "Mecha Tournament 45°",
+      "icon": "🎮",
+      "description": "Cortes poligonales a 45° y retículas tácticas de torneo.",
+      "radius": "0px",
+      "clip": "polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px))",
+      "borderWidth": "2px",
+      "borderStyle": "solid",
+      "blur": "blur(12px)",
+      "fontDisplay": "'Share Tech Mono', monospace",
+      "fontBody": "'Rajdhani', sans-serif"
+    },
+    {
+      "id": "gamer_tactical_hud",
+      "name": "Tactical FPS HUD",
+      "icon": "🎯",
+      "description": "Telemetría militar con barra lateral reforzada y corte superior.",
+      "radius": "0px",
+      "clip": "polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%)",
+      "borderWidth": "1.5px",
+      "borderStyle": "solid",
+      "blur": "blur(10px)",
+      "fontDisplay": "'Share Tech Mono', monospace",
+      "fontBody": "'Rajdhani', sans-serif"
+    },
+    {
+      "id": "gamer_stealth",
+      "name": "Stealth Dark Cyber",
+      "icon": "🕶️",
+      "description": "Geometría angular limpia minimalista sin retículas.",
+      "radius": "2px",
+      "clip": "none",
+      "borderWidth": "1px",
+      "borderStyle": "solid",
+      "blur": "blur(14px)",
+      "fontDisplay": "'Rajdhani', sans-serif",
+      "fontBody": "'Inter', sans-serif"
+    },
+    {
+      "id": "gamer_hex_shield",
+      "name": "Hex Shield Blindaje",
+      "icon": "🛡️",
+      "description": "Silueta hexagonal táctica con malla de blindaje sutil.",
+      "radius": "0px",
+      "clip": "polygon(0 0, 100% 0, 100% calc(100% - 16px), 50% 100%, 0 calc(100% - 16px))",
+      "borderWidth": "2px",
+      "borderStyle": "solid",
+      "blur": "blur(12px)",
+      "fontDisplay": "'Orbitron', sans-serif",
+      "fontBody": "'Rajdhani', sans-serif"
+    },
+    {
+      "id": "gamer_cyber_glitch",
+      "name": "Cyber Glitch Neón",
+      "icon": "⚡",
+      "description": "Corte asimétrico con aberración cromática dual recoloreable.",
+      "radius": "0px",
+      "clip": "polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))",
+      "borderWidth": "2px",
+      "borderStyle": "solid",
+      "blur": "blur(10px)",
+      "fontDisplay": "'Orbitron', sans-serif",
+      "fontBody": "'Rajdhani', sans-serif"
+    },
+    {
+      "id": "gamer_arcade_retro",
+      "name": "Arcade 8-Bit Pixel",
+      "icon": "👾",
+      "description": "Esquinas cuadradas cabinet 8-Bit con sombra escalonada retro.",
+      "radius": "0px",
+      "clip": "none",
+      "borderWidth": "3px",
+      "borderStyle": "solid",
+      "blur": "none",
+      "fontDisplay": "'JetBrains Mono', monospace",
+      "fontBody": "'JetBrains Mono', monospace"
+    },
+    {
+      "id": "fantasy_runic_stone",
+      "name": "Piedra Rúnica Mística",
+      "icon": "🗿",
+      "description": "Obsidiana tallada octogonal con tipografía rúnica clásica.",
+      "radius": "4px",
+      "clip": "polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)",
+      "borderWidth": "2px",
+      "borderStyle": "solid",
+      "blur": "blur(12px)",
+      "fontDisplay": "'Cinzel', 'Georgia', serif",
+      "fontBody": "'Cinzel', 'Georgia', serif"
+    },
+    {
+      "id": "gothic_vampire",
+      "name": "Gótico Victoriano Dark",
+      "icon": "🦇",
+      "description": "Arco ojival victoriano y marco doble ornamental.",
+      "radius": "0px",
+      "clip": "polygon(0 0, 100% 0, 100% calc(100% - 16px), 82% 100%, 18% 100%, 0 calc(100% - 16px))",
+      "borderWidth": "2px",
+      "borderStyle": "double",
+      "blur": "blur(14px)",
+      "fontDisplay": "'Cinzel', 'Georgia', serif",
+      "fontBody": "'Cinzel', 'Georgia', serif"
+    }
+  ]
+}

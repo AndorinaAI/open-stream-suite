@@ -1,34 +1,44 @@
-/* Decoracion de escena de las formas del pack Open_stream_Pack.
-   CSS del pack: lo consume el motor desde common/generated/shapes.css.
-   - Formas geometricas (openstream_glass, openstream_studio, minimal_ghost): heredan Tema via var(--oss-*).
-   - Formas artesanales (comic_manga_action, pop_synth_neon): exponen --shape-* por defecto
-     y ceden limpiamente ante cualquier --override-* del usuario.
-*/
+/* ====================================================================
+   OPEN STREAM PACK — Formas Artesanales 100% Recoloreables (v5)
+   CERO colores hex literales, CERO !important, CERO wildcards de fuente.
+   ==================================================================== */
 
-body[data-theme-shape="comic_manga_action"] {
-  --shape-text-primary: #000000;
-  --shape-text-muted: #27272A;
-  --shape-font-display: 'Impact', 'Arial Black', sans-serif;
-  --shape-font-body: 'Impact', 'Arial Black', sans-serif;
+:root[data-shape="openstream_glass"] :is([data-oss-surface], [data-oss-bar]) {
+  background-image:
+    linear-gradient(135deg, color-mix(in srgb, var(--oss-text) 7%, transparent) 0%, transparent 55%);
 }
 
-body[data-theme-shape="pop_synth_neon"] {
-  --shape-font-display: 'Orbitron', 'Rajdhani', sans-serif;
-  --shape-font-body: 'Orbitron', 'Rajdhani', sans-serif;
+:root[data-shape="openstream_studio"] [data-oss-bar] {
+  border-bottom-width: calc(var(--oss-border-width) * 2.2);
+  border-bottom-color: var(--oss-accent);
 }
 
-body[data-theme-shape="minimal_ghost"] {
-  --shape-border-width: 0px;
+:root[data-shape="openstream_studio"] [data-oss-surface="panel"] {
+  border-top-width: calc(var(--oss-border-width) * 2);
+  border-top-color: var(--oss-accent);
 }
 
-body[data-theme-shape="comic_manga_action"]:not([data-theme-shape="original"]) *:not(code):not(pre) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Impact', 'Arial Black', sans-serif));
+:root[data-shape="comic_manga_action"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--oss-accent) 10%, transparent) 1.5px, transparent 1.5px);
+  background-size: 10px 10px;
+  box-shadow: 5px 5px 0 var(--oss-border), var(--oss-glow);
 }
 
-body[data-theme-shape="pop_synth_neon"]:not([data-theme-shape="original"]) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Orbitron', 'Rajdhani', sans-serif));
+:root[data-shape="pop_synth_neon"] :is([data-oss-surface], [data-oss-bar]) {
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      color-mix(in srgb, var(--oss-accent-2) 10%, transparent) 55%,
+      color-mix(in srgb, var(--oss-accent) 16%, transparent) 100%
+    );
 }
 
-body[data-theme-shape="pop_synth_neon"]:not([data-theme-shape="original"]) *:not(code):not(pre) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Orbitron', 'Rajdhani', sans-serif));
+/* Minimal Ghost: transparente por defecto, pero cede ante --ov-* si el usuario personaliza */
+:root[data-shape="minimal_ghost"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+  background-color: var(--ov-surface, transparent);
+  background-image: none;
+  border-color: var(--ov-border, transparent);
+  box-shadow: var(--ov-glow, none);
 }

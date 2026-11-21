@@ -1,67 +1,72 @@
-/* Decoracion de escena de las formas del pack Cozy_LoFi_Pack.
-   CSS del pack: lo consume el motor desde common/generated/shapes.css.
-   - Formas geometricas (cozy_soft): heredan la paleta del Tema via var(--oss-*).
-   - Formas artesanales (cozy_polaroid, cozy_canvas, fantasy_parchment, vintage_crt_monitor):
-     exponen sus materiales fisicos por defecto en --shape-* y ceden ante --override-*.
-*/
+/* ====================================================================
+   COZY LO-FI PACK — Formas Artesanales 100% Recoloreables (v5)
+   CERO colores hex literales, CERO !important, CERO wildcards de fuente.
+   ==================================================================== */
 
-/* Overrides de Ornamentos y Materiales por Defecto según la Forma Física */
-body[data-theme-shape="cozy_polaroid"] {
-  --skin-ornament-tape: block;
-  --skin-ornament-brackets: none;
-  --skin-ornament-reticle: none;
+/* 1. Cozy Polaroid: base ancha proporcional (desaparece si borderStyle = none) */
+:root[data-shape="cozy_polaroid"] [data-oss-cam] {
+  border-bottom-width: calc(var(--oss-border-width) * 5 + 18px);
 }
 
-body[data-theme-shape="cozy_canvas"] {
-  --skin-ornament-tape: none;
-  --skin-ornament-brackets: none;
-  --skin-ornament-reticle: none;
-  --shape-text-primary: #3A2E24;
-  --shape-text-muted: #6E5A48;
+:root[data-shape="cozy_polaroid"] [data-oss-surface="panel"] {
+  border-bottom-width: calc(var(--oss-border-width) * 2.5 + 8px);
 }
 
-body[data-theme-shape="cozy_soft"] {
-  --skin-ornament-tape: none;
-  --skin-ornament-brackets: none;
-  --skin-ornament-reticle: none;
+:root[data-shape="cozy_polaroid"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 96px;
+  height: 20px;
+  background: color-mix(in srgb, var(--oss-accent-2) 38%, transparent);
+  border-left: 2px dashed color-mix(in srgb, var(--oss-border) 55%, transparent);
+  border-right: 2px dashed color-mix(in srgb, var(--oss-border) 55%, transparent);
+  pointer-events: none;
+  z-index: 4;
 }
 
-body[data-theme-shape="fantasy_parchment"] {
-  --shape-text-primary: #F5E6D3;
-  --shape-font-display: 'Cinzel', 'Georgia', serif;
-  --shape-font-body: 'Cinzel', 'Georgia', serif;
+/* 2. Cozy Canvas: trama sutil de lienzo */
+:root[data-shape="cozy_canvas"] :is([data-oss-surface], [data-oss-cam]) {
+  background-image:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--oss-text) 3%, transparent) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--oss-text) 3%, transparent) 0 1px, transparent 1px 8px);
 }
 
-/* Tipografías Temáticas Específicas para Formas Especiales (ceden ante --override-font-body) */
-body[data-theme-shape="fantasy_parchment"]:not([data-theme-shape="original"]) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Cinzel', 'Georgia', serif));
+/* 3. Fantasy Parchment: sello clásico recoloreable */
+:root[data-shape="fantasy_parchment"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  content: "⚜";
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  font-size: 16px;
+  color: var(--oss-accent-2);
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 4;
 }
 
-body[data-theme-shape="fantasy_parchment"]:not([data-theme-shape="original"]) *:not(code):not(pre) {
-  font-family: var(--override-font-body, var(--shape-font-body, 'Cinzel', 'Georgia', serif));
+/* 4. Vintage CRT Monitor: scanlines + LED POWER */
+:root[data-shape="vintage_crt_monitor"] :is([data-oss-surface], [data-oss-cam]) {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--oss-text) 4%, transparent) 0px,
+      transparent 1px,
+      transparent 4px
+    );
 }
 
-body[data-theme-shape="cozy_polaroid"]:not([data-theme-shape="original"]) :is(.camera-face, .camera-aux, .floating-cam, .pip-cam-box, .runner-cam-box, .host-cam-frame, .guest-cam-frame) {
-  box-sizing: border-box;
-  background: var(--oss-cam-bg, #181412);
-  border: 10px solid var(--override-border-color, #FDFBF7);
-  border-bottom: 36px solid var(--override-border-color, #FDFBF7);
-  border-radius: 20px;
-  clip-path: none;
-  box-shadow: var(--override-glow, 0 14px 35px rgba(35, 25, 20, 0.22));
-  outline: 1.5px solid rgba(220, 200, 185, 0.6);
-  overflow: visible;
-}
-
-/* Si la forma activa NO es cozy_polaroid ni original, oculta washi-tape nativa y pie polaroid */
-body:not([data-theme-shape="cozy_polaroid"]):not([data-theme-shape="original"]) .washi-tape,
-body:not([data-theme-shape="cozy_polaroid"]):not([data-theme-shape="original"]) .polaroid-footer,
-body:not([data-theme-shape="cozy_polaroid"]):not([data-theme-shape="original"]) .polaroid-handwritten,
-body:not([data-theme-shape="cozy_polaroid"]):not([data-theme-shape="original"]) .steam-dot,
-body:not([data-theme-shape="cozy_polaroid"]):not([data-theme-shape="original"]) .steam-vapor {
-  display: none;
-}
-
-body:not([data-theme-shape="cozy_polaroid"]):not([data-theme-shape="original"]) .polaroid-handwritten {
-  color: var(--oss-text-primary, #F7EFE6);
+:root[data-shape="vintage_crt_monitor"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  content: "● PWR";
+  position: absolute;
+  bottom: 6px;
+  right: 12px;
+  font-family: var(--oss-font-display);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--oss-accent-2);
+  pointer-events: none;
+  z-index: 4;
 }

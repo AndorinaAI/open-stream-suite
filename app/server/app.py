@@ -30,6 +30,7 @@ from server.routes.fusions_routes import register_fusions_routes
 from server.routes.overlay_routes import register_overlay_routes
 from server.routes.deck_routes import register_deck_routes
 from server.routes.updates_routes import register_updates_routes
+from server.routes.design_routes import register_design_routes
 from server.routes.static_routes import register_static_routes
 
 
@@ -253,7 +254,10 @@ def create_app():
     # API de Temas Modulares y Packs
     register_themes_routes(app)
 
-    # API Unificada de Apariencia (Tema × Forma × Overrides)
+    # Motor de Diseño Unificado v5 (Tema × Forma × Overrides)
+    register_design_routes(app)
+
+    # API Unificada de Apariencia (compatibilidad temporal hasta Fase 6)
     register_appearance_routes(app)
 
     # API de Biblioteca Dinámica y Empaquetado (.zip)

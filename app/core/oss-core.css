@@ -1,0 +1,46 @@
+/* ====================================================================
+   OPEN STREAM SUITE v5 — PUNTO DE ENTRADA ÚNICO CSS (@layer)
+   Orden inmutable de capas (las ultimas ganan sin !important):
+     reset < base < theme < widget < surface < shape < override
+   - widget : solo estructura y layout del componente
+   - surface: pinta tokens --oss-* sobre hooks data-oss-*
+   - shape  : decoración física recoloreable de la forma (gradientes,
+              pseudo-elementos, proporciones) usando var(--oss-*)
+   - override: ajustes finales explícitos (--ov-*)
+   ==================================================================== */
+
+@layer reset, base, theme, widget, surface, shape, override;
+
+@import url('/common/fonts.css');
+@import url('./reset.css') layer(reset);
+@import url('./design-tokens.css') layer(base);
+@import url('./generated/themes.css') layer(theme);
+@import url('./surface.css') layer(surface);
+@import url('./generated/shapes.css') layer(shape);
+
+@property --oss-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 12px;
+}
+
+@property --oss-border-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1.5px;
+}
+
+@property --oss-font-scale {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@layer override {
+  /* Cuando se fija un fondo explícito sobre Minimal Ghost, debe prevalecer */
+  :root[data-shape="minimal_ghost"][data-ov-surface] [data-oss-surface],
+  :root[data-shape="minimal_ghost"][data-ov-surface] [data-oss-bar],
+  :root[data-shape="minimal_ghost"][data-ov-surface] [data-oss-cam] {
+    background-color: var(--oss-surface);
+  }
+}
