@@ -1,0 +1,96 @@
+@layer widget {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  body {
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .promo-card {
+    width: 100%;
+    max-width: 640px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .promo-card.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(14px);
+  }
+
+  .promo-img {
+    width: 84px;
+    height: 84px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--oss-border);
+    flex-shrink: 0;
+  }
+
+  .promo-img.is-hidden,
+  .promo-price.is-hidden,
+  .promo-qr.is-hidden {
+    display: none;
+  }
+
+  .promo-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .promo-pill {
+    padding: 2px 9px;
+    font-size: 0.7rem;
+    font-weight: 800;
+  }
+
+  .promo-price {
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  .promo-title {
+    margin: 2px 0 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  .promo-sub {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--oss-text);
+  }
+
+  .promo-link {
+    font-size: 0.76rem;
+    word-break: break-all;
+  }
+
+  .promo-qr {
+    flex-shrink: 0;
+    padding: 4px;
+    border-radius: 8px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

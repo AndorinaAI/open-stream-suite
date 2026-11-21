@@ -1,155 +1,162 @@
-// widgets/chat/widget.js — Coordinador y punto de entrada modular del chat
-// Soporta dos modos limpios y aislados:
-//   1. Embebido en escena (`?embed=1`): esclavo visual puro de la escena padre.
-//   2. Widget independiente (`/widgets/chat/index.html`): miembro autónomo `widget:chat`.
+import { initDesign } from '/core/oss-runtime.js';
 
-(function () {
-  'use strict';
+const params = new URLSearchParams(window.location.search);
+const isEmbed = params.get('embed') === '1' || params.get('embed') === 'true';
+const isPreview = params.get('preview') === '1' || params.get('preview') === 'true';
 
-  const urlParams = new URLSearchParams(window.location.search);
-  const isEmbedded = urlParams.get('embed') === '1';
-  window.__OSS_CHAT_EMBEDDED__ = isEmbedded;
+const rootEl = document.getElementById('chat-root');
+const listEl = document.getElementById('chat-messages');
+const spotEl = document.getElementById('chat-spotlight');
+const spotUserEl = document.getElementById('spot-user');
+const spotMsgEl = document.getElementById('spot-msg');
+const burstLayer = document.getElementById('emote-burst-layer');
 
-  function applyEmbeddedSceneAppearance(payload) {
-    if (!payload) return;
-    const theme = payload.theme || null;
-    const shape = (payload.shape && payload.shape !== 'original') ? payload.shape : null;
-    const archetype = payload.archetype || null;
+if (isEmbed) {
+  document.documentElement.dataset.embed = '1';
+  rootEl.removeAttribute('data-oss-surface');
+}
 
-    if (theme) document.body.setAttribute('data-theme', theme);
-    else document.body.removeAttribute('data-theme');
+let cfg = {
+  maxMessages: 18,
+  fadeSeconds: 0,
+  layout: 'cards',
+  showBadges: true,
+  showTimestamps: false,
+  fontSize: 15,
+};
 
-    if (window.OSSSkin && typeof window.OSSSkin.apply === 'function') {
-      window.OSSSkin.apply(theme, archetype, shape);
-    } else if (archetype) {
-      document.body.setAttribute('data-theme-archetype', archetype);
-    }
+function applyChatConfig(raw = {}) {
+  const st = raw.styles || {};
+  cfg = {
+    maxMessages: Math.max(3, Number(raw.maxMessages ?? st.maxMessages ?? 18)),
+    fadeSeconds: Math.max(0, Number(raw.fadeSeconds ?? st.fadeSeconds ?? 0)),
+    layout: raw.layout || st.layout || 'cards',
+    showBadges: raw.showBadges ?? st.showBadges ?? true,
+    showTimestamps: raw.showTimestamps ?? st.showTimestamps ?? false,
+    fontSize: Math.max(11, Math.min(28, Number(raw.fontSize ?? st.fontSize ?? 15))),
+  };
+  rootEl.dataset.layout = cfg.layout;
+  rootEl.style.setProperty('--chat-font-size', `${cfg.fontSize}px`);
+  if (raw.spotlight) applySpotlight(raw.spotlight);
+}
 
-    if (window.OSSAppearance && typeof window.OSSAppearance.applyOverrides === 'function') {
-      window.OSSAppearance.applyOverrides(payload.overrides || {});
+function parseBadges(badgesStr) {
+  const str = String(badgesStr || '');
+  const tags = [];
+  if (str.includes('broadcaster/')) tags.push({ cls: 'role-broadcaster', label: 'STREAMER' });
+  if (str.includes('moderator/')) tags.push({ cls: 'role-mod', label: 'MOD' });
+  if (str.includes('vip/')) tags.push({ cls: 'role-vip', label: 'VIP' });
+  if (str.includes('artist')) tags.push({ cls: 'role-artist', label: 'ART' });
+  if (str.includes('subscriber/') || str.includes('founder/')) tags.push({ cls: 'role-sub', label: 'SUB' });
+  return tags;
+}
+
+function appendMessage(data) {
+  const item = document.createElement('div');
+  item.className = 'chat-msg';
+
+  if (cfg.showTimestamps) {
+    const t = document.createElement('span');
+    t.className = 'chat-time';
+    t.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    item.appendChild(t);
+  }
+
+  if (cfg.showBadges) {
+    const badges = parseBadges(data.badges);
+    if (badges.length) {
+      const wrap = document.createElement('span');
+      wrap.className = 'chat-badges';
+      for (const b of badges) {
+        const chip = document.createElement('span');
+        chip.className = `chat-role-badge ${b.cls}`;
+        chip.textContent = b.label;
+        wrap.appendChild(chip);
+      }
+      item.appendChild(wrap);
     }
   }
 
-  if (isEmbedded) {
-    document.body.classList.add('embedded');
-    document.body.setAttribute('data-oss-embedded', '1');
-    document.body.setAttribute('data-oss-widget', 'chat');
-    window.OSS_WIDGET_ID = 'chat';
+  const userEl = document.createElement('span');
+  userEl.className = 'chat-user';
+  userEl.textContent = `${data.user || 'Viewer'}:`;
+  userEl.style.color = data.color || 'var(--oss-accent)';
+  item.appendChild(userEl);
 
-    window.addEventListener('message', function (e) {
-      if (!e.data) return;
-      if (e.data.type === 'oss:theme' || e.data.type === 'oss:appearance-preview') {
-        applyEmbeddedSceneAppearance(e.data);
-      }
-    });
+  const msgEl = document.createElement('span');
+  msgEl.className = 'chat-text';
+  msgEl.textContent = data.message || '';
+  item.appendChild(msgEl);
 
+  listEl.appendChild(item);
+  while (listEl.children.length > cfg.maxMessages) {
+    listEl.firstElementChild.remove();
+  }
+
+  if (cfg.fadeSeconds > 0) {
+    setTimeout(() => item.remove(), cfg.fadeSeconds * 1000);
+  }
+}
+
+function applySpotlight(msg) {
+  if (!msg || !msg.active) {
+    spotEl.classList.add('is-hidden');
+    return;
+  }
+  spotUserEl.textContent = msg.user || 'Streamer';
+  spotMsgEl.textContent = msg.message || '';
+  spotEl.classList.remove('is-hidden');
+}
+
+function explodeEmotes(emoji = '🎉', count = 28) {
+  const safeCount = Math.min(60, Math.max(4, Number(count) || 24));
+  for (let i = 0; i < safeCount; i++) {
+    const el = document.createElement('span');
+    el.className = 'chat-burst-item';
+    el.textContent = emoji;
+    el.style.left = `${Math.random() * 92 + 4}%`;
+    el.style.animationDelay = `${(Math.random() * 0.45).toFixed(2)}s`;
+    burstLayer.appendChild(el);
+    setTimeout(() => el.remove(), 2900);
+  }
+}
+
+await initDesign({ target: 'widget:chat', connectWs: !isEmbed });
+
+try {
+  const res = await fetch('/api/widgets/chat/config', { cache: 'no-store' });
+  if (res.ok) {
+    const data = await res.json();
+    if (data?.config) applyChatConfig(data.config);
+  }
+} catch (_) {}
+
+if (isPreview && !listEl.children.length) {
+  appendMessage({ user: 'Andorina', badges: 'broadcaster/1', color: '#FF783F', message: '¡Bienvenidos al directo v5! Todo listo.' });
+  appendMessage({ user: 'TechMod', badges: 'moderator/1', color: '#22C55E', message: 'Sistema Tema × Forma sincronizado en vivo.' });
+  appendMessage({ user: 'MakerFan', badges: 'subscriber/6', color: '#57D6C4', message: 'Ese borde PCB recolorable queda brutal.' });
+}
+
+window.addEventListener('message', (ev) => {
+  const m = ev?.data;
+  if (!m || m.type !== 'oss:widget-preview' || m.widget !== 'chat') return;
+  if (m.config) applyChatConfig(m.config);
+});
+
+const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+const connectWs = () => {
+  let ws;
+  try { ws = new WebSocket(`${proto}//${window.location.host}/ws`); } catch (_) { return; }
+  ws.onmessage = (ev) => {
     try {
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'oss:embed-ready' }, '*');
-      }
-    } catch (err) {}
-  } else {
-    window.OSSTheme.init('chat');
-    if (window.OSSAppearance) {
-      const eff = window.OSSAppearance.resolveEffective('widget:chat');
-      if (eff && eff.overrides) {
-        window.OSSAppearance.applyOverrides(eff.overrides);
-      }
-      window.OSSAppearance.enablePreviewBridge('widget:chat', function (preview) {
-        if (window.OSSTheme && (preview.theme !== undefined || preview.shape !== undefined)) {
-          window.OSSTheme.apply(preview.theme, preview.shape, { explicit: true });
-        }
-        if (preview.overrides !== undefined) {
-          window.OSSAppearance.applyOverrides(preview.overrides);
-        }
-      });
-    }
-    window.addEventListener('message', function (e) {
-      if (!e.data || e.data.type !== 'oss:theme') return;
-      if (window.OSSTheme) {
-        window.OSSTheme.apply(e.data.theme || null, e.data.shape || null, { global: true });
-      }
-      if (e.data.overrides && window.OSSAppearance) {
-        window.OSSAppearance.applyOverrides(e.data.overrides);
-      }
-    });
-  }
-
-  async function init() {
-    if (window.ParticleEngine && typeof window.ParticleEngine.init === 'function') {
-      window.ParticleEngine.init('particle-canvas');
-    }
-
-    if (window.ChatNetwork && window.ChatRenderer) {
-      await window.ChatNetwork.fetchInitialConfig();
-
-      if (urlParams.get('preview') === 'true') {
-        document.body.classList.add('is-preview');
-        window.ChatRenderer.renderMessage('AndorinaDev', '#EF4444', '¡Bienvenidos al stream! 🎮', '', 'broadcaster/1');
-        window.ChatRenderer.renderMessage('MakerFan', '#F59E0B', '¿Qué filamento usas para esa pieza? ⭐', '', 'subscriber/6');
-        window.ChatRenderer.renderMessage('AlexTech', '#38BDF8', '¡Nuevo seguidor por aquí, qué buena pinta! 💜', '', 'follower/1');
-        window.ChatRenderer.renderMessage('AnonUser', '#94A3B8', 'Hola a todos, probando el chat sin lag 👤', '', '');
-      }
-
-      if (isEmbedded) {
-        try {
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ type: 'oss:embed-ready' }, '*');
-          }
-        } catch (err) {}
-      }
-
-      window.ChatNetwork.connectTwitchIRC();
-      window.ChatNetwork.connectLocalWS();
-    }
-  }
-
-  window.applyChatConfig = function (cfg) {
-    if (window.ChatStyles) window.ChatStyles.applyChatConfig(cfg);
+      const m = JSON.parse(ev.data);
+      if (m.type === 'chat_message') appendMessage(m);
+      else if (m.type === 'chat_spotlight') applySpotlight(m);
+      else if (m.type === 'chat_clear') listEl.innerHTML = '';
+      else if (m.type === 'explode_emotes') explodeEmotes(m.emoji, m.count);
+      else if (m.type === 'widgets_config_updated' && m.config?.chat) applyChatConfig(m.config.chat);
+    } catch (_) {}
   };
-  window.renderChatMessage = function (...args) {
-    if (window.ChatRenderer) window.ChatRenderer.renderMessage(...args);
-  };
-
-  if (window.ChatStyles && window.ChatParser && window.ChatRenderer && window.ChatNetwork) {
-    if (document.readyState === 'loading') {
-      window.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
-    }
-  } else {
-    const basePath = (function () {
-      const scripts = document.querySelectorAll('script');
-      for (const s of scripts) {
-        if (s.src && s.src.includes('chat/widget.js')) {
-          return s.src.replace(/widget\.js(\?.*)?$/, 'js/');
-        }
-      }
-      return '/widgets/chat/js/';
-    })();
-
-    function loadScript(file) {
-      return new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = basePath + file + '?v=50';
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
-    }
-
-    Promise.all([
-      loadScript('particles.js'),
-      loadScript('styles.js'),
-      loadScript('parser.js'),
-      loadScript('render.js'),
-      loadScript('network.js')
-    ]).then(() => {
-      if (document.readyState === 'loading') {
-        window.addEventListener('DOMContentLoaded', init);
-      } else {
-        init();
-      }
-    }).catch(err => console.error('Error cargando submódulos de Chat:', err));
-  }
-})();
+  ws.onclose = () => setTimeout(connectWs, 3000);
+};
+connectWs();

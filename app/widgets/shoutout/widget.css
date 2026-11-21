@@ -1,0 +1,106 @@
+@layer widget {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  body {
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .so-card {
+    width: 100%;
+    max-width: 640px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .so-card.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(14px);
+  }
+
+  .so-avatar-wrap {
+    width: 82px;
+    height: 82px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--oss-accent);
+    background: color-mix(in srgb, var(--oss-accent) 18%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .so-avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .so-avatar.is-hidden,
+  .so-avatar-fallback.is-hidden,
+  .so-qr.is-hidden {
+    display: none;
+  }
+
+  .so-avatar-fallback {
+    font-size: 32px;
+  }
+
+  .so-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .so-eyebrow {
+    align-self: flex-start;
+    padding: 2px 9px;
+    font-size: 0.7rem;
+    font-weight: 800;
+  }
+
+  .so-name {
+    margin: 2px 0 0;
+    font-size: 1.45rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .so-game {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .so-msg {
+    margin: 4px 0 0;
+    font-size: 0.92rem;
+    color: var(--oss-text);
+  }
+
+  .so-qr {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 8px;
+    background: #ffffff;
+  }
+}

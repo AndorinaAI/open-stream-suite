@@ -2,50 +2,22 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Open Stream Suite — Chat en Pantalla, Badges & Spotlight</title>
-  <link rel="stylesheet" href="../../common/fonts.css">
-  <link rel="stylesheet" href="../../common/styles.css">
-  <link rel="stylesheet" href="../../common/generated/archetypes.css">
-  <link rel="stylesheet" href="../../common/generated/shapes.css">
-  <link rel="stylesheet" href="../../common/themes.css">
-  <link rel="stylesheet" href="../../common/components.css">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="../../common/oss-skin.css">
-  <style id="custom-user-css"></style>
+  <title>Chat en Pantalla — Open Stream Suite v5</title>
+  <link rel="stylesheet" href="/core/oss-core.css">
+  <link rel="stylesheet" href="./widget.css">
 </head>
 <body>
-
-  <!-- Canvas para física de partículas de emoticonos -->
-  <canvas id="particle-canvas"></canvas>
-
-  <!-- 📌 Tarjeta de Mensaje Destacado (Spotlight) -->
-  <div id="chat-spotlight-box">
-    <div class="spotlight-card" data-oss-panel data-oss-shape-target>
-      <div class="spotlight-badge" data-oss-badge>
-        <span>📌</span>
-        <span>MENSAJE DESTACADO DEL DIRECTO</span>
+  <div id="emote-burst-layer" class="chat-emote-layer" aria-hidden="true"></div>
+  <div id="chat-root" class="chat-shell" data-oss-surface="panel">
+    <div id="chat-spotlight" class="chat-spotlight is-hidden">
+      <span class="chat-spot-tag" data-oss-pill>📌 DESTACADO</span>
+      <div class="chat-spot-body">
+        <strong id="spot-user" data-oss-title></strong>
+        <span id="spot-msg"></span>
       </div>
-      <div id="spotlight-author" class="spotlight-user">Usuario</div>
-      <div id="spotlight-content" class="spotlight-text">Texto destacado...</div>
     </div>
+    <div id="chat-messages" class="chat-messages"></div>
   </div>
-
-  <!-- Contenedor del chat -->
-  <div id="chat-box" class="chat-container" data-oss-panel="true" data-oss-shape-target></div>
-
-  <script src="../../config.js"></script>
-  <script src="../../common/audio-synth.js"></script>
-  <script src="particles.js"></script>
-  <script src="js/styles.js?v=50"></script>
-  <script src="js/parser.js?v=50"></script>
-  <script src="js/render.js?v=50"></script>
-  <script src="js/network.js?v=50"></script>
-  <script src="../../common/oss-shape.js"></script>
-  <script src="../../common/oss-skin.js"></script>
-  <script src="../../common/oss-appearance.js"></script>
-  <script src="../../common/theme-bootstrap.js?v=1"></script>
-  <script src="../../common/widget-style-bridge.js"></script>
-  <script src="../../common/widget-theme.js?v=2"></script>
-  <script src="widget.js?v=50"></script>
+  <script type="module" src="./widget.js"></script>
 </body>
 </html>

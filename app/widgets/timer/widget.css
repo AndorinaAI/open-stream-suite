@@ -1,0 +1,66 @@
+@layer widget {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  body {
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .timer-card {
+    width: 100%;
+    max-width: 580px;
+    padding: 20px 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .timer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .timer-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .timer-phase-pill {
+    padding: 3px 10px;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  .timer-digits {
+    font-family: var(--oss-font-display);
+    font-size: var(--timer-digit-size, 64px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.05em;
+    font-variant-numeric: tabular-nums;
+    color: var(--oss-text);
+    transition: font-size 0.15s ease;
+  }
+
+  .timer-subtitle {
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+  }
+}

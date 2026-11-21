@@ -2,58 +2,20 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Open Stream Suite — Temporizador</title>
-  
-  <!-- Tipografías Oficiales de Streaming (100% Offline) -->
-  
-  
-  <link rel="stylesheet" href="../../common/fonts.css">
-  <link rel="stylesheet" href="../../common/styles.css">
-  <link rel="stylesheet" href="../../common/generated/archetypes.css">
-  <link rel="stylesheet" href="../../common/generated/shapes.css">
-  <link rel="stylesheet" href="../../common/themes.css">
-  <link rel="stylesheet" href="../../common/components.css">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="../../common/oss-skin.css">
-
-  <!-- Inyección dinámica de CSS del Usuario -->
-  <style id="custom-user-css"></style>
+  <title>Temporizador & Pomodoro — Open Stream Suite v5</title>
+  <link rel="stylesheet" href="/core/oss-core.css">
+  <link rel="stylesheet" href="./widget.css">
+  <script src="/common/audio-synth.js"></script>
 </head>
 <body>
-
-  <!-- Tarjeta Principal del Temporizador -->
-  <div id="timer-card" data-oss-panel data-oss-shape-target class="timer-card">
-    
-    <!-- Banner de Alertas Periódicas o Hitos -->
-    <div id="timer-alert-banner" data-oss-panel data-oss-shape-target>
-      <span id="alert-banner-icon">🔔</span>
-      <span id="alert-banner-text">¡Recordatorio del Stream!</span>
+  <div id="timer-card" class="timer-card" data-oss-surface="panel">
+    <div class="timer-head">
+      <span id="timer-title" class="timer-title" data-oss-title>TEMPORIZADOR</span>
+      <span id="timer-badge" class="timer-phase-pill" data-oss-pill>CUENTA ATRÁS</span>
     </div>
-
-    <!-- Zona Dinámica Renderizada según Formato de Bloques -->
-    <div id="timer-dynamic-container">
-      <!-- Se genera dinámicamente con renderTimerLayout() -->
-    </div>
-
-    <!-- Barra de Progreso Inferior -->
-    <div id="timer-bar-track" class="timer-bar-track" data-oss-bar>
-      <div id="timer-progress" class="timer-bar-fill"></div>
-    </div>
+    <div id="timer-digits" class="timer-digits">05:00</div>
+    <div id="timer-subtitle" class="timer-subtitle" data-oss-muted>EN DIRECTO</div>
   </div>
-
-  <script src="../../config.js"></script>
-  <script src="../../common/audio-synth.js"></script>
-  <script src="js/state-data.js?v=50"></script>
-  <script src="js/render.js?v=50"></script>
-  <script src="js/engine.js?v=50"></script>
-  <script src="js/network.js?v=50"></script>
-  <script src="../../common/oss-shape.js"></script>
-  <script src="../../common/oss-skin.js"></script>
-  <script src="../../common/oss-appearance.js"></script>
-  <script src="../../common/theme-bootstrap.js?v=1"></script>
-  <script src="../../common/widget-style-bridge.js"></script>
-  <script src="../../common/widget-theme.js?v=2"></script>
-  <script src="widget.js?v=50"></script>
+  <script type="module" src="./widget.js"></script>
 </body>
 </html>

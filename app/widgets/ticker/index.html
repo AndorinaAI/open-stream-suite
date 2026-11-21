@@ -2,47 +2,18 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Open Stream Suite — Tira de Noticias & Prompter (Event Ticker)</title>
-  <!-- Fuentes Tipográficas Oficiales (100% Offline) -->
-  <link rel="stylesheet" href="../../common/fonts.css">
-  <link rel="stylesheet" href="../../common/styles.css">
-  <link rel="stylesheet" href="../../common/generated/archetypes.css">
-  <link rel="stylesheet" href="../../common/generated/shapes.css">
-  <link rel="stylesheet" href="../../common/themes.css">
-  <link rel="stylesheet" href="../../common/components.css">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="../../common/oss-skin.css">
-  <style id="ticker-custom-injected-css"></style>
+  <title>Ticker & Noticias — Open Stream Suite v5</title>
+  <link rel="stylesheet" href="/core/oss-core.css">
+  <link rel="stylesheet" href="./widget.css">
 </head>
 <body>
-
-  <div class="ticker-main-wrapper" id="ticker-wrapper">
-    <!-- 1. Fila Superior: Métricas de Stream en Tiempo Real (Top Tier) -->
-    <div class="ticker-top-tier" id="ticker-top-tier" data-oss-shape-target data-oss-panel>
-      <!-- Chips renderizados dinámicamente desde widget.js -->
-    </div>
-
-    <!-- 2. Fila Inferior: Prompter de Frases Rotativas y Noticias RSS -->
-    <div class="ticker-bottom-tier shape-rounded bg-glass border-left_neon" id="ticker-bottom-tier" data-oss-panel data-oss-shape-target>
-      <div class="prompter-viewport" id="prompter-viewport">
-        <div class="prompter-track" id="prompter-track">
-          <!-- Renderizado dinámico de temas, frases y noticias RSS -->
-        </div>
-      </div>
+  <div id="ticker-bar" class="ticker-bar" data-oss-bar>
+    <div id="ticker-badge" class="ticker-badge" data-oss-pill>📰 EN VIVO</div>
+    <div id="ticker-stage" class="ticker-stage">
+      <div id="ticker-track" class="ticker-track"></div>
+      <div id="ticker-rotator" class="ticker-rotator is-hidden"></div>
     </div>
   </div>
-
-  <script src="../../config.js"></script>
-  <script src="js/state-data.js"></script>
-  <script src="js/render.js"></script>
-  <script src="js/network.js"></script>
-  <script src="../../common/oss-contrast.js"></script>
-  <script src="../../common/oss-shape.js"></script>
-  <script src="../../common/oss-skin.js"></script>
-  <script src="../../common/oss-appearance.js"></script>
-  <script src="../../common/theme-bootstrap.js?v=1"></script>
-  <script src="../../common/widget-style-bridge.js"></script>
-  <script src="../../common/widget-theme.js?v=2"></script>
-  <script src="widget.js"></script>
+  <script type="module" src="./widget.js"></script>
 </body>
 </html>

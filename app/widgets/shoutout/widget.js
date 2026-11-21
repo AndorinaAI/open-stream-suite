@@ -1,60 +1,87 @@
-// widgets/shoutout/widget.js — Coordinador y punto de entrada autónomo de Shoutout
+import { initDesign } from '/core/oss-runtime.js';
+import { renderQrSvg } from '/core/qr-svg.js';
 
-(function() {
+const isPreview = new URLSearchParams(window.location.search).get('preview') === '1';
 
-  window.OSSTheme.init('shoutout');
-  // Apariencia unificada: overrides guardados + puente de preview en vivo.
-  if (window.OSSAppearance) {
-    var eff = window.OSSAppearance.resolveEffective('widget:shoutout');
-    if (eff && eff.overrides) window.OSSAppearance.applyOverrides(eff.overrides);
-    window.OSSAppearance.enablePreviewBridge('widget:shoutout', function (preview) {
-      if (window.OSSTheme && (preview.theme !== undefined || preview.shape !== undefined)) {
-        window.OSSTheme.apply(preview.theme, preview.shape, { explicit: true });
-      }
-      if (preview.overrides !== undefined) window.OSSAppearance.applyOverrides(preview.overrides);
-    });
-  }
-  function init() {
-    if (window.ShoutoutNetwork) {
-      window.ShoutoutNetwork.connectWS();
-      window.ShoutoutNetwork.checkPreviewMode();
-    }
-  }
+const cardEl = document.getElementById('so-card');
+const avatarEl = document.getElementById('so-avatar');
+const fbEl = document.getElementById('so-avatar-fallback');
+const nameEl = document.getElementById('so-name');
+const gameEl = document.getElementById('so-game');
+const msgEl = document.getElementById('so-msg');
+const qrEl = document.getElementById('so-qr');
 
-  // Compatibilidad hacia atrás con llamadas externas
-  window.showShoutout = function(data) {
-    if (window.ShoutoutRenderer) {
-      window.ShoutoutRenderer.showShoutout(data);
-    }
-  };
+let hideTimer = null;
 
-  if (window.ShoutoutStyles && window.ShoutoutRenderer && window.ShoutoutNetwork) {
-    init();
+function showShoutout(data = {}, persistVisible = false) {
+  nameEl.textContent = data.display_name || data.streamer || 'Streamer';
+  gameEl.textContent = data.game || data.subtitle || 'Canal recomendado en Twitch';
+  msgEl.textContent = data.message || `¡Sigue a twitch.tv/${data.streamer || 'streamer'}!`;
+
+  if (data.avatar) {
+    avatarEl.src = data.avatar;
+    avatarEl.classList.remove('is-hidden');
+    fbEl.classList.add('is-hidden');
   } else {
-    const basePath = (function() {
-      const scripts = document.querySelectorAll('script');
-      for (const s of scripts) {
-        if (s.src && s.src.includes('shoutout/widget.js')) {
-          return s.src.replace(/widget\.js(\?.*)?$/, 'js/');
-        }
-      }
-      return '/widgets/shoutout/js/';
-    })();
-
-    function loadScript(file) {
-      return new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = basePath + file + '?v=50';
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
-    }
-
-    Promise.all([
-      loadScript('styles.js'),
-      loadScript('render.js'),
-      loadScript('network.js')
-    ]).then(init).catch(err => console.error('Error cargando submódulos de Shoutout:', err));
+    avatarEl.classList.add('is-hidden');
+    fbEl.classList.remove('is-hidden');
   }
-})();
+
+  const link = data.qr_data || data.link || (data.streamer ? `https://twitch.tv/${data.streamer}` : 'https://twitch.tv');
+  if (data.show_qr !== false) {
+    qrEl.innerHTML = renderQrSvg(link, { size: 92 });
+    qrEl.classList.remove('is-hidden');
+  } else {
+    qrEl.innerHTML = '';
+    qrEl.classList.add('is-hidden');
+  }
+
+  cardEl.classList.remove('is-hidden');
+  clearTimeout(hideTimer);
+  if (!persistVisible) {
+    const dur = Math.max(3000, Number(data.duration || 8000));
+    hideTimer = setTimeout(() => cardEl.classList.add('is-hidden'), dur);
+  }
+}
+
+await initDesign({ target: 'widget:shoutout' });
+
+try {
+  const res = await fetch('/api/widgets/shoutout/config', { cache: 'no-store' });
+  if (res.ok && isPreview) {
+    const d = await res.json();
+    const cfg = d?.config || {};
+    showShoutout({
+      streamer: cfg.defaultStreamer || 'andorina',
+      display_name: cfg.defaultDisplayName || 'Andorina',
+      game: cfg.defaultGame || 'Electronics & Maker Lab',
+      message: cfg.defaultMessage || '¡Gran creador recomendado para seguir!',
+      show_qr: cfg.showQR !== false,
+    }, true);
+  }
+} catch (_) {
+  if (isPreview) showShoutout({}, true);
+}
+
+window.addEventListener('message', (ev) => {
+  const m = ev?.data;
+  if (!m || m.type !== 'oss:widget-preview' || m.widget !== 'shoutout') return;
+  showShoutout(m.config || {}, true);
+});
+
+const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+const connectWs = () => {
+  let ws;
+  try { ws = new WebSocket(`${proto}//${window.location.host}/ws`); } catch (_) { return; }
+  ws.onmessage = (ev) => {
+    try {
+      const m = JSON.parse(ev.data);
+      // Independiente de promo: solo escucha shoutout
+      if (m.type === 'shoutout') {
+        showShoutout(m, isPreview);
+      }
+    } catch (_) {}
+  };
+  ws.onclose = () => setTimeout(connectWs, 3000);
+};
+connectWs();

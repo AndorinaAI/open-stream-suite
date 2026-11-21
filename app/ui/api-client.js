@@ -154,9 +154,10 @@ export const OverlayTextsAPI = {
 
 export const WidgetsAPI = {
   getAll: () => apiGet('/api/widgets/config'),
-  saveWidget: (widget, config) => apiPost(`/api/widgets/${encodeURIComponent(widget)}`, { config }),
+  getWidget: (widget) => apiGet(`/api/widgets/${encodeURIComponent(widget)}/config`),
+  saveWidget: (widget, config) => apiPost(`/api/widgets/${encodeURIComponent(widget)}/config`, { config }),
   action: (widget, action, params = {}) => apiPost('/api/widgets/action', { widget, action, params }),
-  syncTwitch: () => apiPost('/api/twitch/channel', {}),
+  syncTwitch: () => apiGet('/api/twitch/channel'),
   fetchRss: (url) => apiGet(`/api/rss/feed?url=${encodeURIComponent(url)}`),
 };
 

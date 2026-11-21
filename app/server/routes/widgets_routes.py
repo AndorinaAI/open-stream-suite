@@ -14,6 +14,8 @@ from server.config import (
     logger
 )
 from server.state import system
+from server.routes.errors import invalid_json_response, read_json_object
+from server.services import design_service
 from server.services.widgets_service import (
     load_widgets_config,
     save_widgets_config,
@@ -42,27 +44,20 @@ async def _read_rss_body(resp) -> bytes:
 
 
 async def handle_get_widgets_config(request):
-    """Configuración completa de widgets + su arranque de tema.
-
-    Sin `overlayThemes` (y `themeArchetypes`) el widget arrancaba a ciegas:
-    `widget-theme.js` no encontraba `widget:<id>` y se quedaba sin tema aunque
-    el panel lo mostrara asignado. `config.js` no publica esas claves porque es
-    el config de escenas.
-    """
-    from server.services.overlay_service import build_theme_bootstrap
-    # La sincronización con Twitch es explícita (/api/twitch/channel):
-    # un GET de configuración no debe hacer red ni modificar metas.
-    out = {"status": "ok", "config": load_widgets_config()}
-    out.update(build_theme_bootstrap())
+    """Configuración completa de widgets + estado unificado v5."""
+    out = {
+        "status": "ok",
+        "config": load_widgets_config(),
+        "designState": design_service.get_state_payload(),
+    }
     return web.json_response(out)
 
 async def handle_save_widgets_config(request):
     """Actualiza la configuración de widgets y notifica por WebSocket a OBS."""
-    try:
-        data = await request.json()
-    except Exception:
-        return web.json_response({"status": "error", "error": "Payload JSON inválido"}, status=400)
-    cfg = data.get("config", {}) if isinstance(data, dict) else {}
+    data = await read_json_object(request)
+    if data is None:
+        return invalid_json_response(with_status_key=True)
+    cfg = data.get("config", {})
     if not cfg or not isinstance(cfg, dict):
         return web.json_response({"status": "error", "error": "No data provided"}, status=400)
     invalid = [key for key in cfg if not is_valid_widget_key(key)]
@@ -96,12 +91,11 @@ async def handle_save_single_widget_config(request):
     widget = request.match_info.get("widget", "").lower()
     if not is_valid_widget_key(widget):
         return web.json_response({"status": "error", "error": f"Widget '{widget}' no válido"}, status=404)
-    try:
-        data = await request.json()
-    except Exception:
-        return web.json_response({"status": "error", "error": "Payload JSON inválido"}, status=400)
+    data = await read_json_object(request)
+    if data is None:
+        return invalid_json_response(with_status_key=True)
 
-    widget_cfg = data.get("config", data) if isinstance(data, dict) else None
+    widget_cfg = data.get("config", data)
     if not widget_cfg or not isinstance(widget_cfg, dict):
         return web.json_response({"status": "error", "error": "Configuración inválida"}, status=400)
 
@@ -212,44 +206,14 @@ async def handle_get_rss_feed(request):
         "items": items_list[:25]
     })
 
-async def handle_widget_customization(request):
-    """Esquema comun de personalizacion y config efectiva de un widget.
-
-    `GET /api/widgets/customization`          -> esquemas de todos los widgets
-    `GET /api/widgets/{widget}/customization` -> esquema + config efectiva
-    La precedencia la resuelve `widget_customization.effective`:
-    tema como base, override del usuario encima.
-    """
-    from server.services import widget_customization as WC
-    from server.services.theme_manager import load_theme_state
-
-    widget = str(request.match_info.get("widget") or "").strip()
-    if not widget:
-        return web.json_response({"widgets": WC.all_schemas()})
-
-    cfg = load_widgets_config()
-    if widget not in cfg and widget not in WC.DEFAULT_WIDGETS:
-        return web.json_response({"error": "widget desconocido"}, status=404)
-
-    styles = (cfg.get(widget) or {}).get("styles") or {}
-    state = load_theme_state()
-    theme_id = state.get("activeTheme") or ""
-    tokens = WC.active_theme_tokens(theme_id)
-    schema = WC.customization_for(widget)
-    return web.json_response({
-        "widget": widget,
-        "theme": theme_id,
-        "schema": schema.schema(),
-        "styles": styles,
-        "overrides": schema.overrides(styles),
-        "effective": schema.effective(styles, tokens),
-    })
+async def handle_components_catalog_stub(request):
+    """Compatibilidad transitoria para component-themes.js hasta su retirada en Fase 5/6."""
+    return web.json_response({"status": "ok", "members": [], "packs": [], "themes": []})
 
 
 def register_widgets_routes(app):
     """Registra las rutas de la API de widgets"""
-    app.router.add_get("/api/components/catalog", handle_components_catalog)
-    app.router.add_get("/api/widgets/customization", handle_widget_customization)
+    app.router.add_get("/api/components/catalog", handle_components_catalog_stub)
     app.router.add_get("/api/widgets/config", handle_get_widgets_config)
     app.router.add_post("/api/widgets/config", handle_save_widgets_config)
     app.router.add_get("/api/widgets/{widget}/config", handle_get_single_widget_config)
@@ -258,9 +222,3 @@ def register_widgets_routes(app):
     app.router.add_post("/api/widgets/action", handle_widget_action)
     app.router.add_get("/api/twitch/channel", handle_sync_twitch_channel)
     app.router.add_get("/api/rss/feed", handle_get_rss_feed)
-
-
-async def handle_components_catalog(request):
-    """Catálogo de miembros tematizables (widgets y alertas de panel)."""
-    from server.services import components_catalog
-    return web.json_response(components_catalog.catalog())

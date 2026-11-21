@@ -2,41 +2,14 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Open Stream Suite — Barra de Objetivo (Goal Widget)</title>
-  <!-- Fuentes Tipográficas Oficiales (100% Offline) -->
-  <link rel="stylesheet" href="../../common/fonts.css">
-  <link rel="stylesheet" href="../../common/styles.css">
-  <link rel="stylesheet" href="../../common/generated/archetypes.css">
-  <link rel="stylesheet" href="../../common/generated/shapes.css">
-  <link rel="stylesheet" href="../../common/themes.css">
-  <link rel="stylesheet" href="../../common/components.css">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="../../common/oss-skin.css">
+  <title>Barra de Metas — Open Stream Suite v5</title>
+  <link rel="stylesheet" href="/core/oss-core.css">
+  <link rel="stylesheet" href="./widget.css">
 </head>
 <body>
-
-  <div class="goal-widget-container">
-    <canvas id="goal-confetti-canvas"></canvas>
-
-    <div id="goal-card" data-oss-panel data-oss-shape-target class="goal-widget-card shape-rounded border-left_neon">
-      <div id="goal-items-container">
-        <!-- Render dinámico de metas (apiladas, carrusel o única) -->
-      </div>
-    </div>
+  <div id="goal-shell" class="goal-shell" data-oss-surface="panel">
+    <div id="goal-list" class="goal-list"></div>
   </div>
-
-  <script src="../../config.js"></script>
-  <script src="../../common/audio-synth.js"></script>
-  <script src="js/confetti.js"></script>
-  <script src="js/render.js"></script>
-  <script src="js/network.js"></script>
-  <script src="../../common/oss-contrast.js"></script>
-  <script src="../../common/oss-shape.js"></script>
-  <script src="../../common/oss-skin.js"></script>
-  <script src="../../common/oss-appearance.js"></script>
-  <script src="../../common/theme-bootstrap.js?v=1"></script>
-  <script src="../../common/widget-style-bridge.js"></script>
-  <script src="../../common/widget-theme.js?v=2"></script>
-  <script src="widget.js"></script>
+  <script type="module" src="./widget.js"></script>
 </body>
 </html>

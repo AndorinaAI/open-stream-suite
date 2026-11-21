@@ -68,11 +68,8 @@ function showSection(secId) {
     }
   }
   if (secId === 'sec-widgets') {
-    // Cargar config la primera vez (o si falló antes)
-    if (typeof cachedWidgetsConfig === 'undefined' || !cachedWidgetsConfig) {
-      if (typeof loadWidgetsConfig === 'function') loadWidgetsConfig();
-    } else {
-      if (typeof renderWidgetsGrid === 'function') renderWidgetsGrid();
+    if (window.OSSUI && typeof window.OSSUI.onSectionShown === 'function') {
+      window.OSSUI.onSectionShown('sec-widgets');
     }
   }
 
@@ -179,9 +176,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // Escuchar cambio de idioma para re-renderizar componentes dinámicos
   window.addEventListener('oss-lang-change', () => {
-    if (typeof renderWidgetsGrid === 'function') {
-      try { renderWidgetsGrid(); } catch (_) {}
-    }
     if (typeof renderRoles === 'function') {
       try { renderRoles(); } catch (_) {}
     }
@@ -196,9 +190,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     if (window.AlertsStudio && typeof AlertsStudio.renderStudio === 'function') {
       try { AlertsStudio.renderStudio(); } catch (_) {}
-    }
-    if (typeof currentMiniAppWidget !== 'undefined' && currentMiniAppWidget && typeof renderMiniAppControls === 'function') {
-      try { renderMiniAppControls(); } catch (_) {}
     }
     if (window.i18n && typeof window.i18n.applyTranslations === 'function') {
       window.i18n.applyTranslations(document);
