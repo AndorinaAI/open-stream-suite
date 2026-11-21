@@ -122,6 +122,10 @@ def register_static_routes(app):
     app.router.add_static("/alerts/", path=str(BASE_DIR / "alerts"), name="alerts")
     app.router.add_static("/widgets/", path=str(BASE_DIR / "widgets"), name="widgets")
     app.router.add_static("/common/", path=str(BASE_DIR / "common"), name="common")
+    if (BASE_DIR / "core").is_dir():
+        app.router.add_static("/core/", path=str(BASE_DIR / "core"), name="core")
+    if (BASE_DIR / "ui").is_dir():
+        app.router.add_static("/ui/", path=str(BASE_DIR / "ui"), name="ui")
     if (BASE_DIR / "scenes").is_dir():
         app.router.add_static("/scenes/", path=str(BASE_DIR / "scenes"), name="scenes")
     app.router.add_static("/media/", path=str(MEDIA_DIR), name="media")
