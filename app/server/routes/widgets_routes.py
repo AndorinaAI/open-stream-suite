@@ -206,14 +206,8 @@ async def handle_get_rss_feed(request):
         "items": items_list[:25]
     })
 
-async def handle_components_catalog_stub(request):
-    """Compatibilidad transitoria para component-themes.js hasta su retirada en Fase 5/6."""
-    return web.json_response({"status": "ok", "members": [], "packs": [], "themes": []})
-
-
 def register_widgets_routes(app):
     """Registra las rutas de la API de widgets"""
-    app.router.add_get("/api/components/catalog", handle_components_catalog_stub)
     app.router.add_get("/api/widgets/config", handle_get_widgets_config)
     app.router.add_post("/api/widgets/config", handle_save_widgets_config)
     app.router.add_get("/api/widgets/{widget}/config", handle_get_single_widget_config)

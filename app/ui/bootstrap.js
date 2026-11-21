@@ -3,9 +3,11 @@
  */
 import { initThemesHub } from './themes-hub.js';
 import { initWidgetsHub } from './widgets-hub.js';
+import { initAlertsStudio } from './alerts-studio.js';
 
 let themesHubInstance = null;
 let widgetsHubInstance = null;
+let alertsStudioInstance = null;
 
 function mountSection(secId) {
   if (secId === 'sec-themes') {
@@ -20,6 +22,12 @@ function mountSection(secId) {
       if (!widgetsHubInstance) widgetsHubInstance = initWidgetsHub(el);
       else widgetsHubInstance.refresh();
     }
+  } else if (secId === 'sec-alerts') {
+    const el = document.getElementById('app-alerts-root');
+    if (el) {
+      if (!alertsStudioInstance) alertsStudioInstance = initAlertsStudio(el);
+      else alertsStudioInstance.refresh();
+    }
   }
 }
 
@@ -27,6 +35,7 @@ window.OSSUI = {
   onSectionShown: mountSection,
   refreshThemes: () => themesHubInstance && themesHubInstance.refresh(),
   refreshWidgets: () => widgetsHubInstance && widgetsHubInstance.refresh(),
+  refreshAlerts: () => alertsStudioInstance && alertsStudioInstance.refresh(),
 };
 
 document.addEventListener('DOMContentLoaded', () => {

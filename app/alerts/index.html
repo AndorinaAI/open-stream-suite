@@ -2,79 +2,45 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-<!-- preload-fonts:T4 (generado por scripts/apply_font_preloads.py) -->
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_600.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_700.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_800.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_700.woff2">
-<!-- /preload-fonts:T4 -->
-  <title>Open Stream Suite — Widget de Alertas y Triggers (OBS)</title>
-  <link rel="stylesheet" href="../common/fonts.css">
-  <link rel="stylesheet" href="../common/styles.css">
-  <link rel="stylesheet" href="../common/generated/archetypes.css">
-  <link rel="stylesheet" href="../common/generated/shapes.css">
-  <link rel="stylesheet" href="../common/themes.css">
-  <link rel="stylesheet" href="../common/components.css">
-  <link rel="stylesheet" href="css/alerts-widget.css">
-  <link rel="stylesheet" href="../common/oss-skin.css">
+  <title>Alertas & Recompensas OBS — Open Stream Suite v5</title>
+  <link rel="stylesheet" href="/core/oss-core.css">
+  <link rel="stylesheet" href="./alerts.css">
+  <script src="/common/audio-synth.js"></script>
 </head>
 <body>
-  <div class="alerts-stage">
-    
-    <!-- Alerta tipo Banner / Tarjeta Maker Tradicional -->
-    <div id="alert-card" class="alert-box" data-oss-panel="true" data-oss-shape-target="true">
-      <div class="alert-corner-tr"></div>
-      <div class="alert-corner-bl"></div>
+  <canvas id="particles-canvas" class="alerts-particles" aria-hidden="true"></canvas>
 
-      <div id="alert-icon" class="alert-icon-wrapper">
-        <!-- Icono SVG inyectado -->
-      </div>
-      <div class="alert-content">
-        <span id="alert-title" class="alert-type-title" data-oss-badge>¡NUEVO SEGUIDOR!</span>
-        <span id="alert-user" class="alert-username">NombreDeUsuario</span>
-        <span id="alert-msg" class="alert-message">Bienvenido al stream</span>
+  <!-- Capa principal de Alertas (Tarjeta o Banner, nunca mezcladas) -->
+  <div id="alert-stage" class="alert-stage pos-top-center">
+    <div id="alert-card-box" class="alert-card is-hidden" data-oss-surface="panel">
+      <div id="ac-media" class="alert-media">⚡</div>
+      <div class="alert-card-text">
+        <div id="ac-title" class="alert-title" data-oss-title>¡NUEVA ALERTA!</div>
+        <div id="ac-sub" class="alert-sub">ViewerTest</div>
+        <div id="ac-msg" class="alert-msg is-hidden" data-oss-muted></div>
       </div>
     </div>
 
-    <!-- Creador de Alertas por Banner Procedural (Moderno y Personalizable) -->
-    <div id="banner-alert-root" class="banner-alert-root" data-oss-panel="true" data-oss-shape-target="true" style="display: none;">
-      <div id="banner-icon-container" class="banner-icon-box">
-        <!-- SVG Icono del evento -->
+    <div id="alert-banner-box" class="alert-banner is-hidden" data-oss-bar>
+      <div id="ab-icon" class="alert-banner-icon" data-oss-pill>⚡</div>
+      <div class="alert-banner-text">
+        <strong id="ab-title" class="alert-banner-title" data-oss-title>¡NUEVO SEGUIDOR!</strong>
+        <span id="ab-sub" class="alert-banner-sub">ViewerTest</span>
       </div>
-      <div class="banner-text-col">
-        <div id="banner-alert-badge" class="banner-badge-tag" data-oss-badge>NUEVA ALERTA</div>
-        <div id="banner-alert-title" class="banner-primary-title" data-oss-panel-title>¡GRACIAS POR EL APOYO!</div>
-        <div id="banner-alert-user" class="banner-user-display">Usuario</div>
-        <div id="banner-alert-msg" class="banner-subtitle-msg"></div>
-      </div>
+      <div id="ab-msg" class="alert-banner-msg is-hidden" data-oss-muted></div>
     </div>
-
-    <!-- Contenedor para Triggers de Vídeo / Memes / GIFs (TriggerFyre) -->
-    <div id="trigger-container" class="trigger-media-container">
-      <video id="trigger-video" class="trigger-video-element" playsinline></video>
-      <img id="trigger-image" class="trigger-video-element" style="display: none;" alt="Trigger Media">
-      <div id="trigger-caption" class="trigger-caption-banner" style="display: none;"></div>
-    </div>
-
-    <!-- Lienzo de Efectos y Partículas (Explosión de Emoticonos) -->
-    <canvas id="fx-canvas" style="position: absolute; inset: 0; pointer-events: none; z-index: 90; width: 100%; height: 100%;"></canvas>
-
-    <!-- Indicador de conexión sutil -->
-    <div id="ws-indicator" class="ws-status-indicator">WS OK</div>
   </div>
 
-  <!-- Submódulos del Motor de Alertas para OBS -->
-  <script src="../config.js"></script>
-  <script src="../common/oss-shape.js"></script>
-  <script src="js/overlay/01-audio-engine.js"></script>
-  <script src="js/overlay/02-particle-engine.js"></script>
-  <script src="../common/oss-skin.js"></script>
-  <script src="../common/oss-appearance.js"></script>
-  <script src="js/overlay/02b-alert-shapes.js?v=52"></script>
-  <script src="js/overlay/03-alert-queue.js?v=53"></script>
-  <script src="../common/theme-bootstrap.js?v=1"></script>
-  <script src="js/overlay/04-ws-client.js?v=3"></script>
+  <!-- Capa de Triggers de Puntos del Canal (Vídeos / Imágenes / Emotes) -->
+  <div id="trigger-stage" class="trigger-stage is-hidden">
+    <div id="trigger-frame" class="trigger-frame" data-oss-surface="panel">
+      <div id="trigger-media-wrap" class="trigger-media-wrap"></div>
+      <div id="trigger-caption" class="trigger-caption is-hidden" data-oss-title></div>
+    </div>
+  </div>
+
+  <div id="emote-layer" class="emote-layer" aria-hidden="true"></div>
+
+  <script type="module" src="./alerts-runtime.js"></script>
 </body>
 </html>

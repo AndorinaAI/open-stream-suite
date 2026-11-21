@@ -42,19 +42,8 @@ function showSection(secId) {
   if (btn) btn.classList.add('active');
 
   if (secId === 'sec-alerts') {
-    if (window.AlertsStudio) {
-      const hasAlertDom = !!document.getElementById('alert-themes-accordion');
-      if (!AlertsStudio._initialized || !hasAlertDom) {
-        AlertsStudio.init();
-      } else {
-        if (window.ComponentThemes) {
-          ComponentThemes.bindAccordionOnce();
-          ComponentThemes.load({ force: true });
-        }
-        if (typeof AlertsStudio.updatePreview === 'function') {
-          AlertsStudio.updatePreview(false);
-        }
-      }
+    if (window.OSSUI && typeof window.OSSUI.onSectionShown === 'function') {
+      window.OSSUI.onSectionShown('sec-alerts');
     }
   }
   if (secId === 'sec-triggers') {
@@ -187,9 +176,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     if (typeof renderTriggers === 'function') {
       try { renderTriggers(); } catch (_) {}
-    }
-    if (window.AlertsStudio && typeof AlertsStudio.renderStudio === 'function') {
-      try { AlertsStudio.renderStudio(); } catch (_) {}
     }
     if (window.i18n && typeof window.i18n.applyTranslations === 'function') {
       window.i18n.applyTranslations(document);

@@ -20,14 +20,8 @@
   <link rel="stylesheet" href="../common/fonts.css">
   <link rel="stylesheet" href="../common/styles.css">
   <link rel="stylesheet" href="../common/generated/archetypes.css">
-  <link rel="stylesheet" href="../common/generated/shapes.css">
-  <link rel="stylesheet" href="../common/themes.css">
   <link rel="stylesheet" href="../common/components.css">
-  <link rel="stylesheet" href="../common/themes.css?v=42">
   <link rel="stylesheet" href="css/panel.css">
-  <link rel="stylesheet" href="css/panel/appearance-inspector.css?v=1">
-  <link rel="stylesheet" href="css/alerts-themes.css?v=3">
-  <link rel="stylesheet" href="../common/oss-skin.css">
   <link rel="stylesheet" href="/ui/ui.css">
   <script src="/common/i18n.js"></script>
 </head>
@@ -1430,7 +1424,9 @@
     <!-- ============================================================== -->
     <!-- El Estudio de Alertas se monta aqui por JS (AlertsStudio.renderStudio).
          El HTML interior anterior era codigo muerto: se sobrescribia al arrancar. -->
-    <div id="sec-alerts" class="section-view"></div>
+    <div id="sec-alerts" class="section-view">
+      <div id="app-alerts-root"></div>
+    </div>
 
     <!-- ============================================================== -->
     <!-- SECCIÓN 4: GESTOR DE MEDIOS (DRAG & DROP)                       -->
@@ -1828,20 +1824,7 @@
   <script src="js/media/04-upload-folders.js?v=50"></script>
   <script src="js/media/05-preview-assign.js?v=50"></script>
   <script src="js/media/06-filters-select-init.js?v=50"></script>
-  <script src="../common/oss-shape.js"></script>
-  <script src="../common/oss-skin.js"></script>
-  <script src="../common/oss-appearance.js"></script>
-  <script src="js/appearance-inspector.js?v=1"></script>
-  <script src="js/alerts-studio/01-state-data.js?v=51"></script>
-  <script src="js/alerts-studio/02a-layout-dom.js?v=53"></script>
-  <script src="js/alerts-studio/02b-gallery-toast.js?v=51"></script>
-  <script src="js/alerts-studio/02-layout.js?v=51"></script>
-  <script src="js/alerts-studio/03-controls.js?v=51"></script>
-  <script src="js/alerts-studio/04-themes.js?v=51"></script>
-  <script src="js/alerts-studio/05-donations.js?v=51"></script>
-  <script src="js/alerts-studio/06-preview-test.js?v=54"></script>
   <script src="/config.js"></script>
-  <script src="js/component-themes.js?v=5"></script>
   <script src="js/ui-feedback.js?v=2"></script>
   <script src="js/main.js?v=43"></script>
   <script type="module" src="/ui/bootstrap.js"></script>

@@ -1,271 +1,236 @@
 """
-server/services/alerts_service.py — Servicio y formateador de eventos de alertas
-Gestiona la configuración persistente de alertas, temas visuales y combinación de eventos.
+server/services/alerts_service.py — Servicio y formateador unificado v5 de Alertas en Directo.
+Preserva compatibilidad con EventSub, Donaciones/Webhooks, WS y Stream Deck.
 """
+from __future__ import annotations
 
+import copy
 import json
-from pathlib import Path
+from typing import Any
+
 from server.config import BASE_DIR, logger
-from server.state import system
 from server.services.fs_utils import atomic_write_json, lock_for
+from server.state import system
 
 ALERTS_CONFIG_FILE = BASE_DIR / "alerts_config.json"
-THEMES_CONFIG_FILE = BASE_DIR / "alerts_themes_config.json"
 
 
-def load_alerts_config():
-    """Carga la configuración persistente de alertas en vivo"""
+def _base_alert(
+    label: str,
+    title: str,
+    message: str,
+    *,
+    layout: str = "card",
+    icon: str = "⚡",
+    synth_tone: str = "chime",
+    duration: int = 5500,
+    position: str = "top-center",
+) -> dict[str, Any]:
+    return {
+        "enabled": True,
+        "label": label,
+        "layout": layout,
+        "templateTitle": title,
+        "templateMessage": message,
+        "mediaMode": "icon",
+        "mediaUrl": "",
+        "bannerIcon": icon,
+        "soundMode": "synth",
+        "soundUrl": "",
+        "synthTone": synth_tone,
+        "soundVolume": 70,
+        "videoVolume": 70,
+        "duration": duration,
+        "position": position,
+        "customX": 50,
+        "customY": 20,
+        "ttsEnabled": False,
+        "ttsTemplate": "",
+        "particles": True,
+    }
+
+
+DEFAULT_ALERTS: dict[str, dict[str, Any]] = {
+    "follow": _base_alert("Nuevo Seguidor", "¡NUEVO SEGUIDOR!", "{user} se ha unido al directo", layout="banner", icon="💖", synth_tone="chime", duration=4500),
+    "sub_t1": _base_alert("Suscripción Nivel 1", "¡NUEVA SUSCRIPCIÓN!", "{user} se ha suscrito ({tier})", layout="card", icon="⭐", synth_tone="fanfare"),
+    "sub_prime": _base_alert("Twitch Prime", "¡SUSCRIPCIÓN PRIME!", "{user} usó Twitch Prime", layout="card", icon="👑", synth_tone="fanfare"),
+    "sub_t2": _base_alert("Suscripción Nivel 2", "¡SUB TIER 2!", "{user} se suscribió en Nivel 2", layout="card", icon="💎", synth_tone="levelup"),
+    "sub_t3": _base_alert("Suscripción Nivel 3", "¡SUB TIER 3!", "{user} subió al Nivel 3", layout="card", icon="🔥", synth_tone="levelup", duration=7000),
+    "resub": _base_alert("Resuscripción", "¡{months} MESES SUSCRITO!", "{user} renovó: {message}", layout="card", icon="🎉", synth_tone="fanfare"),
+    "sub_gift": _base_alert("Suscripción Regalada", "¡SUB REGALADA!", "{user} regaló una sub a {recipient}", layout="card", icon="🎁", synth_tone="bell"),
+    "sub_community_gift": _base_alert("Regalos a la Comunidad", "¡{count} SUBS REGALADAS!", "{user} repartió {count} subs en el chat", layout="card", icon="🎊", synth_tone="levelup", duration=6500),
+    "cheer": _base_alert("Bits / Cheers", "¡{amount} BITS!", "{user} envió {amount} bits: {message}", layout="banner", icon="💠", synth_tone="arcade"),
+    "raid": _base_alert("Raid Entrante", "¡RAID DE {viewers} VIEWERS!", "{user} trae refuerzos al canal", layout="card", icon="🚀", synth_tone="levelup", duration=7000),
+    "donation": {
+        **_base_alert("Donación / Tip", "¡DONACIÓN DE {amount}!", "{user}: {message}", layout="card", icon="☕", synth_tone="bell", duration=6500),
+        "perPlatformEnabled": False,
+        "platforms": {
+            "kofi": {"enabled": True, "label": "Ko-fi", "templateTitle": "¡CAFÉ EN KO-FI ({amount})!", "templateMessage": "{user}: {message}", "bannerIcon": "☕"},
+            "streamelements": {"enabled": True, "label": "StreamElements", "templateTitle": "¡TIP STREAMELEMENTS ({amount})!", "templateMessage": "{user}: {message}", "bannerIcon": "💠"},
+            "streamlabs": {"enabled": True, "label": "Streamlabs", "templateTitle": "¡DONACIÓN STREAMLABS ({amount})!", "templateMessage": "{user}: {message}", "bannerIcon": "💸"},
+            "paypal": {"enabled": True, "label": "PayPal", "templateTitle": "¡DONACIÓN PAYPAL ({amount})!", "templateMessage": "{user}: {message}", "bannerIcon": "💳"},
+            "bmc": {"enabled": True, "label": "Buy Me a Coffee", "templateTitle": "¡BUY ME A COFFEE ({amount})!", "templateMessage": "{user}: {message}", "bannerIcon": "🥐"},
+        },
+    },
+    "custom": _base_alert("Alerta Personalizada", "¡AVISO EN DIRECTO!", "{user}: {message}", layout="banner", icon="🔔", synth_tone="chime"),
+}
+
+ALERT_ALIASES = {
+    "sub": "sub_t1",
+    "bits": "cheer",
+    "gift_sub": "sub_gift",
+    "tip": "donation",
+    "kofi": "donation",
+    "streamelements": "donation",
+    "streamlabs": "donation",
+    "paypal": "donation",
+    "bmc": "donation",
+}
+
+
+def _merge_defaults(raw: dict | None) -> dict[str, dict[str, Any]]:
+    result = copy.deepcopy(DEFAULT_ALERTS)
+    if not isinstance(raw, dict):
+        return result
+    for key, val in raw.items():
+        if not isinstance(val, dict):
+            continue
+        if key in result and isinstance(result[key], dict):
+            merged = copy.deepcopy(result[key])
+            for sk, sv in val.items():
+                if sk == "platforms" and isinstance(sv, dict) and isinstance(merged.get("platforms"), dict):
+                    for pk, pv in sv.items():
+                        if isinstance(pv, dict):
+                            merged["platforms"][pk] = {**merged["platforms"].get(pk, {}), **pv}
+                else:
+                    merged[sk] = copy.deepcopy(sv)
+            result[key] = merged
+        else:
+            result[key] = copy.deepcopy(val)
+    return result
+
+
+def load_alerts_config() -> dict[str, dict[str, Any]]:
+    """Carga alerts_config.json combinado sobre DEFAULT_ALERTS."""
     if ALERTS_CONFIG_FILE.exists():
         try:
             with open(ALERTS_CONFIG_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception as e:
-            logger.error(f"Error cargando alerts_config.json: {e}")
-    return {}
+                data = json.load(f)
+            return _merge_defaults(data)
+        except Exception as exc:
+            logger.warning(f"Error leyendo alerts_config.json: {exc}")
+    return copy.deepcopy(DEFAULT_ALERTS)
 
 
-def save_alerts_config(cfg):
-    """Guarda la configuración persistente de alertas en vivo"""
+def save_alerts_config(cfg: dict) -> bool:
+    """Guarda alerts_config.json de forma atómica."""
     try:
+        clean = _merge_defaults(cfg)
         with lock_for(ALERTS_CONFIG_FILE):
-            atomic_write_json(ALERTS_CONFIG_FILE, cfg)
+            atomic_write_json(ALERTS_CONFIG_FILE, clean)
         return True
-    except Exception as e:
-        logger.error(f"Error guardando alerts_config.json: {e}")
+    except Exception as exc:
+        logger.error(f"Error guardando alerts_config.json: {exc}")
         return False
 
 
-def load_alert_themes_config():
-    """Carga los temas predefinidos y personalizados para alertas"""
-    if THEMES_CONFIG_FILE.exists():
-        try:
-            with open(THEMES_CONFIG_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception as e:
-            logger.error(f"Error cargando {THEMES_CONFIG_FILE}: {e}")
-    return {"activeTheme": "cyberpunk", "themes": {}}
+def _render_template(tmpl: str, tokens: dict[str, Any]) -> str:
+    out = str(tmpl or "")
+    for k, v in tokens.items():
+        out = out.replace("{" + k + "}", str(v if v is not None else ""))
+    return out.strip()
 
 
-def save_alert_themes_config(cfg):
-    """Guarda temas predefinidos y personalizados para alertas"""
-    try:
-        with lock_for(THEMES_CONFIG_FILE):
-            atomic_write_json(THEMES_CONFIG_FILE, cfg)
-        return True
-    except Exception as e:
-        logger.error(f"Error guardando {THEMES_CONFIG_FILE}: {e}")
-        return False
-
-
-def format_alert_event(alert_type, event_data):
-    """
-    Combina un evento en vivo (Twitch EventSub o Webhook de donación)
-    con la configuración personalizada guardada en alerts_config.json.
-    Soporta personalización individual por plataforma para donaciones (Ko-fi, PayPal, BMC, Streamlabs).
-    """
+def format_alert_event(alert_type: str, event_data: dict | None = None, *, force: bool = False) -> dict | None:
+    """Formatea un evento de alerta para emitirlo por WebSocket al overlay OBS."""
+    data = dict(event_data or {})
+    raw_type = str(alert_type or "custom").strip().lower()
+    canonical = ALERT_ALIASES.get(raw_type, raw_type)
     cfg = load_alerts_config()
-    alert_conf = cfg.get(alert_type, {})
+    rule = dict(cfg.get(canonical) or cfg.get("custom") or DEFAULT_ALERTS["custom"])
 
-    if alert_conf.get("enabled") is False:
-        logger.info(f"Aviso: Alerta '{alert_type}' está desactivada por el usuario.")
+    if not force and not data.get("_force") and rule.get("enabled") is False:
         return None
 
-    user = str(event_data.get("user") or event_data.get("user_name") or "Usuario")
-    months = str(event_data.get("months") or "1")
-    tier = str(event_data.get("tier") or "Tier 1")
-    amount = str(event_data.get("amount") or "")
-    currency = str(event_data.get("currency") or "EUR")
-    viewers = str(event_data.get("viewers") or "0")
-    bits = str(event_data.get("bits") or "0")
-    message = str(event_data.get("message") or "")
-    recipient = str(event_data.get("recipient") or "Alguien")
-    count = str(event_data.get("count") or "5")
-    raw_platform = str(event_data.get("platform") or "")
-    platform_key = raw_platform.lower().replace(" ", "").replace("-", "")
+    platform = str(data.get("platform") or (raw_type if raw_type in ("kofi", "streamelements", "streamlabs", "paypal", "bmc") else "")).lower()
+    if canonical == "donation" and platform and rule.get("perPlatformEnabled"):
+        p_cfg = (rule.get("platforms") or {}).get(platform)
+        if isinstance(p_cfg, dict):
+            if not force and p_cfg.get("enabled") is False:
+                return None
+            rule = {**rule, **{k: v for k, v in p_cfg.items() if v not in (None, "")}}
 
-    # Mapeo legible del nombre de plataforma
-    platform_names = {
-        "kofi": "Ko-fi",
-        "paypal": "PayPal",
-        "buymeacoffee": "Buy Me a Coffee",
-        "bmc": "Buy Me a Coffee",
-        "streamlabs": "Streamlabs"
-    }
-    display_platform = platform_names.get(platform_key, raw_platform or "Donación")
-
-    def replace_vars(template):
-        if not template:
-            return ""
-        return (
-            template
-            .replace("{user}", user)
-            .replace("{username}", user)
-            .replace("{months}", months)
-            .replace("{tier}", tier)
-            .replace("{amount}", amount)
-            .replace("{currency}", currency)
-            .replace("{viewers}", viewers)
-            .replace("{bits}", bits)
-            .replace("{message}", message)
-            .replace("{recipient}", recipient)
-            .replace("{count}", count)
-            .replace("{platform}", display_platform)
-        )
-
-    # Soporte para personalización por plataforma en donaciones
-    plat_conf = {}
-    if alert_type == "donation":
-        per_platform_enabled = alert_conf.get("perPlatformEnabled", False) or alert_conf.get("perPlatform", False)
-        if per_platform_enabled:
-            platforms = alert_conf.get("platforms", {})
-            plat_conf = platforms.get(platform_key) or platforms.get(raw_platform.lower()) or {}
-
-    template_title = (
-        plat_conf.get("titleTemplate") or
-        plat_conf.get("templateTitle") or
-        alert_conf.get("templateTitle") or 
-        alert_conf.get("titleTemplate") or 
-        event_data.get("title") or 
-        "¡NUEVA ALERTA!"
-    )
-    template_msg = (
-        plat_conf.get("subtitleTemplate") or
-        plat_conf.get("templateMessage") or
-        alert_conf.get("templateMessage") or 
-        alert_conf.get("subtitleTemplate") or 
-        event_data.get("message") or 
-        ""
-    )
-
-    title = replace_vars(template_title)
-    msg = replace_vars(template_msg)
-
-    plat_media_mode = plat_conf.get("mediaMode")
-    resolved_media_mode = plat_media_mode if (plat_media_mode and plat_media_mode != "inherit") else alert_conf.get("mediaMode", "banner")
-
-    custom_event_colors = bool(alert_conf.get("customEventColors"))
-    plat_banner_custom = bool(
-        alert_type == "donation"
-        and (alert_conf.get("perPlatformEnabled") or alert_conf.get("perPlatform"))
-        and plat_conf.get("mediaMode") == "banner"
-    )
-
-    if plat_banner_custom:
-        ev_border = plat_conf.get("bannerBorderColor") or ""
-        ev_accent = plat_conf.get("bannerAccentColor") or ev_border
-        ev_text = plat_conf.get("bannerTextColor") or ""
-        ev_font = plat_conf.get("bannerFontFamily") or ""
-        ev_bg = plat_conf.get("bannerBgColor") or ""
-    elif custom_event_colors:
-        ev_border = alert_conf.get("bannerBorderColor") or alert_conf.get("borderColor") or ""
-        ev_accent = alert_conf.get("bannerAccentColor") or alert_conf.get("accentColor") or ev_border
-        ev_text = alert_conf.get("bannerTextColor") or ""
-        ev_font = alert_conf.get("bannerFontFamily") or alert_conf.get("fontFamily") or ""
-        ev_bg = alert_conf.get("bannerBgColor") or ""
-    else:
-        ev_border = ""
-        ev_accent = ""
-        ev_text = ""
-        ev_font = ""
-        ev_bg = ""
-
-    payload = {
-        "type": "custom_alert",
-        "alertType": alert_type,
-        "platform": platform_key,
-        "platformDisplay": display_platform,
-        "badge": plat_conf.get("badge") or alert_conf.get("badge"),
+    user = str(data.get("user") or data.get("display_name") or "Viewer")
+    amount = data.get("amount") if data.get("amount") not in (None, "") else data.get("bits", "")
+    tokens = {
         "user": user,
-        "title": title,
-        "message": msg,
-        "mediaMode": resolved_media_mode,
-        "mediaUrl": plat_conf.get("mediaUrl") or alert_conf.get("mediaUrl", ""),
-        "mediaType": plat_conf.get("mediaType") or alert_conf.get("mediaType", "image"),
-        "soundMode": plat_conf.get("soundMode") or alert_conf.get("soundMode", "synth"),
-        "soundUrl": plat_conf.get("soundUrl") or alert_conf.get("soundUrl", ""),
-        "synthTone": plat_conf.get("synthTone") or alert_conf.get("synthTone", "coin" if alert_type == "donation" else "sub"),
-        "soundVolume": plat_conf.get("soundVolume") if plat_conf.get("soundVolume") is not None else alert_conf.get("soundVolume", 80),
-        "videoVolume": plat_conf.get("videoVolume") if plat_conf.get("videoVolume") is not None else alert_conf.get("videoVolume", 80),
-        "duration": alert_conf.get("duration", 5000),
-        "position": alert_conf.get("position", "center"),
-        "customX": alert_conf.get("customX", 50),
-        "customY": alert_conf.get("customY", 30),
-        "animationIn": plat_conf.get("bannerAnimation") or alert_conf.get("bannerAnimation") or alert_conf.get("animationIn", "pop"),
-        "animationOut": alert_conf.get("animationOut", "fade"),
-        "bannerStyle": plat_conf.get("bannerStyle") or alert_conf.get("bannerStyle", ""),
-        "bannerIcon": plat_conf.get("bannerIcon") or alert_conf.get("bannerIcon", "coffee" if alert_type == "donation" else "star"),
-        "customEventColors": bool(custom_event_colors or plat_banner_custom),
-        "accentColor": ev_accent,
-        "bgColor": ev_bg,
-        "bgOpacity": alert_conf.get("bgOpacity", 92),
-        "borderColor": ev_border,
-        "bannerBgColor": ev_bg,
-        "bannerBorderColor": ev_border,
-        "bannerAccentColor": ev_accent,
-        "bannerTextColor": ev_text,
-        "bannerFontFamily": ev_font,
-        "bannerAnimation": plat_conf.get("bannerAnimation") or alert_conf.get("bannerAnimation") or alert_conf.get("animationIn") or "pop",
-        "showParticles": alert_conf.get("showParticles", True),
-        "particleEmoji": plat_conf.get("particleEmoji") or alert_conf.get("particleEmoji", "💰" if alert_type == "donation" else "🎉"),
-        "showCaption": alert_conf.get("showCaption", alert_conf.get("overlayText", True)),
-        "captionPosition": alert_conf.get("captionPosition", alert_conf.get("textPosition", "below")),
-        "fontFamily": ev_font,
-        "titleFontSize": alert_conf.get("titleFontSize", 13),
-        "userFontSize": alert_conf.get("userFontSize", 26),
-        "messageFontSize": alert_conf.get("messageFontSize", 14),
-        "glowIntensity": alert_conf.get("glowIntensity", 40)
+        "amount": amount or "1",
+        "bits": data.get("bits", amount or 100),
+        "months": data.get("months", 1),
+        "tier": data.get("tier", "Nivel 1"),
+        "viewers": data.get("viewers", amount or 10),
+        "count": data.get("count", amount or 5),
+        "recipient": data.get("recipient", "Alguien"),
+        "message": data.get("message", ""),
+        "platform": platform.upper() if platform else "TWITCH",
     }
 
-    return payload
+    title = data.get("title") or _render_template(rule.get("templateTitle", "¡NUEVA ALERTA!"), tokens)
+    subtitle = _render_template(rule.get("templateMessage", "{user}"), tokens)
+    if data.get("message") and "{message}" not in str(rule.get("templateMessage", "")):
+        user_msg = str(data["message"])
+    else:
+        user_msg = ""
+
+    tts_text = _render_template(rule.get("ttsTemplate") or f"{title}. {subtitle}", tokens) if rule.get("ttsEnabled") else ""
+
+    layout = str(data.get("layout") or rule.get("layout") or "card").lower()
+    if layout not in ("card", "banner"):
+        layout = "card"
+
+    return {
+        "type": canonical,
+        "eventType": canonical,
+        "isAlert": True,
+        "platform": platform or "twitch",
+        "user": user,
+        "amount": str(amount or ""),
+        "title": title,
+        "subtitle": subtitle,
+        "message": user_msg,
+        "layout": layout,
+        "position": rule.get("position", "top-center"),
+        "customX": rule.get("customX", 50),
+        "customY": rule.get("customY", 20),
+        "duration": int(data.get("duration") or rule.get("duration") or 5500),
+        "mediaMode": rule.get("mediaMode", "icon"),
+        "mediaUrl": rule.get("mediaUrl", ""),
+        "icon": data.get("icon") or rule.get("bannerIcon", "⚡"),
+        "soundMode": rule.get("soundMode", "synth"),
+        "soundUrl": rule.get("soundUrl", ""),
+        "synthTone": rule.get("synthTone", "chime"),
+        "soundVolume": int(rule.get("soundVolume", 70)),
+        "videoVolume": int(rule.get("videoVolume", 70)),
+        "ttsEnabled": bool(rule.get("ttsEnabled", False)),
+        "ttsText": tts_text,
+        "particles": bool(rule.get("particles", True)),
+    }
 
 
-async def apply_alert_theme_service(theme_id: str, target: str = "all") -> dict:
-    """Aplica un tema predefinido o personalizado a una o todas las alertas (ruta HTTP compatible)."""
-    themes_cfg = load_alert_themes_config()
-    theme = themes_cfg.get("themes", {}).get(theme_id)
-    if not theme:
-        raise ValueError(f"Tema '{theme_id}' no encontrado")
-
-    alerts_cfg = load_alerts_config()
-    targets = alerts_cfg.keys() if target == "all" else [target]
-
-    for t in targets:
-        if t in alerts_cfg:
-            alerts_cfg[t]["bannerStyle"] = theme.get("style", theme_id)
-            alerts_cfg[t]["bannerBorderColor"] = theme.get("borderColor") or theme.get("accentColor", "")
-            alerts_cfg[t]["bannerAccentColor"] = theme.get("accentColor", "")
-            alerts_cfg[t]["bannerTextColor"] = theme.get("textColor", "")
-            alerts_cfg[t]["bannerFontFamily"] = theme.get("fontFamily", "")
-            alerts_cfg[t]["bannerAnimation"] = theme.get("animation", "pop")
-            alerts_cfg[t]["customEventColors"] = True
-            alerts_cfg[t].pop("chatStyleLinked", None)
-
-    save_alerts_config(alerts_cfg)
-    themes_cfg["activeTheme"] = theme_id
-    save_alert_themes_config(themes_cfg)
-
-    await system.broadcast({
-        "type": "alerts_config_updated",
-        "config": {"alerts": alerts_cfg},
-        "alerts": alerts_cfg
-    })
-    return {"alerts": alerts_cfg, "appliedTheme": theme}
-
-
-async def test_alert_service(alert_type: str, event_data: dict) -> dict:
-    """Dispara una alerta de prueba avanzada para cualquier evento"""
-    payload = format_alert_event(alert_type, event_data)
-    if not payload:
-        cfg = load_alerts_config()
-        cached_enabled = cfg.get(alert_type, {}).get("enabled", True)
-        cfg.setdefault(alert_type, {})["enabled"] = True
-        save_alerts_config(cfg)
-        payload = format_alert_event(alert_type, event_data)
-        cfg[alert_type]["enabled"] = cached_enabled
-        save_alerts_config(cfg)
-
+async def test_alert_service(alert_type: str, event_data: dict | None = None) -> dict:
+    """Emite una alerta de prueba garantizada por WebSocket incluso si está desactivada."""
+    defaults = {
+        "user": "StreamerTest",
+        "amount": "15.00 EUR" if "don" in str(alert_type) or alert_type in ("kofi", "paypal", "streamlabs", "streamelements", "bmc") else 250,
+        "months": 6,
+        "tier": "Nivel 1",
+        "viewers": 42,
+        "count": 5,
+        "recipient": "MakerFan",
+        "message": "¡Alerta de prueba en directo v5!",
+    }
+    merged = {**defaults, **(event_data or {})}
+    payload = format_alert_event(alert_type, merged, force=True)
     if payload:
         await system.broadcast(payload)
-        logger.info(f"📢 Alerta de prueba enviada a OBS: {alert_type} ({payload.get('user')})")
-        return payload
-    return None
+    return payload or {}

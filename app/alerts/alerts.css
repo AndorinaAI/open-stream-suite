@@ -1,0 +1,205 @@
+@layer widget {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  .alerts-particles,
+  .emote-layer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  .alert-stage {
+    position: fixed;
+    inset: 0;
+    padding: 40px;
+    display: flex;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .alert-stage.pos-top-center { align-items: flex-start; justify-content: center; }
+  .alert-stage.pos-center { align-items: center; justify-content: center; }
+  .alert-stage.pos-bottom-center { align-items: flex-end; justify-content: center; }
+  .alert-stage.pos-top-left { align-items: flex-start; justify-content: flex-start; }
+  .alert-stage.pos-top-right { align-items: flex-start; justify-content: flex-end; }
+  .alert-stage.pos-bottom-left { align-items: flex-end; justify-content: flex-start; }
+  .alert-stage.pos-bottom-right { align-items: flex-end; justify-content: flex-end; }
+
+  .alert-card {
+    width: min(460px, 92vw);
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .alert-banner {
+    width: min(760px, 94vw);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .is-hidden {
+    display: none;
+  }
+
+  .alert-media {
+    width: 96px;
+    height: 96px;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 46px;
+    background: color-mix(in srgb, var(--oss-accent) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--oss-border) 50%, transparent);
+  }
+
+  .alert-media img,
+  .alert-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .alert-card-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .alert-title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+
+  .alert-sub {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--oss-text);
+  }
+
+  .alert-msg {
+    font-size: 0.95rem;
+    font-style: italic;
+  }
+
+  .alert-banner-icon {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    overflow: hidden;
+  }
+
+  .alert-banner-icon img,
+  .alert-banner-icon video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .alert-banner-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .alert-banner-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .alert-banner-sub {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--oss-text);
+  }
+
+  .alert-banner-msg {
+    margin-left: auto;
+    font-size: 0.88rem;
+    max-width: 40%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Trigger de puntos del canal */
+  .trigger-stage {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 30;
+    display: flex;
+    padding: 32px;
+  }
+
+  .trigger-stage.is-hidden {
+    display: none;
+  }
+
+  .trigger-frame {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    max-width: 90vw;
+    max-height: 90vh;
+  }
+
+  .trigger-media-wrap img,
+  .trigger-media-wrap video {
+    display: block;
+    max-width: 100%;
+    max-height: 75vh;
+    border-radius: 8px;
+  }
+
+  .trigger-caption {
+    font-size: 1.05rem;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .emote-item {
+    position: absolute;
+    bottom: -40px;
+    font-size: 32px;
+    animation: emoteBurst 2.4s ease-out forwards;
+  }
+
+  @keyframes emoteBurst {
+    0% { opacity: 1; transform: translateY(0) scale(0.8); }
+    20% { opacity: 1; transform: translateY(-28vh) scale(1.2); }
+    100% { opacity: 0; transform: translateY(-95vh) scale(0.95); }
+  }
+}
