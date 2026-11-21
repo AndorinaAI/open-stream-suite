@@ -1,0 +1,449 @@
+/**
+ * OPEN STREAM SUITE v5 — AppearanceEditor Único (ES Module)
+ * Reutilizado exactamente igual en Global, Escenas, 6 Widgets y Alertas (Card/Banner).
+ */
+import { DesignAPI, esc, showToast } from './api-client.js';
+
+const COLOR_FIELDS = [
+  { key: 'surface', label: 'Fondo / Superficie', tokenKey: 'surface', fb: '#1A222B' },
+  { key: 'border', label: 'Borde', tokenKey: 'border', fb: '#57D6C4' },
+  { key: 'accent', label: 'Acento Principal', tokenKey: 'accent', fb: '#57D6C4' },
+  { key: 'accent2', label: 'Acento Secundario', tokenKey: 'accent2', fb: '#FF783F' },
+  { key: 'text', label: 'Texto Principal', tokenKey: 'text', fb: '#F1F5F9' },
+  { key: 'textMuted', label: 'Texto Secundario', tokenKey: 'textMuted', fb: '#94A3B8' },
+];
+
+function extractHex(val, fallback) {
+  const m = /#[0-9a-fA-F]{6}/.exec(String(val || ''));
+  if (m) return m[0].toUpperCase();
+  const m3 = /#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])\b/.exec(String(val || ''));
+  if (m3) return `#${m3[1]}${m3[1]}${m3[2]}${m3[2]}${m3[3]}${m3[3]}`.toUpperCase();
+  return fallback || '#57D6C4';
+}
+
+export function mountAppearanceEditor(container, opts = {}) {
+  const {
+    targetId = 'global',
+    isGlobal = targetId === 'global',
+    getPreviewIframe = () => null,
+    onSaved = null,
+    catalog = null,
+    state = null,
+  } = opts;
+
+  let curCatalog = catalog;
+  let curState = state;
+  let draft = null;
+  let saveTimer = null;
+  let destroyed = false;
+  let boundIframe = null;
+  const onIframeLoad = () => postPreview();
+
+  const attachIframeListener = () => {
+    const iframe = typeof getPreviewIframe === 'function' ? getPreviewIframe() : getPreviewIframe;
+    if (boundIframe === iframe) return;
+    if (boundIframe) boundIframe.removeEventListener('load', onIframeLoad);
+    boundIframe = iframe || null;
+    if (boundIframe) boundIframe.addEventListener('load', onIframeLoad);
+  };
+
+  const findThemeColors = (themeId) => {
+    for (const p of curCatalog?.packs || []) {
+      const t = (p.themes || []).find((x) => x.id === themeId);
+      if (t) return t.colors || {};
+    }
+    return {};
+  };
+
+  const findShapeMeta = (shapeId) => {
+    for (const p of curCatalog?.packs || []) {
+      const s = (p.shapes || []).find((x) => x.id === shapeId);
+      if (s) return s;
+    }
+    return null;
+  };
+
+  const hydrateDraft = () => {
+    const g = curState?.global || { theme: 'maker', shape: 'maker_blueprint', overrides: {} };
+    if (isGlobal) {
+      draft = {
+        inherit: false,
+        theme: g.theme || 'maker',
+        shape: g.shape || 'maker_blueprint',
+        overrides: { ...(g.overrides || {}) },
+      };
+      return;
+    }
+    const rawT = (curState?.targets || {})[targetId];
+    const inherit = !rawT || rawT.inherit !== false;
+    draft = {
+      inherit,
+      theme: (rawT && rawT.theme) || g.theme || 'maker',
+      shape: (rawT && rawT.shape) || g.shape || 'maker_blueprint',
+      overrides: inherit ? { ...(g.overrides || {}) } : { ...((rawT && rawT.overrides) || {}) },
+    };
+  };
+
+  const postPreview = () => {
+    attachIframeListener();
+    const iframe = boundIframe || (typeof getPreviewIframe === 'function' ? getPreviewIframe() : getPreviewIframe);
+    if (!iframe || !iframe.contentWindow || !draft) return;
+    const g = curState?.global || {};
+    const payload = draft.inherit && !isGlobal
+      ? { type: 'oss:preview', target: targetId, theme: g.theme, shape: g.shape, overrides: g.overrides || {} }
+      : { type: 'oss:preview', target: targetId, theme: draft.theme, shape: draft.shape, overrides: draft.overrides || {} };
+    try {
+      iframe.contentWindow.postMessage(payload, window.location.origin);
+    } catch (_) {}
+  };
+
+  const schedulePersist = (delay = 220) => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      if (destroyed || !draft) return;
+      try {
+        let res;
+        if (isGlobal) {
+          res = await DesignAPI.saveGlobal({
+            theme: draft.theme,
+            shape: draft.shape,
+            overrides: draft.overrides,
+            replaceOverrides: true,
+          });
+        } else {
+          res = await DesignAPI.saveTarget(targetId, {
+            inherit: draft.inherit,
+            theme: draft.theme,
+            shape: draft.shape,
+            overrides: draft.overrides,
+            replaceOverrides: true,
+          });
+        }
+        if (res?.state) curState = res.state;
+        if (typeof onSaved === 'function') onSaved(res, draft);
+      } catch (err) {
+        showToast(`Error guardando apariencia: ${err.message}`, 'error');
+      }
+    }, delay);
+  };
+
+  const render = () => {
+    if (destroyed || !curCatalog || !draft) return;
+    const g = curState?.global || {};
+    const activeThemeId = (draft.inherit && !isGlobal) ? (g.theme || 'maker') : (draft.theme || 'maker');
+    const activeShapeId = (draft.inherit && !isGlobal) ? (g.shape || 'maker_blueprint') : (draft.shape || 'maker_blueprint');
+    const themeColors = findThemeColors(activeThemeId);
+    const shapeMeta = findShapeMeta(activeShapeId);
+    const ov = draft.overrides || {};
+
+    const fields = [...COLOR_FIELDS];
+    if (isGlobal || targetId.startsWith('scene:')) {
+      fields.push({ key: 'bg', label: 'Lienzo Fondo (Escena)', tokenKey: 'bg', fb: '#0F1419' });
+    }
+
+    const themeOptGroups = (curCatalog.packs || []).map((p) => `
+      <optgroup label="${esc(p.icon || '')} ${esc(p.name)}">
+        ${(p.themes || []).map((t) => `<option value="${esc(t.id)}"${t.id === activeThemeId ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}
+      </optgroup>
+    `).join('');
+
+    const shapeOptGroups = (curCatalog.packs || []).map((p) => `
+      <optgroup label="${esc(p.icon || '')} ${esc(p.name)}">
+        ${(p.shapes || []).map((s) => `<option value="${esc(s.id)}"${s.id === activeShapeId ? ' selected' : ''}>${esc(s.icon || '')} ${esc(s.name)}</option>`).join('')}
+      </optgroup>
+    `).join('');
+
+    const fontOpts = (curCatalog.fonts || []).map((f) => ({ value: f.value, label: f.label }));
+    const swatches = ['accent', 'accent2', 'border', 'surface', 'text']
+      .map((k) => extractHex(themeColors[k], ''))
+      .filter((h, i, arr) => h && arr.indexOf(h) === i);
+
+    const opVal = ov.opacity ?? 92;
+    const bwVal = ov.borderWidth ?? parseFloat(shapeMeta?.tokens?.borderWidth || '1.5');
+    const bsVal = ov.borderStyle ?? '';
+    const glowVal = ov.glowIntensity ?? 55;
+    const fsVal = ov.fontScale ?? 1;
+    const fdVal = ov.fontDisplay ?? '';
+    const fbVal = ov.fontBody ?? '';
+    const disabledAttr = (!isGlobal && draft.inherit) ? 'disabled' : '';
+
+    container.innerHTML = `
+      <div class="oss-card">
+        ${!isGlobal ? `
+          <div class="oss-ae-modebar">
+            <div class="oss-segmented" role="group" aria-label="Modo de herencia">
+              <button type="button" data-action="inherit-true" class="${draft.inherit ? 'is-active' : ''}">🌐 Seguir Global</button>
+              <button type="button" data-action="inherit-false" class="${!draft.inherit ? 'is-active' : ''}">🎯 Personalizar este elemento</button>
+            </div>
+            <button type="button" class="oss-btn oss-btn-sm" data-action="reset-all">↺ Restaurar a Global</button>
+          </div>
+          ${draft.inherit ? `<div style="font-size:12px;color:var(--ui-text-dim);margin-bottom:12px;">Este elemento sigue el Tema y Forma global (<b style="color:var(--ui-accent);">${esc(activeThemeId)}</b> · <b>${esc(shapeMeta?.name || activeShapeId)}</b>). Pulsa <b>Personalizar este elemento</b> para darle estilo propio sin afectar al resto.</div>` : ''}
+        ` : `
+          <div class="oss-card-title">
+            <span>🎛️ Tema × Forma × Personalización Global</span>
+            <button type="button" class="oss-btn oss-btn-sm" data-action="reset-overrides">↺ Limpiar Overrides</button>
+          </div>
+        `}
+
+        <div class="oss-grid-2">
+          <div class="oss-field">
+            <label class="oss-label" for="ae-${esc(targetId)}-theme">🎨 Paleta / Tema</label>
+            <select id="ae-${esc(targetId)}-theme" class="oss-select" data-base="theme" ${disabledAttr}>
+              ${themeOptGroups}
+            </select>
+          </div>
+          <div class="oss-field">
+            <label class="oss-label" for="ae-${esc(targetId)}-shape">📐 Forma Física</label>
+            <select id="ae-${esc(targetId)}-shape" class="oss-select" data-base="shape" ${disabledAttr}>
+              ${shapeOptGroups}
+              <option value="original"${activeShapeId === 'original' ? ' selected' : ''}>— Sin decoracion especial —</option>
+            </select>
+          </div>
+        </div>
+        ${shapeMeta?.description ? `<div style="font-size:11px;color:var(--ui-text-dim);margin-top:6px;">ℹ️ ${esc(shapeMeta.description)}</div>` : ''}
+
+        ${swatches.length ? `
+          <div class="oss-swatches">
+            <span style="font-size:11px;color:var(--ui-text-dim);">Muestras del tema:</span>
+            ${swatches.map((hex) => `<button type="button" class="oss-swatch-btn" style="background:${esc(hex)};" title="Color ${esc(hex)}" data-swatch="${esc(hex)}"></button>`).join('')}
+          </div>
+        ` : ''}
+
+        <div class="oss-color-grid">
+          ${fields.map((f) => {
+            const raw = ov[f.key];
+            const edited = raw !== undefined && raw !== null && raw !== '';
+            const hex = edited ? extractHex(raw, f.fb) : extractHex(themeColors[f.tokenKey], f.fb);
+            return `
+              <div class="oss-color-card ${edited ? 'is-edited' : ''}" data-color-card="${esc(f.key)}">
+                <div class="oss-label">
+                  <span>${esc(f.label)}</span>
+                  <button type="button" class="oss-btn oss-btn-sm" style="padding:2px 6px;" data-reset-key="${esc(f.key)}" ${(!edited || disabledAttr) ? 'disabled' : ''} title="Restaurar al tema">↺</button>
+                </div>
+                <div class="oss-color-row">
+                  <input type="color" value="${esc(hex)}" data-ov-color="${esc(f.key)}" ${disabledAttr}>
+                  <input type="text" value="${esc(edited ? raw : hex)}" maxlength="7" data-ov-hex="${esc(f.key)}" ${disabledAttr}>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="oss-grid-2" style="margin-top:10px;">
+          <div class="oss-field">
+            <label class="oss-label"><span>Opacidad Fondo</span><span data-lbl="opacity">${opVal}%</span></label>
+            <input type="range" min="0" max="100" value="${opVal}" data-ov-range="opacity" ${disabledAttr}>
+          </div>
+          <div class="oss-field">
+            <label class="oss-label"><span>Grosor de Borde</span><span data-lbl="borderWidth">${bwVal}px</span></label>
+            <input type="range" min="0" max="8" step="0.5" value="${bwVal}" data-ov-range="borderWidth" ${disabledAttr}>
+          </div>
+          <div class="oss-field">
+            <label class="oss-label"><span>Brillo / Glow</span><span data-lbl="glowIntensity">${glowVal}%</span></label>
+            <input type="range" min="0" max="100" value="${glowVal}" data-ov-range="glowIntensity" ${disabledAttr}>
+          </div>
+          <div class="oss-field">
+            <label class="oss-label"><span>Escala Tipográfica</span><span data-lbl="fontScale">${fsVal}×</span></label>
+            <input type="range" min="0.75" max="1.5" step="0.05" value="${fsVal}" data-ov-range="fontScale" ${disabledAttr}>
+          </div>
+        </div>
+
+        <div class="oss-grid-3" style="margin-top:12px;">
+          <div class="oss-field">
+            <label class="oss-label">Trazo de Borde</label>
+            <select class="oss-select" data-ov-select="borderStyle" ${disabledAttr}>
+              <option value=""${bsVal === '' ? ' selected' : ''}>— De la Forma —</option>
+              <option value="solid"${bsVal === 'solid' ? ' selected' : ''}>Sólido</option>
+              <option value="dashed"${bsVal === 'dashed' ? ' selected' : ''}>Guiones (Dashed)</option>
+              <option value="dotted"${bsVal === 'dotted' ? ' selected' : ''}>Puntos (Dotted)</option>
+              <option value="double"${bsVal === 'double' ? ' selected' : ''}>Doble</option>
+              <option value="none"${bsVal === 'none' ? ' selected' : ''}>Sin borde (None)</option>
+            </select>
+          </div>
+          <div class="oss-field">
+            <label class="oss-label">Fuente Títulos</label>
+            <select class="oss-select" data-ov-select="fontDisplay" ${disabledAttr}>
+              ${fontOpts.map((fo) => `<option value="${esc(fo.value)}"${fo.value === fdVal ? ' selected' : ''}>${esc(fo.label)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="oss-field">
+            <label class="oss-label">Fuente Texto</label>
+            <select class="oss-select" data-ov-select="fontBody" ${disabledAttr}>
+              ${fontOpts.map((fo) => `<option value="${esc(fo.value)}"${fo.value === fbVal ? ' selected' : ''}>${esc(fo.label)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Bind events SIN destruir el nodo al cambiar sliders/pickers
+    container.querySelectorAll('[data-action]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const act = btn.dataset.action;
+        if (act === 'inherit-true') {
+          draft.inherit = true;
+          draft.overrides = { ...(curState?.global?.overrides || {}) };
+          render();
+          postPreview();
+          schedulePersist(40);
+        } else if (act === 'inherit-false') {
+          draft.inherit = false;
+          const curG = curState?.global || {};
+          const rawT = (curState?.targets || {})[targetId];
+          draft.theme = (rawT && rawT.theme) || curG.theme || 'maker';
+          draft.shape = (rawT && rawT.shape) || curG.shape || 'maker_blueprint';
+          draft.overrides = (rawT && rawT.overrides && Object.keys(rawT.overrides).length)
+            ? { ...rawT.overrides }
+            : { ...(curG.overrides || {}) };
+          render();
+          postPreview();
+          schedulePersist(40);
+        } else if (act === 'reset-all') {
+          const res = await DesignAPI.resetTarget(targetId);
+          curState = res.state;
+          hydrateDraft();
+          render();
+          postPreview();
+          if (typeof onSaved === 'function') onSaved(res, draft);
+          showToast('↺ Restaurado al estilo global');
+        } else if (act === 'reset-overrides') {
+          draft.overrides = {};
+          render();
+          postPreview();
+          schedulePersist(40);
+          showToast('↺ Colores y bordes restaurados al Tema');
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-swatch]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!isGlobal && draft.inherit) return;
+        const val = String(btn.dataset.swatch || '').toUpperCase();
+        if (!val) return;
+        draft.overrides.accent = val;
+        const card = container.querySelector('[data-color-card="accent"]');
+        if (card) {
+          card.classList.add('is-edited');
+          const cp = card.querySelector('[data-ov-color="accent"]');
+          if (cp) cp.value = val;
+          const txt = card.querySelector('[data-ov-hex="accent"]');
+          if (txt) txt.value = val;
+          const rst = card.querySelector('[data-reset-key="accent"]');
+          if (rst) rst.disabled = false;
+        }
+        postPreview();
+        schedulePersist(150);
+      });
+    });
+
+    container.querySelectorAll('[data-base]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        draft[sel.dataset.base] = sel.value;
+        postPreview();
+        schedulePersist(50);
+        render();
+      });
+    });
+
+    container.querySelectorAll('[data-ov-color]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const key = inp.dataset.ovColor;
+        const val = inp.value.toUpperCase();
+        draft.overrides[key] = val;
+        const card = inp.closest('[data-color-card]');
+        if (card) {
+          card.classList.add('is-edited');
+          const txt = card.querySelector(`[data-ov-hex="${key}"]`);
+          if (txt) txt.value = val;
+          const rst = card.querySelector(`[data-reset-key="${key}"]`);
+          if (rst) rst.disabled = false;
+        }
+        postPreview();
+        schedulePersist(200);
+      });
+    });
+
+    container.querySelectorAll('[data-ov-hex]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const key = inp.dataset.ovHex;
+        const val = inp.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+          draft.overrides[key] = val.toUpperCase();
+          const card = inp.closest('[data-color-card]');
+          const cp = card?.querySelector(`[data-ov-color="${key}"]`);
+          if (cp) cp.value = val.toUpperCase();
+          if (card) card.classList.add('is-edited');
+          const rst = card?.querySelector(`[data-reset-key="${key}"]`);
+          if (rst) rst.disabled = false;
+          postPreview();
+          schedulePersist(220);
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-reset-key]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        delete draft.overrides[btn.dataset.resetKey];
+        postPreview();
+        schedulePersist(50);
+        render();
+      });
+    });
+
+    container.querySelectorAll('[data-ov-range]').forEach((rng) => {
+      rng.addEventListener('input', () => {
+        const key = rng.dataset.ovRange;
+        draft.overrides[key] = Number(rng.value);
+        const lbl = container.querySelector(`[data-lbl="${key}"]`);
+        if (lbl) {
+          const unit = key === 'borderWidth' ? 'px' : (key === 'fontScale' ? '×' : '%');
+          lbl.textContent = `${rng.value}${unit}`;
+        }
+        postPreview();
+        schedulePersist(180);
+      });
+    });
+
+    container.querySelectorAll('[data-ov-select]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const key = sel.dataset.ovSelect;
+        if (sel.value === '') delete draft.overrides[key];
+        else draft.overrides[key] = sel.value;
+        postPreview();
+        schedulePersist(50);
+      });
+    });
+  };
+
+  (async () => {
+    if (!curCatalog) curCatalog = await DesignAPI.getCatalog();
+    if (!curState) {
+      const stRes = await DesignAPI.getState();
+      curState = stRes.state || stRes;
+    }
+    if (destroyed) return;
+    hydrateDraft();
+    render();
+    postPreview();
+  })();
+
+  return {
+    destroy() {
+      destroyed = true;
+      clearTimeout(saveTimer);
+      if (boundIframe) {
+        boundIframe.removeEventListener('load', onIframeLoad);
+        boundIframe = null;
+      }
+    },
+    refresh(nextState, nextCatalog) {
+      if (nextCatalog) curCatalog = nextCatalog;
+      if (nextState) curState = nextState;
+      hydrateDraft();
+      render();
+      postPreview();
+    },
+    syncPreview: postPreview,
+  };
+}

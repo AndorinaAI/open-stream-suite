@@ -46,7 +46,8 @@ class TestDesignEngineV5Static(unittest.TestCase):
         # Color: Override > Tema (sin --sh- bloqueando colores)
         self.assertIn("--oss-surface-raw: var(--ov-surface,     var(--th-surface", tokens)
         self.assertIn("--oss-border:      var(--ov-border,      var(--th-border", tokens)
-        self.assertIn("--oss-cam-bg:      var(--ov-cam-bg,      var(--ov-surface, var(--th-cam-bg", tokens)
+        self.assertIn("--oss-cam-raw:     var(--ov-cam-bg,      var(--ov-surface, var(--th-cam-bg", tokens)
+        self.assertIn("--oss-cam-bg:      color-mix(in srgb, var(--oss-cam-raw) var(--oss-opacity), transparent);", tokens)
         self.assertNotIn("--sh-surface", tokens)
         self.assertNotIn("--sh-border-color", tokens)
         # Geometria: Override > Forma
@@ -140,6 +141,26 @@ class TestDesignEngineV5API(AioHTTPTestCase):
         d_reset = await r_reset.json()
         self.assertTrue(d_reset["effective"]["alert:card"]["inherit"])
         self.assertEqual("neon_streamer", d_reset["effective"]["alert:card"]["theme"])
+
+        # 4. Personalizar target y luego volver a inherit=True NO debe filtrar el tema custom previo
+        r_cust = await self.client.post(
+            "/api/design/target/widget:goal",
+            headers=self._headers(),
+            json={"inherit": False, "theme": "cyberpunk", "shape": "gamer_hex_shield"},
+        )
+        self.assertEqual(200, r_cust.status)
+        self.assertEqual("cyberpunk", (await r_cust.json())["effective"]["widget:goal"]["theme"])
+
+        r_inh = await self.client.post(
+            "/api/design/target/widget:goal",
+            headers=self._headers(),
+            json={"inherit": True},
+        )
+        self.assertEqual(200, r_inh.status)
+        eff_goal = (await r_inh.json())["effective"]["widget:goal"]
+        self.assertTrue(eff_goal["inherit"])
+        self.assertEqual("neon_streamer", eff_goal["theme"])
+        self.assertEqual("maker_circuit_pcb", eff_goal["shape"])
 
 
 if __name__ == "__main__":

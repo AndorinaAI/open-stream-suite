@@ -154,8 +154,8 @@ export function resolveEffectiveForTarget(state, targetId) {
   if (!tCfg || tCfg.inherit !== false) {
     return {
       inherit: true,
-      theme: (tCfg && tCfg.theme) || globalCfg.theme || 'maker',
-      shape: (tCfg && tCfg.shape) || globalCfg.shape || 'maker_blueprint',
+      theme: globalCfg.theme || 'maker',
+      shape: globalCfg.shape || 'maker_blueprint',
       overrides: globalCfg.overrides || {},
       backdrop: (tCfg && tCfg.backdrop) || null,
     };
@@ -209,6 +209,7 @@ export async function initDesign({ target, onUpdate, connectWs = true, root = do
         theme: msg.theme !== undefined ? msg.theme : root.dataset.theme,
         shape: msg.shape !== undefined ? msg.shape : root.dataset.shape,
         overrides: msg.overrides !== undefined ? msg.overrides : {},
+        ...(msg.backdrop !== undefined ? { backdrop: msg.backdrop } : {}),
       };
       applyDesign(nextDesign, root);
       if (typeof onUpdate === 'function') onUpdate(nextDesign, currentState);

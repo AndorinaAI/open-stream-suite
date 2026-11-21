@@ -63,9 +63,9 @@ function showSection(secId) {
     loadRoles();
   }
   if (secId === 'sec-themes') {
-    if (typeof switchThemesMainTab === 'function') switchThemesMainTab('overlays');
-    if (typeof showOverlayFoldersView === 'function') showOverlayFoldersView();
-    loadThemePacks();
+    if (window.OSSUI && typeof window.OSSUI.onSectionShown === 'function') {
+      window.OSSUI.onSectionShown('sec-themes');
+    }
   }
   if (secId === 'sec-widgets') {
     // Cargar config la primera vez (o si falló antes)
@@ -166,7 +166,6 @@ window.addEventListener('DOMContentLoaded', () => {
   loadMedia();
   initStagePositioner();
   initMediaDropzone();
-  if (window.OverlayTexts) OverlayTexts.init();
 
   // Soporte de navegación por hash (ej: #sec-themes o #themes)
   const hash = window.location.hash.replace('#', '');
@@ -180,9 +179,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // Escuchar cambio de idioma para re-renderizar componentes dinámicos
   window.addEventListener('oss-lang-change', () => {
-    if (typeof renderOverlayFolders === 'function') {
-      try { renderOverlayFolders(); } catch (_) {}
-    }
     if (typeof renderWidgetsGrid === 'function') {
       try { renderWidgetsGrid(); } catch (_) {}
     }

@@ -562,8 +562,8 @@ def resolve_effective(state: dict, target_id: str) -> dict:
     if not isinstance(t, dict) or t.get("inherit", True):
         return {
             "inherit": True,
-            "theme": (t.get("theme") if isinstance(t, dict) else None) or g_theme,
-            "shape": (t.get("shape") if isinstance(t, dict) else None) or g_shape,
+            "theme": g_theme,
+            "shape": g_shape,
             "overrides": dict(g_ov),
             "backdrop": (t.get("backdrop") if isinstance(t, dict) else None),
         }
