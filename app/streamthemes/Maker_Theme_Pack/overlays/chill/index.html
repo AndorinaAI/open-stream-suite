@@ -2,183 +2,51 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-<!-- preload-fonts:T4 (generado por scripts/apply_font_preloads.py) -->
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/fira_code_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/fira_code_normal_600.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/fira_code_normal_700.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_600.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_800.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_700.woff2">
-<!-- /preload-fonts:T4 -->
-  <title>Open Stream Suite — CHILL CHARLA</title>
-  <link rel="stylesheet" href="/common/fonts.css">
-  <link rel="stylesheet" href="/common/styles.css">
-  <link rel="stylesheet" href="/common/generated/archetypes.css">
-  <link rel="stylesheet" href="/common/generated/shapes.css">
-  <link rel="stylesheet" href="/common/themes.css">
-  <link rel="stylesheet" href="/common/components.css">
-  <link rel="stylesheet" href="/common/oss-skin.css">
-  <style>
-    /* Estilos específicos para la escena de charla */
-    .camera-chill-main {
-      transition: var(--transition-smooth);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .cam-viewport {
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      position: relative;
-    }
-
-    .chat-panel-frame {
-      position: absolute;
-      top: 112px;
-      left: 1344px;
-      width: 544px;
-      height: 848px;
-      border: 1px solid var(--color-border-dim);
-      border-radius: var(--radius-sm);
-      background: rgba(25, 29, 33, 0.4);
-      backdrop-filter: var(--panel-backdrop, blur(10px));
-      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.3);
-      display: flex;
-      flex-direction: column;
-      z-index: 50;
-      pointer-events: auto;
-    }
-
-    .chat-panel-header {
-      height: 42px;
-      border-bottom: 1px solid var(--color-border-dim);
-      background: var(--color-panel-bg-trans);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 16px;
-    }
-
-    .chat-title {
-      font-family: var(--font-tech);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      color: var(--color-accent-cyan);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .chat-status-dot {
-      width: 6px;
-      height: 6px;
-      background: #10B981;
-      border-radius: 50%;
-      box-shadow: 0 0 6px #10B981;
-    }
-
-    .chat-content-viewport {
-      flex: 1;
-      background: transparent;
-    }
-
-    .chill-footer-topic {
-      position: absolute;
-      top: 906px;
-      left: 32px;
-      width: 1280px;
-      height: 54px;
-      background: var(--color-panel-bg-trans);
-      backdrop-filter: var(--panel-backdrop, blur(10px));
-      border: 1px solid var(--color-border-dim);
-      border-radius: var(--radius-sm);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 20px;
-      z-index: 50;
-    }
-  </style>
+  <title>Chill &amp; Chat — Open Stream Suite v5</title>
+  <link rel="stylesheet" href="/core/oss-core.css">
+  <link rel="stylesheet" href="/core/overlay-scene.css">
 </head>
-<body data-pack="Maker_Theme_Pack" data-scene="chill" data-theme="chill" data-mode="chill">
-  <div class="overlay-canvas">
-
-    <!-- 1. Cabecera superior -->
-    <header class="header-bar scene-header theme-chill" data-oss-bar="top">
-      <div class="header-left">
-        <div class="mode-badge badge-chill" data-oss-badge="true">
-          <span data-icon="chat"></span>
-          <span>CHILL MODE</span>
-        </div>
-        <div class="header-subtitle" data-text-key="chill.subtitle">CHARLA / DUDAS / IDEAS / COMUNIDAD</div>
+<body>
+  <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
+  <div class="oss-scene">
+    <header class="oss-topbar" data-oss-bar>
+      <div class="oss-brand-cluster">
+        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span class="oss-brand-tagline" data-text-key="chill.subtitle">CHARLA TRANQUILA · CAFÉ · COMUNIDAD</span>
       </div>
-      <div class="header-right">
-        <div class="brand-badge">
-          <div class="brand-icon-svg" data-icon="logo"></div>
-          <div class="brand-info">
-            <span class="brand-name" data-text-key="channel.name">ANDORINA</span>
-            <span class="brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
-          </div>
-        </div>
-        <div class="live-indicator">
-          <span class="live-dot"></span>
-          <span data-i18n="themes.live_indicator" data-text-key="channel.liveText">EN DIRECTO</span>
-        </div>
+      <div class="oss-live-pill" data-oss-pill>
+        <span class="oss-live-dot"></span>
+        <span data-text-key="channel.liveText">EN DIRECTO</span>
       </div>
     </header>
-
-    <!-- 2. Cámara Principal de Charla (1280 x 720) -->
-    <div class="camera-frame camera-chill-main camera-main" data-oss-cam="true" style="top: 112px; left: 32px; width: 1280px; height: 720px; border-color: rgba(137, 180, 250, 0.4);">
-      <div class="cam-viewport" data-oss-viewport="true"></div>
-      <div class="cam-label frame-label" data-oss-cam-label="true" style="border-color: var(--oss-border-color, rgba(137, 180, 250, 0.4)); color: var(--oss-accent-primary, #89B4FA);" data-text-key="chill.chatTitle">
-        <span data-icon="chat" style="width:12px;height:12px;display:flex;"></span>
-        <span>JUST CHATTING / CÁMARA PRINCIPAL</span>
+    <main id="chill-layout" class="oss-chat-layout">
+      <div class="oss-cam-frame " data-oss-cam>
+        <div class="oss-cam-hole" data-oss-viewport></div>
+        <span class="oss-cam-tag" data-text-key="chill.frames.main">CÁMARA PRINCIPAL</span>
       </div>
-      <div class="frame-corner-tr" style="border-color: #89B4FA;"></div>
-      <div class="frame-corner-bl" style="border-color: #89B4FA;"></div>
-      <div class="reg-mark" style="top: 8px; right: 10px; color: var(--oss-accent-primary, #89B4FA);">⌖</div>
-    </div>
-
-    <!-- 3. Marco de Chat lateral (544 x 848) -->
-    <div class="panel-card chat-panel-frame" data-oss-panel="true">
-      <div class="chat-panel-header">
-        <div class="chat-title">
-          <span class="chat-status-dot"></span>
-          <span data-text-key="chill.chatTitle">CHAT EN DIRECTO</span>
+      <aside class="chat-column" data-oss-surface="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:2px 4px;">
+          <strong data-oss-title style="font-size:0.95rem;" data-text-key="chill.chatTitle">CHAT DEL STREAM</strong>
+          <span data-oss-muted style="font-size:0.72rem;" data-text-key="chill.chatStatus">CONECTADO</span>
         </div>
-        <span style="font-family: var(--font-tech); font-size: 10px; color: var(--color-text-dim);">TWITCH / OBS</span>
-      </div>
-      <div class="chat-content-viewport">
-        <iframe class="scene-chat-embed" src="/widgets/chat/index.html?embed=1" title="Chat en directo" style="width:100%;height:100%;border:0;display:block;background:transparent;"></iframe>
-      </div>
-    </div>
-
-    <!-- 4. Banda inferior informativa de la charla -->
-    <footer class="footer-bar chill-footer-topic" data-oss-bar="bottom">
-      <div style="display: flex; align-items: center; gap: 12px;">
-        <span style="font-family: var(--font-tech); font-size: 11px; color: var(--color-text-dim); font-weight: 700;">TEMA:</span>
-        <span style="font-family: var(--font-primary); font-size: 14px; font-weight: 600; color: var(--color-text-light);" data-text-key="chill.podcastTitle">Cacharreo, proyectos de la semana y preguntas del chat</span>
-      </div>
-      <div style="font-family: var(--font-tech); font-size: 11px; color: var(--color-accent-cyan);" data-text-key="chill.chatStatus">
-        ¡Escribe en el chat para participar!
-      </div>
+        <iframe src="/widgets/chat/index.html?embed=1" title="Chat en directo"></iframe>
+      </aside>
+    </main>
+    <footer class="oss-bottombar" data-oss-bar>
+      <span data-oss-badge style="font-weight:700;" data-text-key="chill.podcastTitle">CHARLA EN DIRECTO</span>
+      <span data-oss-muted data-text-key="chill.topic">CHARLA EN DIRECTO · COMUNIDAD</span>
     </footer>
-
   </div>
-
-  <script src="/config.js"></script>
-  <!-- Módulos críticos cargados antes del primer pintado: evita que el DOM se
-       complete después y que los elementos se recoloquen (T4-seguimiento). -->
-  <script src="/common/overlay/icons.js?v=50"></script>
-  <script src="/common/overlay/dom-injector.js?v=50"></script>
-  <script src="/common/overlay/interactive-features.js?v=50"></script>
-  <script src="/common/oss-skin.js"></script>
-  <script src="/common/oss-appearance.js"></script>
-  <script src="/common/overlay.js"></script>
-  <script src="/common/overlay/scene-chat-embed.js"></script>
+  <script type="module">
+    import { initScene } from '/core/overlay-engine.js';
+    const layout = document.getElementById('chill-layout');
+    initScene({
+      sceneKey: 'chill',
+      onTexts(t) {
+        const show = t?.oss?.showChatPanel !== false && t?.chill?.showChatPanel !== false;
+        layout.classList.toggle('is-chat-hidden', !show);
+      },
+    });
+  </script>
 </body>
 </html>

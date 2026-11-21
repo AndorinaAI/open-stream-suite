@@ -2,299 +2,60 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-<!-- preload-fonts:T4 (generado por scripts/apply_font_preloads.py) -->
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_700.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/share_tech_mono_normal_400.woff2">
-<!-- /preload-fonts:T4 -->
-  <title>Overlay — Speedrun & Splits HUD Pro</title>
-  <link rel="stylesheet" href="/common/fonts.css">
-  <link rel="stylesheet" href="/common/styles.css">
-  <link rel="stylesheet" href="/common/generated/archetypes.css">
-  <link rel="stylesheet" href="/common/generated/shapes.css">
-  <link rel="stylesheet" href="/common/themes.css">
-  <link rel="stylesheet" href="/common/components.css">
-  <link rel="stylesheet" href="/common/oss-skin.css">
+  <title>Speedrun Split — Open Stream Suite v5</title>
+  <link rel="stylesheet" href="/core/oss-core.css">
+  <link rel="stylesheet" href="/core/overlay-scene.css">
   <style>
-    body {
-      width: 1920px;
-      height: 1080px;
-      margin: 0;
-      padding: 30px;
-      box-sizing: border-box;
-      background: transparent;
-      display: flex;
-      gap: 30px;
-      font-family: 'Share Tech Mono', var(--font-tech), monospace;
-      overflow: hidden;
-    }
-
-    /* Área Principal de Captura de Juego */
-    .game-viewport-box {
-      flex: 3;
-      background: #0A0D10;
-      border: 2px solid var(--color-accent-cyan, #10B981);
-      clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,0,0,0.6);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .cam-viewport {
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      position: relative;
-    }
-
-    .game-tag-bar {
-      position: absolute;
-      top: 16px;
-      left: 18px;
-      background: rgba(14, 18, 24, 0.9);
-      border: 1px solid var(--color-accent-cyan, #10B981);
-      padding: 4px 14px;
-      font-size: 11px;
-      color: var(--color-accent-cyan, #10B981);
-      font-weight: 800;
-      letter-spacing: 1px;
-      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-      z-index: 10;
-    }
-
-    /* Columna Lateral de Splits */
-    .splits-sidebar {
-      flex: 1.15;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    /* Cámara Pequeña del Speedrunner */
-    .runner-cam-box {
-      height: 220px;
-      background: #0A0D10;
-      border: 2px solid var(--color-accent-cyan, #10B981);
-      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
-      position: relative;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .cam-label {
-      position: absolute;
-      bottom: 8px;
-      right: 12px;
-      background: rgba(0,0,0,0.8);
-      color: var(--oss-text-primary, #FFF);
-      font-size: 10px;
-      padding: 3px 10px;
-      border-radius: 2px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      z-index: 10;
-    }
-
-    /* Panel Completo de Splits */
-    .splits-board {
-      flex: 1;
-      background: var(--oss-panel-bg, var(--color-panel-bg, rgba(14, 18, 24, 0.95)));
-      border: 1.5px solid var(--color-accent-cyan, #10B981);
-      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 14px 34px rgba(0,0,0,0.6);
-    }
-
-    .splits-header {
-      border-bottom: 1.5px solid rgba(255, 255, 255, 0.1);
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-    }
-
-    .game-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--oss-text-primary, #FFF);
-      letter-spacing: 0.5px;
-    }
-
-    .category-title {
-      font-size: 11px;
-      color: var(--color-accent-cyan, #10B981);
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    /* Tabla de Segmentos */
-    .split-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 10px;
-      font-size: 12px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
-    }
-
-    .split-row.active {
-      background: rgba(16, 185, 129, 0.15);
-      border-left: 3px solid var(--color-accent-cyan, #10B981);
-      font-weight: 700;
-    }
-
-    .split-name {
-      color: var(--oss-text-primary, #FFF);
-    }
-
-    .split-delta {
-      font-size: 11px;
-      font-weight: 800;
-      margin-right: 12px;
-    }
-
-    .delta-gold {
-      color: #FBBF24; /* Gold split */
-    }
-
-    .delta-ahead {
-      color: #34D399; /* Green ahead */
-    }
-
-    .delta-behind {
-      color: #F87171; /* Red behind */
-    }
-
-    .split-time {
-      color: var(--oss-text-primary, #E2E8F0);
-      font-weight: 700;
-    }
-
-    /* Cronómetro Principal en Vivo */
-    .live-timer-container {
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 12px 16px;
-      margin-top: 14px;
-      text-align: right;
-    }
-
-    .live-timer-digits {
-      font-size: 42px;
-      font-weight: 800;
-      color: #34D399;
-      letter-spacing: 2px;
-      font-family: 'Share Tech Mono', monospace;
-    }
-
-    .compare-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: var(--color-text-dim, #8B96A0);
-      margin-top: 4px;
+    @layer widget {
+      .oss-speedrun-grid { grid-template-columns: 380px minmax(0, 1fr); }
+      .oss-sidebar-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+      .oss-side-cam { height: 220px; flex-shrink: 0; }
     }
   </style>
 </head>
-<body data-pack="Gamer_Pro_Pack" data-scene="gamer_speedrun" data-theme="toxic_rad">
-
-  <!-- Pantalla de Juego -->
-  <div class="camera-frame game-viewport-box" data-oss-cam="true">
-    <div class="cam-viewport" data-oss-viewport="true"></div>
-    <div class="game-tag-bar">GAMEPLAY CAPTURE // 1080p 60FPS</div>
-  </div>
-
-  <!-- Barra de Splits y Cámara del Speedrunner -->
-  <div class="splits-sidebar">
-    <div class="camera-frame runner-cam-box camera-face" data-oss-cam="true">
-      <div class="cam-viewport" data-oss-viewport="true"></div>
-      <div class="cam-label" data-oss-cam-label="true" data-text-key="speedrun.runnerCam">RUNNER CAM</div>
-    </div>
-
-    <!-- Tablero de Splits -->
-    <div class="panel-card splits-board" data-oss-panel="true">
-      <div>
-        <div class="splits-header">
-          <div class="game-title" data-text-key="speedrun.game">ELDEN SPEED / SOULS ANY%</div>
-          <div class="category-title" data-text-key="speedrun.category">GLITCHLESS · CURRENT RECORD ATTEMPT</div>
-        </div>
-
-        <div class="split-row">
-          <span class="split-name">1. Margit the Fell</span>
-          <div>
-            <span class="split-delta delta-gold">-00:04.2</span>
-            <span class="split-time">03:14.2</span>
-          </div>
-        </div>
-
-        <div class="split-row">
-          <span class="split-name">2. Godrick the Grafted</span>
-          <div>
-            <span class="split-delta delta-ahead">-00:01.8</span>
-            <span class="split-time">07:42.5</span>
-          </div>
-        </div>
-
-        <div class="split-row">
-          <span class="split-name">3. Rennala Full Moon</span>
-          <div>
-            <span class="split-delta delta-ahead">-00:05.4</span>
-            <span class="split-time">11:18.9</span>
-          </div>
-        </div>
-
-        <div class="split-row active">
-          <span class="split-name">4. Starscourge Radahn</span>
-          <div>
-            <span class="split-delta delta-gold">-00:03.1</span>
-            <span class="split-time">15:50.0</span>
-          </div>
-        </div>
-
-        <div class="split-row">
-          <span class="split-name">5. Elden Beast (Final)</span>
-          <div>
-            <span class="split-delta" style="color:var(--color-text-dim);">-</span>
-            <span class="split-time">--:--.-</span>
-          </div>
-        </div>
+<body>
+  <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
+  <div class="oss-scene">
+    <header class="oss-topbar" data-oss-bar>
+      <div class="oss-brand-cluster">
+        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span class="oss-brand-tagline" data-text-key="speedrun.game">SPEEDRUN</span>
       </div>
-
-      <!-- Cronómetro Grande -->
-      <div class="live-timer-container">
-        <div class="live-timer-digits" id="speedrunTimer">18:42.38</div>
-        <div class="compare-row">
-          <span>PB: 18:45.50 (-00:03.1)</span>
-          <span>WR: 17:58.20</span>
-        </div>
+      <div class="oss-live-pill" data-oss-pill>
+        <span class="oss-live-dot"></span>
+        <span data-text-key="channel.liveText">EN DIRECTO</span>
       </div>
-    </div>
+    </header>
+    <main class="oss-stage-main oss-speedrun-grid">
+      <aside class="oss-sidebar-col">
+      <div class="oss-cam-frame oss-side-cam" data-oss-cam>
+        <div class="oss-cam-hole" data-oss-viewport></div>
+        <span class="oss-cam-tag" data-text-key="speedrun.runnerCam">RUNNER</span>
+      </div>
+        <section class="oss-panel-card" data-oss-surface="panel" style="flex:1;">
+          <span data-oss-badge style="font-size:0.78rem;font-weight:700;" data-text-key="speedrun.category">ANY% GLITCHLESS</span>
+          <h2 data-oss-title style="margin:0;font-size:1.35rem;" data-text-key="speedrun.game">SPEEDRUN</h2>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;">
+            <span data-oss-muted style="font-size:0.85rem;">PB OBJETIVO</span>
+            <strong data-oss-title style="font-size:1.45rem;font-variant-numeric:tabular-nums;" data-text-key="game.personalBest">00:42:18</strong>
+          </div>
+          <ul id="speedrun-splits" class="oss-phase-list">
+            <li class="oss-phase-item is-current"><span>1. Prólogo / Intro</span><span>04:12</span></li>
+            <li class="oss-phase-item"><span>2. Sector Central</span><span>16:40</span></li>
+            <li class="oss-phase-item"><span>3. Jefes Finales</span><span>34:05</span></li>
+            <li class="oss-phase-item"><span>4. Meta Final</span><span data-text-key="game.personalBest">00:42:18</span></li>
+          </ul>
+        </section>
+      </aside>
+      <div class="oss-cam-frame " data-oss-cam>
+        <div class="oss-cam-hole" data-oss-viewport></div>
+        <span class="oss-cam-tag" data-text-key="speedrun.game">GAMEPLAY CAPTURE</span>
+      </div>
+    </main>
   </div>
-
-  <script src="/config.js"></script>
-  <!-- Módulos críticos cargados antes del primer pintado: evita que el DOM se
-       complete después y que los elementos se recoloquen (T4-seguimiento). -->
-  <script src="/common/overlay/icons.js?v=50"></script>
-  <script src="/common/overlay/dom-injector.js?v=50"></script>
-  <script src="/common/overlay/interactive-features.js?v=50"></script>
-  <script src="/common/oss-skin.js"></script>
-  <script src="/common/oss-appearance.js"></script>
-  <script src="/common/overlay.js"></script>
-  <script>
-    // Cronómetro de speedrun con milisegundos en tiempo real
-    (function() {
-      let startTime = Date.now() - (18 * 60 + 42) * 1000 - 380;
-      const timerEl = document.getElementById('speedrunTimer');
-      setInterval(() => {
-        const elapsed = Date.now() - startTime;
-        const m = String(Math.floor(elapsed / 60000)).padStart(2, '0');
-        const s = String(Math.floor((elapsed % 60000) / 1000)).padStart(2, '0');
-        const ms = String(Math.floor((elapsed % 1000) / 10)).padStart(2, '0');
-        if (timerEl) timerEl.textContent = `${m}:${s}.${ms}`;
-      }, 33);
-    })();
+  <script type="module">
+    import { initScene } from '/core/overlay-engine.js';
+    initScene({ sceneKey: 'gamer_speedrun' });
   </script>
 </body>
 </html>

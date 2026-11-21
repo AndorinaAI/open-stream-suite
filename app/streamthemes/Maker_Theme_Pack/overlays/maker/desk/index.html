@@ -2,135 +2,74 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-<!-- preload-fonts:T4 (generado por scripts/apply_font_preloads.py) -->
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/fira_code_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/fira_code_normal_600.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/fira_code_normal_700.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_600.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_700.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_800.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_700.woff2">
-<!-- /preload-fonts:T4 -->
-  <title>Open Stream Suite — Escena Principal</title>
-  <link rel="stylesheet" href="/common/fonts.css">
-  <link rel="stylesheet" href="/common/styles.css">
-  <link rel="stylesheet" href="/common/generated/archetypes.css">
-  <link rel="stylesheet" href="/common/generated/shapes.css">
-  <link rel="stylesheet" href="/common/themes.css">
-  <link rel="stylesheet" href="/common/components.css">
-  <link rel="stylesheet" href="/common/oss-skin.css">
+  <title>Maker Desk — Open Stream Suite v5</title>
+  <link rel="stylesheet" href="/core/oss-core.css">
+  <link rel="stylesheet" href="/core/overlay-scene.css">
+  <style>
+    @layer widget {
+      .oss-maker-grid { grid-template-columns: minmax(0, 1fr) 410px; }
+      .oss-sidebar-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+      .oss-side-cam { flex: 1; min-height: 160px; }
+    }
+  </style>
 </head>
-<body data-pack="Maker_Theme_Pack" data-scene="maker-desk" data-theme="maker" data-mode="maker">
-  <div class="overlay-canvas">
-
-    <!-- 1. Cabecera superior -->
-    <header class="header-bar scene-header" data-oss-bar="top">
-      <div class="header-left">
-        <div class="mode-badge" data-oss-badge="true">
-          <span data-icon="chip"></span>
-          <span>MAKER MODE</span>
-        </div>
-        <div class="header-subtitle" data-text-key="maker.detail">RASPBERRY PI / ELECTRÓNICA / PROGRAMACIÓN</div>
+<body>
+  <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
+  <div class="oss-scene">
+    <header class="oss-topbar" data-oss-bar>
+      <div class="oss-brand-cluster">
+        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
       </div>
-      <div class="header-right">
-        <div class="brand-badge">
-          <div class="brand-icon-svg" data-icon="logo"></div>
-          <div class="brand-info">
-            <span class="brand-name" data-text-key="channel.name">ANDORINA</span>
-            <span class="brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
-          </div>
-        </div>
-        <div class="live-indicator">
-          <span class="live-dot"></span>
-          <span data-i18n="themes.live_indicator" data-text-key="channel.liveText">EN DIRECTO</span>
-        </div>
+      <div class="oss-live-pill" data-oss-pill>
+        <span class="oss-live-dot"></span>
+        <span data-text-key="channel.liveText">EN DIRECTO</span>
       </div>
     </header>
-
-    <!-- 2. Vista Principal de Mesa (1376 x 774) -->
-    <div class="camera-frame camera-main" data-oss-cam="true" style="top: 112px; left: 32px; width: 1376px; height: 774px;">
-      <div class="cam-viewport" data-oss-viewport="true"></div>
-      <div class="cam-label frame-label" data-oss-cam-label="true" data-text-key="maker.frames.main">
-        <span data-icon="chip" style="width:12px;height:12px;display:flex;"></span>
-        <span>CÁMARA CENITAL · BANCO DE TRABAJO</span>
+    <main class="oss-stage-main oss-maker-grid">
+      <div class="oss-cam-frame oss-main-cam" data-oss-cam>
+        <div class="oss-cam-hole" data-oss-viewport></div>
+        <span class="oss-cam-tag" data-text-key="maker.frames.main">CÁMARA CENITAL · BANCO DE TRABAJO</span>
       </div>
-      <div class="frame-corner-tr"></div>
-      <div class="frame-corner-bl"></div>
-      <div class="reg-mark" style="top: 8px; right: 10px;">⌖</div>
-      <div class="reg-mark" style="bottom: 8px; left: 10px;">⌖</div>
-    </div>
-
-    <!-- 3. Vista de Rostro (456 x 257) -->
-    <div class="camera-frame camera-face" data-oss-cam="true" style="top: 112px; left: 1432px; width: 456px; height: 257px;">
-      <div class="cam-viewport" data-oss-viewport="true"></div>
-      <div class="cam-label frame-label" data-oss-cam-label="true" data-text-key="maker.frames.face">
-        <span data-i18n="themes.placeholder_cam_face">STREAMER</span>
+      <aside class="oss-sidebar-col">
+      <div class="oss-cam-frame oss-side-cam" data-oss-cam>
+        <div class="oss-cam-hole" data-oss-viewport></div>
+        <span class="oss-cam-tag" data-text-key="maker.frames.face">STREAMER</span>
       </div>
-      <div class="frame-corner-tr"></div>
-      <div class="frame-corner-bl"></div>
-    </div>
-
-    <!-- 4. Vista Auxiliar de Ordenador (456 x 257) -->
-    <div class="camera-frame camera-aux" data-oss-cam="true" style="top: 389px; left: 1432px; width: 456px; height: 257px;">
-      <div class="cam-viewport" data-oss-viewport="true"></div>
-      <div class="cam-label frame-label" data-oss-cam-label="true" data-text-key="maker.frames.aux">
-        <span data-i18n="themes.placeholder_cam_aux">PC / TERMINAL</span>
-      </div>
-      <div class="frame-corner-tr"></div>
-      <div class="frame-corner-bl"></div>
-    </div>
-
-    <!-- 5. Panel Informativo Lateral -->
-    <aside class="panel-card side-info-panel" data-oss-panel="true" style="top: 666px; left: 1432px; width: 456px; height: 220px;">
-      <div class="panel-header">
-        <span class="panel-title" data-i18n="themes.placeholder_panel" data-text-key="maker.panelTitle">ESTADO DEL PROYECTO</span>
-        <span style="font-family: var(--font-tech); font-size: 10px; color: var(--color-accent-cyan);">SYS: OK</span>
-      </div>
-      <div class="panel-body">
-        <div class="info-row">
-          <span class="info-label">PROYECTO ACTIVO</span>
-          <span class="info-value highlight-cyan panel-project-name" data-text-key="maker.projectName">NAS CON RASPBERRY PI</span>
+        <div id="aux-cam-wrap" class="oss-cam-frame oss-side-cam" data-oss-cam>
+          <div class="oss-cam-hole" data-oss-viewport></div>
+          <span class="oss-cam-tag" data-text-key="maker.frames.aux">PC / TERMINAL</span>
         </div>
-        <div class="info-row">
-          <span class="info-label">FASE ACTUAL</span>
-          <span class="info-value panel-project-phase" data-text-key="maker.currentPhase">02 MONTAJE</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">ESPECIFICACIONES / NOTAS</span>
-          <span class="info-value panel-project-detail" style="font-size: 11px; color: var(--color-text-dim);" data-text-key="maker.detail">Armbian OS · PCB v1.2 · Caja a medida</span>
-        </div>
-      </div>
-    </aside>
-
-    <!-- 6. Banda de Proyecto Inferior -->
-    <footer class="footer-bar bottom-project-bar" data-oss-bar="bottom" style="top: 906px; left: 32px; width: 1376px; height: 54px;">
-      <div class="project-title-group">
-        <span class="project-prefix" data-i18n="themes.placeholder_prefix">PROYECTO:</span>
-        <span class="project-name-value" data-text-key="maker.projectName">NAS CON RASPBERRY PI</span>
-      </div>
-      <div class="project-phases">
-        <div class="phase-item">01 PLAN</div>
-        <span class="phase-divider">·</span>
-        <div class="phase-item active">02 MONTAJE</div>
-        <span class="phase-divider">·</span>
-        <div class="phase-item">03 SOFTWARE</div>
-        <span class="phase-divider">·</span>
-        <div class="phase-item">04 PRUEBAS</div>
-      </div>
-    </footer>
-
+        <section class="oss-panel-card" data-oss-surface="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span data-oss-badge style="font-size:0.8rem;font-weight:700;" data-text-key="maker.panelTitle">ESTADO DEL PROYECTO</span>
+            <span data-oss-pill style="font-size:0.75rem;padding:3px 10px;" data-text-key="maker.currentPhase">02 MONTAJE</span>
+          </div>
+          <h2 data-oss-title style="margin:0;font-size:1.3rem;" data-text-key="maker.projectName">NAS CON RASPBERRY PI</h2>
+          <p data-oss-muted style="margin:0;font-size:0.88rem;" data-text-key="maker.detail">Armbian OS · PCB v1.2 · Caja a medida</p>
+          <ul id="maker-phases" class="oss-phase-list"></ul>
+        </section>
+      </aside>
+    </main>
   </div>
-
-  <script src="/config.js"></script>
-  <!-- Módulos críticos cargados antes del primer pintado: evita que el DOM se
-       complete después y que los elementos se recoloquen (T4-seguimiento). -->
-  <script src="/common/overlay/icons.js?v=50"></script>
-  <script src="/common/overlay/dom-injector.js?v=50"></script>
-  <script src="/common/overlay/interactive-features.js?v=50"></script>
-  <script src="/common/oss-skin.js"></script>
-  <script src="/common/oss-appearance.js"></script>
-  <script src="/common/overlay.js"></script>
+  <script type="module">
+    import { initScene } from '/core/overlay-engine.js';
+    const phasesEl = document.getElementById('maker-phases');
+    const auxEl = document.getElementById('aux-cam-wrap');
+    initScene({
+      sceneKey: 'maker-desk',
+      onTexts(t) {
+        const mk = t.maker || {};
+        auxEl.style.display = mk.showAuxView === false ? 'none' : '';
+        const list = Array.isArray(mk.phases) ? mk.phases : [];
+        const cur = String(mk.currentPhase || '').trim().toUpperCase();
+        const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+        phasesEl.innerHTML = list.map((p) => {
+          const active = String(p).trim().toUpperCase() === cur;
+          return `<li class="oss-phase-item ${active ? 'is-current' : ''}"><span>${esc(p)}</span>${active ? '<span>●</span>' : ''}</li>`;
+        }).join('');
+      },
+    });
+  </script>
 </body>
 </html>

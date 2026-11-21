@@ -1,0 +1,451 @@
+/* ====================================================================
+   OPEN STREAM SUITE v5 — ESTILOS COMUNES DE ESCENAS OBS
+   Usa var(--oss-*) en @layer widget + apertura transparente de cámaras.
+   ==================================================================== */
+
+@layer widget {
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  .oss-backdrop-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    display: none;
+    mask: url(#oss-aperture-mask);
+    -webkit-mask: url(#oss-aperture-mask);
+  }
+
+  .oss-backdrop-layer.is-active {
+    display: block;
+  }
+
+  .oss-backdrop-layer > img,
+  .oss-backdrop-layer > video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .oss-backdrop-preset-studio_slate {
+    background:
+      radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--oss-accent) 18%, transparent), transparent 55%),
+      radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--oss-accent-2) 15%, transparent), transparent 50%),
+      var(--oss-bg);
+  }
+
+  .oss-backdrop-preset-carbon_mesh {
+    background-color: var(--oss-bg);
+    background-image:
+      linear-gradient(45deg, color-mix(in srgb, var(--oss-border) 8%, transparent) 25%, transparent 25%),
+      linear-gradient(-45deg, color-mix(in srgb, var(--oss-border) 8%, transparent) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--oss-accent) 6%, transparent) 75%),
+      linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--oss-accent) 6%, transparent) 75%);
+    background-size: 28px 28px;
+  }
+
+  .oss-backdrop-preset-cyber_grid {
+    background-color: var(--oss-bg);
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--oss-accent) 14%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--oss-accent-2) 12%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .oss-backdrop-preset-warm_paper {
+    background:
+      radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--oss-surface-raw) 65%, var(--oss-bg)), var(--oss-bg));
+  }
+
+  .oss-backdrop-preset-pcb_traces {
+    background-color: var(--oss-bg);
+    background-image:
+      repeating-linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--oss-accent) 11%, transparent) 0 2px,
+        transparent 2px 24px
+      ),
+      radial-gradient(circle at 24px 24px, color-mix(in srgb, var(--oss-accent-2) 26%, transparent) 2.5px, transparent 3.5px);
+  }
+
+  .oss-scene {
+    position: relative;
+    z-index: 1;
+    width: 100vw;
+    height: 100vh;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: var(--oss-text);
+    font-family: var(--oss-font-body);
+  }
+
+  .oss-topbar,
+  .oss-bottombar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 18px;
+    flex-shrink: 0;
+  }
+
+  .oss-brand-cluster {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .oss-brand-name {
+    font-family: var(--oss-font-display);
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--oss-accent);
+  }
+
+  .oss-brand-tagline {
+    font-size: 0.85rem;
+    color: var(--oss-text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .oss-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .oss-live-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--sem-state-live);
+    box-shadow: 0 0 8px var(--sem-state-live);
+  }
+
+  .oss-stage-main {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: grid;
+    gap: 16px;
+  }
+
+  /* Encuadres transparentes para webcam / captura */
+  .oss-cam-frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .oss-cam-hole {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 80px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .oss-cam-tag {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    z-index: 5;
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    background: color-mix(in srgb, var(--oss-bar-bg) 92%, transparent);
+    border: 1px solid color-mix(in srgb, var(--oss-border) 60%, transparent);
+    border-radius: 9999px;
+    color: var(--oss-accent);
+    font-family: var(--oss-font-display);
+    pointer-events: none;
+  }
+
+  .oss-cam-tag-top {
+    bottom: auto;
+    top: 12px;
+  }
+
+  .oss-panel-card {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .oss-phase-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .oss-phase-item {
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--oss-border) 35%, transparent);
+    background: color-mix(in srgb, var(--oss-surface-raw) 40%, transparent);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .oss-phase-item.is-current {
+    border-color: var(--oss-accent);
+    background: color-mix(in srgb, var(--oss-accent) 16%, transparent);
+    color: var(--oss-accent);
+    font-weight: 700;
+  }
+
+  /* Just Chatting / Cafe Chat */
+  .oss-chat-layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 410px;
+    gap: 18px;
+  }
+
+  .oss-chat-layout.is-chat-hidden {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .oss-chat-layout.is-chat-hidden .chat-column {
+    display: none;
+  }
+
+  .chat-column {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .chat-column iframe {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+  }
+
+  /* Podcast 2 / 3 / 4 cámaras armónicas 16:9 */
+  .oss-podcast-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    gap: 18px;
+    align-content: center;
+    justify-content: center;
+  }
+
+  .oss-podcast-grid[data-cams="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .oss-podcast-grid[data-cams="3"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .oss-podcast-grid[data-cams="3"] .oss-podcast-card[data-cam-slot="1"] {
+    grid-column: 2 / span 2;
+  }
+
+  .oss-podcast-grid[data-cams="3"] .oss-podcast-card[data-cam-slot="2"] {
+    grid-column: 1 / span 2;
+  }
+
+  .oss-podcast-grid[data-cams="3"] .oss-podcast-card[data-cam-slot="3"] {
+    grid-column: 3 / span 2;
+  }
+
+  .oss-podcast-grid[data-cams="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .oss-podcast-card {
+    width: 100%;
+    max-width: min(100%, 740px);
+    max-height: 41vh;
+    aspect-ratio: 16 / 9;
+    margin: 0 auto;
+  }
+
+  .oss-podcast-grid[data-cams="2"] .oss-podcast-card {
+    max-width: 100%;
+    max-height: 70vh;
+  }
+
+  .oss-podcast-card.is-hidden {
+    display: none;
+  }
+
+  /* Pantallas fullscreen (Starting Soon, BRB, Ending) */
+  .oss-screen-center {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .oss-screen-card {
+    width: min(920px, 92vw);
+    padding: 40px 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+  }
+
+  .oss-hero-title {
+    margin: 0;
+    font-family: var(--oss-font-display);
+    font-size: clamp(2rem, 4.2vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--oss-accent);
+    line-height: 1.1;
+  }
+
+  .oss-hero-subtitle {
+    margin: 0;
+    font-size: clamp(1rem, 1.5vw, 1.35rem);
+    color: var(--oss-text-muted);
+  }
+
+  .oss-countdown-digits {
+    font-family: var(--oss-font-display);
+    font-size: clamp(3.4rem, 7vw, 6.2rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    color: var(--oss-text);
+    line-height: 1;
+  }
+
+  .oss-credits-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .oss-credits-list li {
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--oss-surface-raw) 45%, transparent);
+    border: 1px solid color-mix(in srgb, var(--oss-border) 35%, transparent);
+    font-size: 1rem;
+  }
+
+  /* Editor flotante HUD solo en navegador normal */
+  .oss-hud-fab {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    z-index: 9000;
+    background: rgba(13, 18, 26, 0.88);
+    color: #f1f5f9;
+    border: 1px solid rgba(87, 214, 196, 0.45);
+    border-radius: 9999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  }
+
+  .oss-hud-drawer {
+    position: fixed;
+    bottom: 58px;
+    right: 14px;
+    width: min(360px, 90vw);
+    max-height: 70vh;
+    overflow-y: auto;
+    z-index: 9001;
+    background: #10161e;
+    color: #f1f5f9;
+    border: 1px solid rgba(87, 214, 196, 0.45);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-family: 'Inter', sans-serif;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+  }
+
+  .oss-hud-drawer label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+
+  .oss-hud-drawer input {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #0a0f15;
+    color: #f8fafc;
+    font-size: 12px;
+  }
+}
+
+/* Regla estructural: en escenas OBS las ventanas de camara dejan ver la fuente inferior sin relleno opaco */
+@layer surface {
+  .oss-scene [data-oss-cam]:has([data-oss-viewport]) {
+    background-color: transparent;
+  }
+
+  :root[data-preview="1"] .oss-cam-hole[data-oss-viewport]::after {
+    content: "CAMARA / CAPTURA OBS";
+    font-family: var(--oss-font-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    color: color-mix(in srgb, var(--oss-text-muted) 45%, transparent);
+    pointer-events: none;
+  }
+}

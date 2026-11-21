@@ -2,125 +2,39 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-<!-- preload-fonts:T4 (generado por scripts/apply_font_preloads.py) -->
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_800.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_700.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/orbitron_normal_600.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/orbitron_normal_800.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/rajdhani_normal_600.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/rajdhani_normal_700.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/share_tech_mono_normal_400.woff2">
-<!-- /preload-fonts:T4 -->
-  <title>Open Stream Suite — Escena GAME</title>
-  <link rel="stylesheet" href="/common/fonts.css">
-  <link rel="stylesheet" href="/common/styles.css">
-  <link rel="stylesheet" href="/common/generated/archetypes.css">
-  <link rel="stylesheet" href="/common/generated/shapes.css">
-  <link rel="stylesheet" href="/common/themes.css">
-  <link rel="stylesheet" href="/common/components.css">
-  <link rel="stylesheet" href="/common/oss-skin.css">
+  <title>Gameplay Maker — Open Stream Suite v5</title>
+  <link rel="stylesheet" href="/core/oss-core.css">
+  <link rel="stylesheet" href="/core/overlay-scene.css">
   <style>
-    /* Estilos específicos para la escena de juego (mínima y limpia) */
-    .game-brand {
-      position: absolute;
-      top: 36px;
-      left: 48px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--color-panel-bg-trans);
-      backdrop-filter: var(--panel-backdrop, blur(10px));
-      padding: 8px 16px;
-      border: 1px solid var(--color-border-dim);
-      border-radius: var(--radius-sm);
-      z-index: 50;
-    }
-
-    .webcam-game-container {
-      position: absolute;
-      left: 48px;
-      bottom: 110px;
-      width: 360px;
-      height: 203px; /* 16:9 */
-      z-index: 50;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .webcam-game-frame {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .cam-viewport {
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      position: relative;
-    }
-
-    .game-mode-badge-under {
-      position: absolute;
-      bottom: -36px;
-      left: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--color-panel-bg);
-      border: 1px solid var(--color-border-cyan);
-      padding: 5px 12px;
-      border-radius: 3px;
-      font-family: var(--font-tech);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      color: var(--color-accent-cyan);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    @layer widget {
+      .oss-floating-cam { position: absolute; right: 20px; bottom: 20px; width: 330px; aspect-ratio: 16 / 9; z-index: 4; }
     }
   </style>
 </head>
-<body data-pack="Maker_Theme_Pack" data-scene="game" data-theme="cyberpunk" data-mode="game">
-  <div class="overlay-canvas">
-    
-    <!-- Marca superior izquierda -->
-    <div class="panel-card game-brand brand-badge" data-oss-panel="true">
-      <div class="brand-icon-svg" data-icon="logo"></div>
-      <div class="brand-info">
-        <span class="brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
+<body>
+  <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
+  <div class="oss-scene">
+    <main class="oss-stage-main" style="position:relative;">
+      <div class="oss-cam-frame " data-oss-cam>
+        <div class="oss-cam-hole" data-oss-viewport></div>
+        <span class="oss-cam-tag" data-text-key="game.badgeText">GAME MODE</span>
       </div>
-    </div>
-
-    <!-- Marco de Webcam (16:9) -->
-    <div class="webcam-game-container">
-      <div class="camera-frame webcam-game-frame camera-face" data-oss-cam="true">
-        <div class="cam-viewport" data-oss-viewport="true"></div>
-        <div class="frame-corner-tr"></div>
-        <div class="frame-corner-bl"></div>
-        <div class="reg-mark" style="top: 6px; right: 8px;">⌖</div>
+      <div class="oss-floating-cam oss-cam-frame" data-oss-cam>
+        <div class="oss-cam-hole" data-oss-viewport></div>
+        <span class="oss-cam-tag" data-text-key="game.camLabel">STREAMER</span>
       </div>
-
-      <!-- Etiqueta inferior GAME MODE -->
-      <div class="mode-badge game-mode-badge-under" data-oss-badge="true" data-text-key="game.badgeText">
-        <span data-icon="gamepad" style="display:flex;align-items:center;width:14px;height:14px;"></span>
-        <span>GAME MODE</span>
+    </main>
+    <footer class="oss-bottombar" data-oss-bar>
+      <div class="oss-brand-cluster">
+        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span class="oss-brand-tagline" data-text-key="game.tagline">MODO JUEGO / GAMEPLAY</span>
       </div>
-    </div>
-
+      <span class="oss-live-pill" data-oss-pill><span class="oss-live-dot"></span><span data-text-key="game.badgeText">GAME MODE</span></span>
+    </footer>
   </div>
-
-  <script src="/config.js"></script>
-  <!-- Módulos críticos cargados antes del primer pintado: evita que el DOM se
-       complete después y que los elementos se recoloquen (T4-seguimiento). -->
-  <script src="/common/overlay/icons.js?v=50"></script>
-  <script src="/common/overlay/dom-injector.js?v=50"></script>
-  <script src="/common/overlay/interactive-features.js?v=50"></script>
-  <script src="/common/oss-skin.js"></script>
-  <script src="/common/oss-appearance.js"></script>
-  <script src="/common/overlay.js"></script>
+  <script type="module">
+    import { initScene } from '/core/overlay-engine.js';
+    initScene({ sceneKey: 'game' });
+  </script>
 </body>
 </html>

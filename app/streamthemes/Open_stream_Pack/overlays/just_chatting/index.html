@@ -2,376 +2,51 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-<!-- preload-fonts:T4 (generado por scripts/apply_font_preloads.py) -->
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_600.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_700.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_800.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_700.woff2">
-<!-- /preload-fonts:T4 -->
-  <title>Open Stream Suite — Swiss Broadcast Just Chatting</title>
-  <link rel="stylesheet" href="/common/fonts.css">
-  <link rel="stylesheet" href="/common/styles.css">
-  <link rel="stylesheet" href="/common/generated/archetypes.css">
-  <link rel="stylesheet" href="/common/generated/shapes.css">
-  <link rel="stylesheet" href="/common/themes.css">
-  <link rel="stylesheet" href="/common/components.css">
-  <link rel="stylesheet" href="/common/oss-skin.css">
-  <style>
-    body {
-      width: 1920px;
-      height: 1080px;
-      margin: 0;
-      padding: 28px 36px;
-      box-sizing: border-box;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      font-family: var(--font-primary, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif);
-      color: var(--oss-text-primary, #f8fafc);
-    }
-
-    /* Swiss Broadcast Neo-Glass Top Header */
-    .broadcast-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(15, 23, 42, 0.75);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      padding: 12px 28px;
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-    }
-    .broadcast-brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .on-air-pill {
-      background: #ef4444;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      padding: 4px 12px;
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
-    }
-    .on-air-dot {
-      width: 6px;
-      height: 6px;
-      background: #fff;
-      border-radius: 50%;
-      animation: pulse-dot 1.4s infinite;
-    }
-    @keyframes pulse-dot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.3; transform: scale(0.7); }
-    }
-    .channel-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: var(--oss-text-primary, #f8fafc);
-    }
-    .channel-category {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--oss-text-muted, #94a3b8);
-      border-left: 1px solid rgba(255,255,255,0.2);
-      padding-left: 12px;
-      margin-left: 4px;
-    }
-    .broadcast-telemetry {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--oss-text-muted, #cbd5e1);
-    }
-    .live-time-pill {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 4px 14px;
-      border-radius: 6px;
-      font-family: monospace;
-      letter-spacing: 1px;
-    }
-
-    /* Main Stage Layout */
-    .main-stage {
-      display: flex;
-      gap: 28px;
-      flex: 1;
-      margin: 20px 0;
-      min-height: 0;
-    }
-
-    /* Swiss Studio Camera Frame with VU Meters */
-    .cam-container {
-      flex: 3;
-      display: flex;
-      gap: 12px;
-      position: relative;
-    }
-    .cam-box {
-      flex: 1;
-      background: rgba(15, 23, 42, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 12px;
-      position: relative;
-      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .cam-viewport {
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      position: relative;
-    }
-    .cam-badge-studio {
-      position: absolute;
-      top: 16px;
-      left: 16px;
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 6px;
-      padding: 6px 14px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      z-index: 10;
-    }
-    .cam-badge-studio .lens-icon {
-      color: var(--color-accent-cyan, #38bdf8);
-    }
-
-    /* Audio Peak VU Meter */
-    .vu-meter-column {
-      width: 14px;
-      background: rgba(15, 23, 42, 0.7);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      display: flex;
-      flex-direction: column-reverse;
-      padding: 4px 2px;
-      gap: 3px;
-      box-sizing: border-box;
-      align-items: center;
-    }
-    .vu-seg {
-      width: 8px;
-      height: 6px;
-      border-radius: 2px;
-      background: #1e293b;
-      transition: background 0.15s ease;
-    }
-    .vu-seg.g { background: #10b981; }
-    .vu-seg.y { background: #f59e0b; }
-    .vu-seg.r { background: #ef4444; }
-
-    /* Neo-Glass Chat Column */
-    .chat-column {
-      flex: 1;
-      background: rgba(15, 23, 42, 0.7);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.5);
-    }
-    .chat-header {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--oss-text-muted, #94a3b8);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 14px;
-    }
-    .chat-room-badge {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--color-accent-cyan, #38bdf8);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 10px;
-    }
-
-    /* Swiss Broadcast Lower-Third News Ticker */
-    .broadcast-lower-third {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 10px 24px;
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
-    }
-    .ticker-tag {
-      background: var(--color-accent-cyan, #0284c7);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      padding: 6px 14px;
-      border-radius: 6px;
-      flex-shrink: 0;
-    }
-    .ticker-headline {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--oss-text-primary, #f1f5f9);
-      flex: 1;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .ticker-headline .topic-bullet {
-      color: var(--color-accent-cyan, #38bdf8);
-      font-weight: 900;
-    }
-    .ticker-socials {
-      display: flex;
-      gap: 16px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--oss-text-muted, #94a3b8);
-    }
-    .ticker-socials span {
-      color: var(--oss-text-primary, #e2e8f0);
-    }
-  </style>
+  <title>Just Chatting — Open Stream Suite v5</title>
+  <link rel="stylesheet" href="/core/oss-core.css">
+  <link rel="stylesheet" href="/core/overlay-scene.css">
 </head>
-<body data-pack="Open_stream_Pack" data-scene="oss_chatting" data-theme="neon_streamer">
-  <!-- Swiss Broadcast Header -->
-  <header class="header-bar broadcast-header" data-oss-bar="top">
-    <div class="broadcast-brand">
-      <div class="mode-badge on-air-pill" data-oss-badge="true">
-        <span class="on-air-dot"></span>
-        <span data-text-key="channel.liveText">ON AIR</span>
+<body>
+  <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
+  <div class="oss-scene">
+    <header class="oss-topbar" data-oss-bar>
+      <div class="oss-brand-cluster">
+        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
       </div>
-      <div class="channel-title" data-text-key="channel.name">STUDIO CENTRAL</div>
-      <div class="channel-category" data-text-key="channel.tagline">CHARLA ABIERTA & DEBATE</div>
-    </div>
-    <div class="broadcast-telemetry">
-      <div class="live-time-pill" id="clock-display">02:15:40 LIVE</div>
-      <div style="color: var(--oss-text-muted, #64748b);">1080p60 · STUDIO FEED</div>
-    </div>
-  </header>
-
-  <!-- Main Stage -->
-  <main class="main-stage">
-    <div class="cam-container">
-      <div class="camera-frame cam-box camera-main" data-oss-cam="true">
-        <div class="cam-viewport" data-oss-viewport="true"></div>
-        <div class="cam-label cam-badge-studio" data-oss-cam-label="true" data-text-key="oss.mainCamLabel">
-          <span class="lens-icon">◉</span>
-          <span>CÁMARA PRINCIPAL // HOST</span>
+      <div class="oss-live-pill" data-oss-pill>
+        <span class="oss-live-dot"></span>
+        <span data-text-key="channel.liveText">EN DIRECTO</span>
+      </div>
+    </header>
+    <main id="oss-chatting-layout" class="oss-chat-layout">
+      <div class="oss-cam-frame " data-oss-cam>
+        <div class="oss-cam-hole" data-oss-viewport></div>
+        <span class="oss-cam-tag" data-text-key="oss.mainCamLabel">CÁMARA PRINCIPAL</span>
+      </div>
+      <aside class="chat-column" data-oss-surface="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:2px 4px;">
+          <strong data-oss-title style="font-size:0.95rem;" data-text-key="chill.chatTitle">CHAT DEL STREAM</strong>
+          <span data-oss-muted style="font-size:0.72rem;" data-text-key="chill.chatStatus">EN VIVO</span>
         </div>
-      </div>
-      <!-- Dual Audio VU Meter -->
-      <div class="vu-meter-column" title="Stereo Master Audio L">
-        <div class="vu-seg r"></div>
-        <div class="vu-seg y"></div>
-        <div class="vu-seg y"></div>
-        <div class="vu-seg g"></div>
-        <div class="vu-seg g"></div>
-        <div class="vu-seg g"></div>
-        <div class="vu-seg g"></div>
-        <div class="vu-seg g"></div>
-      </div>
-      <div class="vu-meter-column" title="Stereo Master Audio R">
-        <div class="vu-seg r"></div>
-        <div class="vu-seg y"></div>
-        <div class="vu-seg y"></div>
-        <div class="vu-seg g"></div>
-        <div class="vu-seg g"></div>
-        <div class="vu-seg g"></div>
-        <div class="vu-seg g"></div>
-        <div class="vu-seg g"></div>
-      </div>
-    </div>
-
-    <!-- Chat Column -->
-    <aside class="panel-card chat-column" data-oss-panel="true">
-      <div class="chat-header">
-        <span data-text-key="chill.chatTitle">Chat de la Comunidad</span>
-        <span class="mode-badge chat-room-badge" data-oss-badge="true" data-text-key="channel.liveText">EN VIVO</span>
-      </div>
-      <div style="flex:1; min-height:0;"><iframe class="scene-chat-embed" src="/widgets/chat/index.html?embed=1" title="Chat en directo" style="width:100%;height:100%;border:0;display:block;background:transparent;"></iframe></div>
-    </aside>
-  </main>
-
-  <!-- Broadcast Lower-Third News Ticker -->
-  <footer class="footer-bar broadcast-lower-third" data-oss-bar="bottom">
-    <div class="ticker-tag">NOTICIA CENTRAL</div>
-    <div class="ticker-headline" id="lbl-topic">
-      <span class="topic-bullet">▶</span>
-      <span data-text-key="oss.newsHeadline">Abriendo debate en directo con el chat · Opiniones, actualidad y reflexiones de la semana</span>
-    </div>
-    <div class="ticker-socials">
-      <div>TWITCH: <span data-text-key="channel.name">/andorina</span></div>
-      <div>DISCORD: <span>/Comunidad</span></div>
-    </div>
-  </footer>
-
-  <script src="/config.js"></script>
-  <!-- Módulos críticos cargados antes del primer pintado: evita que el DOM se
-       complete después y que los elementos se recoloquen (T4-seguimiento). -->
-  <script src="/common/overlay/icons.js?v=50"></script>
-  <script src="/common/overlay/dom-injector.js?v=50"></script>
-  <script src="/common/overlay/interactive-features.js?v=50"></script>
-  <script src="/common/oss-skin.js"></script>
-  <script src="/common/oss-appearance.js"></script>
-  <script src="/common/overlay.js"></script>
-  <script src="/common/overlay/scene-chat-embed.js"></script>
-  <script>
-    // Live studio audio VU meter gentle pulse animation
-    setInterval(() => {
-      const segs = document.querySelectorAll('.vu-seg');
-      segs.forEach(s => {
-        if (!s.classList.contains('r') && Math.random() > 0.4) {
-          s.style.opacity = Math.random() > 0.3 ? '1' : '0.2';
-        }
-      });
-    }, 120);
-
-    // Dynamic digital clock
-    setInterval(() => {
-      const d = new Date();
-      const h = String(d.getHours()).padStart(2, '0');
-      const m = String(d.getMinutes()).padStart(2, '0');
-      const s = String(d.getSeconds()).padStart(2, '0');
-      const el = document.getElementById('clock-display');
-      if (el) el.textContent = `${h}:${m}:${s} LIVE`;
-    }, 1000);
+        <iframe src="/widgets/chat/index.html?embed=1" title="Chat en directo"></iframe>
+      </aside>
+    </main>
+    <footer class="oss-bottombar" data-oss-bar>
+      <span data-oss-badge style="font-weight:700;" data-text-key="oss.newsHeadline">BIENVENIDOS AL DIRECTO</span>
+      <span data-oss-muted data-text-key="chill.topic">CHARLA EN DIRECTO · COMUNIDAD</span>
+    </footer>
+  </div>
+  <script type="module">
+    import { initScene } from '/core/overlay-engine.js';
+    const layout = document.getElementById('oss-chatting-layout');
+    initScene({
+      sceneKey: 'oss_chatting',
+      onTexts(t) {
+        const show = t?.oss?.showChatPanel !== false && t?.chill?.showChatPanel !== false;
+        layout.classList.toggle('is-chat-hidden', !show);
+      },
+    });
   </script>
 </body>
 </html>

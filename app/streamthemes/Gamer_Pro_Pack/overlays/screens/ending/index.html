@@ -2,228 +2,47 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-<!-- preload-fonts:T4 (generado por scripts/apply_font_preloads.py) -->
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/fira_code_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/fira_code_normal_700.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_700.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/share_tech_mono_normal_400.woff2">
-<!-- /preload-fonts:T4 -->
-  <title>Gamer Pro — Post-Game Wrap Up & GG Screen</title>
-  <link rel="stylesheet" href="/common/fonts.css">
-  <link rel="stylesheet" href="/common/styles.css">
-  <link rel="stylesheet" href="/common/generated/archetypes.css">
-  <link rel="stylesheet" href="/common/generated/shapes.css">
-  <link rel="stylesheet" href="/common/themes.css">
-  <link rel="stylesheet" href="/common/components.css">
-  <link rel="stylesheet" href="/common/oss-skin.css">
-  <style>
-    body {
-      width: 1920px;
-      height: 1080px;
-      margin: 0;
-      padding: 40px 60px;
-      box-sizing: border-box;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      font-family: var(--font-tech, 'JetBrains Mono', 'Segoe UI', monospace);
-      color: var(--oss-text-primary, #f8fafc);
-    }
-
-    /* Top Bar */
-    .post-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(10, 15, 26, 0.88);
-      border: 1px solid var(--color-accent-cyan, #57d6c4);
-      clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-      padding: 12px 32px;
-    }
-    .gg-badge {
-      background: var(--color-accent-cyan, #57d6c4);
-      color: #0b0f19;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      padding: 4px 12px;
-      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-    }
-
-    /* Main Stage */
-    .post-center-stage {
-      display: flex;
-      gap: 40px;
-      margin: auto 0;
-      align-items: center;
-    }
-    .post-hero-card {
-      flex: 1.2;
-      background: rgba(10, 15, 26, 0.88);
-      border: 2px solid var(--color-accent-cyan, #57d6c4);
-      clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 30px 100%, 0 calc(100% - 30px));
-      padding: 44px 50px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
-      position: relative;
-    }
-    .corner-reticle {
-      position: absolute;
-      font-size: 14px;
-      color: var(--color-accent-orange-text, var(--color-accent-orange, #ff783f));
-      font-weight: 900;
-    }
-    .main-stream-title {
-      font-size: 54px;
-      font-weight: 900;
-      margin: 0 0 10px 0;
-      letter-spacing: 2px;
-      color: var(--oss-text-primary, #fff);
-    }
-    .stream-subtitle {
-      font-size: 16px;
-      color: var(--oss-text-muted, #94a3b8);
-      margin-bottom: 28px;
-    }
-
-    /* Stats Grid */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-    }
-    .stat-box {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-top: 3px solid var(--color-accent-cyan, #57d6c4);
-      padding: 16px;
-      text-align: center;
-    }
-    .stat-val {
-      font-size: 26px;
-      font-weight: 900;
-      color: var(--oss-text-primary, #f1f5f9);
-      font-family: monospace;
-    }
-    .stat-label {
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--oss-text-muted, #94a3b8);
-      letter-spacing: 1px;
-      margin-top: 4px;
-    }
-
-    /* Side Schedule Card */
-    .post-side-card {
-      flex: 0.8;
-      background: rgba(10, 15, 26, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-left: 4px solid var(--color-accent-orange, #ff783f);
-      padding: 28px;
-    }
-    .schedule-title {
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      color: var(--color-accent-orange-text, var(--color-accent-orange, #ff783f));
-      margin-bottom: 16px;
-    }
-    .schedule-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 13px;
-    }
-
-    /* Bottom Bar */
-    .post-bottom-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(10, 15, 26, 0.88);
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 14px 32px;
-      font-size: 12px;
-      color: var(--oss-text-muted, #94a3b8);
-    }
-  </style>
+  <title>Gamer Ending — Open Stream Suite v5</title>
+  <link rel="stylesheet" href="/core/oss-core.css">
+  <link rel="stylesheet" href="/core/overlay-scene.css">
 </head>
-<body data-pack="Gamer_Pro_Pack" data-scene="gamer_ending" data-theme="golden_glory">
-  <!-- Top Bar -->
-  <header class="header-bar post-top-bar" data-oss-bar="top">
-    <div style="display:flex; align-items:center; gap:14px;">
-      <div class="mode-badge gg-badge" data-oss-badge="true" data-text-key="ending.badgeText">GG WP</div>
-      <div style="font-size:12px; font-weight:700; color:var(--oss-text-muted, #cbd5e1);">SESIÓN FINALIZADA // COMBATE COMPLETADO</div>
-    </div>
-    <div style="font-size:12px; font-weight:700; color:var(--color-accent-cyan, #ff783f);">
-      MATCH RESULTS SAVED
-    </div>
-  </header>
-
-  <!-- Main Stage -->
-  <main class="post-center-stage">
-    <div class="panel-card post-hero-card" data-oss-panel="true">
-      <div class="corner-reticle" style="top:12px; left:14px;">[+]</div>
-      <div class="corner-reticle" style="bottom:12px; right:14px;">[+]</div>
-      <div style="font-size:13px; font-weight:900; letter-spacing:3px; color: var(--color-accent-orange-text, var(--color-accent-orange, #ff783f)); margin-bottom:8px;">// VICTORIA DE ESCUADRA</div>
-      <h1 class="main-stream-title" data-text-key="ending.title">GG // STREAM OFF</h1>
-      <p class="stream-subtitle" data-text-key="ending.subtitle">GRACIAS POR EL APOYO Y LA INTENSIDAD EN EL CHAT HOY.</p>
-
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-val" style="color:var(--color-accent-cyan, #57d6c4);">6 - 2</div>
-          <div class="stat-label">RECORD MATCHES</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val">4.12</div>
-          <div class="stat-label">K/D RATIO</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val">64%</div>
-          <div class="stat-label">PRECISIÓN HEADSHOT</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" style="color:#10b981;">+145</div>
-          <div class="stat-label">DELTA RANK RP</div>
-        </div>
+<body>
+  <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
+  <div class="oss-scene">
+    <header class="oss-topbar" data-oss-bar>
+      <div class="oss-brand-cluster">
+        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
       </div>
-    </div>
-
-    <!-- Side Schedule Card -->
-    <aside class="panel-card post-side-card" data-oss-panel="true">
-      <div class="schedule-title">PRÓXIMAS TRANSMISIONES</div>
-      <div class="schedule-row">
-        <span data-text-key="ending.credits.0">MAÑANA: COMPETITIVO TORNEO</span>
-        <strong style="color:var(--oss-text-primary, #f1f5f9);">20:00 CEST</strong>
+      <div class="oss-live-pill" data-oss-pill>
+        <span class="oss-live-dot"></span>
+        <span data-text-key="channel.liveText">EN DIRECTO</span>
       </div>
-      <div class="schedule-row">
-        <span data-text-key="ending.credits.1">VIERNES: DUELO COMUNITARIO</span>
-        <strong style="color:var(--oss-text-primary, #f1f5f9);">21:30 CEST</strong>
-      </div>
-      <div class="schedule-row" style="border-bottom:none;">
-        <span data-text-key="ending.credits.2">DOMINGO: SPEEDRUN SUNDAY</span>
-        <strong style="color:var(--oss-text-primary, #f1f5f9);">18:00 CEST</strong>
-      </div>
-    </aside>
-  </main>
-
-  <!-- Bottom Bar -->
-  <footer class="footer-bar post-bottom-bar" data-oss-bar="bottom">
-    <div data-text-key="channel.tagline">REVIVE LAS MEJORES JUGADAS EN YOUTUBE // CANAL OFICIAL</div>
-    <div>SÍGUENOS: <strong style="color:var(--oss-text-primary, #f1f5f9);" data-text-key="channel.name">@andorina</strong></div>
-  </footer>
-
-  <script src="/config.js"></script>
-  <!-- Módulos críticos cargados antes del primer pintado: evita que el DOM se
-       complete después y que los elementos se recoloquen (T4-seguimiento). -->
-  <script src="/common/overlay/icons.js?v=50"></script>
-  <script src="/common/overlay/dom-injector.js?v=50"></script>
-  <script src="/common/overlay/interactive-features.js?v=50"></script>
-  <script src="/common/oss-skin.js"></script>
-  <script src="/common/oss-appearance.js"></script>
-  <script src="/common/overlay.js"></script>
+    </header>
+    <main class="oss-screen-center">
+      <section class="oss-screen-card" data-oss-surface="panel">
+        <span class="oss-live-pill" data-oss-pill><span data-text-key="ending.badgeText">OFFLINE</span></span>
+        <h1 class="oss-hero-title" data-text-key="ending.title">STREAM FINALIZADO</h1>
+        <p class="oss-hero-subtitle" data-text-key="ending.subtitle">¡MUCHAS GRACIAS POR ACOMPAÑARME!</p>
+        <ul id="ending-credits" class="oss-credits-list"></ul>
+      </section>
+    </main>
+    <footer class="oss-bottombar" data-oss-bar>
+      <span data-oss-muted data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
+      <span data-oss-badge data-text-key="ending.liveStatusText">FIN DEL STREAM</span>
+    </footer>
+  </div>
+  <script type="module">
+    import { initScene } from '/core/overlay-engine.js';
+    const creditsEl = document.getElementById('ending-credits');
+    initScene({
+      sceneKey: 'gamer_ending',
+      onTexts(t) {
+        const list = Array.isArray(t?.ending?.credits) ? t.ending.credits : [];
+        const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+        creditsEl.innerHTML = list.map((line) => `<li>${esc(line)}</li>`).join('');
+      },
+    });
+  </script>
 </body>
 </html>

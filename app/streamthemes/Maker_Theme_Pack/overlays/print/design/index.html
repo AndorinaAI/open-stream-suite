@@ -2,134 +2,49 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-<!-- preload-fonts:T4 (generado por scripts/apply_font_preloads.py) -->
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/fira_code_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/fira_code_normal_600.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/fira_code_normal_700.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_600.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_700.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/inter_normal_800.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_400.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/common/fonts/jetbrains_mono_normal_700.woff2">
-<!-- /preload-fonts:T4 -->
-  <title>Open Stream Suite — Pantalla Diseño</title>
-  <link rel="stylesheet" href="/common/fonts.css">
-  <link rel="stylesheet" href="/common/styles.css">
-  <link rel="stylesheet" href="/common/generated/archetypes.css">
-  <link rel="stylesheet" href="/common/generated/shapes.css">
-  <link rel="stylesheet" href="/common/themes.css">
-  <link rel="stylesheet" href="/common/components.css">
-  <link rel="stylesheet" href="/common/oss-skin.css">
+  <title>Print Design — Open Stream Suite v5</title>
+  <link rel="stylesheet" href="/core/oss-core.css">
+  <link rel="stylesheet" href="/core/overlay-scene.css">
+  <style>
+    @layer widget {
+      .oss-floating-cam { position: absolute; right: 20px; bottom: 20px; width: 340px; aspect-ratio: 16 / 9; z-index: 4; }
+    }
+  </style>
 </head>
-<body data-pack="Maker_Theme_Pack" data-scene="print-design" data-theme="print" data-mode="print">
-  <div class="overlay-canvas">
-
-    <!-- 1. Cabecera superior (Acento Naranja) -->
-    <header class="header-bar scene-header theme-orange" data-oss-bar="top">
-      <div class="header-left">
-        <div class="mode-badge badge-orange" data-oss-badge="true">
-          <span data-icon="cutter"></span>
-          <span>PRINT MODE</span>
-        </div>
-        <div class="header-subtitle" data-text-key="print.material">DISEÑO VECTORIAL / INKSCAPE / PREPARACIÓN DE CORTE</div>
+<body>
+  <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
+  <div class="oss-scene">
+    <header class="oss-topbar" data-oss-bar>
+      <div class="oss-brand-cluster">
+        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
       </div>
-      <div class="header-right">
-        <div class="brand-badge">
-          <div class="brand-icon-svg" data-icon="logo"></div>
-          <div class="brand-info">
-            <span class="brand-name" data-text-key="channel.name">ANDORINA</span>
-            <span class="brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
-          </div>
-        </div>
-        <div class="live-indicator">
-          <span class="live-dot"></span>
-          <span data-i18n="themes.live_indicator" data-text-key="channel.liveText">EN DIRECTO</span>
-        </div>
+      <div class="oss-live-pill" data-oss-pill>
+        <span class="oss-live-dot"></span>
+        <span data-text-key="channel.liveText">EN DIRECTO</span>
       </div>
     </header>
-
-    <!-- 2. Vista Principal de Pantalla / Inkscape / Diseño (1376 x 774) -->
-    <div class="camera-frame camera-main theme-orange" data-oss-cam="true" style="top: 112px; left: 32px; width: 1376px; height: 774px;">
-      <div class="cam-viewport" data-oss-viewport="true"></div>
-      <div class="cam-label frame-label" data-oss-cam-label="true" data-text-key="print.frames.aux">
-        <span data-icon="cutter" style="width:12px;height:12px;display:flex;"></span>
-        <span>CAPTURA DE DISEÑO VECTORIAL</span>
+    <main class="oss-stage-main" style="position:relative;">
+      <div class="oss-cam-frame " data-oss-cam>
+        <div class="oss-cam-hole" data-oss-viewport></div>
+        <span class="oss-cam-tag" data-text-key="print.frames.aux">SOFTWARE & CORTE</span>
       </div>
-      <div class="frame-corner-tr"></div>
-      <div class="frame-corner-bl"></div>
-      <div class="reg-mark" style="top: 8px; right: 10px;">⌖</div>
-    </div>
-
-    <!-- 3. Vista de Rostro (456 x 257) -->
-    <div class="camera-frame camera-face theme-orange" data-oss-cam="true" style="top: 112px; left: 1432px; width: 456px; height: 257px;">
-      <div class="cam-viewport" data-oss-viewport="true"></div>
-      <div class="cam-label frame-label" data-oss-cam-label="true" data-text-key="print.frames.face">
-        <span data-i18n="themes.placeholder_cam_face">STREAMER</span>
+      <div class="oss-floating-cam oss-cam-frame" data-oss-cam>
+        <div class="oss-cam-hole" data-oss-viewport></div>
+        <span class="oss-cam-tag" data-text-key="print.frames.face">STREAMER</span>
       </div>
-      <div class="frame-corner-tr"></div>
-      <div class="frame-corner-bl"></div>
-    </div>
-
-    <!-- 4. Vista Auxiliar de Máquina / Plotter (456 x 257) -->
-    <div class="camera-frame camera-aux theme-orange" data-oss-cam="true" style="top: 389px; left: 1432px; width: 456px; height: 257px;">
-      <div class="cam-viewport" data-oss-viewport="true"></div>
-      <div class="cam-label frame-label" data-oss-cam-label="true" data-text-key="print.frames.main">
-        <span>PLOTTER / ESTADO</span>
+    </main>
+    <footer class="oss-bottombar" data-oss-bar>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span data-oss-badge style="font-weight:700;" data-text-key="print.projectName">PEGATINAS PERSONALIZADAS</span>
+        <span data-oss-muted data-text-key="print.material">Vinilo Holográfico Adhesivo</span>
       </div>
-      <div class="frame-corner-tr"></div>
-      <div class="frame-corner-bl"></div>
-    </div>
-
-    <!-- 5. Panel Informativo Lateral -->
-    <aside class="panel-card side-info-panel" data-oss-panel="true" style="top: 666px; left: 1432px; width: 456px; height: 220px; border-left: 3px solid var(--color-accent-orange);">
-      <div class="panel-header">
-        <span class="panel-title" data-text-key="print.panelTitle">DISEÑO Y PREPARACIÓN</span>
-        <span style="font-family: var(--font-tech); font-size: 10px; color: var(--color-accent-orange-text, var(--color-accent-orange));">VECTOR SVG</span>
-      </div>
-      <div class="panel-body">
-        <div class="info-row">
-          <span class="info-label">PROYECTO DE DISEÑO</span>
-          <span class="info-value highlight-orange panel-project-name" data-text-key="print.projectName">PEGATINAS PERSONALIZADAS</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">FASE ACTUAL</span>
-          <span class="info-value panel-project-phase" data-text-key="print.currentPhase">01 DISEÑO</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">SOFTWARE / TIPO</span>
-          <span class="info-value panel-project-detail" style="font-size: 11px; color: var(--color-text-dim);" data-text-key="print.material">Inkscape · Trazado vectorial & Marcas de corte</span>
-        </div>
-      </div>
-    </aside>
-
-    <!-- 6. Banda de Proyecto Inferior -->
-    <footer class="footer-bar bottom-project-bar theme-orange" data-oss-bar="bottom" style="top: 906px; left: 32px; width: 1376px; height: 54px;">
-      <div class="project-title-group">
-        <span class="project-prefix" data-text-key="print.projectPrefix">DISEÑO:</span>
-        <span class="project-name-value" data-text-key="print.projectName">PEGATINAS PERSONALIZADAS</span>
-      </div>
-      <div class="project-phases">
-        <div class="phase-item active">01 DISEÑO</div>
-        <span class="phase-divider">·</span>
-        <div class="phase-item">02 CORTE</div>
-        <span class="phase-divider">·</span>
-        <div class="phase-item">03 PELADO</div>
-        <span class="phase-divider">·</span>
-        <div class="phase-item">04 APLICACIÓN</div>
-      </div>
+      <span data-oss-pill style="padding:4px 12px;font-size:0.8rem;" data-text-key="print.currentPhase">DISEÑO VECTORIAL</span>
     </footer>
-
   </div>
-
-  <script src="/config.js"></script>
-  <!-- Módulos críticos cargados antes del primer pintado: evita que el DOM se
-       complete después y que los elementos se recoloquen (T4-seguimiento). -->
-  <script src="/common/overlay/icons.js?v=50"></script>
-  <script src="/common/overlay/dom-injector.js?v=50"></script>
-  <script src="/common/overlay/interactive-features.js?v=50"></script>
-  <script src="/common/oss-skin.js"></script>
-  <script src="/common/oss-appearance.js"></script>
-  <script src="/common/overlay.js"></script>
+  <script type="module">
+    import { initScene } from '/core/overlay-engine.js';
+    initScene({ sceneKey: 'print-design' });
+  </script>
 </body>
 </html>

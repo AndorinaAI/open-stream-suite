@@ -25,12 +25,12 @@ window.OSS_CONFIG = {
   "game": {
     "badgeText": "GAME MODE",
     "tagline": "MODO JUEGO / GAMEPLAY",
-    "runTitle": "SUPER MARIO 64",
+    "camLabel": "STREAMER // CAM",
+    "fps": "240",
     "runCategory": "16 STARS · N64 ORIGINAL",
     "personalBest": "16:15.00",
+    "runTitle": "SUPER MARIO 64",
     "matchType": "COMPETITIVE",
-    "fps": "240",
-    "camLabel": "STREAMER // CAM",
     "splits": [
       {
         "name": "01 BOB-OMB",
@@ -103,16 +103,19 @@ window.OSS_CONFIG = {
     "chatTitle": "CHAT EN DIRECTO",
     "chatStatus": "CONECTADO A TWITCH",
     "podcastTitle": "OPEN STREAM PODCAST",
+    "podcastCameras": 2,
+    "showChatPanel": true,
+    "topic": "Preguntas, proyectos de la semana y comunidad",
+    "frames": {
+      "main": "CÁMARA PRINCIPAL",
+      "guest": "INVITADO",
+      "face": "STREAMER"
+    },
     "guestNameplates": [
       "INVITADO 1",
       "INVITADO 2"
     ],
-    "showChatPanel": true,
-    "topic": "Preguntas, proyectos de la semana y comunidad",
-    "chatPrompt": "¡Escribe en el chat para participar!",
-    "frames": {
-      "face": "STREAMER"
-    }
+    "chatPrompt": "¡Escribe en el chat para participar!"
   },
   "startingSoon": {
     "title": "ENSEGUIDA",
@@ -163,13 +166,15 @@ window.OSS_CONFIG = {
   },
   "pomodoro": {
     "taskName": "SESIÓN DE CONCENTRACIÓN & ESTUDIO",
+    "panelTitle": "OBJETIVOS DE LA SESIÓN",
     "focusSeconds": 1500,
     "shortBreakSeconds": 300,
-    "longBreakSeconds": 900,
-    "panelTitle": "OBJETIVOS DE LA SESIÓN"
+    "longBreakSeconds": 900
   },
-  "performance": {
-    "enableAnimations": true
+  "speedrun": {
+    "game": "ELDEN RING // ANY% GLITCHLESS",
+    "category": "GLITCHLESS · CURRENT RECORD ATTEMPT",
+    "runnerCam": "RUNNER CAM // LIVE"
   },
   "victory": {
     "title": "VICTORIA & CLUTCH CHAMPION",
@@ -183,11 +188,6 @@ window.OSS_CONFIG = {
     "projectName": "Ilustración Digital — 'Tarde de Té'",
     "currentPhase": "Lineart final & coloreado base",
     "detail": "Tableta Gráfica · Pincel Óleo 4K · Paleta Pastel"
-  },
-  "speedrun": {
-    "game": "ELDEN RING // ANY% GLITCHLESS",
-    "category": "GLITCHLESS · CURRENT RECORD ATTEMPT",
-    "runnerCam": "RUNNER CAM // LIVE"
   },
   "oss": {
     "mainCamLabel": "CÁMARA PRINCIPAL // HOST",
@@ -203,494 +203,93 @@ window.OSS_CONFIG = {
     "studyCamLabel": "📖 MESA DE ESTUDIO · STREAM",
     "showChatPanel": true
   },
-  "activePack": "Maker_Theme_Pack",
+  "performance": {
+    "enableAnimations": true
+  },
   "activeTheme": "maker",
-  "activeShape": "original",
-  "globalThemeActive": false,
-  "overlayThemes": {
-    "game": "cyberpunk",
-    "maker-desk": "maker",
-    "maker-pc": "terminal",
-    "print-machine": "print",
-    "print-design": "print",
-    "chill": "chill",
-    "startingSoon": "synthwave",
-    "beRightBack": "synthwave",
-    "ending": "synthwave",
-    "oss_chatting": "neon_streamer",
-    "oss_desktop": "clean_minimal",
-    "oss_podcast": "sunset_glow",
-    "oss_starting": "crimson_pulse",
-    "oss_brb": "emerald_matrix",
-    "oss_ending": "neon_streamer",
-    "gamer_gameplay": "cyber_glitch",
-    "gamer_speedrun": "toxic_rad",
-    "gamer_victory": "golden_glory",
-    "gamer_starting": "crimson_esport",
-    "gamer_brb": "stealth_mono",
-    "gamer_ending": "golden_glory",
-    "cozy_pomodoro": "latte_caramel",
-    "cozy_art": "sakura_sunset",
-    "cozy_cafe": "matcha_bamboo",
-    "cozy_starting": "lavender_dream",
-    "cozy_brb": "latte_caramel",
-    "cozy_ending": "nordic_twilight"
-  },
-  "overlayShapes": {},
-  "overlayThemeExplicit": {},
-  "defaultOverlayThemes": {
-    "game": "cyberpunk",
-    "maker-desk": "maker",
-    "maker-pc": "terminal",
-    "print-machine": "print",
-    "print-design": "print",
-    "chill": "chill",
-    "startingSoon": "synthwave",
-    "beRightBack": "synthwave",
-    "ending": "synthwave",
-    "oss_chatting": "neon_streamer",
-    "oss_desktop": "clean_minimal",
-    "oss_podcast": "sunset_glow",
-    "oss_starting": "crimson_pulse",
-    "oss_brb": "emerald_matrix",
-    "oss_ending": "neon_streamer",
-    "gamer_gameplay": "cyber_glitch",
-    "gamer_speedrun": "toxic_rad",
-    "gamer_victory": "golden_glory",
-    "gamer_starting": "crimson_esport",
-    "gamer_brb": "stealth_mono",
-    "gamer_ending": "golden_glory",
-    "cozy_pomodoro": "latte_caramel",
-    "cozy_art": "sakura_sunset",
-    "cozy_cafe": "matcha_bamboo",
-    "cozy_starting": "lavender_dream",
-    "cozy_brb": "latte_caramel",
-    "cozy_ending": "nordic_twilight"
-  },
-  "backdrops": {},
-  "themeArchetypes": {
-    "latte_caramel": "cozy",
-    "lavender_dream": "cozy",
-    "matcha_bamboo": "cozy",
-    "nordic_twilight": "cozy",
-    "sakura_sunset": "cozy",
-    "crimson_esport": "gamer",
-    "cyber_glitch": "gamer",
-    "golden_glory": "gamer",
-    "stealth_mono": "gamer",
-    "toxic_rad": "gamer",
-    "chill": "maker",
-    "cyberpunk": "maker",
-    "maker": "maker",
-    "print": "maker",
-    "synthwave": "maker",
-    "terminal": "maker",
-    "clean_minimal": "openstream",
-    "crimson_pulse": "openstream",
-    "emerald_matrix": "openstream",
-    "neon_streamer": "openstream",
-    "sunset_glow": "openstream"
-  },
-  "themeCatalog": {
-    "packs": [
-      {
-        "id": "Cozy_LoFi_Pack",
-        "archetype": "cozy",
-        "defaultTheme": "latte_caramel",
-        "defaultShape": "cozy_polaroid",
-        "themes": [
-          "latte_caramel",
-          "lavender_dream",
-          "matcha_bamboo",
-          "nordic_twilight",
-          "sakura_sunset"
-        ]
-      },
-      {
-        "id": "Gamer_Pro_Pack",
-        "archetype": "gamer",
-        "defaultTheme": "cyber_glitch",
-        "defaultShape": "gamer_mecha",
-        "themes": [
-          "crimson_esport",
-          "cyber_glitch",
-          "golden_glory",
-          "stealth_mono",
-          "toxic_rad"
-        ]
-      },
-      {
-        "id": "Maker_Theme_Pack",
-        "archetype": "maker",
-        "defaultTheme": "maker",
-        "defaultShape": "maker_blueprint",
-        "themes": [
-          "chill",
-          "cyberpunk",
-          "maker",
-          "print",
-          "synthwave",
-          "terminal"
-        ]
-      },
-      {
-        "id": "Open_stream_Pack",
-        "archetype": "openstream",
-        "defaultTheme": "neon_streamer",
-        "defaultShape": "openstream_glass",
-        "themes": [
-          "clean_minimal",
-          "crimson_pulse",
-          "emerald_matrix",
-          "neon_streamer",
-          "sunset_glow"
-        ]
-      }
-    ],
-    "packDefaults": {
-      "Cozy_LoFi_Pack": {
-        "theme": "latte_caramel",
-        "shape": "cozy_polaroid"
-      },
-      "Gamer_Pro_Pack": {
-        "theme": "cyber_glitch",
-        "shape": "gamer_mecha"
-      },
-      "Maker_Theme_Pack": {
+  "activeShape": "maker_blueprint",
+  "globalThemeActive": true,
+  "designState": {
+    "state": {
+      "version": 5,
+      "global": {
         "theme": "maker",
-        "shape": "maker_blueprint"
+        "shape": "maker_blueprint",
+        "overrides": {}
       },
-      "Open_stream_Pack": {
-        "theme": "neon_streamer",
-        "shape": "openstream_glass"
-      }
+      "targets": {},
+      "fusions": {}
     },
-    "shapeArchetypes": {
-      "cozy_polaroid": "cozy",
-      "cozy_canvas": "cozy",
-      "cozy_soft": "cozy",
-      "fantasy_parchment": "cozy",
-      "vintage_crt_monitor": "cozy",
-      "gamer_mecha": "gamer",
-      "gamer_tactical_hud": "gamer",
-      "gamer_stealth": "gamer",
-      "gamer_hex_shield": "gamer",
-      "gamer_cyber_glitch": "gamer",
-      "gamer_arcade_retro": "gamer",
-      "fantasy_runic_stone": "gamer",
-      "gothic_vampire": "gamer",
-      "maker_blueprint": "maker",
-      "maker_workbench": "maker",
-      "maker_circuit_pcb": "maker",
-      "openstream_glass": "openstream",
-      "openstream_studio": "openstream",
-      "comic_manga_action": "openstream",
-      "pop_synth_neon": "openstream",
-      "minimal_ghost": "minimal"
-    },
-    "archetypeAtmosphere": {
-      "cozy": {
-        "modeText": "COZY CHILL",
-        "subtitle": "Música Lo-Fi · Charla Relajada · Café",
-        "camLabel": "Cámara Principal"
-      },
-      "gamer": {
-        "modeText": "ESPORTS HUD",
-        "subtitle": "LIVE MATCH // COMPETITIVE TOURNAMENT",
-        "camLabel": "CAM 01 // OVERVIEW"
-      },
-      "maker": {
-        "modeText": "MAKER MODE",
-        "subtitle": "RASPBERRY PI / ELECTRÓNICA / PROGRAMACIÓN",
-        "camLabel": "CÁMARA CENITAL · BANCO DE TRABAJO"
-      },
-      "minimal": {
-        "modeText": "LIVE"
-      },
-      "openstream": {
-        "modeText": "BROADCAST"
-      }
-    }
-  },
-  "shapeArchetypes": {
-    "cozy_polaroid": "cozy",
-    "cozy_canvas": "cozy",
-    "cozy_soft": "cozy",
-    "fantasy_parchment": "cozy",
-    "vintage_crt_monitor": "cozy",
-    "gamer_mecha": "gamer",
-    "gamer_tactical_hud": "gamer",
-    "gamer_stealth": "gamer",
-    "gamer_hex_shield": "gamer",
-    "gamer_cyber_glitch": "gamer",
-    "gamer_arcade_retro": "gamer",
-    "fantasy_runic_stone": "gamer",
-    "gothic_vampire": "gamer",
-    "maker_blueprint": "maker",
-    "maker_workbench": "maker",
-    "maker_circuit_pcb": "maker",
-    "openstream_glass": "openstream",
-    "openstream_studio": "openstream",
-    "comic_manga_action": "openstream",
-    "pop_synth_neon": "openstream",
-    "minimal_ghost": "minimal"
-  },
-  "appearanceState": {
-    "version": 2,
-    "global": {
-      "enabled": false,
-      "pack": "Maker_Theme_Pack",
-      "theme": "maker",
-      "shape": "original",
-      "overrides": {}
-    },
-    "targets": {
-      "scene:maker-desk": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
+    "effective": {
+      "global": {
+        "inherit": false,
         "theme": "maker",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:maker-pc": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "terminal",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:print-machine": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "print",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:print-design": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "print",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:game": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "cyberpunk",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:chill": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "chill",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:startingSoon": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "synthwave",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:beRightBack": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "synthwave",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:ending": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "synthwave",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:oss_chatting": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "neon_streamer",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:oss_desktop": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "clean_minimal",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:oss_podcast": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "sunset_glow",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:oss_starting": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "crimson_pulse",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:oss_brb": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "emerald_matrix",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:oss_ending": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "neon_streamer",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:gamer_gameplay": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "cyber_glitch",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:gamer_speedrun": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "toxic_rad",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:gamer_victory": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "golden_glory",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:gamer_starting": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "crimson_esport",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:gamer_brb": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "stealth_mono",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:gamer_ending": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "golden_glory",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:cozy_pomodoro": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "latte_caramel",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:cozy_art": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "sakura_sunset",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:cozy_cafe": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "matcha_bamboo",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:cozy_starting": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "lavender_dream",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:cozy_brb": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "latte_caramel",
-        "shape": null,
-        "overrides": {}
-      },
-      "scene:cozy_ending": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": "nordic_twilight",
-        "shape": null,
-        "overrides": {}
+        "shape": "maker_blueprint",
+        "overrides": {},
+        "backdrop": null
       },
       "widget:chat": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": null,
-        "shape": null,
-        "overrides": {}
-      },
-      "widget:goal": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": null,
-        "shape": null,
-        "overrides": {}
-      },
-      "widget:promo": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": null,
-        "shape": null,
-        "overrides": {}
-      },
-      "widget:shoutout": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": null,
-        "shape": null,
-        "overrides": {}
-      },
-      "widget:ticker": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": null,
-        "shape": null,
-        "overrides": {}
+        "inherit": true,
+        "theme": "maker",
+        "shape": "maker_blueprint",
+        "overrides": {},
+        "backdrop": null
       },
       "widget:timer": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": null,
-        "shape": null,
-        "overrides": {}
+        "inherit": true,
+        "theme": "maker",
+        "shape": "maker_blueprint",
+        "overrides": {},
+        "backdrop": null
+      },
+      "widget:goal": {
+        "inherit": true,
+        "theme": "maker",
+        "shape": "maker_blueprint",
+        "overrides": {},
+        "backdrop": null
+      },
+      "widget:ticker": {
+        "inherit": true,
+        "theme": "maker",
+        "shape": "maker_blueprint",
+        "overrides": {},
+        "backdrop": null
+      },
+      "widget:shoutout": {
+        "inherit": true,
+        "theme": "maker",
+        "shape": "maker_blueprint",
+        "overrides": {},
+        "backdrop": null
+      },
+      "widget:promo": {
+        "inherit": true,
+        "theme": "maker",
+        "shape": "maker_blueprint",
+        "overrides": {},
+        "backdrop": null
       },
       "alert:card": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": null,
-        "shape": null,
-        "overrides": {}
+        "inherit": true,
+        "theme": "maker",
+        "shape": "maker_blueprint",
+        "overrides": {},
+        "backdrop": null
       },
       "alert:banner": {
-        "inheritGlobal": true,
-        "pinnedNative": false,
-        "theme": null,
-        "shape": null,
-        "overrides": {}
+        "inherit": true,
+        "theme": "maker",
+        "shape": "maker_blueprint",
+        "overrides": {},
+        "backdrop": null
       }
     }
-  }
+  },
+  "overlayThemes": {},
+  "overlayShapes": {},
+  "overlayThemeExplicit": {},
+  "defaultOverlayThemes": {},
+  "themeArchetypes": {}
 };
 window.TALLER_CONFIG = window.OSS_CONFIG;  // alias de compatibilidad hacia atrás

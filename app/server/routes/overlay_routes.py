@@ -10,6 +10,7 @@ from server.services.overlay_service import (
     OVERLAY_TEXTS_FILE,
     CONFIG_JS_FILE,
     DEFAULT_OVERLAY_TEXTS,
+    deep_merge,
     load_overlay_texts,
     save_overlay_texts_to_disk,
     reset_overlay_texts,
@@ -36,16 +37,17 @@ async def handle_save_overlay_texts(request):
     if not isinstance(texts, dict):
         return web.json_response({"error": "Estructura de textos no válida"}, status=400)
 
-    save_overlay_texts_to_disk(texts)
+    merged = save_overlay_texts_to_disk(texts)
+    full_merged = deep_merge(DEFAULT_OVERLAY_TEXTS, merged if isinstance(merged, dict) else texts)
 
-    # Emitir evento en caliente a OBS Studio para actualizar textos al instante
+    # Emitir evento en caliente a OBS Studio para actualizar textos y layout al instante
     await system.broadcast({
         "type": "overlay_texts_update",
-        "texts": texts
+        "texts": full_merged
     })
 
     logger.info("📢 Textos de escenas y overlays actualizados en vivo")
-    return web.json_response({"status": "ok", "texts": texts})
+    return web.json_response({"status": "ok", "texts": full_merged})
 
 
 async def handle_reset_overlay_texts(request):

@@ -1,0 +1,10 @@
+{
+  "version": 5,
+  "global": {
+    "theme": "maker",
+    "shape": "maker_blueprint",
+    "overrides": {}
+  },
+  "targets": {},
+  "fusions": {}
+}
