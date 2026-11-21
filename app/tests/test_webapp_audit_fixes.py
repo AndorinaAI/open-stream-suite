@@ -16,13 +16,12 @@ from aiohttp.test_utils import AioHTTPTestCase, unittest_run_loop
 from server.app import create_app
 from server.config import BASE_DIR, DONATIONS_CONFIG_FILE, LOCAL_AUTH_TOKEN, MEDIA_DIR, TRIGGERS_FILE
 from server.security import is_loopback_host, is_origin_allowed, is_websocket_allowed
-from server.services import widgets_service
+from server.services import design_service, widgets_service
 from server.services.actions.chat_actions import handle_chat_action
 from server.services.actions.goal_actions import handle_goal_action
 from server.services.actions.timer_actions import handle_timer_action
 from server.services.actions.ticker_actions import handle_ticker_action
-from server.services.theme_manager import THEMES_STATE_FILE, get_theme_dir
-from server.services.theme_service import create_theme_service
+from server.services.validation_utils import get_theme_dir
 from server.services.url_safety import UnsafeURL, assert_public_url
 from server.routes.webhooks_routes import _public_webhook_authorized, handle_get_donations_config
 from server.routes.widgets_routes import MAX_RSS_BYTES, RSSFeedTooLarge, _read_rss_body
@@ -209,10 +208,10 @@ class AuditSecurityTestCase(AioHTTPTestCase):
     @unittest_run_loop
     async def test_malformed_json_is_400_json_on_state_endpoints(self):
         for path in (
-            "/api/themes/apply-shape",
+            "/api/design/global",
+            "/api/design/fusions",
             "/api/overlays/texts/reset",
-            "/api/alerts/themes",
-            "/api/alerts/apply-theme",
+            "/api/alerts/config",
             "/api/alerts/test",
             "/api/donations/config",
             "/api/triggers",
@@ -223,9 +222,9 @@ class AuditSecurityTestCase(AioHTTPTestCase):
 
     @unittest_run_loop
     async def test_invalid_json_does_not_mutate_state(self):
-        watched = (THEMES_STATE_FILE, OVERLAY_TEXTS_FILE, TRIGGERS_FILE, DONATIONS_CONFIG_FILE)
+        watched = (design_service.DESIGN_STATE_FILE, OVERLAY_TEXTS_FILE, TRIGGERS_FILE, DONATIONS_CONFIG_FILE)
         before = {str(p): p.read_bytes() for p in watched if p.exists()}
-        for path in ("/api/themes/apply-shape", "/api/overlays/texts/reset", "/api/triggers", "/api/donations/config"):
+        for path in ("/api/design/global", "/api/overlays/texts/reset", "/api/triggers", "/api/donations/config"):
             r = await self.client.post(path, data="{bad", headers=self.headers)
             self.assertEqual(r.status, 400, path)
         after = {str(p): p.read_bytes() for p in watched if p.exists()}
@@ -328,19 +327,16 @@ class AuditServicesTestCase(unittest.TestCase):
 
     def test_create_theme_rejects_non_hex_colors(self):
         for payload in (
-            {"accentCyan": "red; background: url(javascript:alert(1))"},
-            {"accentCyan": "#12345"},
-            {"glowIntensity": 101},
+            {"accent": "red; background: url(javascript:alert(1))"},
+            {"accent": "#12345"},
         ):
-            body = {"packId": "Maker_Theme_Pack", "name": "Audit XSS Color"}
-            body.update(payload)
+            body = {"id": "audit_xss_color", "name": "Audit XSS Color", "colors": payload}
             with self.assertRaises(ValueError, msg=str(payload)):
-                create_theme_service(body)
+                design_service.save_custom_theme("Maker_Theme_Pack", body)
 
     def test_theme_dir_traversal_returns_invalid_path(self):
         path = get_theme_dir("Maker_Theme_Pack", "../../../../tmp/evil")
-        self.assertFalse(path.exists())
-        self.assertNotIn("..", str(path))
+        self.assertIsNone(path)
 
     def test_invalid_widget_key_rejected(self):
         self.assertFalse(widgets_service.is_valid_widget_key("../evil"))
@@ -432,9 +428,8 @@ class SceneStaticModuleTests(unittest.TestCase):
         for scene in scenes:
             path = BASE_DIR / scene["path"].lstrip("/")
             html = path.read_text(encoding="utf-8")
-            for module in ("icons.js", "dom-injector.js", "interactive-features.js"):
-                self.assertIn(f'/common/overlay/{module}', html, scene["key"])
-                self.assertLess(html.index(f'/common/overlay/{module}'), html.index('/common/overlay.js'), scene["key"])
+            self.assertIn('/core/oss-core.css', html, scene["key"])
+            self.assertIn('/core/overlay-engine.js', html, scene["key"])
 
     def test_bundled_cinzel_font_exists(self):
         self.assertTrue((BASE_DIR / "common" / "fonts" / "cinzel_variable.ttf").is_file())

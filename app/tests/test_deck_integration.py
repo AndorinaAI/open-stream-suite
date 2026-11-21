@@ -21,7 +21,7 @@ class DeckIntegrationTests(unittest.TestCase):
         # escriben ahí (p. ej. `widgets/goal/config.json` al sumar +1 a la meta), así
         # que sin snapshots la suite dejaba tu meta de seguidores incrementada.
         targets = [BASE_DIR / name for name in
-                   ("themes_state.json", "config.js", "fusions.json", "widgets_config.json")]
+                   ("design_state.json", "themes_state.json", "config.js", "fusions.json", "widgets_config.json")]
         targets += sorted((BASE_DIR / "widgets").glob("*/config.json"))
         for src in targets:
             if src.exists():

@@ -22,6 +22,11 @@ from typing import Any, Optional
 from server.config import BASE_DIR, logger
 from server.services import scenes_catalog
 from server.services.fs_utils import atomic_write_json, lock_for
+from server.services.validation_utils import (
+    METADATA_DESC_MAX,
+    METADATA_NAME_MAX,
+    sanitize_metadata_text,
+)
 from server.state import system
 
 STREAMTHEMES_DIR = BASE_DIR / "streamthemes"
@@ -762,14 +767,18 @@ def save_custom_theme(pack_id: str, theme_payload: dict) -> dict:
         if not _is_valid_color(clean_colors[ck]):
             raise ValueError(f"Color inválido en '{ck}': {clean_colors[ck]}")
 
+    clean_name = sanitize_metadata_text(theme_payload.get("name") or tid, "Nombre del tema", max_length=METADATA_NAME_MAX, required=True)
+    clean_badge = sanitize_metadata_text(theme_payload.get("badge") or tid.upper(), "Badge del tema", max_length=METADATA_NAME_MAX, default=tid.upper())
+    clean_desc = sanitize_metadata_text(theme_payload.get("desc") or "Tema personalizado", "Descripción del tema", max_length=METADATA_DESC_MAX, default="Tema personalizado")
+
     tdir = pack_dir / "styles" / tid
     tdir.mkdir(parents=True, exist_ok=True)
     meta = {
         "id": tid,
         "packId": pid,
-        "name": str(theme_payload.get("name") or tid).strip()[:80],
-        "badge": str(theme_payload.get("badge") or tid.upper()).strip()[:40],
-        "desc": str(theme_payload.get("desc") or "Tema personalizado").strip()[:200],
+        "name": clean_name,
+        "badge": clean_badge,
+        "desc": clean_desc,
         "bgDark": clean_colors["bg"],
         "panelBg": clean_colors["surface"],
         "textLight": clean_colors["text"],
@@ -785,9 +794,10 @@ def save_custom_theme(pack_id: str, theme_payload: dict) -> dict:
 
 
 def create_pack(payload: dict) -> dict:
-    raw_name = str(payload.get("name") or "").strip()
-    if not raw_name:
-        raise ValueError("El nombre del pack es obligatorio")
+    raw_name = sanitize_metadata_text(payload.get("name") or "", "Nombre del pack", max_length=METADATA_NAME_MAX, required=True)
+    clean_icon = sanitize_metadata_text(payload.get("icon") or "🎨", "Icono del pack", max_length=8, default="🎨")
+    clean_badge = sanitize_metadata_text(payload.get("badge") or "PACK CUSTOM", "Badge del pack", max_length=METADATA_NAME_MAX, default="PACK CUSTOM")
+    clean_desc = sanitize_metadata_text(payload.get("description") or "", "Descripción del pack", max_length=METADATA_DESC_MAX, default="")
     pid = str(payload.get("id") or re.sub(r"[^a-zA-Z0-9_-]+", "_", raw_name)).strip("_")
     if not SAFE_ID_RE.match(pid):
         raise ValueError("ID de pack inválido")
@@ -799,10 +809,10 @@ def create_pack(payload: dict) -> dict:
     (pack_dir / "overlays").mkdir(exist_ok=True)
     meta = {
         "id": pid,
-        "name": raw_name[:80],
-        "icon": str(payload.get("icon") or "🎨")[:8],
-        "badge": str(payload.get("badge") or "PACK CUSTOM")[:40],
-        "description": str(payload.get("description") or "")[:240],
+        "name": raw_name,
+        "icon": clean_icon,
+        "badge": clean_badge,
+        "description": clean_desc,
         "version": "1.0.0",
         "archetype": "openstream",
         "author": str(payload.get("author") or "Usuario")[:60],
@@ -879,15 +889,18 @@ def import_pack_zip(zip_bytes: bytes) -> dict:
 
 
 async def save_fusion(fusion_data: dict) -> dict:
-    fid = str(fusion_data.get("id") or "").strip() or re.sub(r"[^a-zA-Z0-9_-]+", "_", str(fusion_data.get("name") or "perfil")).strip("_")
+    raw_id = str(fusion_data.get("id") or "").strip()
+    raw_name = fusion_data.get("name") or raw_id or "perfil"
+    name = sanitize_metadata_text(raw_name, "Nombre del perfil", max_length=METADATA_NAME_MAX, required=True)
+    icon = sanitize_metadata_text(fusion_data.get("icon") or "⚡", "Icono del perfil", max_length=8, default="⚡")
+    fid = raw_id or re.sub(r"[^a-zA-Z0-9_-]+", "_", name).strip("_")
     if not SAFE_ID_RE.match(fid):
         raise ValueError("ID de perfil inválido")
-    name = str(fusion_data.get("name") or fid).strip()[:80]
     members = [str(m) for m in (fusion_data.get("members") or []) if is_valid_target_id(str(m))]
     preset = {
         "id": fid,
         "name": name,
-        "icon": str(fusion_data.get("icon") or "⚡")[:8],
+        "icon": icon,
         "theme": fusion_data.get("theme") or None,
         "shape": fusion_data.get("shape") or None,
         "overrides": sanitize_overrides(fusion_data.get("overrides") or {}),

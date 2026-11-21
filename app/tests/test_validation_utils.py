@@ -128,7 +128,7 @@ class TestValidationUtils(unittest.TestCase):
         self.assertFalse(is_valid_shape_id(None))  # type: ignore[arg-type]
 
     def test_catalogo_generado_y_sincronizado(self):
-        """`scenes.json` no puede quedar desincronizado de 05-scenes-data.js."""
+        """`scenes.json` no puede quedar desincronizado del generador v5 ni de disco."""
         import os
         import subprocess
         import sys

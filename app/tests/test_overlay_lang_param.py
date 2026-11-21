@@ -35,11 +35,9 @@ class TestOverlayTextsLanguage(AioHTTPTestCase):
         self.assertEqual(texts["channel"]["tagline"], "JUGAR · CREAR · COMPARTIR")
 
     def test_overlay_js_sends_the_language_to_the_api(self):
-        source = (BASE_DIR / "common" / "overlay.js").read_text(encoding="utf-8")
+        source = (BASE_DIR / "core" / "overlay-engine.js").read_text(encoding="utf-8")
         self.assertIn("api/overlays/texts?lang=", source)
-        self.assertIn("function currentLang()", source)
-        # El evento en vivo no debe revertir una escena en inglés.
-        self.assertIn("syncTextsFromServer()", source)
+        self.assertIn("params.get('lang')", source)
 
     def test_english_catalog_exists(self):
         english = OVERLAY_TEXTS_FILE.with_name("overlay_texts_config.en.json")

@@ -72,7 +72,7 @@ class TwitchAlertSystem:
         
         msg = json.dumps(payload)
         to_remove = set()
-        for ws in self.connected_clients:
+        for ws in list(self.connected_clients):
             try:
                 await ws.send_str(msg)
             except Exception:

@@ -82,17 +82,19 @@ OpenStreamSuite/
     ├── launcher.py         # Desktop launcher application
     ├── requirements.txt    # Python dependencies
     ├── .env.example        # Environment variables template
-    ├── server/             # Modular backend (routes, state, EventSub, IRC)
-    ├── alerts/             # Web control panel & OBS alert engine
-    ├── widgets/            # Chat, goals, shoutout, ticker, and timer
-    ├── streamthemes/       # Modular broadcast packs (overlays, themes & factory defaults)
-    │   ├── Maker_Theme_Pack/      # 6 Maker/CAD themes + 9 OBS scenes
-    │   ├── Open_stream_Pack/      # 5 Neo-Glass themes + 6 OBS scenes
-    │   ├── Gamer_Pro_Pack/        # 5 Esports HUD themes + 6 OBS scenes
-    │   └── Cozy_LoFi_Pack/        # 5 Relax/Botanical themes + 6 OBS scenes
-    ├── common/             # Shared CSS, 100% offline local fonts & i18n engine
+    ├── server/             # Modular backend (routes, state, EventSub, IRC, design_service)
+    ├── core/               # v5 Design Engine, @layer CSS cascade & 27-scene runtime
+    ├── ui/                 # v5 Web Control Hubs (Themes, Widgets Hub, Alerts Studio)
+    ├── alerts/             # Dashboard host (LA BASE triggers/media) & OBS FIFO Alert Engine
+    ├── widgets/            # Rebuilt v5 widgets: chat, goal, promo, shoutout, ticker, timer
+    ├── streamthemes/       # Modular broadcast packs (27 overlays, palettes & recolorable shapes)
+    │   ├── Maker_Theme_Pack/      # Maker/CAD themes, shapes & 9 OBS scenes
+    │   ├── Open_stream_Pack/      # Studio Glass themes, shapes & 6 OBS scenes
+    │   ├── Gamer_Pro_Pack/        # Esports HUD themes, shapes & 6 OBS scenes
+    │   └── Cozy_LoFi_Pack/        # Analog/Botanical themes, shapes & 6 OBS scenes
+    ├── common/             # Shared LA BASE UI, 100% offline local fonts & i18n engine
     ├── docs/               # Technical documentation & guides
-    └── tests/              # Automated unit tests (67 tests)
+    └── tests/              # Automated unit tests (unittest suite)
 ```
 
 ---
@@ -182,12 +184,13 @@ Each widget can be loaded as an independent Browser Source in any scene:
 
 | Widget | Local URL | Recommended Size | Description |
 | :--- | :--- | :--- | :--- |
-| **🚨 Alerts & Triggers** | `http://localhost:8080/alerts/index.html` | `1920 × 1080` | Animated CSS alerts & green-screen reaction clips. |
+| **🚨 Alerts & Triggers** | `http://localhost:8080/alerts/index.html` | `1920 × 1080` | Animated Card & Banner FIFO alerts + reaction triggers. |
 | **💬 Chat & Physics** | `http://localhost:8080/widgets/chat/index.html` | `440 × 850` | Direct Twitch IRC connection + floating bouncing emotes. |
 | **⏱️ Timer** | `http://localhost:8080/widgets/timer/index.html` | `400 × 140` | Stopwatch, countdown timer, and pomodoro breaks. |
-| **📢 Shoutout Card** | `http://localhost:8080/widgets/shoutout/index.html` | `600 × 200` | Holographic promo card with streamer avatar and game. |
+| **📢 Shoutout Card** | `http://localhost:8080/widgets/shoutout/index.html` | `600 × 200` | Independent creator shoutout card with streamer details & QR. |
+| **📣 Promo & QR Card** | `http://localhost:8080/widgets/promo/index.html` | `600 × 200` | Promotional CTA card with offline SVG QR code. |
 | **🎯 Goal Bar** | `http://localhost:8080/widgets/goal/index.html` | `460 × 120` | Real-time follower, subscriber, or bits target tracker. |
-| **📰 Event Ticker** | `http://localhost:8080/widgets/ticker/index.html` | `800 × 60` | Minimal broadcast ribbon for latest follow, sub, and tip. |
+| **📰 Event Ticker** | `http://localhost:8080/widgets/ticker/index.html` | `800 × 60` | Minimal broadcast ribbon for latest follow, sub, and flash news. |
 
 ---
 
@@ -199,9 +202,9 @@ Each widget can be loaded as an independent Browser Source in any scene:
 - **Architecture & Conventions**: [app/CONVENTIONS.en.md](app/CONVENTIONS.en.md)
 - **Development & Theme Engine Guide**: [app/docs/GUIA_DESARROLLO_Y_TEMAS.en.md](app/docs/GUIA_DESARROLLO_Y_TEMAS.en.md)
 - **OBS Scene Coordinates & Measurements**: [app/docs/OBS_SETUP.en.md](app/docs/OBS_SETUP.en.md)
-- **Run the Automated Test Suite** (with server running, from `app/`):
+- **Run the Automated Test Suite** (from `app/`):
   ```bash
-  ./venv/bin/python3 -m unittest discover tests -v
+  ./venv/bin/python -m unittest discover -s tests -v
   ```
 
 ---

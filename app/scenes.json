@@ -1,6 +1,6 @@
 {
-  "_comment": "GENERADO por scripts/build_scenes_json.py — no editar a mano. Fuente: 05-scenes-data.js + 01-state.js",
-  "_canonical_convention": "key = clave de OSS_SCENES; es la ÚNICA que se persiste en themes_state.json/fusions.json",
+  "_comment": "GENERADO por scripts/build_scenes_json.py — no editar a mano. Catálogo v5 validado contra app/streamthemes/.",
+  "_canonical_convention": "key = clave canónica de escena v5; es la ÚNICA que se persiste en design_state.json",
   "scene_count": 27,
   "scenes": [
     {

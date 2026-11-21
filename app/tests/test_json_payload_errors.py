@@ -33,7 +33,7 @@ class JsonPayloadErrorTestCase(AioHTTPTestCase):
 
     @unittest_run_loop
     async def test_fusions_rejects_invalid_json(self):
-        response = await self.client.post("/api/fusions", data=INVALID_JSON, headers=self.headers)
+        response = await self.client.post("/api/design/fusions", data=INVALID_JSON, headers=self.headers)
         self.assertEqual(response.status, 400)
         self.assertEqual((await response.json()).get("error"), "Payload JSON inválido")
 
@@ -78,11 +78,11 @@ class JsonPayloadErrorTestCase(AioHTTPTestCase):
     @unittest_run_loop
     async def test_internal_error_is_generic_and_does_not_leak(self):
         with patch(
-            "server.routes.fusions_routes.create_or_update_fusion",
+            "server.routes.design_routes.design_service.save_fusion",
             side_effect=RuntimeError("/home/andorina/secreto/token.json"),
         ):
             response = await self.client.post(
-                "/api/fusions", json={"name": "Fusión"}, headers=self.headers
+                "/api/design/fusions", json={"name": "Fusión"}, headers=self.headers
             )
         self.assertEqual(response.status, 500)
         body = await response.json()

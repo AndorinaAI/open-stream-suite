@@ -35,7 +35,7 @@ class TestNoErrorDisclosure(unittest.TestCase):
         source = helper.read_text(encoding="utf-8")
         for needle in ("INTERNAL_ERROR_MESSAGE", "INVALID_JSON_MESSAGE", "logger.exception"):
             self.assertIn(needle, source)
-        for name in ("fusions_routes.py", "rewards_routes.py", "webhooks_routes.py", "themes_routes.py"):
+        for name in ("design_routes.py", "rewards_routes.py", "webhooks_routes.py", "alerts_routes.py"):
             self.assertIn(
                 "internal_error", (ROUTES / name).read_text(encoding="utf-8"),
                 f"{name} no usa el helper de errores",

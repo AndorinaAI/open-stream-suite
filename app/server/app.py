@@ -23,10 +23,6 @@ from server.routes.actions_routes import (
 from server.routes.widgets_routes import register_widgets_routes
 from server.routes.webhooks_routes import register_webhooks_routes
 from server.routes.alerts_routes import register_alerts_routes
-from server.routes.themes_routes import register_themes_routes
-from server.routes.appearance_routes import register_appearance_routes
-from server.routes.library_routes import register_library_routes
-from server.routes.fusions_routes import register_fusions_routes
 from server.routes.overlay_routes import register_overlay_routes
 from server.routes.deck_routes import register_deck_routes
 from server.routes.updates_routes import register_updates_routes
@@ -251,20 +247,8 @@ def create_app():
     # API de Estudio y Configuración de Alertas
     register_alerts_routes(app)
 
-    # API de Temas Modulares y Packs
-    register_themes_routes(app)
-
     # Motor de Diseño Unificado v5 (Tema × Forma × Overrides)
     register_design_routes(app)
-
-    # API Unificada de Apariencia (compatibilidad temporal hasta Fase 6)
-    register_appearance_routes(app)
-
-    # API de Biblioteca Dinámica y Empaquetado (.zip)
-    register_library_routes(app)
-
-    # API de Fusiones (Fusions) de Overlays
-    register_fusions_routes(app)
 
     # API de Textos de Overlays y Escenas
     register_overlay_routes(app)
@@ -282,18 +266,12 @@ def create_app():
     app.on_startup.append(start_background_tasks)
     app.on_cleanup.append(cleanup_background_tasks)
 
-    # Motor de apariencia: regenera `common/generated/*` si el manifiesto ha
-    # cambiado (arquetipos, packs, formas o decoracion). Es idempotente y
-    # determinista: si nada cambio, no toca nada.
+    # Motor v5 de diseño: regenera core/generated/{themes,shapes}.css si hace falta.
     try:
-        from server.services import theme_engine
-        if theme_engine.sync_if_stale():
-            logger.info("Motor de apariencia regenerado desde el manifiesto.")
-        problems = theme_engine.validate_manifest()
-        if problems:
-            logger.warning("Manifiesto de apariencia con problemas: %s", "; ".join(problems))
-    except Exception as e:  # nunca debe impedir el arranque del servidor
-        logger.warning(f"No se pudo sincronizar el motor de apariencia al arrancar: {e}")
+        from server.services import design_service
+        design_service.sync_if_stale()
+    except Exception as e:
+        logger.warning(f"No se pudo sincronizar design_service al arrancar: {e}")
 
     # Sincronización escena↔tema (T4): `config.js` debe llevar el estado de temas
     # por escena para que la escena lo aplique en el primer pintado. Se regenera
