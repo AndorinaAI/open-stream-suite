@@ -70,6 +70,26 @@ async def handle_reset_overlay_texts(request):
     return web.json_response({"status": "ok", "texts": current_texts, "reset_section": section, "sceneKey": scene_key})
 
 
+async def handle_scene_control(request):
+    """Emite acciones en directo a escenas OBS (start/pause/reset/split/mode) vía WebSocket."""
+    body = await read_json_object(request)
+    if body is None:
+        return web.json_response({"error": "Payload JSON inválido"}, status=400)
+    action = str(body.get("action") or "").strip()
+    if not action:
+        return web.json_response({"error": "Falta 'action'"}, status=400)
+    scene_key = str(body.get("sceneKey") or "*").strip() or "*"
+    params = body.get("params") if isinstance(body.get("params"), dict) else {}
+    event = {
+        "type": "scene_control",
+        "sceneKey": scene_key,
+        "action": action,
+        "params": params,
+    }
+    await system.broadcast(event)
+    return web.json_response({"status": "ok", "event": event})
+
+
 def register_overlay_routes(app):
     """Registra los endpoints para gestión de textos de overlays y escenas"""
     # Inicializar archivo si no existe
@@ -79,3 +99,4 @@ def register_overlay_routes(app):
     app.router.add_get("/api/overlays/texts", handle_get_overlay_texts)
     app.router.add_post("/api/overlays/texts", handle_save_overlay_texts)
     app.router.add_post("/api/overlays/texts/reset", handle_reset_overlay_texts)
+    app.router.add_post("/api/overlays/control", handle_scene_control)

@@ -13,6 +13,73 @@ const COLOR_FIELDS = [
   { key: 'textMuted', label: 'Texto Secundario', tokenKey: 'textMuted', fb: '#94A3B8' },
 ];
 
+export function buildStylePresets(catalog) {
+  const themeMap = new Map();
+  const shapeMap = new Map();
+  let firstTheme = null;
+  for (const p of catalog?.packs || []) {
+    for (const t of p.themes || []) {
+      themeMap.set(t.id, t);
+      if (!firstTheme) firstTheme = t;
+    }
+    for (const s of p.shapes || []) shapeMap.set(s.id, s);
+  }
+  if (!firstTheme) return [];
+
+  const out = [];
+  const seenShapes = new Set();
+  const seenPairs = new Set();
+
+  // 1. Presets declarativos definidos por cada pack en pack.json
+  for (const p of catalog?.packs || []) {
+    for (const rp of p.presets || []) {
+      const t = themeMap.get(rp.theme);
+      const s = shapeMap.get(rp.shape);
+      if (!t || !s) continue;
+      const pairKey = `${t.id}::${s.id}`;
+      if (seenPairs.has(pairKey)) continue;
+      seenPairs.add(pairKey);
+      seenShapes.add(s.id);
+      out.push({
+        id: rp.id || s.id,
+        packId: p.id,
+        label: rp.label || s.presetLabel || s.name || s.id,
+        theme: t.id,
+        shape: s.id,
+        icon: s.icon || p.icon || '✨',
+        accent: t.colors?.accent || '#57D6C4',
+        shapeName: s.name || s.id,
+      });
+    }
+  }
+
+  // 2. TODAS las formas de TODOS los packs (oficiales, custom o importados por ZIP)
+  for (const p of catalog?.packs || []) {
+    for (const s of p.shapes || []) {
+      if (seenShapes.has(s.id)) continue;
+      const t = themeMap.get(s.recommendedTheme)
+        || themeMap.get(p.defaultTheme)
+        || (p.themes && p.themes[0])
+        || firstTheme;
+      const pairKey = `${t.id}::${s.id}`;
+      seenShapes.add(s.id);
+      seenPairs.add(pairKey);
+      out.push({
+        id: s.id,
+        packId: p.id,
+        label: s.presetLabel || s.name || s.id,
+        theme: t.id,
+        shape: s.id,
+        icon: s.icon || p.icon || '✨',
+        accent: t.colors?.accent || '#57D6C4',
+        shapeName: s.name || s.id,
+      });
+    }
+  }
+
+  return out;
+}
+
 function extractHex(val, fallback) {
   const m = /#[0-9a-fA-F]{6}/.exec(String(val || ''));
   if (m) return m[0].toUpperCase();
@@ -141,17 +208,43 @@ export function mountAppearanceEditor(container, opts = {}) {
       fields.push({ key: 'bg', label: 'Lienzo Fondo (Escena)', tokenKey: 'bg', fb: '#0F1419' });
     }
 
-    const themeOptGroups = (curCatalog.packs || []).map((p) => `
+    const themeOptGroups = (curCatalog.packs || [])
+      .filter((p) => (p.themes || []).length > 0)
+      .map((p) => `
       <optgroup label="${esc(p.icon || '')} ${esc(p.name)}">
         ${(p.themes || []).map((t) => `<option value="${esc(t.id)}"${t.id === activeThemeId ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}
       </optgroup>
     `).join('');
 
-    const shapeOptGroups = (curCatalog.packs || []).map((p) => `
+    const shapeOptGroups = (curCatalog.packs || [])
+      .filter((p) => (p.shapes || []).length > 0)
+      .map((p) => `
       <optgroup label="${esc(p.icon || '')} ${esc(p.name)}">
         ${(p.shapes || []).map((s) => `<option value="${esc(s.id)}"${s.id === activeShapeId ? ' selected' : ''}>${esc(s.icon || '')} ${esc(s.name)}</option>`).join('')}
       </optgroup>
     `).join('');
+
+    const presets = buildStylePresets(curCatalog);
+    const presetsByPack = new Map();
+    for (const pr of presets) {
+      const pid = pr.packId || 'other';
+      if (!presetsByPack.has(pid)) presetsByPack.set(pid, []);
+      presetsByPack.get(pid).push(pr);
+    }
+    const presetOptGroups = (curCatalog.packs || [])
+      .map((p) => {
+        const list = presetsByPack.get(p.id) || [];
+        if (!list.length) return '';
+        return `
+          <optgroup label="${esc(p.icon || '')} ${esc(p.name)}">
+            ${list.map((pr) => {
+              const val = `${pr.theme}::${pr.shape}`;
+              const isExact = activeThemeId === pr.theme && activeShapeId === pr.shape;
+              return `<option value="${esc(val)}" data-preset-id="${esc(pr.id)}" data-preset-shape="${esc(pr.shape)}"${isExact ? ' selected' : ''}>${esc(pr.icon)} ${esc(pr.label)}</option>`;
+            }).join('')}
+          </optgroup>
+        `;
+      }).join('');
 
     const fontOpts = (curCatalog.fonts || []).map((f) => ({ value: f.value, label: f.label }));
     const swatches = ['accent', 'accent2', 'border', 'surface', 'text']
@@ -161,7 +254,8 @@ export function mountAppearanceEditor(container, opts = {}) {
     const opVal = ov.opacity ?? 92;
     const bwVal = ov.borderWidth ?? parseFloat(shapeMeta?.tokens?.borderWidth || '1.5');
     const bsVal = ov.borderStyle ?? '';
-    const glowVal = ov.glowIntensity ?? 55;
+    const themeHasGlow = Boolean(themeColors.glow && themeColors.glow !== 'none' && !themeColors.glow.startsWith('0 0 0'));
+    const glowVal = ov.glowIntensity ?? (themeHasGlow ? 35 : 0);
     const fsVal = ov.fontScale ?? 1;
     const fdVal = ov.fontDisplay ?? '';
     const fbVal = ov.fontBody ?? '';
@@ -177,23 +271,33 @@ export function mountAppearanceEditor(container, opts = {}) {
             </div>
             <button type="button" class="oss-btn oss-btn-sm" data-action="reset-all">↺ Restaurar a Global</button>
           </div>
-          ${draft.inherit ? `<div style="font-size:12px;color:var(--ui-text-dim);margin-bottom:12px;">Este elemento sigue el Tema y Forma global (<b style="color:var(--ui-accent);">${esc(activeThemeId)}</b> · <b>${esc(shapeMeta?.name || activeShapeId)}</b>). Pulsa <b>Personalizar este elemento</b> para darle estilo propio sin afectar al resto.</div>` : ''}
+          ${draft.inherit ? `<div style="font-size:12px;color:var(--ui-text-dim);margin-bottom:12px;">Este elemento sigue el estilo global (<b style="color:var(--ui-accent);">${esc(activeThemeId)}</b> · <b>${esc(shapeMeta?.name || activeShapeId)}</b>). Elige un estilo rápido o pulsa <b>Personalizar</b>.</div>` : ''}
         ` : `
           <div class="oss-card-title">
-            <span>🎛️ Tema × Forma × Personalización Global</span>
+            <span>🎛️ Forma × Paleta × Ajustes</span>
             <button type="button" class="oss-btn oss-btn-sm" data-action="reset-overrides">↺ Limpiar Overrides</button>
           </div>
         `}
 
+        ${presets.length ? `
+          <div class="oss-field" style="margin-bottom:12px;">
+            <label class="oss-label" for="ae-${esc(targetId)}-preset">✨ Estilo Completo Rápido (cambia Paleta + Forma a la vez)</label>
+            <select id="ae-${esc(targetId)}-preset" class="oss-select" data-style-preset-select>
+              <option value="">— Elegir combinación de Pack (o mezclar abajo manualmente) —</option>
+              ${presetOptGroups}
+            </select>
+          </div>
+        ` : ''}
+
         <div class="oss-grid-2">
           <div class="oss-field">
-            <label class="oss-label" for="ae-${esc(targetId)}-theme">🎨 Paleta / Tema</label>
+            <label class="oss-label" for="ae-${esc(targetId)}-theme">🎨 Paleta de Colores (Tema)</label>
             <select id="ae-${esc(targetId)}-theme" class="oss-select" data-base="theme" ${disabledAttr}>
               ${themeOptGroups}
             </select>
           </div>
           <div class="oss-field">
-            <label class="oss-label" for="ae-${esc(targetId)}-shape">📐 Forma Física</label>
+            <label class="oss-label" for="ae-${esc(targetId)}-shape">📐 Forma Física (Marcos y Adornos)</label>
             <select id="ae-${esc(targetId)}-shape" class="oss-select" data-base="shape" ${disabledAttr}>
               ${shapeOptGroups}
               <option value="original"${activeShapeId === 'original' ? ' selected' : ''}>— Sin decoracion especial —</option>
@@ -277,6 +381,26 @@ export function mountAppearanceEditor(container, opts = {}) {
     `;
 
     // Bind events SIN destruir el nodo al cambiar sliders/pickers
+    const presetSel = container.querySelector('[data-style-preset-select]');
+    if (presetSel) {
+      presetSel.addEventListener('change', () => {
+        const val = presetSel.value;
+        if (!val || !val.includes('::')) return;
+        const [theme, shape] = val.split('::');
+        if (!isGlobal && draft.inherit) {
+          draft.inherit = false;
+        }
+        draft.theme = theme;
+        draft.shape = shape;
+        draft.overrides = {};
+        const label = presetSel.options[presetSel.selectedIndex]?.textContent?.trim() || shape;
+        render();
+        postPreview();
+        schedulePersist(40);
+        showToast(`✨ Estilo aplicado: ${label}`);
+      });
+    }
+
     container.querySelectorAll('[data-action]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const act = btn.dataset.action;
@@ -416,17 +540,32 @@ export function mountAppearanceEditor(container, opts = {}) {
     });
   };
 
-  (async () => {
-    if (!curCatalog) curCatalog = await DesignAPI.getCatalog();
-    if (!curState) {
-      const stRes = await DesignAPI.getState();
-      curState = stRes.state || stRes;
+  const initSyncOrAsync = () => {
+    if (curCatalog && curState) {
+      hydrateDraft();
+      render();
+      postPreview();
+      if (targetId.startsWith('alert:')) {
+        requestAnimationFrame(() => postPreview());
+      }
+      return;
     }
-    if (destroyed) return;
-    hydrateDraft();
-    render();
-    postPreview();
-  })();
+    (async () => {
+      if (!curCatalog) curCatalog = await DesignAPI.getCatalog();
+      if (!curState) {
+        const stRes = await DesignAPI.getState();
+        curState = stRes.state || stRes;
+      }
+      if (destroyed) return;
+      hydrateDraft();
+      render();
+      postPreview();
+      if (targetId.startsWith('alert:')) {
+        requestAnimationFrame(() => postPreview());
+      }
+    })();
+  };
+  initSyncOrAsync();
 
   return {
     destroy() {
@@ -443,6 +582,36 @@ export function mountAppearanceEditor(container, opts = {}) {
       hydrateDraft();
       render();
       postPreview();
+    },
+    getDraft() {
+      const g = curState?.global || {};
+      if (draft?.inherit && !isGlobal) {
+        return {
+          theme: g.theme || 'maker',
+          shape: g.shape || 'maker_blueprint',
+          overrides: { ...(g.overrides || {}) },
+        };
+      }
+      return {
+        theme: draft?.theme || 'maker',
+        shape: draft?.shape || 'maker_blueprint',
+        overrides: { ...(draft?.overrides || {}) },
+      };
+    },
+    getActiveColors() {
+      const g = curState?.global || {};
+      const activeThemeId = (draft?.inherit && !isGlobal) ? (g.theme || 'maker') : (draft?.theme || 'maker');
+      const themeColors = findThemeColors(activeThemeId);
+      const ov = (draft?.inherit && !isGlobal) ? (g.overrides || {}) : (draft?.overrides || {});
+      return {
+        bg: extractHex(ov.bg ?? themeColors.bg, '#0B0F14'),
+        surface: extractHex(ov.surface ?? themeColors.surface, '#151E29'),
+        border: extractHex(ov.border ?? themeColors.border, '#57D6C4'),
+        accent: extractHex(ov.accent ?? themeColors.accent, '#57D6C4'),
+        accent2: extractHex(ov.accent2 ?? themeColors.accent2, '#FF783F'),
+        text: extractHex(ov.text ?? themeColors.text, '#F1F5F9'),
+        textMuted: extractHex(ov.textMuted ?? themeColors.textMuted, '#94A3B8'),
+      };
     },
     syncPreview: postPreview,
   };

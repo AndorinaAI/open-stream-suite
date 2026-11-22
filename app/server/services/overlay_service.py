@@ -127,6 +127,7 @@ DEFAULT_OVERLAY_TEXTS = {
     "pomodoro": {
         "taskName": "SESIÓN DE CONCENTRACIÓN & ESTUDIO",
         "panelTitle": "CICLO POMODORO",
+        "mode": "focus",
         "focusSeconds": 1500,
         "shortBreakSeconds": 300,
         "longBreakSeconds": 900
@@ -134,7 +135,14 @@ DEFAULT_OVERLAY_TEXTS = {
     "speedrun": {
         "game": "SPEEDRUN",
         "category": "ANY% GLITCHLESS",
-        "runnerCam": "RUNNER"
+        "runnerCam": "RUNNER",
+        "currentSplit": 0,
+        "splits": [
+            {"name": "1. Prólogo / Intro", "time": "04:12"},
+            {"name": "2. Sector Central", "time": "16:40"},
+            {"name": "3. Jefes Finales", "time": "34:05"},
+            {"name": "4. Meta Final", "time": "42:18"}
+        ]
     },
     "victory": {
         "title": "¡VICTORIA!",

@@ -38,21 +38,23 @@
 
   .alert-card {
     width: min(460px, 92vw);
-    padding: 22px 26px;
+    padding: 24px 28px;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
     gap: 12px;
+    overflow: visible;
     transition: opacity 0.3s ease, transform 0.3s ease;
   }
 
   .alert-banner {
     width: min(760px, 94vw);
-    padding: 14px 20px;
+    padding: 16px 26px;
     display: flex;
     align-items: center;
     gap: 14px;
+    overflow: visible;
     transition: opacity 0.3s ease, transform 0.3s ease;
   }
 

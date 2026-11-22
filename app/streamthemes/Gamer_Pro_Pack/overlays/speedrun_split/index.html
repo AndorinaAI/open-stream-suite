@@ -35,9 +35,10 @@
         <section class="oss-panel-card" data-oss-surface="panel" style="flex:1;">
           <span data-oss-badge style="font-size:0.78rem;font-weight:700;" data-text-key="speedrun.category">ANY% GLITCHLESS</span>
           <h2 data-oss-title style="margin:0;font-size:1.35rem;" data-text-key="speedrun.game">SPEEDRUN</h2>
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;">
+          <div id="speedrun-clock" class="oss-countdown-digits" style="font-size:2.35rem;margin:4px 0;">00:00.0</div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:2px;">
             <span data-oss-muted style="font-size:0.85rem;">PB OBJETIVO</span>
-            <strong data-oss-title style="font-size:1.45rem;font-variant-numeric:tabular-nums;" data-text-key="game.personalBest">00:42:18</strong>
+            <strong data-oss-title style="font-size:1.3rem;font-variant-numeric:tabular-nums;" data-text-key="game.personalBest">00:42:18</strong>
           </div>
           <ul id="speedrun-splits" class="oss-phase-list">
             <li class="oss-phase-item is-current"><span>1. Prólogo / Intro</span><span>04:12</span></li>
@@ -54,8 +55,64 @@
     </main>
   </div>
   <script type="module">
-    import { initScene } from '/core/overlay-engine.js';
-    initScene({ sceneKey: 'gamer_speedrun' });
+    import { initScene, mountStopwatch } from '/core/overlay-engine.js';
+    const sw = mountStopwatch(document.getElementById('speedrun-clock'));
+    const splitsEl = document.getElementById('speedrun-splits');
+    const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    const DEFAULT_SPLITS = [
+      { name: '1. Prólogo / Intro', time: '04:12' },
+      { name: '2. Sector Central', time: '16:40' },
+      { name: '3. Jefes Finales', time: '34:05' },
+      { name: '4. Meta Final', time: '42:18' },
+    ];
+    let configuredSplits = JSON.parse(JSON.stringify(DEFAULT_SPLITS));
+    let splits = JSON.parse(JSON.stringify(DEFAULT_SPLITS));
+    let activeIdx = 0;
+
+    const drawSplits = () => {
+      if (!splitsEl) return;
+      splitsEl.innerHTML = splits.map((sp, i) => `
+        <li class="oss-phase-item ${i === activeIdx ? 'is-current' : ''}">
+          <span>${esc(sp.name)}</span>
+          <span style="font-variant-numeric:tabular-nums;">${esc(sp.time || '--:--')}</span>
+        </li>
+      `).join('');
+    };
+
+    initScene({
+      sceneKey: 'gamer_speedrun',
+      onTexts(t) {
+        const sr = t?.speedrun || {};
+        if (Array.isArray(sr.splits) && sr.splits.length) {
+          configuredSplits = sr.splits.map((s) => ({ name: s.name || '', time: s.time || '' }));
+          splits = JSON.parse(JSON.stringify(configuredSplits));
+        }
+        if (sr.currentSplit !== undefined && Number.isFinite(Number(sr.currentSplit))) {
+          activeIdx = Math.max(0, Math.min(splits.length - 1, Number(sr.currentSplit)));
+        }
+        drawSplits();
+      },
+      onControl(action) {
+        if (action === 'start') sw.start();
+        else if (action === 'pause') sw.pause();
+        else if (action === 'reset') {
+          sw.reset();
+          activeIdx = 0;
+          splits = JSON.parse(JSON.stringify(configuredSplits));
+          drawSplits();
+        } else if (action === 'next_split') {
+          const curTime = sw.getFormatted();
+          if (curTime && curTime !== '00:00.0' && splits[activeIdx]) {
+            splits[activeIdx].time = curTime;
+          }
+          activeIdx = Math.min(splits.length - 1, activeIdx + 1);
+          drawSplits();
+        } else if (action === 'prev_split') {
+          activeIdx = Math.max(0, activeIdx - 1);
+          drawSplits();
+        }
+      },
+    });
   </script>
 </body>
 </html>

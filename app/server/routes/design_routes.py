@@ -67,12 +67,24 @@ async def handle_save_theme(request):
     if body is None:
         return invalid_json_response(with_status_key=True)
     try:
-        meta = design_service.save_custom_theme(body.get("packId", "Open_stream_Pack"), body)
+        meta = design_service.save_custom_theme(body.get("packId") or design_service.USER_PALETTES_PACK_ID, body)
         return web.json_response({"status": "ok", "theme": meta})
     except ValueError as exc:
         return web.json_response({"status": "error", "error": str(exc)}, status=400)
     except Exception as exc:
         return internal_error_response("guardando tema personalizado", exc, with_status_key=True)
+
+
+async def handle_delete_theme(request):
+    pack_id = request.match_info.get("pack_id", "")
+    theme_id = request.match_info.get("theme_id", "")
+    try:
+        res = await design_service.delete_custom_theme(pack_id, theme_id)
+        return web.json_response({"status": "ok", **res})
+    except ValueError as exc:
+        return web.json_response({"status": "error", "error": str(exc)}, status=400)
+    except Exception as exc:
+        return internal_error_response("eliminando paleta personalizada", exc, with_status_key=True)
 
 
 async def handle_create_pack(request):
@@ -163,6 +175,7 @@ def register_design_routes(app):
     app.router.add_post("/api/design/target/{target_id:.+}/reset", handle_reset_target)
     app.router.add_post("/api/design/target/{target_id:.+}", handle_save_target)
     app.router.add_post("/api/design/theme", handle_save_theme)
+    app.router.add_delete("/api/design/theme/{pack_id}/{theme_id}", handle_delete_theme)
     app.router.add_post("/api/design/pack", handle_create_pack)
     app.router.add_get("/api/design/export/{pack_id}", handle_export_pack)
     app.router.add_post("/api/design/import", handle_import_pack)

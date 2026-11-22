@@ -4,29 +4,81 @@
    Todo se pinta mediante var(--oss-*) + color-mix().
    ==================================================================== */
 
-/* 1. Maker Blueprint: cuadrícula milimétrica y escuadras CAD */
-:root[data-shape="maker_blueprint"] :is([data-oss-surface], [data-oss-cam]) {
+/* 1. Maker Blueprint: cuadrícula milimétrica CAD + 4 escuadras esquineras + mira de registro */
+:root[data-shape="maker_blueprint"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--oss-accent) 7%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--oss-accent) 7%, transparent) 1px, transparent 1px);
-  background-size: 20px 20px;
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent));
+  background-position:
+    top 5px left 5px, top 5px left 5px,
+    top 5px right 5px, top 5px right 5px,
+    bottom 5px left 5px, bottom 5px left 5px,
+    bottom 5px right 5px, bottom 5px right 5px;
+  background-size:
+    12px 2px, 2px 12px,
+    12px 2px, 2px 12px,
+    12px 2px, 2px 12px,
+    12px 2px, 2px 12px;
+  background-repeat: no-repeat;
 }
 
-:root[data-shape="maker_blueprint"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
-  content: "";
+:root[data-shape="maker_blueprint"] :is([data-oss-surface], [data-oss-bar]) {
+  background-image:
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(to right, color-mix(in srgb, var(--oss-accent) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--oss-accent) 8%, transparent) 1px, transparent 1px);
+  background-position:
+    top 5px left 5px, top 5px left 5px,
+    top 5px right 5px, top 5px right 5px,
+    bottom 5px left 5px, bottom 5px left 5px,
+    bottom 5px right 5px, bottom 5px right 5px,
+    0 0, 0 0;
+  background-size:
+    12px 2px, 2px 12px,
+    12px 2px, 2px 12px,
+    12px 2px, 2px 12px,
+    12px 2px, 2px 12px,
+    18px 18px, 18px 18px;
+  background-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat,
+    no-repeat, no-repeat, no-repeat, no-repeat,
+    repeat, repeat;
+}
+
+:root[data-shape="maker_blueprint"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam])::after {
+  content: "⌖";
   position: absolute;
-  bottom: 6px;
-  right: 6px;
-  width: 14px;
-  height: 14px;
-  border-right: 2px solid var(--oss-accent);
-  border-bottom: 2px solid var(--oss-accent);
+  bottom: 5px;
+  right: 9px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--oss-accent);
+  opacity: 0.8;
   pointer-events: none;
   z-index: 4;
 }
 
-/* 2. Maker Workbench: banda de acento técnico en borde superior */
-:root[data-shape="maker_workbench"] [data-oss-surface] {
+:root[data-shape="maker_blueprint"] :is(.oss-cam-tag, [data-oss-pill]) {
+  border-radius: 2px;
+  border-left: 3px solid var(--oss-accent);
+  letter-spacing: 0.08em;
+}
+
+/* 2. Maker Workbench: chasis industrial con franja técnica + 4 remaches metálicos esquineros */
+:root[data-shape="maker_workbench"] :is([data-oss-surface], [data-oss-cam]) {
   border-top-width: calc(var(--oss-border-width) * 2.2);
   border-top-color: var(--oss-accent-2);
 }
@@ -36,9 +88,60 @@
   border-left-color: var(--oss-accent-2);
 }
 
-/* 3. Maker Circuit PCB: pistas electrónicas + chaflán + serigrafía recoloreable */
-:root[data-shape="maker_circuit_pcb"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+:root[data-shape="maker_workbench"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   background-image:
+    radial-gradient(circle, var(--oss-accent-2) 0 1.5px, var(--oss-bg) 2.5px, var(--oss-border) 3.5px, transparent 4.5px),
+    radial-gradient(circle, var(--oss-accent-2) 0 1.5px, var(--oss-bg) 2.5px, var(--oss-border) 3.5px, transparent 4.5px),
+    radial-gradient(circle, var(--oss-accent-2) 0 1.5px, var(--oss-bg) 2.5px, var(--oss-border) 3.5px, transparent 4.5px),
+    radial-gradient(circle, var(--oss-accent-2) 0 1.5px, var(--oss-bg) 2.5px, var(--oss-border) 3.5px, transparent 4.5px);
+  background-position:
+    top 6px left 6px,
+    top 6px right 6px,
+    bottom 6px left 6px,
+    bottom 6px right 6px;
+  background-size: 9px 9px;
+  background-repeat: no-repeat;
+}
+
+:root[data-shape="maker_workbench"] :is([data-oss-surface], [data-oss-bar])::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: calc(max(2px, var(--oss-radius) - 2px));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--oss-text) 10%, transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+:root[data-shape="maker_workbench"] :is(.oss-cam-tag, [data-oss-pill]) {
+  border-radius: 4px;
+  border-top: 2px solid var(--oss-accent-2);
+}
+
+/* 3. Maker Circuit PCB: pistas de cobre, 4 taladros/vías M3 dorados, chaflán y serigrafía */
+:root[data-shape="maker_circuit_pcb"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+  border-top-width: calc(var(--oss-border-width) * 1.8);
+  border-top-color: var(--oss-accent-2);
+  background-image:
+    radial-gradient(circle, var(--oss-bg) 0 2px, var(--oss-accent-2) 2.5px, var(--oss-accent-2) 4.2px, transparent 5px),
+    radial-gradient(circle, var(--oss-bg) 0 2px, var(--oss-accent-2) 2.5px, var(--oss-accent-2) 4.2px, transparent 5px),
+    radial-gradient(circle, var(--oss-bg) 0 2px, var(--oss-accent-2) 2.5px, var(--oss-accent-2) 4.2px, transparent 5px),
+    radial-gradient(circle, var(--oss-bg) 0 2px, var(--oss-accent-2) 2.5px, var(--oss-accent-2) 4.2px, transparent 5px);
+  background-position:
+    top 6px left 6px,
+    top 6px right 6px,
+    bottom 6px left 6px,
+    bottom 6px right 16px;
+  background-size: 11px 11px;
+  background-repeat: no-repeat;
+}
+
+:root[data-shape="maker_circuit_pcb"] :is([data-oss-surface], [data-oss-bar]) {
+  background-image:
+    radial-gradient(circle, var(--oss-bg) 0 2px, var(--oss-accent-2) 2.5px, var(--oss-accent-2) 4.2px, transparent 5px),
+    radial-gradient(circle, var(--oss-bg) 0 2px, var(--oss-accent-2) 2.5px, var(--oss-accent-2) 4.2px, transparent 5px),
+    radial-gradient(circle, var(--oss-bg) 0 2px, var(--oss-accent-2) 2.5px, var(--oss-accent-2) 4.2px, transparent 5px),
+    radial-gradient(circle, var(--oss-bg) 0 2px, var(--oss-accent-2) 2.5px, var(--oss-accent-2) 4.2px, transparent 5px),
     repeating-linear-gradient(
       135deg,
       color-mix(in srgb, var(--oss-border) 9%, transparent) 0px,
@@ -47,30 +150,40 @@
       transparent 16px
     ),
     radial-gradient(
-      circle at 12px 12px,
-      color-mix(in srgb, var(--oss-accent-2) 28%, transparent) 2px,
-      transparent 3px
+      circle at 14px 14px,
+      color-mix(in srgb, var(--oss-accent-2) 22%, transparent) 1.5px,
+      transparent 2.5px
     );
-}
-
-:root[data-shape="maker_circuit_pcb"] [data-oss-surface] {
-  border-top-width: calc(var(--oss-border-width) * 1.8);
-  border-top-color: var(--oss-accent-2);
+  background-position:
+    top 6px left 6px,
+    top 6px right 6px,
+    bottom 6px left 6px,
+    bottom 6px right 16px,
+    0 0,
+    0 0;
+  background-size:
+    11px 11px, 11px 11px, 11px 11px, 11px 11px,
+    auto,
+    24px 24px;
+  background-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat,
+    repeat,
+    repeat;
 }
 
 :root[data-shape="maker_circuit_pcb"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
-  content: "◉ GND  +5V ◉";
+  content: "◉ GND +5V ◉";
   position: absolute;
-  top: 7px;
-  right: 12px;
+  top: 6px;
+  right: 22px;
   font-family: var(--oss-font-display);
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
   color: var(--oss-border);
-  background: color-mix(in srgb, var(--oss-bar-bg) 88%, transparent);
-  border: 1px solid color-mix(in srgb, var(--oss-border) 55%, transparent);
-  padding: 2px 6px;
+  background: color-mix(in srgb, var(--oss-bar-bg) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--oss-border) 50%, transparent);
+  padding: 1px 5px;
   border-radius: 2px;
   pointer-events: none;
   z-index: 4;
@@ -79,14 +192,40 @@
 :root[data-shape="maker_circuit_pcb"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
   content: "REV 2.4 PCB";
   position: absolute;
-  bottom: 7px;
-  left: 12px;
+  bottom: 5px;
+  left: 22px;
   font-family: var(--oss-font-display);
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 700;
   letter-spacing: 1px;
   color: var(--oss-accent-2);
   opacity: 0.85;
   pointer-events: none;
   z-index: 4;
+}
+
+:root[data-shape="maker_circuit_pcb"] [data-oss-cam]::after {
+  left: auto;
+  right: 24px;
+}
+
+:root[data-shape="maker_circuit_pcb"] [data-oss-bar]::after {
+  content: "PCB REV2";
+  position: absolute;
+  bottom: 3px;
+  right: 22px;
+  font-family: var(--oss-font-display);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--oss-accent-2);
+  opacity: 0.8;
+  pointer-events: none;
+  z-index: 4;
+}
+
+:root[data-shape="maker_circuit_pcb"] :is(.oss-cam-tag, [data-oss-pill]) {
+  border-radius: 0px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+  border-color: var(--oss-accent-2);
 }

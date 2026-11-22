@@ -28,6 +28,7 @@ const emoteLayer = document.getElementById('emote-layer');
 const particlesCanvas = document.getElementById('particles-canvas');
 
 let designState = null;
+let previewLockedDesign = null;
 const alertQueue = [];
 let alertBusy = false;
 let currentAlertLayout = 'card';
@@ -35,6 +36,10 @@ let hideTimer = null;
 let triggerTimer = null;
 
 function applyLayoutDesign(layout) {
+  if (previewLockedDesign) {
+    applyDesign(previewLockedDesign, document.documentElement);
+    return;
+  }
   const targetId = layout === 'banner' ? 'alert:banner' : 'alert:card';
   const eff = resolveEffectiveForTarget(designState, targetId);
   applyDesign(eff, document.documentElement);
@@ -46,7 +51,9 @@ async function syncDesignState() {
     if (res.ok) {
       const data = await res.json();
       designState = data.state || data;
-      applyLayoutDesign(currentAlertLayout);
+      if (!previewLockedDesign) {
+        applyLayoutDesign(currentAlertLayout);
+      }
     }
   } catch (_) {}
 }
@@ -272,9 +279,36 @@ function renderTrigger(data) {
   }, dur);
 }
 
+window.addEventListener('message', (ev) => {
+  const m = ev?.data;
+  if (!m || typeof m !== 'object') return;
+  if (m.type === 'oss:preview') {
+    previewLockedDesign = {
+      theme: m.theme,
+      shape: m.shape,
+      overrides: m.overrides || {},
+    };
+    const targetLayout = m.target === 'alert:banner' ? 'banner' : (m.target === 'alert:card' ? 'card' : currentAlertLayout);
+    if (m.target === 'alert:banner' || m.target === 'alert:card') {
+      displayAlert({
+        layout: targetLayout,
+        position: 'center',
+        title: targetLayout === 'banner' ? 'PREVIEW BANNER' : 'PREVIEW TARJETA',
+        subtitle: 'StreamerTest',
+        message: 'Apariencia independiente en directo',
+        icon: targetLayout === 'banner' ? '🏷️' : '🪪',
+      }, true);
+    }
+    applyDesign(previewLockedDesign, document.documentElement);
+  } else if (m.type === 'oss:alert-preview' && m.alert) {
+    previewLockedDesign = null;
+    displayAlert({ ...m.alert, position: 'center' }, true);
+  }
+});
+
 await syncDesignState();
 
-if (isPreview) {
+if (isPreview && !previewLockedDesign) {
   const layout = params.get('layout') === 'banner' ? 'banner' : 'card';
   displayAlert({
     layout,
@@ -285,33 +319,6 @@ if (isPreview) {
     icon: layout === 'banner' ? '💖' : '⭐',
   }, true);
 }
-
-window.addEventListener('message', (ev) => {
-  const m = ev?.data;
-  if (!m || typeof m !== 'object') return;
-  if (m.type === 'oss:preview') {
-    const targetLayout = m.target === 'alert:banner' ? 'banner' : (m.target === 'alert:card' ? 'card' : currentAlertLayout);
-    if (m.target === 'alert:banner' || m.target === 'alert:card') {
-      if (targetLayout !== currentAlertLayout) {
-        displayAlert({
-          layout: targetLayout,
-          position: 'center',
-          title: targetLayout === 'banner' ? 'PREVIEW BANNER' : 'PREVIEW TARJETA',
-          subtitle: 'StreamerTest',
-          message: 'Apariencia independiente en directo',
-          icon: targetLayout === 'banner' ? '🏷️' : '🪪',
-        }, true);
-      }
-    }
-    applyDesign({
-      theme: m.theme,
-      shape: m.shape,
-      overrides: m.overrides || {},
-    }, document.documentElement);
-  } else if (m.type === 'oss:alert-preview' && m.alert) {
-    displayAlert({ ...m.alert, position: 'center' }, true);
-  }
-});
 
 const ALERT_EVENT_TYPES = new Set([
   'follow', 'sub_t1', 'sub_prime', 'sub_t2', 'sub_t3',
@@ -327,11 +334,14 @@ const connectWs = () => {
     try {
       const m = JSON.parse(ev.data);
       if (m.type === 'design_update' && m.state) {
+        previewLockedDesign = null;
         designState = m.state;
         applyLayoutDesign(currentAlertLayout);
       } else if (m.type === 'theme_change' && m.theme) {
+        previewLockedDesign = null;
         syncDesignState();
       } else if (m.isAlert || ALERT_EVENT_TYPES.has(m.type)) {
+        previewLockedDesign = null;
         enqueueAlert(m);
       } else if (['video', 'image', 'trigger', 'sound', 'explode_emotes'].includes(m.type)) {
         renderTrigger(m);

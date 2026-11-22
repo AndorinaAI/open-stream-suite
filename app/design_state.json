@@ -1,15 +1,15 @@
 {
   "version": 5,
   "global": {
-    "theme": "lavender_dream",
-    "shape": "maker_blueprint",
+    "theme": "latte_caramel",
+    "shape": "cozy_polaroid",
     "overrides": {}
   },
   "targets": {
     "widget:ticker": {
       "inherit": false,
       "theme": "lavender_dream",
-      "shape": "gamer_tactical_hud",
+      "shape": "maker_workbench",
       "overrides": {
         "accent": "#FF783F",
         "borderStyle": "solid",
@@ -19,7 +19,42 @@
     },
     "alert:card": {
       "inherit": false,
+      "theme": "stealth_mono",
+      "shape": "maker_circuit_pcb",
+      "overrides": {},
+      "backdrop": null
+    },
+    "widget:timer": {
+      "inherit": false,
+      "theme": "toxic_rad",
+      "shape": "gamer_tactical_hud",
+      "overrides": {
+        "accent": "#6EC98F",
+        "border": "#FFFFFF",
+        "borderStyle": "double",
+        "glowIntensity": 87
+      },
+      "backdrop": null
+    },
+    "scene:maker-pc": {
+      "inherit": false,
+      "theme": "sakura_sunset",
+      "shape": "minimal_ghost",
+      "overrides": {
+        "borderWidth": 2.5
+      },
+      "backdrop": null
+    },
+    "widget:chat": {
+      "inherit": false,
       "theme": "latte_caramel",
+      "shape": "cozy_polaroid",
+      "overrides": {},
+      "backdrop": null
+    },
+    "alert:banner": {
+      "inherit": false,
+      "theme": "pcb_classic",
       "shape": "maker_circuit_pcb",
       "overrides": {},
       "backdrop": null

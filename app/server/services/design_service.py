@@ -15,6 +15,7 @@ from __future__ import annotations
 import io
 import json
 import re
+import shutil
 import zipfile
 from pathlib import Path
 from typing import Any, Optional
@@ -34,6 +35,7 @@ DESIGN_STATE_FILE = BASE_DIR / "design_state.json"
 CORE_GENERATED_DIR = BASE_DIR / "core" / "generated"
 THEMES_CSS_OUT = CORE_GENERATED_DIR / "themes.css"
 SHAPES_CSS_OUT = CORE_GENERATED_DIR / "shapes.css"
+USER_PALETTES_PACK_ID = "Mis_Paletas"
 
 SAFE_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
@@ -138,14 +140,18 @@ def _normalize_theme_colors(raw: dict) -> dict:
     glow_raw = colors.get("glow") or toks.get("--theme-glow")
     if glow_raw:
         glow = str(glow_raw).strip()
-    else:
-        gi = int(raw.get("glowIntensity", 55) or 0)
+        if glow.lower() == "none":
+            glow = "0 0 0 transparent"
+    elif "glowIntensity" in raw and raw.get("glowIntensity") is not None:
+        gi = int(raw.get("glowIntensity") or 0)
         if gi <= 0:
-            glow = "none"
+            glow = "0 0 0 transparent"
         else:
-            radius = max(4, round(gi * 0.25))
-            alpha = min(0.65, max(0.18, gi / 130.0))
+            radius = max(4, min(14, round(gi * 0.22)))
+            alpha = min(0.4, max(0.14, gi / 180.0))
             glow = f"0 0 {radius}px {_rgba_from_hex(accent, alpha, accent)}"
+    else:
+        glow = "0 0 0 transparent"
 
     shadow = str(colors.get("shadow") or toks.get("--panel-shadow") or "0 10px 28px rgba(0, 0, 0, 0.45)").strip()
 
@@ -175,27 +181,65 @@ def _normalize_shape(raw: dict, pack_id: str) -> Optional[dict]:
     if radius == "0":
         radius = "0px"
     clip = str(raw.get("clip") or geom.get("panelClipPath") or "none").strip()
+    bar_clip = str(raw.get("barClip") or "").strip()
     border_width = str(raw.get("borderWidth") or geom.get("borderWidth") or "1.5px").strip()
     border_style = str(raw.get("borderStyle") or geom.get("borderStyle") or "solid").strip()
     blur = str(raw.get("blur") or geom.get("blur") or "blur(14px)").strip()
     font_display = str(raw.get("fontDisplay") or "'Outfit', sans-serif").strip()
     font_body = str(raw.get("fontBody") or "'Inter', sans-serif").strip()
-    return {
+    tokens = {
+        "radius": radius,
+        "clip": clip,
+        "borderWidth": border_width,
+        "borderStyle": border_style,
+        "blur": blur,
+        "fontDisplay": font_display,
+        "fontBody": font_body,
+    }
+    if bar_clip:
+        tokens["barClip"] = bar_clip
+
+    rec_theme = str(raw.get("recommendedTheme") or geom.get("recommendedTheme") or "").strip()
+    raw_preset_label = raw.get("presetLabel") or geom.get("presetLabel") or ""
+    preset_label = ""
+    if raw_preset_label:
+        try:
+            preset_label = sanitize_metadata_text(
+                raw_preset_label, "Etiqueta preset", max_length=METADATA_NAME_MAX, default=""
+            )
+        except ValueError:
+            preset_label = ""
+
+    try:
+        sh_name = sanitize_metadata_text(
+            raw.get("name") or sid, "Nombre de forma", max_length=METADATA_NAME_MAX, default=sid
+        )
+    except ValueError:
+        sh_name = sid
+    try:
+        sh_icon = sanitize_metadata_text(raw.get("icon") or "◈", "Icono de forma", max_length=8, default="◈")
+    except ValueError:
+        sh_icon = "◈"
+    try:
+        sh_desc = sanitize_metadata_text(
+            raw.get("description") or "", "Descripción de forma", max_length=METADATA_DESC_MAX, default=""
+        )
+    except ValueError:
+        sh_desc = ""
+
+    out = {
         "id": sid,
         "packId": pack_id,
-        "name": str(raw.get("name") or sid),
-        "icon": str(raw.get("icon") or "◈"),
-        "description": str(raw.get("description") or ""),
-        "tokens": {
-            "radius": radius,
-            "clip": clip,
-            "borderWidth": border_width,
-            "borderStyle": border_style,
-            "blur": blur,
-            "fontDisplay": font_display,
-            "fontBody": font_body,
-        },
+        "name": sh_name,
+        "icon": sh_icon,
+        "description": sh_desc,
+        "tokens": tokens,
     }
+    if rec_theme and SAFE_ID_RE.match(rec_theme):
+        out["recommendedTheme"] = rec_theme
+    if preset_label:
+        out["presetLabel"] = preset_label
+    return out
 
 
 def validate_shape_css(css_text: str, source_name: str) -> list[str]:
@@ -256,6 +300,30 @@ def load_packs() -> list[dict]:
             if sh is not None:
                 shapes.append(sh)
 
+        # Presets declarativos opcionales del pack en pack.json
+        presets: list[dict] = []
+        raw_presets = meta.get("presets") if isinstance(meta.get("presets"), list) else []
+        for rp in raw_presets:
+            if not isinstance(rp, dict):
+                continue
+            ptheme = str(rp.get("theme") or "").strip()
+            pshape = str(rp.get("shape") or "").strip()
+            pid_val = str(rp.get("id") or f"{ptheme}_{pshape}").strip()
+            if not (SAFE_ID_RE.match(ptheme) and SAFE_ID_RE.match(pshape) and SAFE_ID_RE.match(pid_val)):
+                continue
+            try:
+                plabel = sanitize_metadata_text(
+                    rp.get("label") or pid_val, "Preset del pack", max_length=METADATA_NAME_MAX, default=pid_val
+                )
+            except ValueError:
+                continue
+            presets.append({
+                "id": pid_val,
+                "label": plabel,
+                "theme": ptheme,
+                "shape": pshape,
+            })
+
         packs.append({
             "id": pack_id,
             "name": str(meta.get("name") or pack_id),
@@ -268,6 +336,7 @@ def load_packs() -> list[dict]:
             "defaultShape": str(meta.get("defaultShape") or (shapes[0]["id"] if shapes else "openstream_glass")),
             "themes": themes,
             "shapes": shapes,
+            "presets": presets,
             "dir": str(pack_dir),
         })
     return packs
@@ -310,6 +379,8 @@ def build_shapes_css(packs: list[dict]) -> tuple[str, list[str]]:
             parts.append(f':root[data-shape="{sh["id"]}"] {{')
             parts.append(f'  --sh-radius: {t["radius"]};')
             parts.append(f'  --sh-clip: {t["clip"]};')
+            if t.get("barClip"):
+                parts.append(f'  --sh-bar-clip: {t["barClip"]};')
             parts.append(f'  --sh-border-width: {t["borderWidth"]};')
             parts.append(f'  --sh-border-style: {t["borderStyle"]};')
             parts.append(f'  --sh-blur: {t["blur"]};')
@@ -613,6 +684,7 @@ def get_catalog_payload() -> dict:
                 "defaultShape": p["defaultShape"],
                 "themes": p["themes"],
                 "shapes": p["shapes"],
+                "presets": p.get("presets", []),
             }
             for p in packs
         ],
@@ -750,12 +822,9 @@ async def reset_target_design(target_id: str) -> dict:
 
 
 def save_custom_theme(pack_id: str, theme_payload: dict) -> dict:
-    pid = str(pack_id or "").strip()
+    pid = str(pack_id or USER_PALETTES_PACK_ID).strip()
     if not SAFE_ID_RE.match(pid):
         raise ValueError("Pack ID inválido")
-    pack_dir = STREAMTHEMES_DIR / pid
-    if not pack_dir.is_dir():
-        raise ValueError(f"El pack '{pid}' no existe")
 
     tid = str(theme_payload.get("id") or "").strip().lower().replace(" ", "_")
     if not SAFE_ID_RE.match(tid):
@@ -770,6 +839,35 @@ def save_custom_theme(pack_id: str, theme_payload: dict) -> dict:
     clean_name = sanitize_metadata_text(theme_payload.get("name") or tid, "Nombre del tema", max_length=METADATA_NAME_MAX, required=True)
     clean_badge = sanitize_metadata_text(theme_payload.get("badge") or tid.upper(), "Badge del tema", max_length=METADATA_NAME_MAX, default=tid.upper())
     clean_desc = sanitize_metadata_text(theme_payload.get("desc") or "Tema personalizado", "Descripción del tema", max_length=METADATA_DESC_MAX, default="Tema personalizado")
+
+    pack_dir = STREAMTHEMES_DIR / pid
+    if not pack_dir.is_dir():
+        if pid != USER_PALETTES_PACK_ID:
+            raise ValueError(f"El pack '{pid}' no existe")
+        pack_dir.mkdir(parents=True, exist_ok=True)
+        (pack_dir / "styles").mkdir(exist_ok=True)
+        atomic_write_json(pack_dir / "shapes.json", {"shapes": []})
+        (pack_dir / "shapes.css").write_text("/* Pack dedicado a paletas de colores propias */\n", encoding="utf-8")
+        atomic_write_json(pack_dir / "pack.json", {
+            "id": USER_PALETTES_PACK_ID,
+            "name": "Mis Paletas Propias",
+            "icon": "⭐",
+            "badge": "PALETAS CUSTOM",
+            "description": "Paletas de colores creadas por ti, independientes de los packs oficiales.",
+            "version": "1.0.0",
+            "archetype": "custom",
+            "author": "Usuario",
+            "defaultTheme": tid,
+            "defaultShape": "",
+        })
+    elif pid == USER_PALETTES_PACK_ID:
+        pjson_path = pack_dir / "pack.json"
+        pmeta = _read_json(pjson_path) if pjson_path.is_file() else None
+        if isinstance(pmeta, dict):
+            def_t = str(pmeta.get("defaultTheme") or "").strip()
+            if not def_t or not (pack_dir / "styles" / def_t / "theme.json").is_file():
+                pmeta["defaultTheme"] = tid
+                atomic_write_json(pjson_path, pmeta)
 
     tdir = pack_dir / "styles" / tid
     tdir.mkdir(parents=True, exist_ok=True)
@@ -793,6 +891,75 @@ def save_custom_theme(pack_id: str, theme_payload: dict) -> dict:
     return meta
 
 
+async def delete_custom_theme(pack_id: str, theme_id: str) -> dict:
+    pid = str(pack_id or "").strip()
+    tid = str(theme_id or "").strip()
+    if not SAFE_ID_RE.match(pid) or not SAFE_ID_RE.match(tid):
+        raise ValueError("Identificador de pack o paleta inválido")
+
+    root_res = STREAMTHEMES_DIR.resolve()
+    pack_dir = (STREAMTHEMES_DIR / pid).resolve()
+    theme_dir = (pack_dir / "styles" / tid).resolve()
+    if not pack_dir.is_dir() or not pack_dir.is_relative_to(root_res):
+        raise ValueError(f"Pack no encontrado: {pid}")
+    if not theme_dir.is_dir() or not theme_dir.is_relative_to(pack_dir):
+        raise ValueError(f"Paleta no encontrada: {tid}")
+
+    meta = _read_json(theme_dir / "theme.json")
+    if not isinstance(meta, dict) or not meta.get("custom", False):
+        raise ValueError("Solo se pueden eliminar paletas personalizadas")
+
+    shutil.rmtree(theme_dir)
+    build_assets()
+
+    fallback = "maker" if find_theme("maker") else None
+    if not fallback:
+        for p in load_packs():
+            if p.get("themes"):
+                fallback = p["themes"][0]["id"]
+                break
+    fallback = fallback or "maker"
+
+    state = load_state()
+    state_changed = False
+    if state.get("global", {}).get("theme") == tid:
+        state["global"]["theme"] = fallback
+        state_changed = True
+    for tcfg in (state.get("targets") or {}).values():
+        if isinstance(tcfg, dict) and tcfg.get("theme") == tid:
+            tcfg["theme"] = fallback
+            state_changed = True
+    for fcfg in (state.get("fusions") or {}).values():
+        if isinstance(fcfg, dict) and fcfg.get("theme") == tid:
+            fcfg["theme"] = fallback
+            state_changed = True
+    if state_changed:
+        save_state(state)
+
+    pjson_path = pack_dir / "pack.json"
+    if pjson_path.is_file():
+        pmeta = _read_json(pjson_path)
+        if isinstance(pmeta, dict) and pmeta.get("defaultTheme") == tid:
+            rem_pack = next((p for p in load_packs() if p["id"] == pid), None)
+            pmeta["defaultTheme"] = rem_pack["themes"][0]["id"] if rem_pack and rem_pack.get("themes") else fallback
+            atomic_write_json(pjson_path, pmeta)
+
+    payload = get_state_payload()
+    if state_changed:
+        await system.broadcast({
+            "type": "design_update",
+            "scope": "global",
+            "targetId": "global",
+            **payload,
+        })
+        await system.broadcast({
+            "type": "theme_change",
+            "theme": state["global"]["theme"],
+            "shape": state["global"]["shape"],
+        })
+    return {"deleted": tid, "packId": pid, **payload}
+
+
 def create_pack(payload: dict) -> dict:
     raw_name = sanitize_metadata_text(payload.get("name") or "", "Nombre del pack", max_length=METADATA_NAME_MAX, required=True)
     clean_icon = sanitize_metadata_text(payload.get("icon") or "🎨", "Icono del pack", max_length=8, default="🎨")
@@ -804,9 +971,71 @@ def create_pack(payload: dict) -> dict:
     pack_dir = STREAMTHEMES_DIR / pid
     if pack_dir.exists():
         raise ValueError(f"Ya existe un pack con id '{pid}'")
+
+    slug = re.sub(r"[^a-z0-9]+", "_", pid.lower()).strip("_") or "custom"
+    theme_id = f"{slug}_base"[:56]
+    shape_id = f"{slug}_frame"[:56]
+
     pack_dir.mkdir(parents=True, exist_ok=True)
-    (pack_dir / "styles").mkdir(exist_ok=True)
+    theme_dir = pack_dir / "styles" / theme_id
+    theme_dir.mkdir(parents=True, exist_ok=True)
     (pack_dir / "overlays").mkdir(exist_ok=True)
+
+    starter_colors = {
+        "bg": "#0F1419",
+        "surface": "#1A222B",
+        "barBg": "#1A222B",
+        "camBg": "#1A222B",
+        "text": "#F1F5F9",
+        "textMuted": "#94A3B8",
+        "accent": "#57D6C4",
+        "accent2": "#FF783F",
+        "border": "#57D6C4",
+        "glow": "none",
+        "shadow": "0 10px 28px rgba(0, 0, 0, 0.45)",
+    }
+    atomic_write_json(theme_dir / "theme.json", {
+        "id": theme_id,
+        "packId": pid,
+        "name": f"{raw_name} Base",
+        "badge": clean_badge,
+        "desc": clean_desc or f"Paleta base del pack {raw_name}",
+        "colors": starter_colors,
+        "custom": True,
+    })
+
+    starter_shape = {
+        "id": shape_id,
+        "name": f"Marco {raw_name}",
+        "icon": clean_icon,
+        "description": f"Forma física inicial recoloreable de {raw_name}.",
+        "recommendedTheme": theme_id,
+        "presetLabel": raw_name,
+        "radius": "12px",
+        "clip": "none",
+        "borderWidth": "1.5px",
+        "borderStyle": "solid",
+        "blur": "blur(14px)",
+        "fontDisplay": "'Outfit', sans-serif",
+        "fontBody": "'Inter', sans-serif",
+    }
+    atomic_write_json(pack_dir / "shapes.json", {"shapes": [starter_shape]})
+
+    shapes_css_tpl = (
+        f"/* Formas físicas 100% recoloreables de {pid} (usa solo var(--oss-*), cero hex y cero !important) */\n"
+        f':root[data-shape="{shape_id}"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {{\n'
+        "  box-shadow:\n"
+        "    inset 0 1px 0 color-mix(in srgb, var(--oss-text) 14%, transparent),\n"
+        "    var(--oss-shadow),\n"
+        "    var(--oss-glow);\n"
+        "}\n"
+        f':root[data-shape="{shape_id}"] :is(.oss-cam-tag, [data-oss-pill]) {{\n'
+        "  border-radius: var(--oss-radius);\n"
+        "  border-left: 3px solid var(--oss-accent);\n"
+        "}\n"
+    )
+    (pack_dir / "shapes.css").write_text(shapes_css_tpl, encoding="utf-8")
+
     meta = {
         "id": pid,
         "name": raw_name,
@@ -814,16 +1043,14 @@ def create_pack(payload: dict) -> dict:
         "badge": clean_badge,
         "description": clean_desc,
         "version": "1.0.0",
-        "archetype": "openstream",
+        "archetype": "custom",
         "author": str(payload.get("author") or "Usuario")[:60],
-        "defaultTheme": "maker",
-        "defaultShape": "openstream_glass",
-        "shapes": [],
+        "defaultTheme": theme_id,
+        "defaultShape": shape_id,
     }
     atomic_write_json(pack_dir / "pack.json", meta)
-    atomic_write_json(pack_dir / "shapes.json", {"shapes": []})
-    (pack_dir / "shapes.css").write_text("/* Formas personalizadas del pack */\n", encoding="utf-8")
     build_assets()
+    scenes_catalog.reload()
     return meta
 
 
@@ -858,7 +1085,7 @@ def import_pack_zip(zip_bytes: bytes) -> dict:
         if not dest_root.is_relative_to(STREAMTHEMES_DIR.resolve()):
             raise ValueError("Ruta destino inválida")
 
-        # Validar todo antes de escribir (ZipSlip + shapes.css)
+        # Validar todo antes de escribir (ZipSlip + shapes.css + metadatos JSON sin HTML)
         allowed_ext = {".json", ".css", ".html", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".woff2"}
         for info in infos:
             if info.is_dir() or info.filename.startswith("__MACOSX"):
@@ -873,6 +1100,23 @@ def import_pack_zip(zip_bytes: bytes) -> dict:
                 probs = validate_shape_css(css_text, info.filename)
                 if probs:
                     raise ValueError("; ".join(probs))
+            elif rel_path.name in ("pack.json", "theme.json", "shapes.json"):
+                try:
+                    doc = json.loads(zf.read(info).decode("utf-8"))
+                except Exception as exc:
+                    raise ValueError(f"JSON inválido en {info.filename}: {exc}") from exc
+                if not isinstance(doc, dict):
+                    raise ValueError(f"JSON debe ser un objeto en {info.filename}")
+                if rel_path.name in ("pack.json", "theme.json"):
+                    for k, max_len in (("name", METADATA_NAME_MAX), ("badge", METADATA_NAME_MAX), ("description", METADATA_DESC_MAX), ("desc", METADATA_DESC_MAX), ("icon", 8)):
+                        if k in doc and doc[k] is not None:
+                            sanitize_metadata_text(doc[k], f"{rel_path.name}.{k}", max_length=max_len)
+                elif rel_path.name == "shapes.json":
+                    for sh in doc.get("shapes") or []:
+                        if isinstance(sh, dict):
+                            for k, max_len in (("name", METADATA_NAME_MAX), ("presetLabel", METADATA_NAME_MAX), ("description", METADATA_DESC_MAX), ("icon", 8)):
+                                if k in sh and sh[k] is not None:
+                                    sanitize_metadata_text(sh[k], f"shapes.json.{k}", max_length=max_len)
 
         dest_root.mkdir(parents=True, exist_ok=True)
         for info in infos:
@@ -885,7 +1129,15 @@ def import_pack_zip(zip_bytes: bytes) -> dict:
             target.write_bytes(zf.read(info))
 
     build_assets()
-    return {"packId": pack_id}
+    scenes_catalog.reload()
+    imp_pack = next((p for p in load_packs() if p["id"] == pack_id), None)
+    imp_scenes = sum(1 for s in scenes_catalog.get_scenes() if s.get("packId") == pack_id)
+    return {
+        "packId": pack_id,
+        "themes": len(imp_pack["themes"]) if imp_pack else 0,
+        "shapes": len(imp_pack["shapes"]) if imp_pack else 0,
+        "scenes": imp_scenes,
+    }
 
 
 async def save_fusion(fusion_data: dict) -> dict:
@@ -896,14 +1148,26 @@ async def save_fusion(fusion_data: dict) -> dict:
     fid = raw_id or re.sub(r"[^a-zA-Z0-9_-]+", "_", name).strip("_")
     if not SAFE_ID_RE.match(fid):
         raise ValueError("ID de perfil inválido")
+    f_theme = str(fusion_data.get("theme") or "").strip() or None
+    f_shape = str(fusion_data.get("shape") or "").strip() or None
+    if f_theme and not find_theme(f_theme):
+        raise ValueError(f"Tema desconocido: {f_theme}")
+    if f_shape and f_shape != "original" and not find_shape(f_shape):
+        raise ValueError(f"Forma desconocida: {f_shape}")
+
     members = [str(m) for m in (fusion_data.get("members") or []) if is_valid_target_id(str(m))]
+    apply_to_global = bool(fusion_data.get("applyToGlobal", False))
+    if not members and "applyToGlobal" not in fusion_data:
+        apply_to_global = True
+
     preset = {
         "id": fid,
         "name": name,
         "icon": icon,
-        "theme": fusion_data.get("theme") or None,
-        "shape": fusion_data.get("shape") or None,
+        "theme": f_theme,
+        "shape": f_shape,
         "overrides": sanitize_overrides(fusion_data.get("overrides") or {}),
+        "applyToGlobal": apply_to_global,
         "members": members,
     }
     state = load_state()
@@ -926,9 +1190,19 @@ async def activate_fusion(fusion_id: str) -> dict:
     if fusion_id not in fusions:
         raise ValueError(f"Perfil no encontrado: {fusion_id}")
     f = fusions[fusion_id]
+    members = f.get("members") or []
+    apply_global = bool(f.get("applyToGlobal")) or ("global" in members) or (not members)
+    if apply_global:
+        g = state.setdefault("global", {})
+        if f.get("theme"):
+            g["theme"] = f["theme"]
+        if f.get("shape"):
+            g["shape"] = f["shape"]
+        g["overrides"] = dict(f.get("overrides") or {})
+
     targets = state.setdefault("targets", {})
-    for tid in f.get("members") or []:
-        if not is_valid_target_id(tid):
+    for tid in members:
+        if tid == "global" or not is_valid_target_id(tid):
             continue
         targets[tid] = {
             "inherit": False,
@@ -945,4 +1219,10 @@ async def activate_fusion(fusion_id: str) -> dict:
         "fusionId": fusion_id,
         **payload,
     })
+    if apply_global:
+        await system.broadcast({
+            "type": "theme_change",
+            "theme": state["global"]["theme"],
+            "shape": state["global"]["shape"],
+        })
     return payload

@@ -83,21 +83,24 @@ def normalize_scene_key(scene_key: str) -> Optional[str]:
 
 
 def get_known_shape_ids() -> set:
-    """Formas físicas declaradas por los pack.json + valores especiales."""
+    """Formas físicas declaradas en `shapes.json` y `pack.json` + valores especiales."""
     shapes = set(SPECIAL_SHAPE_IDS)
     for pack_dir in _packs_dirs():
-        pack_json = pack_dir / "pack.json"
-        if not pack_json.is_file():
-            continue
-        try:
-            data = json.loads(pack_json.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        for shape in data.get("shapes", []) or []:
-            if isinstance(shape, dict) and shape.get("id"):
-                shapes.add(str(shape["id"]))
-            elif isinstance(shape, str):
-                shapes.add(shape)
+        for fname in ("shapes.json", "pack.json"):
+            manifest = pack_dir / fname
+            if not manifest.is_file():
+                continue
+            try:
+                data = json.loads(manifest.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(data, dict):
+                continue
+            for shape in data.get("shapes", []) or []:
+                if isinstance(shape, dict) and shape.get("id"):
+                    shapes.add(str(shape["id"]))
+                elif isinstance(shape, str):
+                    shapes.add(shape)
     return shapes
 
 

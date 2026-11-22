@@ -46,10 +46,37 @@
   <script type="module">
     import { initScene, mountCountdown } from '/core/overlay-engine.js';
     const cd = mountCountdown(document.getElementById('pomo-clock'), 1500);
+    const phaseEl = document.getElementById('pomo-phase');
+    const modeLabel = (m) => (m === 'shortBreak' ? 'DESCANSO CORTO' : (m === 'longBreak' ? 'DESCANSO LARGO' : 'MODO CONCENTRACIÓN'));
+    let lastMode = 'focus';
+    let lastDur = 1500;
     initScene({
       sceneKey: 'cozy_pomodoro',
       onTexts(t) {
-        if (t?.pomodoro?.focusSeconds) cd.setSeconds(t.pomodoro.focusSeconds);
+        const pm = t?.pomodoro || {};
+        const mode = pm.mode || 'focus';
+        const secs = mode === 'shortBreak'
+          ? Number(pm.shortBreakSeconds || 300)
+          : (mode === 'longBreak' ? Number(pm.longBreakSeconds || 900) : Number(pm.focusSeconds || 1500));
+        if (phaseEl) phaseEl.textContent = modeLabel(mode);
+        if (mode !== lastMode || secs !== lastDur) {
+          lastMode = mode;
+          lastDur = secs;
+          cd.setSeconds(secs);
+        }
+      },
+      onControl(action, params) {
+        if (action === 'start') cd.start();
+        else if (action === 'pause') cd.pause();
+        else if (action === 'reset') cd.reset(params?.seconds);
+        else if (action === 'set_mode') {
+          const mode = params?.mode || 'focus';
+          const secs = Number(params?.seconds) || (mode === 'shortBreak' ? 300 : (mode === 'longBreak' ? 900 : 1500));
+          lastMode = mode;
+          lastDur = secs;
+          if (phaseEl) phaseEl.textContent = modeLabel(mode);
+          cd.reset(secs);
+        }
       },
     });
   </script>

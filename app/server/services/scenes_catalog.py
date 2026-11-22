@@ -15,8 +15,10 @@ en relativo al cwd (siempre fallaban las validaciones de pack/tema).
 """
 from __future__ import annotations
 
+import html
 import json
 import logging
+import re
 import threading
 from pathlib import Path
 from typing import Optional
@@ -26,6 +28,8 @@ from server.config import BASE_DIR
 logger = logging.getLogger("OpenStreamSuite")
 
 CATALOG_FILE = BASE_DIR / "scenes.json"
+STREAMTHEMES_DIR = BASE_DIR / "streamthemes"
+_SAFE_KEY_RE = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 
 _lock = threading.Lock()
 _cache: dict | None = None
@@ -69,8 +73,198 @@ def try_autobuild() -> bool:
         return False
 
 
+def _clean_scene_text(value, default: str = "", max_len: int = 80) -> str:
+    if value is None:
+        return default
+    s = "".join(ch for ch in str(value) if ch in "\n\t" or ord(ch) >= 32)
+    s = s.replace("<", "").replace(">", "")
+    s = re.sub(r"\s+", " ", s).strip()
+    return s[:max_len] if s else default
+
+
+def _discovery_fingerprint() -> tuple:
+    cat_mtime = CATALOG_FILE.stat().st_mtime_ns if CATALOG_FILE.exists() else 0
+    files: list[tuple[str, int]] = []
+    if STREAMTHEMES_DIR.is_dir():
+        for pack_dir in sorted(p for p in STREAMTHEMES_DIR.iterdir() if p.is_dir() and not p.name.startswith(".")):
+            pjson = pack_dir / "pack.json"
+            if pjson.is_file():
+                try:
+                    files.append((str(pjson.relative_to(STREAMTHEMES_DIR)), pjson.stat().st_mtime_ns))
+                except OSError:
+                    pass
+            ov_dir = pack_dir / "overlays"
+            if ov_dir.is_dir():
+                for idx in sorted(ov_dir.rglob("index.html")):
+                    try:
+                        files.append((str(idx.relative_to(STREAMTHEMES_DIR)), idx.stat().st_mtime_ns))
+                    except OSError:
+                        pass
+    return (cat_mtime, tuple(files))
+
+
+def _discover_pack_scenes(base_scenes: list[dict], alias_map: dict, def_themes: dict) -> None:
+    """Autodescubre escenas en packs externos (`pack.json['scenes']` u `overlays/**/index.html`)."""
+    if not STREAMTHEMES_DIR.is_dir():
+        return
+
+    existing_paths = {s.get("path") for s in base_scenes if s.get("path")}
+    existing_keys = {s.get("key") for s in base_scenes if s.get("key")}
+
+    for pack_dir in sorted(p for p in STREAMTHEMES_DIR.iterdir() if p.is_dir()):
+        pack_id = pack_dir.name
+        if pack_id.startswith("."):
+            continue
+        pack_resolved = pack_dir.resolve()
+        pack_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", pack_id.lower()).strip("_") or "pack"
+
+        pack_meta = {}
+        pjson = pack_dir / "pack.json"
+        if pjson.is_file():
+            try:
+                loaded = json.loads(pjson.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    pack_meta = loaded
+            except Exception as exc:
+                logger.warning("Pack %s tiene pack.json inválido para escenas: %s", pack_id, exc)
+
+        pack_icon = _clean_scene_text(pack_meta.get("icon"), "🎬", max_len=8)
+        raw_def_theme = str(pack_meta.get("defaultTheme") or "").strip()
+        pack_default_theme = raw_def_theme if _SAFE_KEY_RE.match(raw_def_theme) else ""
+
+        def _alloc_key(raw_key: str) -> str:
+            base = re.sub(r"[^a-zA-Z0-9_-]+", "_", str(raw_key or "").strip()).strip("_")[:64]
+            if not base:
+                base = f"{pack_slug}_scene"[:64]
+            cand = base
+            if cand in existing_keys:
+                cand = f"{pack_slug}_{base}"[:64]
+            n = 2
+            while cand in existing_keys:
+                suffix = f"_{n}"
+                cand = f"{base[: 64 - len(suffix)]}{suffix}"
+                n += 1
+            existing_keys.add(cand)
+            return cand
+
+        def _register_aliases(key: str, extra: list[str]) -> None:
+            for al in extra:
+                if al:
+                    alias_map.setdefault(al, key)
+                    alias_map.setdefault(al.lower(), key)
+
+        # Pasada A: escenas declaradas explícitamente en pack.json["scenes"]
+        for entry in pack_meta.get("scenes") or []:
+            if not isinstance(entry, dict) or not entry.get("path"):
+                continue
+            raw_p = str(entry["path"]).strip().replace("\\", "/")
+            prefix = f"/streamthemes/{pack_id}/"
+            if raw_p.startswith(prefix):
+                rel_p = raw_p[len(prefix):]
+            elif raw_p.startswith("/"):
+                continue
+            else:
+                rel_p = raw_p.lstrip("./")
+            try:
+                cand = (pack_dir / rel_p).resolve()
+                if not cand.is_relative_to(pack_resolved) or not cand.is_file():
+                    continue
+            except (OSError, ValueError):
+                continue
+            if cand.suffix.lower() not in (".html", ".htm"):
+                continue
+            rel_posix = cand.relative_to(pack_resolved).as_posix()
+            web_path = f"/streamthemes/{pack_id}/{rel_posix}"
+            if web_path in existing_paths:
+                continue
+
+            raw_k = str(entry.get("key") or cand.parent.name).strip()
+            key = _alloc_key(raw_k)
+            name = _clean_scene_text(entry.get("name"), cand.parent.name.replace("_", " ").replace("-", " ").title(), 80)
+            icon = _clean_scene_text(entry.get("icon"), pack_icon, 8)
+            badge = _clean_scene_text(entry.get("badge"), key.upper(), 48)
+            category = _clean_scene_text(entry.get("category"), "custom", 32)
+            rel_dir = cand.parent.relative_to(pack_resolved).as_posix()
+            aliases = list(dict.fromkeys([
+                key,
+                key.replace("_", "-"),
+                key.replace("-", "_"),
+                rel_dir,
+                f"{pack_id}/{rel_dir}",
+            ]))
+            base_scenes.append({
+                "key": key,
+                "packId": pack_id,
+                "category": category,
+                "name": name,
+                "icon": icon,
+                "path": web_path,
+                "badge": badge,
+                "aliases": aliases,
+            })
+            existing_paths.add(web_path)
+            _register_aliases(key, aliases)
+            entry_theme = str(entry.get("defaultTheme") or "").strip()
+            chosen_theme = entry_theme if _SAFE_KEY_RE.match(entry_theme) else pack_default_theme
+            if chosen_theme:
+                def_themes.setdefault(key, chosen_theme)
+
+        # Pasada B: autodescubrimiento de overlays/**/index.html sin necesidad de registrar nada
+        overlays_dir = pack_dir / "overlays"
+        if not overlays_dir.is_dir():
+            continue
+        for idx_html in sorted(overlays_dir.rglob("index.html")):
+            try:
+                rel_posix = idx_html.relative_to(pack_dir).as_posix()
+            except ValueError:
+                continue
+            web_path = f"/streamthemes/{pack_id}/{rel_posix}"
+            if web_path in existing_paths:
+                continue
+
+            try:
+                head = idx_html.read_text(encoding="utf-8", errors="ignore")[:8192]
+            except OSError:
+                head = ""
+
+            rel_dir = idx_html.parent.relative_to(overlays_dir).as_posix()
+            rel_slug = "main" if rel_dir == "." else rel_dir.replace("/", "_")
+            m_key = re.search(r"sceneKey\s*:\s*['\"]([a-zA-Z0-9_-]{1,64})['\"]", head)
+            raw_k = m_key.group(1) if m_key else f"{pack_slug}_{rel_slug}"
+            key = _alloc_key(raw_k)
+
+            fallback_title = ("Escena Principal" if rel_dir == "." else rel_dir.split("/")[-1]).replace("_", " ").replace("-", " ").title()
+            m_title = re.search(r"<title[^>]*>(.*?)</title>", head, re.I | re.S)
+            raw_title = html.unescape(m_title.group(1)) if m_title else fallback_title
+            raw_title = re.split(r"\s+[—|]\s+Open Stream Suite", raw_title, maxsplit=1)[0]
+            name = _clean_scene_text(raw_title, fallback_title, 80)
+
+            category = rel_dir.split("/", 1)[0] if "/" in rel_dir else "custom"
+            aliases = list(dict.fromkeys([
+                key,
+                key.replace("_", "-"),
+                key.replace("-", "_"),
+                rel_dir,
+                f"{pack_id}/{rel_dir}",
+            ]))
+            base_scenes.append({
+                "key": key,
+                "packId": pack_id,
+                "category": _clean_scene_text(category, "custom", 32),
+                "name": name,
+                "icon": pack_icon,
+                "path": web_path,
+                "badge": _clean_scene_text(key.upper(), "CUSTOM", 48),
+                "aliases": aliases,
+            })
+            existing_paths.add(web_path)
+            _register_aliases(key, aliases)
+            if pack_default_theme:
+                def_themes.setdefault(key, pack_default_theme)
+
+
 def _load() -> dict:
-    """Carga el catálogo (con caché invalidada por mtime de scenes.json)."""
+    """Carga el catálogo + autodescubrimiento de packs (caché invalidada por mtime)."""
     global _cache, _cache_mtime
     if not CATALOG_FILE.exists():
         try_autobuild()
@@ -80,7 +274,7 @@ def _load() -> dict:
             return {"scenes": [], "alias_map": {}, "default_themes": {}}
         return _cache
 
-    mtime_key = (CATALOG_FILE.stat().st_mtime,)
+    mtime_key = _discovery_fingerprint()
 
     with _lock:
         if _cache is None or mtime_key != _cache_mtime:
@@ -90,6 +284,8 @@ def _load() -> dict:
             base_scenes = [dict(s) for s in raw_data.get("scenes", [])]
             alias_map = dict(raw_data.get("alias_map", {}))
             def_themes = dict(raw_data.get("default_themes", {}))
+
+            _discover_pack_scenes(base_scenes, alias_map, def_themes)
 
             raw_data["scenes"] = base_scenes
             raw_data["scene_count"] = len(base_scenes)

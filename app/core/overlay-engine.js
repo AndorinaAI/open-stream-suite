@@ -39,6 +39,19 @@ function escapeHtml(str) {
     .replaceAll('"', '&quot;');
 }
 
+function deepMerge(base, patch) {
+  const out = { ...(base && typeof base === 'object' ? base : {}) };
+  if (!patch || typeof patch !== 'object') return out;
+  for (const [k, v] of Object.entries(patch)) {
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      out[k] = deepMerge(out[k], v);
+    } else {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
 export class ApertureManager {
   constructor() {
     this.active = false;
@@ -300,8 +313,15 @@ function mountBrowserHudEditor(getTexts, onSaved) {
 }
 
 export function mountCountdown(el, totalSeconds = 300) {
-  if (!el) return { setSeconds() {}, destroy() {} };
-  let remaining = Math.max(0, Number(totalSeconds) || 300);
+  if (!el) {
+    return {
+      setSeconds() {}, start() {}, pause() {}, reset() {}, toggle() {},
+      isRunning: () => false, getRemaining: () => 0, destroy() {},
+    };
+  }
+  let baseSeconds = Math.max(0, Number(totalSeconds) || 300);
+  let remaining = baseSeconds;
+  let running = true;
   const draw = () => {
     const mins = Math.floor(remaining / 60);
     const secs = remaining % 60;
@@ -309,17 +329,82 @@ export function mountCountdown(el, totalSeconds = 300) {
   };
   draw();
   const id = setInterval(() => {
-    if (remaining > 0) remaining -= 1;
-    draw();
+    if (running && remaining > 0) {
+      remaining -= 1;
+      draw();
+    }
   }, 1000);
   return {
     setSeconds(sec) {
       const next = Math.max(0, Number(sec) || 0);
-      if (next !== remaining) {
+      if (next !== baseSeconds) {
+        baseSeconds = next;
         remaining = next;
         draw();
       }
     },
+    start() { running = true; draw(); },
+    pause() { running = false; draw(); },
+    reset(sec) {
+      if (sec !== undefined) baseSeconds = Math.max(0, Number(sec) || 0);
+      remaining = baseSeconds;
+      draw();
+    },
+    toggle() { running = !running; draw(); },
+    isRunning: () => running,
+    getRemaining: () => remaining,
+    destroy() { clearInterval(id); },
+  };
+}
+
+export function mountStopwatch(el) {
+  const fmt = (ms) => {
+    const totalTenths = Math.max(0, Math.floor(ms / 100));
+    const tenths = totalTenths % 10;
+    const totalSecs = Math.floor(totalTenths / 10);
+    const secs = totalSecs % 60;
+    const totalMins = Math.floor(totalSecs / 60);
+    const mins = totalMins % 60;
+    const hrs = Math.floor(totalMins / 60);
+    if (hrs > 0) {
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+    }
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+  };
+  let elapsedMs = 0;
+  let running = false;
+  let lastTick = 0;
+  const draw = () => { if (el) el.textContent = fmt(elapsedMs); };
+  draw();
+  const id = setInterval(() => {
+    if (!running) return;
+    const now = Date.now();
+    elapsedMs += Math.max(0, now - lastTick);
+    lastTick = now;
+    draw();
+  }, 100);
+  return {
+    start() {
+      if (!running) {
+        running = true;
+        lastTick = Date.now();
+      }
+      draw();
+    },
+    pause() {
+      if (running) {
+        elapsedMs += Math.max(0, Date.now() - lastTick);
+        running = false;
+      }
+      draw();
+    },
+    reset() {
+      running = false;
+      elapsedMs = 0;
+      draw();
+    },
+    getFormatted: () => fmt(elapsedMs),
+    isRunning: () => running,
     destroy() { clearInterval(id); },
   };
 }
@@ -352,7 +437,7 @@ export function mountPhraseRotator(el, phrases = [], intervalSeconds = 5) {
   };
 }
 
-export async function initScene({ sceneKey, onTexts, onDesign } = {}) {
+export async function initScene({ sceneKey, onTexts, onDesign, onControl } = {}) {
   const params = new URLSearchParams(window.location.search);
   const isPreview = params.get('preview') === '1' || params.get('preview') === 'true';
   if (isPreview) document.documentElement.dataset.preview = '1';
@@ -360,6 +445,7 @@ export async function initScene({ sceneKey, onTexts, onDesign } = {}) {
 
   const aperture = new ApertureManager();
   let currentTexts = {};
+  let previewTextsPatch = null;
   let currentBackdrop = null;
 
   const applyAllTexts = (texts) => {
@@ -368,6 +454,34 @@ export async function initScene({ sceneKey, onTexts, onDesign } = {}) {
     if (typeof onTexts === 'function') onTexts(currentTexts);
     aperture.scheduleUpdate();
   };
+
+  const seenControlIds = [];
+  const dispatchControl = (action, rawParams) => {
+    if (!action || typeof onControl !== 'function') return;
+    const cid = rawParams && rawParams._cid ? String(rawParams._cid) : '';
+    if (cid) {
+      if (seenControlIds.includes(cid)) return;
+      seenControlIds.push(cid);
+      if (seenControlIds.length > 64) seenControlIds.shift();
+    }
+    const cleanParams = rawParams && typeof rawParams === 'object' ? { ...rawParams } : {};
+    if ('_cid' in cleanParams) delete cleanParams._cid;
+    onControl(action, cleanParams);
+  };
+
+  // Escuchar preview de textos/cámaras y comandos en vivo desde el panel antes del fetch inicial
+  window.addEventListener('message', (ev) => {
+    const msg = ev && ev.data;
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'oss:preview-texts' && msg.texts && typeof msg.texts === 'object') {
+      previewTextsPatch = previewTextsPatch ? deepMerge(previewTextsPatch, msg.texts) : deepMerge({}, msg.texts);
+      applyAllTexts(deepMerge(currentTexts, previewTextsPatch));
+    } else if (msg.type === 'oss:scene-control' && msg.action) {
+      if (!msg.sceneKey || msg.sceneKey === sceneKey || msg.sceneKey === '*') {
+        dispatchControl(msg.action, msg.params || {});
+      }
+    }
+  });
 
   await initDesign({
     target: sceneKey ? `scene:${sceneKey}` : 'global',
@@ -388,11 +502,13 @@ export async function initScene({ sceneKey, onTexts, onDesign } = {}) {
     const res = await fetch(textsUrl, { cache: 'no-store' });
     if (res.ok) {
       const data = await res.json();
-      if (data?.texts) applyAllTexts(data.texts);
+      if (data?.texts) {
+        applyAllTexts(previewTextsPatch ? deepMerge(data.texts, previewTextsPatch) : data.texts);
+      }
     }
   } catch (_) {}
 
-  // Escucha WebSocket propia para overlay_texts_update (sin colisión con initDesign)
+  // Escucha WebSocket propia para overlay_texts_update y scene_control (sin colisión con initDesign)
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   const connectTextWs = () => {
     let ws;
@@ -401,6 +517,7 @@ export async function initScene({ sceneKey, onTexts, onDesign } = {}) {
       try {
         const msg = JSON.parse(ev.data);
         if (msg.type === 'overlay_texts_update') {
+          previewTextsPatch = null;
           if (lang) {
             fetch(textsUrl, { cache: 'no-store' })
               .then((r) => (r.ok ? r.json() : null))
@@ -408,6 +525,10 @@ export async function initScene({ sceneKey, onTexts, onDesign } = {}) {
               .catch(() => {});
           } else if (msg.texts) {
             applyAllTexts(msg.texts);
+          }
+        } else if (msg.type === 'scene_control' && msg.action) {
+          if (!msg.sceneKey || msg.sceneKey === sceneKey || msg.sceneKey === '*') {
+            dispatchControl(msg.action, msg.params || {});
           }
         }
       } catch (_) {}
@@ -422,11 +543,13 @@ export async function initScene({ sceneKey, onTexts, onDesign } = {}) {
     sceneKey,
     refreshApertures: () => aperture.updateNow(),
     getTexts: () => currentTexts,
+    control: (action, p = {}) => { if (typeof onControl === 'function') onControl(action, p); },
   };
 
   return {
     aperture,
     getTexts: () => currentTexts,
     applyTexts: applyAllTexts,
+    control: (action, p = {}) => { if (typeof onControl === 'function') onControl(action, p); },
   };
 }

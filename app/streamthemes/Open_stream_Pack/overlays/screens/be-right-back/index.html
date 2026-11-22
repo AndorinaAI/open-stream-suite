@@ -45,6 +45,11 @@
           rot.update(brb.statusPhrases, brb.phraseIntervalSeconds || 5);
         }
       },
+      onControl(action, params) {
+        if (action === 'start') cd.start();
+        else if (action === 'pause') cd.pause();
+        else if (action === 'reset') cd.reset(params?.seconds);
+      },
     });
   </script>
 </body>

@@ -37,11 +37,14 @@
   border-style: var(--oss-border-style);
   border-color: var(--oss-border);
   border-radius: var(--oss-radius);
+  clip-path: var(--oss-bar-clip);
   box-shadow: var(--oss-shadow), var(--oss-glow);
   backdrop-filter: var(--oss-blur);
   -webkit-backdrop-filter: var(--oss-blur);
   font-family: var(--oss-font-body);
+  font-size: calc(1rem * var(--oss-font-scale, 1));
   transition:
+    clip-path 0.42s cubic-bezier(0.16, 1, 0.3, 1),
     border-radius 0.42s cubic-bezier(0.16, 1, 0.3, 1),
     background-color 0.3s ease,
     color 0.3s ease,

@@ -40,6 +40,11 @@
       onTexts(t) {
         if (t?.startingSoon?.countdownSeconds) cd.setSeconds(t.startingSoon.countdownSeconds);
       },
+      onControl(action, params) {
+        if (action === 'start') cd.start();
+        else if (action === 'pause') cd.pause();
+        else if (action === 'reset') cd.reset(params?.seconds);
+      },
     });
   </script>
 </body>

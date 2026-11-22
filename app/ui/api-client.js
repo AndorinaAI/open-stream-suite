@@ -93,11 +93,28 @@ export function showToast(msg, type = 'success') {
 
 export async function copyToClipboard(text, label = 'URL') {
   try {
-    await navigator.clipboard.writeText(text);
-    showToast(`✓ ${label} copiada para OBS`, 'success');
-  } catch (_) {
-    showToast(`No se pudo copiar automáticamente: ${text}`, 'error');
-  }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(`✓ ${label} copiada para OBS`, 'success');
+      return true;
+    }
+  } catch (_) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    Object.assign(ta.style, { position: 'fixed', top: '-9999px', left: '-9999px', opacity: '0' });
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    if (ok) {
+      showToast(`✓ ${label} copiada para OBS`, 'success');
+      return true;
+    }
+  } catch (_) {}
+  showToast(`No se pudo copiar automáticamente: ${text}`, 'error');
+  return false;
 }
 
 export function esc(str) {
@@ -127,6 +144,7 @@ export const DesignAPI = {
   saveTarget: (targetId, payload) => apiPost(`/api/design/target/${encodeURIComponent(targetId)}`, payload),
   resetTarget: (targetId) => apiPost(`/api/design/target/${encodeURIComponent(targetId)}/reset`, {}),
   saveCustomTheme: (payload) => apiPost('/api/design/theme', payload),
+  deleteCustomTheme: (packId, themeId) => apiDelete(`/api/design/theme/${encodeURIComponent(packId)}/${encodeURIComponent(themeId)}`),
   createPack: (payload) => apiPost('/api/design/pack', payload),
   exportPackUrl: (packId) => `/api/design/export/${encodeURIComponent(packId)}`,
   importPackZip: async (file) => {
@@ -150,6 +168,7 @@ export const OverlayTextsAPI = {
   get: () => apiGet('/api/overlays/texts'),
   save: (texts) => apiPost('/api/overlays/texts', { texts }),
   reset: (section = 'all', sceneKey = null) => apiPost('/api/overlays/texts/reset', { section, sceneKey }),
+  control: (sceneKey, action, params = {}) => apiPost('/api/overlays/control', { sceneKey, action, params }),
 };
 
 export const WidgetsAPI = {

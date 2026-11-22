@@ -98,7 +98,7 @@ export function applyOverrides(overrides = {}, targetRoot = document.documentEle
     const glow = Math.max(0, Math.min(100, Math.round(Number(glowRaw))));
     if (!Number.isNaN(glow)) {
       if (glow === 0) {
-        targetRoot.style.setProperty('--ov-glow', 'none');
+        targetRoot.style.setProperty('--ov-glow', '0 0 0 transparent');
       } else {
         const radius = Math.max(4, Math.round(glow * 0.28));
         const alpha = Math.max(12, Math.round(glow * 0.75));
@@ -179,32 +179,15 @@ export async function initDesign({ target, onUpdate, connectWs = true, root = do
   if (queryShape && queryShape !== 'original') root.dataset.shape = queryShape;
 
   let currentState = null;
+  let previewActive = false;
 
-  async function syncFromServer() {
-    try {
-      const res = await fetch('/api/design/state', { cache: 'no-store' });
-      if (!res.ok) return null;
-      const data = await res.json();
-      currentState = data.state || data;
-      const eff = resolveEffectiveForTarget(currentState, target);
-      if (queryTheme && !isPreview) eff.theme = queryTheme;
-      if (queryShape && !isPreview) eff.shape = queryShape;
-      applyDesign(eff, root);
-      if (typeof onUpdate === 'function') onUpdate(eff, currentState);
-      return eff;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  await syncFromServer();
-
-  // Escuchar preview instantaneo desde el panel (postMessage)
+  // Registrar preview antes del fetch inicial para evitar carreras durante la carga del iframe
   window.addEventListener('message', (ev) => {
     const msg = ev && ev.data;
     if (!msg || typeof msg !== 'object') return;
     if (msg.type === 'oss:preview') {
       if (msg.target && target && msg.target !== target && msg.target !== 'global') return;
+      previewActive = true;
       const nextDesign = {
         theme: msg.theme !== undefined ? msg.theme : root.dataset.theme,
         shape: msg.shape !== undefined ? msg.shape : root.dataset.shape,
@@ -215,6 +198,27 @@ export async function initDesign({ target, onUpdate, connectWs = true, root = do
       if (typeof onUpdate === 'function') onUpdate(nextDesign, currentState);
     }
   });
+
+  async function syncFromServer() {
+    try {
+      const res = await fetch('/api/design/state', { cache: 'no-store' });
+      if (!res.ok) return null;
+      const data = await res.json();
+      currentState = data.state || data;
+      const eff = resolveEffectiveForTarget(currentState, target);
+      if (queryTheme && !isPreview) eff.theme = queryTheme;
+      if (queryShape && !isPreview) eff.shape = queryShape;
+      if (!previewActive) {
+        applyDesign(eff, root);
+        if (typeof onUpdate === 'function') onUpdate(eff, currentState);
+      }
+      return eff;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  await syncFromServer();
 
   if (connectWs) {
     let retry = 0;
@@ -233,6 +237,7 @@ export async function initDesign({ target, onUpdate, connectWs = true, root = do
         try {
           const msg = JSON.parse(ev.data);
           if (msg.type === 'design_update') {
+            previewActive = false;
             if (msg.state) {
               currentState = msg.state;
               const eff = resolveEffectiveForTarget(currentState, target);

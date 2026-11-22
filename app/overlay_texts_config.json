@@ -74,7 +74,7 @@
   "print": {
     "projectName": "PEGATINAS PERSONALIZADAS",
     "material": "Vinilo Holográfico Adhesivo",
-    "currentPhase": "03 PELADO",
+    "currentPhase": "02 CORTE",
     "panelTitle": "TRABAJO DE CORTE / IMPRESIÓN",
     "projectPrefix": "TRABAJO:",
     "frames": {
@@ -86,7 +86,8 @@
       "01 DISEÑO",
       "02 CORTE",
       "03 PELADO",
-      "04 APLICACIÓN"
+      "04 APLICACIÓN",
+      "05 OTRO"
     ],
     "showAuxView": true
   },
@@ -97,14 +98,18 @@
     "podcastTitle": "OPEN STREAM PODCAST",
     "guestNameplates": [
       "INVITADO 1",
-      "INVITADO 2"
+      "INVITADO 2",
+      "INVITADO 3"
     ],
     "showChatPanel": true,
     "topic": "Preguntas, proyectos de la semana y comunidad",
     "chatPrompt": "¡Escribe en el chat para participar!",
     "frames": {
-      "face": "STREAMER"
-    }
+      "face": "STREAMER",
+      "main": "CÁMARA PRINCIPAL",
+      "guest": "INVITADO"
+    },
+    "podcastCameras": 4
   },
   "startingSoon": {
     "title": "ENSEGUIDA",
@@ -156,9 +161,10 @@
   "pomodoro": {
     "taskName": "SESIÓN DE CONCENTRACIÓN & ESTUDIO",
     "panelTitle": "OBJETIVOS DE LA SESIÓN",
-    "focusSeconds": 1500,
+    "focusSeconds": 3600,
     "shortBreakSeconds": 300,
-    "longBreakSeconds": 900
+    "longBreakSeconds": 900,
+    "mode": "shortBreak"
   },
   "victory": {
     "title": "VICTORIA & CLUTCH CHAMPION",

@@ -3,42 +3,118 @@
    CERO colores hex literales, CERO !important, CERO wildcards de fuente.
    ==================================================================== */
 
-:root[data-shape="openstream_glass"] :is([data-oss-surface], [data-oss-bar]) {
-  background-image:
-    linear-gradient(135deg, color-mix(in srgb, var(--oss-text) 7%, transparent) 0%, transparent 55%);
+/* 1. Open Stream Glass: cristal esmerilado editorial suizo con arista especular */
+:root[data-shape="openstream_glass"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--oss-text) 16%, transparent),
+    var(--oss-shadow),
+    var(--oss-glow);
 }
 
+:root[data-shape="openstream_glass"] :is([data-oss-surface], [data-oss-bar]) {
+  background-image:
+    linear-gradient(135deg, color-mix(in srgb, var(--oss-text) 7%, transparent) 0%, transparent 52%);
+}
+
+/* 2. Open Stream Studio: chasis broadcast profesional con indicador tally ON AIR */
 :root[data-shape="openstream_studio"] [data-oss-bar] {
   border-bottom-width: calc(var(--oss-border-width) * 2.2);
   border-bottom-color: var(--oss-accent);
 }
 
-:root[data-shape="openstream_studio"] [data-oss-surface="panel"] {
-  border-top-width: calc(var(--oss-border-width) * 2);
+:root[data-shape="openstream_studio"] :is([data-oss-surface="panel"], [data-oss-cam]) {
+  border-top-width: calc(var(--oss-border-width) * 2.2);
   border-top-color: var(--oss-accent);
 }
 
-:root[data-shape="comic_manga_action"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+:root[data-shape="openstream_studio"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam])::after {
+  content: "● REC";
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  font-family: var(--oss-font-display);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--oss-accent-2);
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 4;
+}
+
+:root[data-shape="openstream_studio"] [data-oss-bar]::after {
+  top: 4px;
+  right: 10px;
+}
+
+/* 3. Comic Manga Action: trama semitono ben-day + sombra dura de tinta */
+:root[data-shape="comic_manga_action"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
-    radial-gradient(color-mix(in srgb, var(--oss-accent) 10%, transparent) 1.5px, transparent 1.5px);
-  background-size: 10px 10px;
+    radial-gradient(color-mix(in srgb, var(--oss-accent) 12%, transparent) 1.5px, transparent 1.5px);
+  background-size: 9px 9px;
+}
+
+:root[data-shape="comic_manga_action"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow: 5px 5px 0 var(--oss-border), var(--oss-glow);
 }
 
+/* 4. Pop Synth Neon: horizonte retro 80s en franjas horizontales en la base */
 :root[data-shape="pop_synth_neon"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
     linear-gradient(
       to bottom,
       transparent 0%,
-      color-mix(in srgb, var(--oss-accent-2) 10%, transparent) 55%,
-      color-mix(in srgb, var(--oss-accent) 16%, transparent) 100%
+      transparent 72%,
+      color-mix(in srgb, var(--oss-accent-2) 18%, transparent) 74%,
+      transparent 78%,
+      color-mix(in srgb, var(--oss-accent) 22%, transparent) 84%,
+      transparent 88%,
+      color-mix(in srgb, var(--oss-accent) 26%, transparent) 95%
     );
 }
 
-/* Minimal Ghost: transparente por defecto, pero cede ante --ov-* si el usuario personaliza */
+/* 5. Minimal Ghost: 100% transparente por defecto, cede ante --ov-* si el usuario personaliza */
 :root[data-shape="minimal_ghost"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   background-color: var(--ov-surface, transparent);
   background-image: none;
   border-color: var(--ov-border, transparent);
   box-shadow: var(--ov-glow, none);
+}
+
+/* Adaptación geométrica de etiquetas de cámara y píldoras en Open Stream Pack */
+:root[data-shape="openstream_glass"] :is(.oss-cam-tag, [data-oss-pill]) {
+  border-radius: 10px;
+  backdrop-filter: blur(12px);
+}
+
+:root[data-shape="openstream_studio"] :is(.oss-cam-tag, [data-oss-pill]) {
+  border-radius: 4px;
+  border-left: 4px solid var(--oss-accent);
+}
+
+:root[data-shape="comic_manga_action"] :is(.oss-cam-tag, [data-oss-pill]) {
+  border-radius: 0px;
+  border-width: 2px;
+  box-shadow: 3px 3px 0 var(--oss-border);
+  transform: skewX(-6deg);
+}
+
+:root[data-shape="comic_manga_action"] [data-oss-cam] .oss-cam-tag {
+  bottom: 18px;
+}
+
+:root[data-shape="comic_manga_action"] [data-oss-cam] .oss-cam-tag.oss-cam-tag-top {
+  bottom: auto;
+  top: 12px;
+}
+
+:root[data-shape="pop_synth_neon"] :is(.oss-cam-tag, [data-oss-pill]) {
+  border-radius: 2px;
+  transform: skewX(-10deg);
+}
+
+:root[data-shape="minimal_ghost"] .oss-cam-tag {
+  background: color-mix(in srgb, var(--oss-bg) 55%, transparent);
+  border-color: transparent;
+  border-radius: 6px;
 }

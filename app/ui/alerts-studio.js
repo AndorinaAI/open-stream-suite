@@ -277,8 +277,31 @@ export function initAlertsStudio(rootEl) {
       });
     });
 
+    const formEl = pane.querySelector('#oss-alert-event-form');
+    const postFormPreview = () => {
+      const ifr = iframeGetter();
+      if (!ifr?.contentWindow || !formEl) return;
+      const fd = new FormData(formEl);
+      ifr.contentWindow.postMessage({
+        type: 'oss:alert-preview',
+        alert: {
+          layout: fd.get('layout') || 'card',
+          title: fd.get('templateTitle') || activeEvent,
+          subtitle: fd.get('templateMessage') || 'ViewerTest',
+          icon: fd.get('bannerIcon') || '⚡',
+          mediaMode: fd.get('mediaMode') || 'icon',
+          mediaUrl: fd.get('mediaUrl') || '',
+        },
+      }, window.location.origin);
+    };
+
+    formEl.querySelectorAll('select[name="layout"], select[name="mediaMode"], input[name="templateTitle"], input[name="templateMessage"], input[name="bannerIcon"]').forEach((ctrl) => {
+      ctrl.addEventListener('change', postFormPreview);
+      if (ctrl.tagName === 'INPUT') ctrl.addEventListener('input', postFormPreview);
+    });
+
     pane.querySelector('#al-pick-media').addEventListener('click', () => {
-      openMediaPicker({ filter: 'all', onSelect: ({ url }) => { pane.querySelector('#al-media-url').value = url; } });
+      openMediaPicker({ filter: 'all', onSelect: ({ url }) => { pane.querySelector('#al-media-url').value = url; postFormPreview(); } });
     });
     pane.querySelector('#al-pick-sound').addEventListener('click', () => {
       openMediaPicker({ filter: 'audio', onSelect: ({ url }) => { pane.querySelector('#al-sound-url').value = url; } });
@@ -386,9 +409,19 @@ export function initAlertsStudio(rootEl) {
     rootEl.querySelector('#al-btn-webhooks').addEventListener('click', openWebhooksModal);
 
     rootEl.querySelector('#al-prev-card').addEventListener('click', () => {
+      if (activeTab === 'appearance') {
+        activeDesignTarget = 'alert:card';
+        renderRightPane(rootEl.querySelector('#oss-alert-pane'), getIframe);
+        return;
+      }
       getIframe()?.contentWindow?.postMessage({ type: 'oss:alert-preview', alert: { layout: 'card', title: '¡NUEVA SUSCRIPCIÓN!', subtitle: 'AndorinaTester' } }, window.location.origin);
     });
     rootEl.querySelector('#al-prev-banner').addEventListener('click', () => {
+      if (activeTab === 'appearance') {
+        activeDesignTarget = 'alert:banner';
+        renderRightPane(rootEl.querySelector('#oss-alert-pane'), getIframe);
+        return;
+      }
       getIframe()?.contentWindow?.postMessage({ type: 'oss:alert-preview', alert: { layout: 'banner', title: '¡NUEVO SEGUIDOR!', subtitle: 'AndorinaTester' } }, window.location.origin);
     });
 
