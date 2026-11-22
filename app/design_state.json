@@ -1,10 +1,29 @@
 {
   "version": 5,
   "global": {
-    "theme": "maker",
+    "theme": "lavender_dream",
     "shape": "maker_blueprint",
     "overrides": {}
   },
-  "targets": {},
+  "targets": {
+    "widget:ticker": {
+      "inherit": false,
+      "theme": "lavender_dream",
+      "shape": "gamer_tactical_hud",
+      "overrides": {
+        "accent": "#FF783F",
+        "borderStyle": "solid",
+        "fontDisplay": "'Share Tech Mono', monospace"
+      },
+      "backdrop": null
+    },
+    "alert:card": {
+      "inherit": false,
+      "theme": "latte_caramel",
+      "shape": "maker_circuit_pcb",
+      "overrides": {},
+      "backdrop": null
+    }
+  },
   "fusions": {}
 }
