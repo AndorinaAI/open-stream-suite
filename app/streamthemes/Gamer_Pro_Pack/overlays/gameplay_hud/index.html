@@ -7,7 +7,74 @@
   <link rel="stylesheet" href="/core/overlay-scene.css">
   <style>
     @layer widget {
-      .oss-floating-cam { position: absolute; left: 20px; bottom: 20px; width: 320px; aspect-ratio: 16 / 9; z-index: 4; }
+      .oss-hud-divider {
+        width: 2px;
+        height: 16px;
+        background: color-mix(in srgb, var(--oss-accent) 45%, transparent);
+        flex-shrink: 0;
+      }
+
+      .oss-run-title {
+        font-family: var(--oss-font-display);
+        font-size: 0.95em;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        color: var(--oss-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+        flex-shrink: 1;
+      }
+
+      .oss-hud-chip {
+        padding: 4px 11px;
+        font-size: 0.76em;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+      }
+
+      .oss-hud-chip:empty {
+        display: none;
+      }
+
+      .oss-stats-pills {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .oss-stats-pills:empty {
+        display: none;
+      }
+
+      .oss-stat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-left: 3px solid var(--oss-accent-2);
+        font-size: 0.75em;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+
+      .oss-stat-lbl {
+        color: var(--oss-text-muted);
+        font-weight: 600;
+      }
+
+      .oss-stat-val {
+        color: var(--oss-accent);
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .is-hidden {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -16,29 +83,117 @@
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
       <div class="oss-brand-cluster">
-        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span id="brand-name" class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span id="brand-divider" class="oss-hud-divider" aria-hidden="true"></span>
+        <span class="oss-run-title" data-text-key="game.runTitle">SUPER MARIO 64</span>
         <span class="oss-brand-tagline" data-text-key="game.tagline">MODO JUEGO / GAMEPLAY</span>
       </div>
-      <div style="display:flex;gap:10px;align-items:center;">
-        <span data-oss-pill style="padding:4px 12px;font-size:0.78rem;" data-text-key="game.runCategory">ANY%</span>
-        <span data-oss-pill style="padding:4px 12px;font-size:0.78rem;" data-text-key="game.fps">60 FPS</span>
-        <span class="oss-live-pill" data-oss-pill><span class="oss-live-dot"></span><span data-text-key="game.badgeText">GAME MODE</span></span>
+      <div class="oss-bar-cluster">
+        <span class="oss-hud-chip" data-oss-pill data-text-key="game.runCategory">16 ESTRELLAS · N64</span>
+        <span class="oss-hud-chip" data-oss-pill data-text-key="game.fps">60 FPS</span>
+        <div id="game-stats-pills" class="oss-stats-pills"></div>
+        <span class="oss-live-pill" data-oss-pill>
+          <span id="live-dot" class="oss-live-dot"></span>
+          <span data-text-key="game.badgeText">MODO JUEGO</span>
+        </span>
       </div>
     </header>
-    <main class="oss-stage-main" style="position:relative;">
-      <div class="oss-cam-frame " data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="game.badgeText">GAMEPLAY</span>
-      </div>
-      <div class="oss-floating-cam oss-cam-frame" data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="game.camLabel">STREAMER</span>
+    <main class="oss-stage-main">
+      <div class="oss-fit-16x9">
+        <div class="oss-pip-anchor">
+          <div class="oss-cam-frame oss-cam-16x9" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+          </div>
+          <div id="gameplay-pip" class="oss-cam-frame oss-floating-cam oss-pip-bl oss-pip-md" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+            <span class="oss-cam-tag" data-text-key="game.camLabel">STREAMER</span>
+          </div>
+        </div>
       </div>
     </main>
   </div>
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
-    initScene({ sceneKey: 'gamer_gameplay' });
+
+    const pipEl = document.getElementById('gameplay-pip');
+    const statsEl = document.getElementById('game-stats-pills');
+    const brandNameEl = document.getElementById('brand-name');
+    const brandDividerEl = document.getElementById('brand-divider');
+    const liveDotEl = document.getElementById('live-dot');
+
+    const CORNERS = ['bl', 'br', 'tl', 'tr'];
+    const SIZES = ['sm', 'md', 'lg'];
+    let camCorner = 'bl';
+    let camSize = 'md';
+    let showCam = true;
+    let sceneApi = null;
+    let apertureTimer = null;
+
+    const esc = (s) => String(s ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+
+    const applyCamLayout = () => {
+      if (!pipEl) return;
+      for (const c of CORNERS) pipEl.classList.remove(`oss-pip-${c}`);
+      for (const s of SIZES) pipEl.classList.remove(`oss-pip-${s}`);
+      pipEl.classList.add(`oss-pip-${camCorner}`, `oss-pip-${camSize}`);
+      pipEl.classList.toggle('is-hidden', !showCam);
+
+      if (sceneApi?.aperture) {
+        sceneApi.aperture.scheduleUpdate();
+        clearTimeout(apertureTimer);
+        apertureTimer = setTimeout(() => sceneApi?.aperture?.scheduleUpdate(), 340);
+      }
+    };
+
+    const renderStats = (stats) => {
+      if (!statsEl) return;
+      const list = Array.isArray(stats) ? stats.filter((s) => s && (s.label || s.value)) : [];
+      statsEl.innerHTML = list.map((s) => `
+        <span class="oss-stat-pill" data-oss-pill>
+          ${s.label ? `<span class="oss-stat-lbl">${esc(s.label)}</span>` : ''}
+          ${s.value ? `<strong class="oss-stat-val">${esc(s.value)}</strong>` : ''}
+        </span>
+      `).join('');
+    };
+
+    applyCamLayout();
+
+    sceneApi = await initScene({
+      sceneKey: 'gamer_gameplay',
+      onTexts(t, meta) {
+        const ch = t?.channel || {};
+        const gm = t?.game || {};
+
+        if (brandNameEl) brandNameEl.classList.toggle('is-hidden', ch.visible === false);
+        if (brandDividerEl) brandDividerEl.classList.toggle('is-hidden', ch.visible === false);
+        if (liveDotEl) liveDotEl.classList.toggle('is-hidden', ch.showLiveIndicator === false);
+
+        renderStats(gm.stats);
+
+        const changed = meta?.changedSections;
+        if (!changed || changed.includes('game')) {
+          if (CORNERS.includes(gm.camCorner)) camCorner = gm.camCorner;
+          if (SIZES.includes(gm.camSize)) camSize = gm.camSize;
+          if (typeof gm.showCam === 'boolean') showCam = gm.showCam;
+          applyCamLayout();
+        }
+      },
+      onControl(action, params = {}) {
+        if (action === 'set_cam_layout') {
+          const nextCorner = params.corner ?? params.camCorner;
+          const nextSize = params.size ?? params.camSize;
+          if (CORNERS.includes(nextCorner)) camCorner = nextCorner;
+          if (SIZES.includes(nextSize)) camSize = nextSize;
+          if (typeof params.showCam === 'boolean') showCam = params.showCam;
+          else if (params.toggle === true) showCam = !showCam;
+          applyCamLayout();
+        }
+      },
+    });
   </script>
 </body>
 </html>

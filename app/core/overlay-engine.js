@@ -193,6 +193,10 @@ function applyBackdrop(backdrop, aperture) {
   const mode = (backdrop && backdrop.mode) || 'none';
   layer.className = 'oss-backdrop-layer';
   layer.style.backgroundColor = '';
+  layer.style.backgroundImage = '';
+  layer.style.removeProperty('--oss-bd-opacity');
+  layer.style.removeProperty('--oss-bd-blur');
+  layer.style.removeProperty('--oss-bd-dimmer');
   layer.innerHTML = '';
 
   if (mode === 'none') {
@@ -200,19 +204,49 @@ function applyBackdrop(backdrop, aperture) {
     return;
   }
 
+  const opacity = Math.max(0, Math.min(100, Number(backdrop?.opacity ?? 100)));
+  const blurPx = Math.max(0, Math.min(40, Number(backdrop?.blur ?? 0)));
+  const dimmer = Math.max(0, Math.min(90, Number(backdrop?.dimmer ?? 0)));
+  layer.style.setProperty('--oss-bd-opacity', String(opacity));
+  layer.style.setProperty('--oss-bd-blur', `${blurPx}px`);
+  layer.style.setProperty('--oss-bd-dimmer', String(dimmer));
+
   layer.classList.add('is-active');
   if (mode === 'solid') {
-    layer.style.backgroundColor = backdrop.color || '#0B0E14';
+    const bgDiv = document.createElement('div');
+    bgDiv.className = 'oss-backdrop-media';
+    bgDiv.style.backgroundColor = backdrop.color || '#0B0E14';
+    layer.appendChild(bgDiv);
+  } else if (mode === 'gradient') {
+    const g = backdrop.gradient || {};
+    const from = g.from || '#0F172A';
+    const to = g.to || '#1E1B4B';
+    const ang = Number.isFinite(Number(g.angle)) ? Number(g.angle) : 135;
+    const bgDiv = document.createElement('div');
+    bgDiv.className = 'oss-backdrop-media';
+    bgDiv.style.background = g.type === 'radial'
+      ? `radial-gradient(circle at center, ${from} 0%, ${to} 100%)`
+      : `linear-gradient(${ang}deg, ${from} 0%, ${to} 100%)`;
+    layer.appendChild(bgDiv);
   } else if (mode === 'preset') {
     const preset = backdrop.preset || 'studio_slate';
-    layer.classList.add(`oss-backdrop-preset-${preset}`);
+    const bgDiv = document.createElement('div');
+    bgDiv.className = `oss-backdrop-media oss-backdrop-preset-${preset}`;
+    if (blurPx > 0) bgDiv.classList.add('has-blur');
+    layer.appendChild(bgDiv);
   } else if (mode === 'image' && backdrop.url) {
     const img = document.createElement('img');
+    img.className = 'oss-backdrop-media';
+    if (backdrop.fit === 'contain') img.classList.add('is-contain');
+    if (blurPx > 0) img.classList.add('has-blur');
     img.src = backdrop.url;
     img.alt = '';
     layer.appendChild(img);
   } else if (mode === 'video' && backdrop.url) {
     const vid = document.createElement('video');
+    vid.className = 'oss-backdrop-media';
+    if (backdrop.fit === 'contain') vid.classList.add('is-contain');
+    if (blurPx > 0) vid.classList.add('has-blur');
     vid.src = backdrop.url;
     vid.autoplay = true;
     vid.loop = true;
@@ -220,7 +254,15 @@ function applyBackdrop(backdrop, aperture) {
     vid.playsInline = true;
     layer.appendChild(vid);
   } else {
-    layer.classList.add('oss-backdrop-preset-studio_slate');
+    const bgDiv = document.createElement('div');
+    bgDiv.className = 'oss-backdrop-media oss-backdrop-preset-studio_slate';
+    layer.appendChild(bgDiv);
+  }
+
+  if (dimmer > 0) {
+    const dim = document.createElement('div');
+    dim.className = 'oss-backdrop-dimmer';
+    layer.appendChild(dim);
   }
 
   aperture.setEnabled(true);
@@ -312,52 +354,88 @@ function mountBrowserHudEditor(getTexts, onSaved) {
   fab.addEventListener('click', toggle);
 }
 
-export function mountCountdown(el, totalSeconds = 300) {
+export function mountCountdown(el, totalSeconds = 300, opts = {}) {
   if (!el) {
     return {
-      setSeconds() {}, start() {}, pause() {}, reset() {}, toggle() {},
-      isRunning: () => false, getRemaining: () => 0, destroy() {},
+      setSeconds() {}, setDefaultSeconds() {}, applySecondsNow() {}, adjustSeconds() {},
+      start() {}, pause() {}, reset() {}, toggle() {},
+      isRunning: () => false, hasProgressed: () => false, getRemaining: () => 0, getBaseSeconds: () => 0, destroy() {},
     };
   }
+  const onTick = typeof opts.onTick === 'function' ? opts.onTick : null;
+  const onComplete = typeof opts.onComplete === 'function' ? opts.onComplete : null;
   let baseSeconds = Math.max(0, Number(totalSeconds) || 300);
   let remaining = baseSeconds;
-  let running = true;
+  let running = opts.autoStart !== false;
+  let progressed = false;
+  let completed = false;
   const draw = () => {
     const mins = Math.floor(remaining / 60);
     const secs = remaining % 60;
     el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    if (onTick) onTick(remaining, baseSeconds);
   };
   draw();
   const id = setInterval(() => {
     if (running && remaining > 0) {
       remaining -= 1;
+      progressed = true;
       draw();
+      if (remaining === 0 && !completed) {
+        completed = true;
+        if (onComplete) onComplete();
+      }
     }
   }, 1000);
   return {
-    setSeconds(sec) {
+    setDefaultSeconds(sec) {
       const next = Math.max(0, Number(sec) || 0);
       if (next !== baseSeconds) {
         baseSeconds = next;
-        remaining = next;
-        draw();
+        if (!running && !progressed) {
+          remaining = next;
+          completed = false;
+          draw();
+        }
       }
+    },
+    setSeconds(sec) {
+      this.setDefaultSeconds(sec);
+    },
+    applySecondsNow(sec, cfg = {}) {
+      const next = Math.max(0, Number(sec) || 0);
+      baseSeconds = next;
+      remaining = next;
+      progressed = false;
+      completed = false;
+      if (typeof cfg.start === 'boolean') running = cfg.start;
+      draw();
+    },
+    adjustSeconds(delta) {
+      remaining = Math.max(0, remaining + (Number(delta) || 0));
+      if (remaining > 0) completed = false;
+      draw();
     },
     start() { running = true; draw(); },
     pause() { running = false; draw(); },
     reset(sec) {
       if (sec !== undefined) baseSeconds = Math.max(0, Number(sec) || 0);
       remaining = baseSeconds;
+      progressed = false;
+      completed = false;
       draw();
     },
     toggle() { running = !running; draw(); },
     isRunning: () => running,
+    hasProgressed: () => progressed,
     getRemaining: () => remaining,
+    getBaseSeconds: () => baseSeconds,
     destroy() { clearInterval(id); },
   };
 }
 
-export function mountStopwatch(el) {
+export function mountStopwatch(el, opts = {}) {
+  const onTick = typeof opts.onTick === 'function' ? opts.onTick : null;
   const fmt = (ms) => {
     const totalTenths = Math.max(0, Math.floor(ms / 100));
     const tenths = totalTenths % 10;
@@ -374,7 +452,10 @@ export function mountStopwatch(el) {
   let elapsedMs = 0;
   let running = false;
   let lastTick = 0;
-  const draw = () => { if (el) el.textContent = fmt(elapsedMs); };
+  const draw = () => {
+    if (el) el.textContent = fmt(elapsedMs);
+    if (onTick) onTick(elapsedMs);
+  };
   draw();
   const id = setInterval(() => {
     if (!running) return;
@@ -403,7 +484,14 @@ export function mountStopwatch(el) {
       elapsedMs = 0;
       draw();
     },
-    getFormatted: () => fmt(elapsedMs),
+    setElapsedMs(ms) {
+      elapsedMs = Math.max(0, Number(ms) || 0);
+      if (running) lastTick = Date.now();
+      draw();
+    },
+    getElapsedMs: () => elapsedMs + (running ? Math.max(0, Date.now() - lastTick) : 0),
+    getFormatted: () => fmt(elapsedMs + (running ? Math.max(0, Date.now() - lastTick) : 0)),
+    hasStarted: () => running || elapsedMs > 0,
     isRunning: () => running,
     destroy() { clearInterval(id); },
   };
@@ -411,27 +499,50 @@ export function mountStopwatch(el) {
 
 export function mountPhraseRotator(el, phrases = [], intervalSeconds = 5) {
   if (!el) return { update() {}, destroy() {} };
-  let list = Array.isArray(phrases) && phrases.length ? phrases : [el.textContent || ''];
+  let list = Array.isArray(phrases) ? phrases.map((s) => String(s ?? '')).filter(Boolean) : [];
+  let curSec = Math.max(2, Number(intervalSeconds) || 5);
   let idx = 0;
   let timer = null;
+  const setFadeText = (txt) => {
+    if (el.textContent === txt) return;
+    el.style.opacity = '0.35';
+    setTimeout(() => {
+      el.textContent = txt;
+      el.style.opacity = '';
+    }, 120);
+  };
   const start = (sec) => {
-    if (timer) clearInterval(timer);
-    if (list.length <= 1) {
-      if (list[0]) el.textContent = list[0];
+    if (timer) { clearInterval(timer); timer = null; }
+    if (!list.length) {
+      el.textContent = '';
+      return;
+    }
+    if (list.length === 1) {
+      el.textContent = list[0];
       return;
     }
     el.textContent = list[idx % list.length];
     timer = setInterval(() => {
       idx = (idx + 1) % list.length;
-      el.textContent = list[idx];
+      setFadeText(list[idx]);
     }, Math.max(2, Number(sec) || 5) * 1000);
   };
-  start(intervalSeconds);
+  start(curSec);
   return {
     update(nextList, sec) {
-      if (Array.isArray(nextList) && nextList.length) list = nextList;
-      idx = 0;
-      start(sec);
+      const cleanNext = Array.isArray(nextList) ? nextList.map((s) => String(s ?? '')).filter(Boolean) : [];
+      const nextSec = Math.max(2, Number(sec) || curSec);
+      const sameList = cleanNext.length === list.length && cleanNext.every((v, i) => v === list[i]);
+      if (sameList && nextSec === curSec) return;
+      list = cleanNext;
+      curSec = nextSec;
+      if (!list.length) {
+        if (timer) { clearInterval(timer); timer = null; }
+        el.textContent = '';
+        return;
+      }
+      idx = idx % list.length;
+      start(curSec);
     },
     destroy() { if (timer) clearInterval(timer); },
   };
@@ -442,16 +553,21 @@ export async function initScene({ sceneKey, onTexts, onDesign, onControl } = {})
   const isPreview = params.get('preview') === '1' || params.get('preview') === 'true';
   if (isPreview) document.documentElement.dataset.preview = '1';
   if (typeof window.obsstudio !== 'undefined') document.documentElement.classList.add('obs-browser');
+  const langParam = params.get('lang');
+  if (langParam) document.documentElement.lang = langParam;
 
   const aperture = new ApertureManager();
   let currentTexts = {};
   let previewTextsPatch = null;
   let currentBackdrop = null;
 
-  const applyAllTexts = (texts) => {
+  const applyAllTexts = (texts, meta = { isPreview: false, changedSections: null }) => {
     currentTexts = texts || {};
+    if (currentTexts.performance && typeof currentTexts.performance.enableAnimations === 'boolean') {
+      document.documentElement.classList.toggle('no-animations', !currentTexts.performance.enableAnimations);
+    }
     applyDeclarativeTexts(currentTexts);
-    if (typeof onTexts === 'function') onTexts(currentTexts);
+    if (typeof onTexts === 'function') onTexts(currentTexts, meta);
     aperture.scheduleUpdate();
   };
 
@@ -469,17 +585,33 @@ export async function initScene({ sceneKey, onTexts, onDesign, onControl } = {})
     onControl(action, cleanParams);
   };
 
-  // Escuchar preview de textos/cámaras y comandos en vivo desde el panel antes del fetch inicial
+  // Escuchar preview de textos/cámaras, descubrimiento de campos y comandos en vivo
   window.addEventListener('message', (ev) => {
     const msg = ev && ev.data;
     if (!msg || typeof msg !== 'object') return;
     if (msg.type === 'oss:preview-texts' && msg.texts && typeof msg.texts === 'object') {
       previewTextsPatch = previewTextsPatch ? deepMerge(previewTextsPatch, msg.texts) : deepMerge({}, msg.texts);
-      applyAllTexts(deepMerge(currentTexts, previewTextsPatch));
+      applyAllTexts(deepMerge(currentTexts, previewTextsPatch), {
+        isPreview: true,
+        changedSections: Object.keys(msg.texts),
+      });
     } else if (msg.type === 'oss:scene-control' && msg.action) {
       if (!msg.sceneKey || msg.sceneKey === sceneKey || msg.sceneKey === '*') {
         dispatchControl(msg.action, msg.params || {});
       }
+    } else if (msg.type === 'oss:get-fields') {
+      const seen = new Set();
+      const fields = [];
+      document.querySelectorAll('[data-text-key]').forEach((el) => {
+        const key = el.dataset.textKey;
+        if (key && !seen.has(key)) {
+          seen.add(key);
+          fields.push({ key, value: el.textContent || '' });
+        }
+      });
+      try {
+        ev.source?.postMessage({ type: 'oss:scene-fields', sceneKey, fields }, ev.origin || '*');
+      } catch (_) {}
     }
   });
 
@@ -496,14 +628,16 @@ export async function initScene({ sceneKey, onTexts, onDesign, onControl } = {})
     },
   });
 
-  const lang = params.get('lang');
-  const textsUrl = lang ? `/api/overlays/texts?lang=${encodeURIComponent(lang)}` : '/api/overlays/texts';
+  const textsUrl = langParam ? `/api/overlays/texts?lang=${encodeURIComponent(langParam)}` : '/api/overlays/texts';
   try {
     const res = await fetch(textsUrl, { cache: 'no-store' });
     if (res.ok) {
       const data = await res.json();
       if (data?.texts) {
-        applyAllTexts(previewTextsPatch ? deepMerge(data.texts, previewTextsPatch) : data.texts);
+        applyAllTexts(
+          previewTextsPatch ? deepMerge(data.texts, previewTextsPatch) : data.texts,
+          { isPreview: false, changedSections: null },
+        );
       }
     }
   } catch (_) {}
@@ -518,13 +652,14 @@ export async function initScene({ sceneKey, onTexts, onDesign, onControl } = {})
         const msg = JSON.parse(ev.data);
         if (msg.type === 'overlay_texts_update') {
           previewTextsPatch = null;
-          if (lang) {
+          const changedSections = Array.isArray(msg.changedSections) ? msg.changedSections : null;
+          if (langParam) {
             fetch(textsUrl, { cache: 'no-store' })
               .then((r) => (r.ok ? r.json() : null))
-              .then((d) => { if (d?.texts) applyAllTexts(d.texts); })
+              .then((d) => { if (d?.texts) applyAllTexts(d.texts, { isPreview: false, changedSections }); })
               .catch(() => {});
           } else if (msg.texts) {
-            applyAllTexts(msg.texts);
+            applyAllTexts(msg.texts, { isPreview: false, changedSections });
           }
         } else if (msg.type === 'scene_control' && msg.action) {
           if (!msg.sceneKey || msg.sceneKey === sceneKey || msg.sceneKey === '*') {

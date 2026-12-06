@@ -66,7 +66,19 @@ BACKDROP_PRESETS = [
     {"id": "cyber_grid", "name": "Rejilla Neón Perspectiva", "icon": "🌆"},
     {"id": "warm_paper", "name": "Papel Cálido Artesanal", "icon": "📜"},
     {"id": "pcb_traces", "name": "Matriz de Circuito PCB", "icon": "📟"},
+    {"id": "aurora_glow", "name": "Aurora Suave Dual", "icon": "🌌"},
+    {"id": "lofi_sunset", "name": "Atardecer Lo-Fi", "icon": "🌅"},
+    {"id": "minimal_vignette", "name": "Viñeta Minimal Estudio", "icon": "🎬"},
 ]
+
+_UNSET = object()
+
+DEFAULT_GLOBAL_BACKDROP = {
+    "mode": "none",
+    "opacity": 100,
+    "blur": 0,
+    "dimmer": 0,
+}
 
 OFFLINE_FONTS = [
     {"value": "", "label": "— Según Forma activa —"},
@@ -531,19 +543,48 @@ def sanitize_overrides(raw: Any) -> dict:
     return out
 
 
+def _clamp_int(val: Any, lo: int, hi: int, default: int) -> int:
+    try:
+        return max(lo, min(hi, int(round(float(val)))))
+    except Exception:
+        return default
+
+
 def sanitize_backdrop(raw: Any) -> Optional[dict]:
-    if not isinstance(raw, dict):
+    if raw is None or not isinstance(raw, dict):
         return None
+    if raw.get("inherit") is True:
+        return {"inherit": True}
     mode = str(raw.get("mode") or "none").strip().lower()
-    if mode not in ("none", "solid", "preset", "image", "video"):
+    if mode not in ("none", "solid", "gradient", "preset", "image", "video"):
         mode = "none"
-    out = {"mode": mode}
-    if mode == "solid" and _is_valid_color(raw.get("color")):
-        out["color"] = str(raw["color"]).strip()
+    out: dict[str, Any] = {
+        "mode": mode,
+        "opacity": _clamp_int(raw.get("opacity"), 0, 100, 100),
+        "blur": _clamp_int(raw.get("blur"), 0, 40, 0),
+        "dimmer": _clamp_int(raw.get("dimmer"), 0, 90, 0),
+    }
+    fit = str(raw.get("fit") or "cover").strip().lower()
+    if fit in ("cover", "contain"):
+        out["fit"] = fit
+    if mode == "solid":
+        out["color"] = str(raw["color"]).strip() if _is_valid_color(raw.get("color")) else "#0B0E14"
+    elif mode == "gradient":
+        grad = raw.get("gradient") if isinstance(raw.get("gradient"), dict) else {}
+        gtype = str(grad.get("type") or "linear").strip().lower()
+        if gtype not in ("linear", "radial"):
+            gtype = "linear"
+        gfrom = str(grad["from"]).strip() if _is_valid_color(grad.get("from")) else "#0F172A"
+        gto = str(grad["to"]).strip() if _is_valid_color(grad.get("to")) else "#1E1B4B"
+        out["gradient"] = {
+            "type": gtype,
+            "angle": _clamp_int(grad.get("angle"), 0, 360, 135),
+            "from": gfrom,
+            "to": gto,
+        }
     elif mode == "preset":
         preset = str(raw.get("preset") or "studio_slate").strip()
-        if SAFE_ID_RE.match(preset):
-            out["preset"] = preset
+        out["preset"] = preset if SAFE_ID_RE.match(preset) else "studio_slate"
     elif mode in ("image", "video"):
         url = str(raw.get("url") or "").strip()
         if url.startswith(("/media/", "/assets/")) and ".." not in url:
@@ -558,6 +599,7 @@ def _default_state() -> dict:
             "theme": "maker",
             "shape": "maker_blueprint",
             "overrides": {},
+            "backdrop": dict(DEFAULT_GLOBAL_BACKDROP),
         },
         "targets": {},
         "fusions": {},
@@ -576,6 +618,8 @@ def load_state() -> dict:
                     data["global"].setdefault("theme", "maker")
                     data["global"].setdefault("shape", "maker_blueprint")
                     data["global"].setdefault("overrides", {})
+                    if not isinstance(data["global"].get("backdrop"), dict):
+                        data["global"]["backdrop"] = dict(DEFAULT_GLOBAL_BACKDROP)
                     return data
             except Exception as exc:
                 logger.warning(f"No se pudo leer design_state.json, usando defaults: {exc}")
@@ -632,23 +676,31 @@ def resolve_effective(state: dict, target_id: str) -> dict:
     g_theme = g.get("theme") or "maker"
     g_shape = g.get("shape") or "maker_blueprint"
     g_ov = g.get("overrides") or {}
+    g_bd = sanitize_backdrop(g.get("backdrop")) or dict(DEFAULT_GLOBAL_BACKDROP)
     if target_id == "global":
-        return {"inherit": False, "theme": g_theme, "shape": g_shape, "overrides": dict(g_ov), "backdrop": None}
+        return {"inherit": False, "theme": g_theme, "shape": g_shape, "overrides": dict(g_ov), "backdrop": g_bd}
     t = (state.get("targets") or {}).get(target_id)
+    is_scene = target_id.startswith("scene:")
+    t_bd_raw = t.get("backdrop") if isinstance(t, dict) else None
+    t_bd = sanitize_backdrop(t_bd_raw) if isinstance(t_bd_raw, dict) else None
+    eff_bd = None
+    if is_scene:
+        eff_bd = g_bd if (not t_bd or t_bd.get("inherit")) else t_bd
+
     if not isinstance(t, dict) or t.get("inherit", True):
         return {
             "inherit": True,
             "theme": g_theme,
             "shape": g_shape,
             "overrides": dict(g_ov),
-            "backdrop": (t.get("backdrop") if isinstance(t, dict) else None),
+            "backdrop": eff_bd,
         }
     return {
         "inherit": False,
         "theme": t.get("theme") or g_theme,
         "shape": t.get("shape") or g_shape,
         "overrides": dict(t.get("overrides") or {}),
-        "backdrop": t.get("backdrop"),
+        "backdrop": eff_bd,
     }
 
 
@@ -702,6 +754,7 @@ async def set_global_design(
     shape: Optional[str] = None,
     overrides: Optional[dict] = None,
     replace_overrides: bool = False,
+    backdrop: Any = _UNSET,
 ) -> dict:
     state = load_state()
     g = state["global"]
@@ -726,6 +779,12 @@ async def set_global_design(
                 if v in (None, "") and k in merged:
                     merged.pop(k, None)
             g["overrides"] = merged
+    if backdrop is not _UNSET:
+        bd = sanitize_backdrop(backdrop)
+        if bd is None or bd.get("inherit"):
+            g["backdrop"] = dict(DEFAULT_GLOBAL_BACKDROP)
+        else:
+            g["backdrop"] = bd
 
     save_state(state)
     payload = get_state_payload()
@@ -752,6 +811,7 @@ async def set_target_design(target_id: str, patch: dict) -> dict:
             shape=patch.get("shape"),
             overrides=patch.get("overrides"),
             replace_overrides=bool(patch.get("replaceOverrides", False)),
+            backdrop=patch["backdrop"] if "backdrop" in patch else _UNSET,
         )
 
     state = load_state()
@@ -788,7 +848,8 @@ async def set_target_design(target_id: str, patch: dict) -> dict:
                     merged.pop(k, None)
             cur["overrides"] = merged
     if "backdrop" in patch:
-        cur["backdrop"] = sanitize_backdrop(patch["backdrop"])
+        bd = sanitize_backdrop(patch["backdrop"])
+        cur["backdrop"] = None if (bd is None or bd.get("inherit")) else bd
 
     targets[target_id] = cur
     save_state(state)
@@ -1160,6 +1221,10 @@ async def save_fusion(fusion_data: dict) -> dict:
     if not members and "applyToGlobal" not in fusion_data:
         apply_to_global = True
 
+    f_backdrop = sanitize_backdrop(fusion_data.get("backdrop")) if "backdrop" in fusion_data else None
+    if isinstance(f_backdrop, dict) and f_backdrop.get("inherit"):
+        f_backdrop = None
+
     preset = {
         "id": fid,
         "name": name,
@@ -1167,6 +1232,7 @@ async def save_fusion(fusion_data: dict) -> dict:
         "theme": f_theme,
         "shape": f_shape,
         "overrides": sanitize_overrides(fusion_data.get("overrides") or {}),
+        **({"backdrop": f_backdrop} if f_backdrop is not None else {}),
         "applyToGlobal": apply_to_global,
         "members": members,
     }
@@ -1199,6 +1265,10 @@ async def activate_fusion(fusion_id: str) -> dict:
         if f.get("shape"):
             g["shape"] = f["shape"]
         g["overrides"] = dict(f.get("overrides") or {})
+        if isinstance(f.get("backdrop"), dict) and not f["backdrop"].get("inherit"):
+            bd = sanitize_backdrop(f["backdrop"])
+            if bd:
+                g["backdrop"] = bd
 
     targets = state.setdefault("targets", {})
     for tid in members:

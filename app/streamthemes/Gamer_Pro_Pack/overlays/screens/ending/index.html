@@ -5,42 +5,478 @@
   <title>Gamer Ending — Open Stream Suite v5</title>
   <link rel="stylesheet" href="/core/oss-core.css">
   <link rel="stylesheet" href="/core/overlay-scene.css">
+  <style>
+    @layer widget {
+      @keyframes ossCreditsRoll {
+        0% {
+          transform: translateY(var(--oss-credits-from, 240px));
+        }
+        100% {
+          transform: translateY(var(--oss-credits-to, -100%));
+        }
+      }
+
+      .oss-ending-stage {
+        align-items: center;
+        justify-content: center;
+      }
+
+      .oss-scoreboard-shell {
+        width: min(1580px, 100%);
+        flex: 0 1 auto;
+        min-height: 0;
+        max-height: min(740px, 100%);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .oss-scoreboard-card {
+        padding: 16px 24px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .oss-scoreboard-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .oss-scoreboard-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .oss-scoreboard-ico {
+        width: 22px;
+        height: 22px;
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .oss-scoreboard-title {
+        margin: 0;
+        font-size: 0.96em;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .oss-scoreboard-tag {
+        font-size: 0.76em;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+      }
+
+      .oss-scoreboard-kpis {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+      }
+
+      .oss-scoreboard-kpis .oss-kpi-card {
+        padding: 11px 14px;
+        border-left: 3px solid var(--oss-accent);
+        background:
+          linear-gradient(90deg, color-mix(in srgb, var(--oss-accent) 9%, transparent) 0%, transparent 48%),
+          color-mix(in srgb, var(--oss-surface-raw) 48%, transparent);
+      }
+
+      .oss-kpi-label {
+        font-size: 0.72em;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--oss-text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .oss-kpi-value {
+        font-family: var(--oss-font-display);
+        font-size: 1.24em;
+        font-weight: 800;
+        color: var(--oss-accent);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .oss-ending-split {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.95fr);
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .oss-ending-left {
+        justify-content: center;
+        gap: 18px;
+        padding: 28px 32px;
+      }
+
+      .oss-ending-head {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .oss-farewell-tag {
+        font-size: 0.84em;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .oss-ending-title {
+        font-size: clamp(2em, 3.2vw, 3.1em);
+        overflow-wrap: anywhere;
+      }
+
+      .oss-farewell-msg {
+        margin: 0;
+        padding: 12px 16px;
+        border-radius: calc(var(--oss-radius) * 0.65);
+        border: 1px solid color-mix(in srgb, var(--oss-border) 34%, transparent);
+        border-left: 3px solid var(--oss-accent-2);
+        background: color-mix(in srgb, var(--oss-surface-raw) 44%, transparent);
+        font-size: 0.96em;
+        line-height: 1.48;
+        color: var(--oss-text);
+      }
+
+      .oss-ending-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-top: 12px;
+        border-top: 1px solid color-mix(in srgb, var(--oss-border) 30%, transparent);
+      }
+
+      .oss-next-stream {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.84em;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+
+      .oss-ending-right {
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 28px 30px;
+      }
+
+      .oss-credits-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid color-mix(in srgb, var(--oss-border) 32%, transparent);
+        flex-shrink: 0;
+      }
+
+      .oss-credits-title {
+        margin: 0;
+        font-size: 0.9em;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .oss-credits-channel {
+        font-size: 0.8em;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+
+      .oss-ending-viewport {
+        overflow: hidden;
+        scrollbar-width: none;
+        max-height: 380px;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+
+      .oss-ending-viewport.is-overflowing {
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 94%, transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 94%, transparent 100%);
+      }
+
+      .oss-ending-viewport::-webkit-scrollbar {
+        display: none;
+      }
+
+      @keyframes ossGamerCreditsReveal {
+        from { opacity: 0.25; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .oss-credits-list.is-replaying {
+        animation: ossGamerCreditsReveal 0.45s ease-out both;
+      }
+
+      .oss-credits-list.is-rolling {
+        animation: ossCreditsRoll var(--oss-credits-dur, 14s) linear infinite;
+        will-change: transform;
+      }
+
+      .oss-social-ico {
+        width: 14px;
+        height: 14px;
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .oss-footer-note {
+        flex: 1 1 auto;
+      }
+
+      .oss-footer-status {
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .is-hidden {
+        display: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .oss-credits-list.is-rolling {
+          animation: none;
+          transform: none;
+        }
+      }
+
+      :root.no-animations .oss-credits-list.is-rolling {
+        animation: none;
+        transform: none;
+      }
+    }
+  </style>
 </head>
 <body>
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
       <div class="oss-brand-cluster">
-        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
+        <span id="brand-name" class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span id="brand-tagline" class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · COMPARTIR</span>
       </div>
       <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+        <span id="topbar-dot" class="oss-live-dot is-offline"></span>
+        <span data-text-key="ending.badgeText">OFFLINE</span>
       </div>
     </header>
-    <main class="oss-screen-center">
-      <section class="oss-screen-card" data-oss-surface="panel">
-        <span class="oss-live-pill" data-oss-pill><span data-text-key="ending.badgeText">OFFLINE</span></span>
-        <h1 class="oss-hero-title" data-text-key="ending.title">STREAM FINALIZADO</h1>
-        <p class="oss-hero-subtitle" data-text-key="ending.subtitle">¡MUCHAS GRACIAS POR ACOMPAÑARME!</p>
-        <ul id="ending-credits" class="oss-credits-list"></ul>
-      </section>
+
+    <main class="oss-stage-main oss-ending-stage">
+      <div class="oss-scoreboard-shell">
+        <section id="ending-scoreboard" class="oss-scoreboard-card" data-oss-surface="compact">
+          <div class="oss-scoreboard-head">
+            <div class="oss-scoreboard-brand">
+              <svg class="oss-scoreboard-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9H4a2 2 0 0 1-2-2V5h4"/>
+                <path d="M18 9h2a2 2 0 0 0 2-2V5h-4"/>
+                <path d="M6 4h12v6a6 6 0 0 1-12 0V4z"/>
+                <path d="M12 16v4M8 20h8"/>
+              </svg>
+              <h2 class="oss-scoreboard-title" data-oss-title data-text-key="ending.liveStatusText">FIN DE TRANSMISIÓN</h2>
+            </div>
+            <span class="oss-scoreboard-tag" data-oss-pill data-text-key="game.runCategory">16 ESTRELLAS · N64</span>
+          </div>
+          <div id="ending-kpis" class="oss-kpi-grid oss-scoreboard-kpis"></div>
+        </section>
+
+        <div class="oss-ending-split">
+          <section class="oss-screen-panel oss-ending-left" data-oss-surface="panel">
+            <div class="oss-ending-head">
+              <span class="oss-farewell-tag" data-oss-badge data-text-key="ending.farewellTag">// HASTA LA PRÓXIMA</span>
+              <h1 class="oss-hero-title oss-ending-title" data-text-key="ending.title">GRACIAS POR PASARTE</h1>
+              <p class="oss-hero-subtitle" data-text-key="ending.subtitle">NOS VEMOS EN EL PRÓXIMO DIRECTO</p>
+            </div>
+            <p class="oss-farewell-msg" data-text-key="ending.farewellMessage">¡Gracias por acompañar el stream! Recuerda seguir el canal para no perderte el próximo directo.</p>
+            <div class="oss-ending-meta">
+              <div class="oss-next-stream">
+                <span class="oss-live-dot is-offline" aria-hidden="true"></span>
+                <span data-oss-badge data-text-key="ending.nextStream">PRÓXIMO DIRECTO · MUY PRONTO</span>
+              </div>
+              <div id="ending-socials" class="oss-social-row"></div>
+            </div>
+          </section>
+
+          <section class="oss-screen-panel oss-ending-right" data-oss-surface="panel">
+            <div class="oss-credits-header">
+              <h2 id="ending-credits-heading" class="oss-credits-title" data-oss-badge data-text-key="ending.creditsTitle">CRÉDITOS &amp; COMUNIDAD</h2>
+              <span class="oss-credits-channel" data-oss-muted data-text-key="channel.name">ANDORINA</span>
+            </div>
+            <div id="ending-credits-viewport" class="oss-credits-viewport oss-ending-viewport">
+              <ul id="ending-credits" class="oss-credits-list"></ul>
+            </div>
+          </section>
+        </div>
+      </div>
     </main>
+
     <footer class="oss-bottombar" data-oss-bar>
-      <span data-oss-muted data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
-      <span data-oss-badge data-text-key="ending.liveStatusText">FIN DEL STREAM</span>
+      <span class="oss-bar-truncate oss-footer-note" data-oss-muted data-text-key="ending.footerNote">ANDORINA · TRANSMISIÓN FINALIZADA</span>
+      <span class="oss-footer-status" data-oss-badge data-text-key="ending.liveStatusText">FIN DE TRANSMISIÓN</span>
     </footer>
   </div>
+
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
+
     const creditsEl = document.getElementById('ending-credits');
+    const creditsVpEl = document.getElementById('ending-credits-viewport');
+    const kpisEl = document.getElementById('ending-kpis');
+    const socialsEl = document.getElementById('ending-socials');
+    const brandNameEl = document.getElementById('brand-name');
+    const brandTagEl = document.getElementById('brand-tagline');
+    const topbarDotEl = document.getElementById('topbar-dot');
+
+    let lastCreditsSig = '';
+
+    const isEn = () => (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    const animationsDisabled = () => (
+      document.documentElement.classList.contains('no-animations')
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+    const esc = (s) => String(s ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+
+    const SOCIAL_ICONS = {
+      twitch: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h17v11l-4.5 4.5H13l-2.5 2.5H8v-2.5H4V3zm2 2v11h4v2.2L12.2 16H16l3-3V5H6zm9 3h2v5h-2V8zm-5 0h2v5h-2V8z"/></svg>',
+      youtube: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 7.2a2.6 2.6 0 0 0-1.8-1.8C18 5 12 5 12 5s-6 0-7.7.4A2.6 2.6 0 0 0 2.5 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .5 4.8 2.6 2.6 0 0 0 1.8 1.8C6 19 12 19 12 19s6 0 7.7-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.5-4.8zM10 15.2V8.8L15.5 12 10 15.2z"/></svg>',
+      twitter: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.3 3H21l-6.6 7.5L22 21h-6l-4.7-6.1L6 21H3.3l7-8L2 3h6.1l4.2 5.6L18.3 3zm-1 16h1.6L7.2 4.9H5.5L17.3 19z"/></svg>',
+      instagram: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+      github: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.84c.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>',
+    };
+
+    const renderKpis = (victory, game) => {
+      if (!kpisEl) return;
+      const cards = [];
+      if (game?.runTitle) {
+        cards.push({
+          label: game.badgeText || (isEn() ? 'GAME' : 'JUEGO'),
+          value: game.runTitle,
+        });
+      }
+      const stats = Array.isArray(victory?.stats) ? victory.stats : [];
+      for (const s of stats) {
+        if (s && (s.label || s.value)) {
+          cards.push({ label: s.label || '', value: s.value || '' });
+        }
+      }
+      kpisEl.classList.toggle('is-hidden', cards.length === 0);
+      kpisEl.innerHTML = cards.map((c) => `
+        <div class="oss-kpi-card">
+          ${c.label ? `<span class="oss-kpi-label">${esc(c.label)}</span>` : ''}
+          ${c.value ? `<strong class="oss-kpi-value">${esc(c.value)}</strong>` : ''}
+        </div>
+      `).join('');
+    };
+
+    const renderSocials = (socials, showSocials) => {
+      if (!socialsEl) return;
+      if (showSocials === false || !socials || socials.visible === false) {
+        socialsEl.innerHTML = '';
+        socialsEl.classList.add('is-hidden');
+        return;
+      }
+      const order = ['twitch', 'youtube', 'twitter', 'instagram', 'github'];
+      const chips = order
+        .map((key) => ({ key, val: String(socials[key] || '').trim() }))
+        .filter((x) => x.val.length > 0);
+      socialsEl.classList.toggle('is-hidden', chips.length === 0);
+      socialsEl.innerHTML = chips.map((c) => {
+        const handle = c.val.startsWith('@') || c.val.includes('/') ? c.val : `@${c.val}`;
+        return `
+          <span class="oss-social-chip">
+            ${SOCIAL_ICONS[c.key] || ''}
+            <span>${esc(handle)}</span>
+          </span>
+        `;
+      }).join('');
+    };
+
+    const startCreditsRoll = (fromReplay = false) => {
+      if (!creditsEl || !creditsVpEl) return;
+      creditsEl.classList.remove('is-rolling', 'is-replaying');
+      if (!creditsEl.children.length || animationsDisabled()) return;
+
+      requestAnimationFrame(() => {
+        if (animationsDisabled()) return;
+        const vpH = creditsVpEl.clientHeight || 340;
+        const listH = creditsEl.scrollHeight || 160;
+        const overflowing = listH > vpH + 12;
+        creditsVpEl.classList.toggle('is-overflowing', overflowing);
+        if (!overflowing) {
+          creditsEl.style.removeProperty('--oss-credits-from');
+          creditsEl.style.removeProperty('--oss-credits-to');
+          creditsEl.style.removeProperty('--oss-credits-dur');
+          if (fromReplay) {
+            void creditsEl.offsetWidth;
+            creditsEl.classList.add('is-replaying');
+          }
+          return;
+        }
+        const fromPx = Math.round(vpH * 0.85);
+        const toPx = -(listH + 24);
+        const durSec = Math.max(10, (fromPx + Math.abs(toPx)) / 38);
+        creditsEl.style.setProperty('--oss-credits-from', `${fromPx}px`);
+        creditsEl.style.setProperty('--oss-credits-to', `${toPx}px`);
+        creditsEl.style.setProperty('--oss-credits-dur', `${durSec.toFixed(1)}s`);
+        void creditsEl.offsetWidth;
+        creditsEl.classList.add('is-rolling');
+      });
+    };
+
     initScene({
       sceneKey: 'gamer_ending',
       onTexts(t) {
-        const list = Array.isArray(t?.ending?.credits) ? t.ending.credits : [];
-        const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-        creditsEl.innerHTML = list.map((line) => `<li>${esc(line)}</li>`).join('');
+        const ch = t?.channel || {};
+        const ed = t?.ending || {};
+
+        if (brandNameEl) brandNameEl.classList.toggle('is-hidden', ch.visible === false);
+        if (brandTagEl) brandTagEl.classList.toggle('is-hidden', ch.visible === false);
+        if (topbarDotEl) topbarDotEl.classList.toggle('is-hidden', ch.showLiveIndicator === false);
+
+        renderKpis(t?.victory, t?.game);
+        renderSocials(ch.socials, ed.showSocials);
+
+        const list = Array.isArray(ed.credits)
+          ? ed.credits.map((x) => String(x ?? '').trim()).filter(Boolean)
+          : [];
+        const sig = JSON.stringify(list);
+        if (sig !== lastCreditsSig) {
+          lastCreditsSig = sig;
+          creditsEl.innerHTML = list.map((line) => `<li>${esc(line)}</li>`).join('');
+          creditsVpEl.classList.toggle('is-hidden', list.length === 0);
+          startCreditsRoll();
+        }
+      },
+      onControl(action) {
+        if (action === 'replay_credits') {
+          startCreditsRoll(true);
+        }
       },
     });
   </script>

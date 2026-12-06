@@ -7,9 +7,185 @@
   <link rel="stylesheet" href="/core/overlay-scene.css">
   <style>
     @layer widget {
-      .oss-speedrun-grid { grid-template-columns: 380px minmax(0, 1fr); }
-      .oss-sidebar-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
-      .oss-side-cam { height: 220px; flex-shrink: 0; }
+      .oss-stage-main.oss-speedrun-grid {
+        display: grid;
+        grid-template-columns: clamp(360px, 21vw, 410px) minmax(0, 1fr);
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .oss-splits-panel {
+        flex: 1;
+        min-height: 0;
+        gap: 10px;
+        padding: 18px 20px 22px;
+      }
+
+      .oss-splits-top {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .oss-splits-cat-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px 8px;
+        min-width: 0;
+      }
+
+      .oss-splits-cat {
+        font-size: 0.78em;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        line-height: 1.25;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .oss-attempt-pill {
+        font-size: 0.72em;
+        font-weight: 800;
+        padding: 3px 10px;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .oss-splits-game {
+        margin: 0;
+        font-size: 1.28em;
+        line-height: 1.15;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .oss-splits-thead {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 74px 78px;
+        gap: 8px;
+        padding: 4px 12px 2px;
+        font-size: 0.7em;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--oss-text-muted);
+        border-bottom: 1px solid color-mix(in srgb, var(--oss-border) 28%, transparent);
+        flex-shrink: 0;
+      }
+
+      .oss-splits-thead > span:nth-child(2),
+      .oss-splits-thead > span:nth-child(3) {
+        text-align: right;
+      }
+
+      .oss-split-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 74px 78px;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .oss-split-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .oss-split-delta {
+        text-align: right;
+        font-size: 0.85em;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--oss-text-muted);
+      }
+
+      .oss-split-delta.is-ahead {
+        color: var(--sem-state-running);
+      }
+
+      .oss-split-delta.is-behind {
+        color: var(--sem-state-warning);
+      }
+
+      .oss-split-time {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+
+      .oss-phase-item.is-skipped {
+        border-color: color-mix(in srgb, var(--oss-border) 24%, transparent);
+        background: color-mix(in srgb, var(--oss-surface-raw) 24%, transparent);
+        color: var(--oss-text-muted);
+        opacity: 0.78;
+      }
+
+      .oss-speedrun-dock {
+        gap: 20px;
+        padding: 14px 22px 18px;
+      }
+
+      .oss-speedrun-digits {
+        font-size: clamp(2.1em, 3vw, 2.9em);
+        line-height: 1;
+        flex-shrink: 0;
+        text-shadow: 0 0 22px color-mix(in srgb, var(--oss-accent) 24%, transparent);
+      }
+
+      .oss-speedrun-prog-wrap {
+        flex: 1;
+        min-width: 140px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .oss-speedrun-prog-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.78em;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+
+      .oss-speedrun-prog-lbl {
+        display: inline;
+      }
+
+      .oss-pb-box {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+        padding-left: 16px;
+        border-left: 1px solid color-mix(in srgb, var(--oss-border) 32%, transparent);
+        flex-shrink: 0;
+      }
+
+      .oss-pb-lbl {
+        font-size: 0.74em;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+      }
+
+      .oss-pb-val {
+        font-size: 1.5em;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .is-hidden {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -18,98 +194,330 @@
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
       <div class="oss-brand-cluster">
-        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="oss-brand-tagline" data-text-key="speedrun.game">SPEEDRUN</span>
+        <span id="brand-name" class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span class="oss-brand-tagline" data-text-key="speedrun.game">ELDEN RING</span>
       </div>
-      <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+      <div class="oss-bar-cluster">
+        <span class="oss-scene-pill" data-oss-pill data-text-key="speedrun.category">ANY% GLITCHLESS</span>
+        <div class="oss-live-pill" data-oss-pill>
+          <span id="live-dot" class="oss-live-dot"></span>
+          <span data-text-key="channel.liveText">EN DIRECTO</span>
+        </div>
       </div>
     </header>
     <main class="oss-stage-main oss-speedrun-grid">
       <aside class="oss-sidebar-col">
-      <div class="oss-cam-frame oss-side-cam" data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="speedrun.runnerCam">RUNNER</span>
-      </div>
-        <section class="oss-panel-card" data-oss-surface="panel" style="flex:1;">
-          <span data-oss-badge style="font-size:0.78rem;font-weight:700;" data-text-key="speedrun.category">ANY% GLITCHLESS</span>
-          <h2 data-oss-title style="margin:0;font-size:1.35rem;" data-text-key="speedrun.game">SPEEDRUN</h2>
-          <div id="speedrun-clock" class="oss-countdown-digits" style="font-size:2.35rem;margin:4px 0;">00:00.0</div>
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:2px;">
-            <span data-oss-muted style="font-size:0.85rem;">PB OBJETIVO</span>
-            <strong data-oss-title style="font-size:1.3rem;font-variant-numeric:tabular-nums;" data-text-key="game.personalBest">00:42:18</strong>
+        <div class="oss-cam-frame oss-side-cam" data-oss-cam>
+          <div class="oss-cam-hole" data-oss-viewport></div>
+          <span class="oss-cam-tag" data-text-key="speedrun.runnerCam">RUNNER EN VIVO</span>
+        </div>
+        <section class="oss-panel-card oss-splits-panel" data-oss-surface="panel">
+          <div class="oss-splits-top">
+            <div class="oss-splits-cat-row">
+              <span class="oss-splits-cat" data-oss-badge data-text-key="speedrun.category">ANY% GLITCHLESS</span>
+              <span id="speedrun-attempt" class="oss-attempt-pill" data-oss-pill>
+                <span><span id="speedrun-attempt-prefix" data-text-key="speedrun.attemptPrefix">INTENTO</span> <span id="speedrun-attempt-num">12</span></span>
+              </span>
+            </div>
+            <h2 class="oss-splits-game" data-oss-title data-text-key="speedrun.game">ELDEN RING</h2>
           </div>
-          <ul id="speedrun-splits" class="oss-phase-list">
-            <li class="oss-phase-item is-current"><span>1. Prólogo / Intro</span><span>04:12</span></li>
-            <li class="oss-phase-item"><span>2. Sector Central</span><span>16:40</span></li>
-            <li class="oss-phase-item"><span>3. Jefes Finales</span><span>34:05</span></li>
-            <li class="oss-phase-item"><span>4. Meta Final</span><span data-text-key="game.personalBest">00:42:18</span></li>
-          </ul>
+          <div class="oss-splits-thead" aria-hidden="true">
+            <span id="th-split" data-text-key="speedrun.colSplit">SEGMENTO</span>
+            <span id="th-delta" data-text-key="speedrun.colDelta">DELTA</span>
+            <span id="th-time" data-text-key="speedrun.colTime">TIEMPO</span>
+          </div>
+          <div class="oss-phase-scroll">
+            <ul id="speedrun-splits" class="oss-phase-list"></ul>
+          </div>
         </section>
       </aside>
-      <div class="oss-cam-frame " data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="speedrun.game">GAMEPLAY CAPTURE</span>
+      <div class="oss-main-col">
+        <div class="oss-fit-16x9">
+          <div class="oss-cam-frame oss-cam-16x9" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+            <span class="oss-cam-tag" data-text-key="speedrun.captureLabel">GAMEPLAY</span>
+          </div>
+        </div>
+        <section class="oss-dock-strip oss-speedrun-dock" data-oss-surface="panel">
+          <div id="speedrun-clock" class="oss-countdown-digits oss-speedrun-digits">00:00.0</div>
+          <div class="oss-speedrun-prog-wrap">
+            <div class="oss-speedrun-prog-meta">
+              <span id="speedrun-prog-label" class="oss-speedrun-prog-lbl"><span id="speedrun-prog-prefix" data-oss-muted data-text-key="speedrun.splitsLabel">SPLITS</span> <span id="speedrun-prog-count" data-oss-muted>0 / 4</span></span>
+              <span id="speedrun-prog-pct" data-oss-badge>0%</span>
+            </div>
+            <div class="oss-progress-track">
+              <div id="speedrun-progress" class="oss-progress-fill"></div>
+            </div>
+          </div>
+          <div class="oss-pb-box">
+            <span id="speedrun-pb-label" class="oss-pb-lbl" data-oss-muted data-text-key="speedrun.pbLabel">PB OBJETIVO</span>
+            <strong id="speedrun-pb" class="oss-pb-val" data-oss-title data-text-key="speedrun.personalBest">42:18</strong>
+          </div>
+        </section>
       </div>
     </main>
   </div>
   <script type="module">
     import { initScene, mountStopwatch } from '/core/overlay-engine.js';
+
     const sw = mountStopwatch(document.getElementById('speedrun-clock'));
     const splitsEl = document.getElementById('speedrun-splits');
-    const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    const attemptEl = document.getElementById('speedrun-attempt');
+    const attemptPrefixEl = document.getElementById('speedrun-attempt-prefix');
+    const attemptNumEl = document.getElementById('speedrun-attempt-num');
+    const progFillEl = document.getElementById('speedrun-progress');
+    const progLabelEl = document.getElementById('speedrun-prog-label');
+    const progPrefixEl = document.getElementById('speedrun-prog-prefix');
+    const progCountEl = document.getElementById('speedrun-prog-count');
+    const progPctEl = document.getElementById('speedrun-prog-pct');
+    const pbLabelEl = document.getElementById('speedrun-pb-label');
+    const pbEl = document.getElementById('speedrun-pb');
+    const thSplitEl = document.getElementById('th-split');
+    const thDeltaEl = document.getElementById('th-delta');
+    const thTimeEl = document.getElementById('th-time');
+    const brandNameEl = document.getElementById('brand-name');
+    const liveDotEl = document.getElementById('live-dot');
+
+    const isEn = () => (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    const esc = (s) => String(s ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+
     const DEFAULT_SPLITS = [
       { name: '1. Prólogo / Intro', time: '04:12' },
       { name: '2. Sector Central', time: '16:40' },
       { name: '3. Jefes Finales', time: '34:05' },
       { name: '4. Meta Final', time: '42:18' },
     ];
-    let configuredSplits = JSON.parse(JSON.stringify(DEFAULT_SPLITS));
-    let splits = JSON.parse(JSON.stringify(DEFAULT_SPLITS));
+
+    const cloneSplits = (list) => list.map((s) => ({
+      name: String(s?.name ?? ''),
+      time: String(s?.time ?? ''),
+      capturedTime: '',
+      deltaText: '',
+      deltaState: '',
+    }));
+
+    let configuredSplits = DEFAULT_SPLITS.map((s) => ({ ...s }));
+    let liveSplits = cloneSplits(configuredSplits);
     let activeIdx = 0;
+    let runFinished = false;
+    let attemptCount = 12;
+    let lastConfiguredAttempt = null;
+
+    const hasRunProgress = () => (
+      sw.hasStarted() ||
+      activeIdx > 0 ||
+      runFinished ||
+      liveSplits.some((s) => Boolean(s.capturedTime))
+    );
+
+    const parseSeconds = (raw) => {
+      const str = String(raw ?? '').trim();
+      if (!str || str === '—' || str === '--:--') return null;
+      const parts = str.split(':');
+      if (parts.length < 2 || parts.length > 3) return null;
+      const nums = parts.map((p) => Number(p));
+      if (nums.some((n) => !Number.isFinite(n) || n < 0)) return null;
+      if (parts.length === 2) return nums[0] * 60 + nums[1];
+      return nums[0] * 3600 + nums[1] * 60 + nums[2];
+    };
+
+    const formatDelta = (diffSeconds) => {
+      const sign = diffSeconds <= 0 ? '-' : '+';
+      const abs = Math.round(Math.abs(diffSeconds));
+      const hrs = Math.floor(abs / 3600);
+      const mins = Math.floor((abs % 3600) / 60);
+      const secs = abs % 60;
+      if (hrs > 0) {
+        return `${sign}${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+      return `${sign}${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    };
+
+    const applyLangFallbacks = (sr = {}) => {
+      const en = isEn();
+      if (thSplitEl && !sr.colSplit) thSplitEl.textContent = en ? 'SPLIT' : 'SEGMENTO';
+      if (thDeltaEl && !sr.colDelta) thDeltaEl.textContent = 'DELTA';
+      if (thTimeEl && !sr.colTime) thTimeEl.textContent = en ? 'TIME' : 'TIEMPO';
+      if (attemptPrefixEl && !sr.attemptPrefix) attemptPrefixEl.textContent = en ? 'ATTEMPT' : 'INTENTO';
+      if (progPrefixEl && !sr.splitsLabel) progPrefixEl.textContent = 'SPLITS';
+      if (pbLabelEl && !sr.pbLabel) pbLabelEl.textContent = en ? 'TARGET PB' : 'PB OBJETIVO';
+    };
+
+    const drawAttempt = () => {
+      const n = Math.max(1, Math.round(attemptCount));
+      if (attemptNumEl) {
+        attemptNumEl.textContent = `#${n}`;
+      } else if (attemptEl) {
+        const prefix = isEn() ? 'ATTEMPT' : 'INTENTO';
+        attemptEl.textContent = `${prefix} #${n}`;
+      }
+    };
+
+    const updateProgress = () => {
+      const total = liveSplits.length;
+      const doneCount = total ? (runFinished ? total : Math.min(activeIdx, total)) : 0;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+      if (progFillEl) progFillEl.style.width = `${pct}%`;
+      if (progCountEl) {
+        progCountEl.textContent = `${doneCount} / ${total}`;
+      } else if (progLabelEl) {
+        progLabelEl.textContent = `SPLITS ${doneCount} / ${total}`;
+      }
+      if (progPctEl) progPctEl.textContent = `${pct}%`;
+    };
+
+    const scrollCurrentIntoView = () => {
+      const cur = splitsEl?.querySelector('.is-current');
+      if (cur && typeof cur.scrollIntoView === 'function') {
+        cur.scrollIntoView({ block: 'nearest' });
+      }
+    };
 
     const drawSplits = () => {
       if (!splitsEl) return;
-      splitsEl.innerHTML = splits.map((sp, i) => `
-        <li class="oss-phase-item ${i === activeIdx ? 'is-current' : ''}">
-          <span>${esc(sp.name)}</span>
-          <span style="font-variant-numeric:tabular-nums;">${esc(sp.time || '--:--')}</span>
-        </li>
-      `).join('');
+      splitsEl.innerHTML = liveSplits.map((sp, i) => {
+        const isDone = runFinished || i < activeIdx;
+        const isCurrent = !runFinished && i === activeIdx;
+        const isSkipped = isDone && sp.capturedTime === '—';
+        const cls = [
+          'oss-phase-item',
+          'oss-split-row',
+          isCurrent ? 'is-current' : '',
+          isDone && !isSkipped ? 'is-done' : '',
+          isSkipped ? 'is-skipped' : '',
+        ].filter(Boolean).join(' ');
+        const deltaCls = [
+          'oss-split-delta',
+          sp.deltaState === 'ahead' ? 'is-ahead' : '',
+          sp.deltaState === 'behind' ? 'is-behind' : '',
+        ].filter(Boolean).join(' ');
+        const displayTime = (isDone && sp.capturedTime) ? sp.capturedTime : (sp.time || '--:--');
+        const displayDelta = isDone ? (sp.deltaText || '') : '';
+        return `
+          <li class="${cls}">
+            <span class="oss-split-name">${esc(sp.name)}</span>
+            <span class="${deltaCls}">${esc(displayDelta)}</span>
+            <span class="oss-split-time">${esc(displayTime)}</span>
+          </li>
+        `;
+      }).join('');
+      updateProgress();
     };
+
+    applyLangFallbacks({});
+    drawAttempt();
+    drawSplits();
 
     initScene({
       sceneKey: 'gamer_speedrun',
       onTexts(t) {
+        const ch = t?.channel || {};
         const sr = t?.speedrun || {};
+
+        if (brandNameEl) brandNameEl.classList.toggle('is-hidden', ch.visible === false);
+        if (liveDotEl) liveDotEl.classList.toggle('is-hidden', ch.showLiveIndicator === false);
+
+        applyLangFallbacks(sr);
+
+        const pbFallback = sr.personalBest || t?.game?.personalBest;
+        if (pbEl && pbFallback) {
+          pbEl.textContent = String(pbFallback);
+        }
+
+        if (sr.attemptNumber !== undefined && Number.isFinite(Number(sr.attemptNumber))) {
+          const nextAttempt = Math.max(1, Math.round(Number(sr.attemptNumber)));
+          if (lastConfiguredAttempt === null || nextAttempt !== lastConfiguredAttempt) {
+            attemptCount = nextAttempt;
+            lastConfiguredAttempt = nextAttempt;
+          }
+        }
+        drawAttempt();
+
         if (Array.isArray(sr.splits) && sr.splits.length) {
-          configuredSplits = sr.splits.map((s) => ({ name: s.name || '', time: s.time || '' }));
-          splits = JSON.parse(JSON.stringify(configuredSplits));
+          configuredSplits = sr.splits.map((s) => ({
+            name: String(s?.name ?? ''),
+            time: String(s?.time ?? ''),
+          }));
+          if (!hasRunProgress()) {
+            liveSplits = cloneSplits(configuredSplits);
+          }
         }
-        if (sr.currentSplit !== undefined && Number.isFinite(Number(sr.currentSplit))) {
-          activeIdx = Math.max(0, Math.min(splits.length - 1, Number(sr.currentSplit)));
+
+        if (!hasRunProgress() && sr.currentSplit !== undefined && Number.isFinite(Number(sr.currentSplit))) {
+          activeIdx = liveSplits.length
+            ? Math.max(0, Math.min(liveSplits.length - 1, Math.round(Number(sr.currentSplit))))
+            : 0;
         }
+
         drawSplits();
       },
       onControl(action) {
-        if (action === 'start') sw.start();
-        else if (action === 'pause') sw.pause();
-        else if (action === 'reset') {
+        if (action === 'start') {
+          sw.start();
+        } else if (action === 'pause') {
+          sw.pause();
+        } else if (action === 'reset') {
           sw.reset();
           activeIdx = 0;
-          splits = JSON.parse(JSON.stringify(configuredSplits));
+          runFinished = false;
+          liveSplits = cloneSplits(configuredSplits);
           drawSplits();
         } else if (action === 'next_split') {
+          if (!liveSplits.length || runFinished || activeIdx >= liveSplits.length) return;
+          const sp = liveSplits[activeIdx];
           const curTime = sw.getFormatted();
-          if (curTime && curTime !== '00:00.0' && splits[activeIdx]) {
-            splits[activeIdx].time = curTime;
+          sp.capturedTime = curTime;
+          const actualSec = parseSeconds(curTime);
+          const targetSec = parseSeconds(sp.time);
+          if (actualSec !== null && targetSec !== null) {
+            const diff = actualSec - targetSec;
+            sp.deltaText = formatDelta(diff);
+            sp.deltaState = diff <= 0 ? 'ahead' : 'behind';
+          } else {
+            sp.deltaText = '';
+            sp.deltaState = '';
           }
-          activeIdx = Math.min(splits.length - 1, activeIdx + 1);
+          if (activeIdx >= liveSplits.length - 1) {
+            activeIdx = liveSplits.length;
+            runFinished = true;
+            sw.pause();
+          } else {
+            activeIdx += 1;
+          }
           drawSplits();
+          scrollCurrentIntoView();
         } else if (action === 'prev_split') {
+          runFinished = false;
           activeIdx = Math.max(0, activeIdx - 1);
+          if (liveSplits[activeIdx]) {
+            liveSplits[activeIdx].capturedTime = '';
+            liveSplits[activeIdx].deltaText = '';
+            liveSplits[activeIdx].deltaState = '';
+          }
           drawSplits();
+          scrollCurrentIntoView();
+        } else if (action === 'skip_split') {
+          if (!liveSplits.length || runFinished || activeIdx >= liveSplits.length) return;
+          const sp = liveSplits[activeIdx];
+          sp.capturedTime = '—';
+          sp.deltaText = '—';
+          sp.deltaState = 'skip';
+          if (activeIdx >= liveSplits.length - 1) {
+            activeIdx = liveSplits.length;
+            runFinished = true;
+            sw.pause();
+          } else {
+            activeIdx += 1;
+          }
+          drawSplits();
+          scrollCurrentIntoView();
+        } else if (action === 'inc_attempt') {
+          attemptCount += 1;
+          drawAttempt();
         }
       },
     });

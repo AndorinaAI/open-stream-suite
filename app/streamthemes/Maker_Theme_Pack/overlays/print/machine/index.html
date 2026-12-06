@@ -7,9 +7,171 @@
   <link rel="stylesheet" href="/core/overlay-scene.css">
   <style>
     @layer widget {
-      .oss-maker-grid { grid-template-columns: minmax(0, 1fr) 410px; }
-      .oss-sidebar-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
-      .oss-side-cam { flex: 1; min-height: 150px; }
+      /* Layout invertido respecto a maker-desk: barra lateral a la izquierda, máquina protagonista a la derecha */
+      .oss-stage-main.oss-print-grid {
+        display: grid;
+        grid-template-columns: clamp(360px, 22vw, 420px) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        gap: 16px;
+      }
+
+      .oss-sidebar-col > .oss-panel-card {
+        flex: 1;
+        min-height: 0;
+      }
+
+      .print-panel-head {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .print-panel-title {
+        font-size: 0.8em;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        line-height: 1.2;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .print-phase-pill {
+        font-size: 0.74em;
+        font-weight: 700;
+        padding: 3px 10px;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .print-progress-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .print-progress-row .oss-progress-track {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .print-pct {
+        font-family: var(--oss-font-display);
+        font-size: 1.05em;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: var(--oss-accent);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .print-dock {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-width: 0;
+      }
+
+      .print-dock-lead {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .print-dock-glyph {
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: calc(var(--oss-radius) * 0.55);
+        border: 1px solid color-mix(in srgb, var(--oss-accent) 42%, transparent);
+        background: color-mix(in srgb, var(--oss-accent) 12%, transparent);
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .print-dock-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .print-dock-title-row {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .print-dock-prefix {
+        font-family: var(--oss-font-display);
+        font-size: 0.76em;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--oss-accent-2);
+        flex-shrink: 0;
+      }
+
+      .print-dock-project {
+        margin: 0;
+        font-family: var(--oss-font-display);
+        font-size: 1.12em;
+        font-weight: 800;
+        color: var(--oss-accent);
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .print-dock-material {
+        margin: 0;
+        font-size: 0.84em;
+        color: var(--oss-text-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .print-dock-telemetry {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        flex-shrink: 0;
+      }
+
+      .print-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 11px;
+        font-size: 0.78em;
+        font-weight: 700;
+        border-radius: calc(var(--oss-radius) * 0.6);
+        border: 1px solid color-mix(in srgb, var(--oss-border) 42%, transparent);
+        background: color-mix(in srgb, var(--oss-surface-raw) 52%, transparent);
+        color: var(--oss-text);
+        white-space: nowrap;
+      }
+
+      .print-chip-eta {
+        border-color: color-mix(in srgb, var(--oss-accent-2) 52%, transparent);
+        background: color-mix(in srgb, var(--oss-accent-2) 10%, transparent);
+        color: var(--oss-accent-2);
+      }
     }
   </style>
 </head>
@@ -17,57 +179,169 @@
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
-      <div class="oss-brand-cluster">
+      <div id="brand-cluster" class="oss-brand-cluster">
         <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
+        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · COMPARTIR</span>
       </div>
-      <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+      <div class="oss-bar-cluster">
+        <div id="live-pill" class="oss-live-pill" data-oss-pill>
+          <span class="oss-live-dot"></span>
+          <span data-text-key="channel.liveText">EN DIRECTO</span>
+        </div>
       </div>
     </header>
-    <main class="oss-stage-main oss-maker-grid">
-      <div class="oss-cam-frame oss-main-cam" data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="print.frames.main">CÁMARA PLOTTER / MÁQUINA</span>
-      </div>
+
+    <main class="oss-stage-main oss-print-grid">
       <aside class="oss-sidebar-col">
-      <div class="oss-cam-frame oss-side-cam" data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="print.frames.face">STREAMER</span>
-      </div>
+        <div class="oss-cam-frame oss-side-cam" data-oss-cam>
+          <div class="oss-cam-hole" data-oss-viewport></div>
+          <span class="oss-cam-tag" data-text-key="print.frames.face">STREAMER</span>
+        </div>
         <div id="print-aux-wrap" class="oss-cam-frame oss-side-cam" data-oss-cam>
           <div class="oss-cam-hole" data-oss-viewport></div>
-          <span class="oss-cam-tag" data-text-key="print.frames.aux">SOFTWARE & CORTE</span>
+          <span class="oss-cam-tag" data-text-key="print.frames.aux">SOFTWARE &amp; CORTE</span>
         </div>
         <section class="oss-panel-card" data-oss-surface="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <span data-oss-badge style="font-size:0.8rem;font-weight:700;" data-text-key="print.panelTitle">TRABAJO DE CORTE / IMPRESIÓN</span>
-            <span data-oss-pill style="font-size:0.74rem;padding:3px 10px;" data-text-key="print.currentPhase">CORTE DE VINILO</span>
+          <div class="print-panel-head">
+            <span class="print-panel-title" data-oss-badge data-text-key="print.panelTitle">TRABAJO DE CORTE / IMPRESIÓN</span>
+            <span id="print-phase-pill" class="print-phase-pill" data-oss-pill data-text-key="print.currentPhase">04 APLICACIÓN</span>
           </div>
-          <h2 data-oss-title style="margin:0;font-size:1.25rem;" data-text-key="print.projectName">PEGATINAS PERSONALIZADAS</h2>
-          <p data-oss-muted style="margin:0;font-size:0.88rem;" data-text-key="print.material">Vinilo Holográfico Adhesivo</p>
-          <ul id="print-phases" class="oss-phase-list"></ul>
+          <div class="print-progress-row">
+            <div class="oss-progress-track">
+              <div id="print-progress" class="oss-progress-fill" style="width: 45%;"></div>
+            </div>
+            <span id="print-pct" class="print-pct">45%</span>
+          </div>
+          <div class="oss-phase-scroll">
+            <ul id="print-phases" class="oss-phase-list"></ul>
+          </div>
         </section>
       </aside>
+
+      <div class="oss-main-col">
+        <div class="oss-fit-16x9">
+          <div class="oss-cam-frame oss-cam-16x9" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+            <span class="oss-cam-tag" data-text-key="print.frames.main">CÁMARA PLOTTER / MÁQUINA</span>
+          </div>
+        </div>
+        <section class="oss-dock-strip print-dock" data-oss-surface="compact">
+          <div class="print-dock-lead">
+            <span class="print-dock-glyph" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9V4h12v5" />
+                <rect x="4" y="9" width="16" height="8" rx="2" />
+                <path d="M8 14h8v6H8z" />
+              </svg>
+            </span>
+            <div class="print-dock-info">
+              <div class="print-dock-title-row">
+                <span class="print-dock-prefix" data-text-key="print.projectPrefix">TRABAJO:</span>
+                <h2 class="print-dock-project" data-text-key="print.projectName">PEGATINAS PERSONALIZADAS</h2>
+              </div>
+              <p class="print-dock-material" data-text-key="print.material">Vinilo Holográfico Adhesivo</p>
+            </div>
+          </div>
+          <div class="print-dock-telemetry">
+            <span id="print-settings-chip" class="print-chip" data-text-key="print.settings">0.2mm · PLA · 210°C</span>
+            <span id="print-eta-chip" class="print-chip print-chip-eta" data-text-key="print.eta">01:15h</span>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
+
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
-    const phasesEl = document.getElementById('print-phases');
+
+    const brandEl = document.getElementById('brand-cluster');
+    const livePillEl = document.getElementById('live-pill');
     const auxEl = document.getElementById('print-aux-wrap');
+    const phasesEl = document.getElementById('print-phases');
+    const phasePillEl = document.getElementById('print-phase-pill');
+    const pctEl = document.getElementById('print-pct');
+    const progressEl = document.getElementById('print-progress');
+    const settingsChipEl = document.getElementById('print-settings-chip');
+    const etaChipEl = document.getElementById('print-eta-chip');
+
+    const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    const norm = (s) => String(s ?? '').trim().toUpperCase();
+
+    let phasesList = [];
+    let activeIdx = 0;
+    let lastServerSig = '';
+
+    function resolveIdx(list, idxRaw, textRaw) {
+      if (!list.length) return -1;
+      const hasIdx = idxRaw !== undefined && idxRaw !== null && idxRaw !== '' && Number.isFinite(Number(idxRaw));
+      if (hasIdx) {
+        const idx = Math.trunc(Number(idxRaw));
+        if (idx >= 0 && idx < list.length) return idx;
+      }
+      const target = norm(textRaw);
+      const found = list.findIndex((p) => norm(p) === target);
+      return found >= 0 ? found : 0;
+    }
+
+    function renderPhases(fallbackText = '') {
+      if (!phasesList.length) {
+        phasesEl.innerHTML = '';
+        return;
+      }
+      const safeIdx = Math.max(0, Math.min(phasesList.length - 1, activeIdx));
+      activeIdx = safeIdx;
+      const currentLabel = phasesList[safeIdx] ?? fallbackText;
+      if (currentLabel) phasePillEl.textContent = currentLabel;
+
+      phasesEl.innerHTML = phasesList.map((p, i) => {
+        const isDone = i < safeIdx;
+        const isCur = i === safeIdx;
+        const cls = isCur ? 'is-current' : (isDone ? 'is-done' : '');
+        const icon = isDone ? '✓' : (isCur ? '●' : '○');
+        return `<li class="oss-phase-item ${cls}"><span>${esc(p)}</span><span aria-hidden="true">${icon}</span></li>`;
+      }).join('');
+
+      const curNode = phasesEl.querySelector('.is-current');
+      if (curNode && typeof curNode.scrollIntoView === 'function') {
+        curNode.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
     initScene({
       sceneKey: 'print-machine',
       onTexts(t) {
+        const ch = t.channel || {};
+        brandEl.style.display = ch.visible === false ? 'none' : '';
+        livePillEl.style.display = ch.showLiveIndicator === false ? 'none' : '';
+
         const pr = t.print || {};
         auxEl.style.display = pr.showAuxView === false ? 'none' : '';
-        const list = Array.isArray(pr.phases) ? pr.phases : [];
-        const cur = String(pr.currentPhase || '').trim().toUpperCase();
-        const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-        phasesEl.innerHTML = list.map((p) => {
-          const active = String(p).trim().toUpperCase() === cur;
-          return `<li class="oss-phase-item ${active ? 'is-current' : ''}"><span>${esc(p)}</span>${active ? '<span>●</span>' : ''}</li>`;
-        }).join('');
+        settingsChipEl.style.display = String(pr.settings ?? '').trim() ? '' : 'none';
+        etaChipEl.style.display = String(pr.eta ?? '').trim() ? '' : 'none';
+
+        const pct = Math.max(0, Math.min(100, Math.round(Number(pr.progress ?? 0) || 0)));
+        pctEl.textContent = `${pct}%`;
+        progressEl.style.width = `${pct}%`;
+
+        const list = Array.isArray(pr.phases) ? pr.phases.map((p) => String(p ?? '')).filter(Boolean) : [];
+        const sig = JSON.stringify([list, pr.currentPhaseIndex ?? null, pr.currentPhase ?? '']);
+        phasesList = list;
+        if (sig !== lastServerSig) {
+          lastServerSig = sig;
+          activeIdx = resolveIdx(list, pr.currentPhaseIndex, pr.currentPhase);
+        }
+        renderPhases(pr.currentPhase || '');
+      },
+      onControl(action, params) {
+        if (action !== 'next_phase' && action !== 'prev_phase') return;
+        if (!phasesList.length) return;
+        if (params && params.index !== undefined && params.index !== null && Number.isFinite(Number(params.index))) {
+          activeIdx = Math.max(0, Math.min(phasesList.length - 1, Math.trunc(Number(params.index))));
+        } else {
+          const step = action === 'next_phase' ? 1 : -1;
+          activeIdx = Math.max(0, Math.min(phasesList.length - 1, activeIdx + step));
+        }
+        renderPhases(params?.phase || '');
       },
     });
   </script>

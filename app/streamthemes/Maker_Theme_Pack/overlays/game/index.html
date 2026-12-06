@@ -7,34 +7,154 @@
   <link rel="stylesheet" href="/core/overlay-scene.css">
   <style>
     @layer widget {
-      .oss-floating-cam { position: absolute; right: 20px; bottom: 20px; width: 330px; aspect-ratio: 16 / 9; z-index: 4; }
+      .game-capsule-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        width: min(1040px, 78vw);
+        max-width: 1200px;
+        margin: 0 auto 2px auto;
+        padding: 11px 22px;
+        flex-shrink: 0;
+        min-width: 0;
+      }
+
+      .game-meta-cluster {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      .game-divider {
+        width: 1px;
+        height: 15px;
+        background: color-mix(in srgb, var(--oss-border) 50%, transparent);
+        flex-shrink: 0;
+      }
+
+      .game-run-title {
+        font-family: var(--oss-font-display);
+        font-size: 1.04em;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: var(--oss-text);
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 0 1 auto;
+      }
+
+      .game-capsule-bar .oss-brand-tagline {
+        flex: 0 1 auto;
+      }
+
+      .is-hidden {
+        display: none;
+      }
     }
   </style>
 </head>
 <body>
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
-    <main class="oss-stage-main" style="position:relative;">
-      <div class="oss-cam-frame " data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="game.badgeText">GAME MODE</span>
-      </div>
-      <div class="oss-floating-cam oss-cam-frame" data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="game.camLabel">STREAMER</span>
+    <main class="oss-stage-main">
+      <div class="oss-fit-16x9">
+        <div class="oss-pip-anchor">
+          <div class="oss-cam-frame oss-cam-16x9" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+          </div>
+          <div id="game-pip-cam" class="oss-cam-frame oss-floating-cam oss-pip-br oss-pip-md" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+            <span class="oss-cam-tag" data-text-key="game.camLabel">STREAMER</span>
+          </div>
+        </div>
       </div>
     </main>
-    <footer class="oss-bottombar" data-oss-bar>
-      <div class="oss-brand-cluster">
-        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+
+    <footer class="game-capsule-bar" data-oss-bar>
+      <div class="game-meta-cluster">
+        <span id="game-channel-name" class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span id="game-divider" class="game-divider" aria-hidden="true"></span>
+        <span class="game-run-title" data-text-key="game.runTitle">SUPER MARIO 64</span>
         <span class="oss-brand-tagline" data-text-key="game.tagline">MODO JUEGO / GAMEPLAY</span>
       </div>
-      <span class="oss-live-pill" data-oss-pill><span class="oss-live-dot"></span><span data-text-key="game.badgeText">GAME MODE</span></span>
+      <div class="oss-bar-cluster">
+        <span class="oss-live-pill" data-oss-pill>
+          <span id="game-live-dot" class="oss-live-dot"></span>
+          <span data-text-key="game.badgeText">MODO JUEGO</span>
+        </span>
+      </div>
     </footer>
   </div>
+
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
-    initScene({ sceneKey: 'game' });
+
+    const channelNameEl = document.getElementById('game-channel-name');
+    const dividerEl = document.getElementById('game-divider');
+    const liveDotEl = document.getElementById('game-live-dot');
+    const pipEl = document.getElementById('game-pip-cam');
+
+    const CORNERS = ['br', 'bl', 'tr', 'tl'];
+    const SIZES = ['sm', 'md', 'lg'];
+    let curCorner = 'br';
+    let curSize = 'md';
+    let curShowCam = true;
+    let sceneApi = null;
+    let apertureTimer = null;
+
+    function applyPipLayout() {
+      CORNERS.forEach((c) => pipEl.classList.remove(`oss-pip-${c}`));
+      SIZES.forEach((s) => pipEl.classList.remove(`oss-pip-${s}`));
+      const safeCorner = CORNERS.includes(curCorner) ? curCorner : 'br';
+      pipEl.classList.add(`oss-pip-${safeCorner}`);
+      if (SIZES.includes(curSize)) pipEl.classList.add(`oss-pip-${curSize}`);
+      pipEl.classList.toggle('is-hidden', !curShowCam);
+
+      if (sceneApi?.aperture) {
+        sceneApi.aperture.scheduleUpdate();
+        clearTimeout(apertureTimer);
+        apertureTimer = setTimeout(() => sceneApi?.aperture?.scheduleUpdate(), 340);
+      }
+    }
+
+    applyPipLayout();
+
+    sceneApi = await initScene({
+      sceneKey: 'game',
+      onTexts(t, meta) {
+        const ch = t.channel || {};
+        const hideBrand = ch.visible === false;
+        channelNameEl.classList.toggle('is-hidden', hideBrand);
+        dividerEl.classList.toggle('is-hidden', hideBrand);
+        liveDotEl.classList.toggle('is-hidden', ch.showLiveIndicator === false);
+
+        const gm = t.game || {};
+        const changed = meta?.changedSections;
+        if (!changed || changed.includes('game')) {
+          const nextCorner = String(gm.camCorner || '').toLowerCase();
+          const nextSize = String(gm.camSize || '').toLowerCase();
+          if (CORNERS.includes(nextCorner)) curCorner = nextCorner;
+          if (SIZES.includes(nextSize)) curSize = nextSize;
+          if (typeof gm.showCam === 'boolean') curShowCam = gm.showCam;
+          applyPipLayout();
+        }
+      },
+      onControl(action, params = {}) {
+        if (action !== 'set_cam_layout') return;
+        const nextCorner = String(params.corner ?? params.camCorner ?? '').toLowerCase();
+        const nextSize = String(params.size ?? params.camSize ?? '').toLowerCase();
+        if (CORNERS.includes(nextCorner)) curCorner = nextCorner;
+        if (SIZES.includes(nextSize)) curSize = nextSize;
+        if (typeof params.showCam === 'boolean') curShowCam = params.showCam;
+        else if (params.toggle === true) curShowCam = !curShowCam;
+        applyPipLayout();
+      },
+    });
   </script>
 </body>
 </html>

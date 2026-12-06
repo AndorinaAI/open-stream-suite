@@ -5,45 +5,428 @@
   <title>Open Stream Starting — Open Stream Suite v5</title>
   <link rel="stylesheet" href="/core/oss-core.css">
   <link rel="stylesheet" href="/core/overlay-scene.css">
+  <style>
+    @layer widget {
+      .oss-scene .is-hidden {
+        display: none;
+      }
+
+      .oss-starting-stage {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .oss-starting-grid {
+        width: min(1600px, 100%);
+        height: auto;
+        max-height: min(680px, 100%);
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 62fr) minmax(360px, 38fr);
+        gap: 22px;
+        align-items: stretch;
+      }
+
+      .oss-starting-grid.has-chat {
+        height: min(740px, 100%);
+        max-height: 100%;
+      }
+
+      .oss-starting-hero {
+        justify-content: center;
+        align-items: flex-start;
+        padding: 38px 44px;
+      }
+
+      .oss-editorial-block {
+        width: 100%;
+        display: flex;
+        align-items: stretch;
+        gap: 30px;
+        min-width: 0;
+      }
+
+      .oss-editorial-stripe {
+        width: 6px;
+        border-radius: 9999px;
+        background: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .oss-editorial-content {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+
+      .oss-hero-tag {
+        font-size: 0.8em;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+      }
+
+      .oss-starting-title {
+        font-size: clamp(2.8em, 4.9vw, 4.6em);
+        line-height: 1.02;
+        letter-spacing: 0.03em;
+      }
+
+      .oss-starting-timer-wrap {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-top: 6px;
+      }
+
+      .oss-starting-digits {
+        font-size: clamp(4.2em, 7.4vw, 6.8em);
+        line-height: 0.94;
+      }
+
+      .oss-countdown-digits.is-complete {
+        color: var(--oss-accent);
+      }
+
+      .oss-starting-track {
+        height: 10px;
+      }
+
+      .oss-starting-highlight-wrap {
+        margin-top: 4px;
+      }
+
+      .oss-starting-highlight {
+        padding: 8px 18px;
+        font-size: 0.92em;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        border-color: var(--oss-accent);
+        background: color-mix(in srgb, var(--oss-accent) 18%, transparent);
+      }
+
+      .oss-starting-aside {
+        height: 100%;
+        justify-content: flex-start;
+        gap: 16px;
+        padding: 30px 32px;
+      }
+
+      .oss-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid color-mix(in srgb, var(--oss-border) 32%, transparent);
+        flex-shrink: 0;
+      }
+
+      .oss-panel-title {
+        margin: 0;
+        font-size: 1.15em;
+        letter-spacing: 0.06em;
+      }
+
+      .oss-agenda-num {
+        font-family: var(--oss-font-display);
+        font-size: 0.82em;
+        font-weight: 800;
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      #starting-agenda {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+
+      .oss-starting-aside.has-chat #starting-agenda {
+        flex: 0 1 auto;
+        max-height: 290px;
+      }
+
+      .oss-starting-chat {
+        flex: 1 1 200px;
+        min-height: 180px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 14px;
+        border-radius: calc(var(--oss-radius) * 0.72);
+        border: 1px solid color-mix(in srgb, var(--oss-border) 38%, transparent);
+        background: color-mix(in srgb, var(--oss-bg) 38%, transparent);
+      }
+
+      .oss-starting-chat-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .oss-starting-chat-title {
+        font-size: 0.78em;
+        font-weight: 700;
+      }
+
+      .oss-starting-chat-status {
+        font-size: 0.72em;
+        white-space: nowrap;
+      }
+
+      .oss-starting-chat iframe {
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        min-height: 120px;
+        border: 0;
+        background: transparent;
+      }
+
+      .oss-starting-aside .oss-social-row {
+        margin-top: auto;
+        padding-top: 10px;
+        border-top: 1px solid color-mix(in srgb, var(--oss-border) 26%, transparent);
+        flex-shrink: 0;
+      }
+
+      .oss-social-icon {
+        width: 14px;
+        height: 14px;
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .oss-footer-note {
+        flex: 1 1 auto;
+      }
+
+      .oss-footer-status {
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+    }
+  </style>
 </head>
 <body>
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
-      <div class="oss-brand-cluster">
+      <div id="brand-cluster" class="oss-brand-cluster">
         <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
         <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
       </div>
       <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+        <span id="topbar-dot" class="oss-live-dot is-paused"></span>
+        <span data-text-key="startingSoon.badgeText">INICIANDO</span>
       </div>
     </header>
-    <main class="oss-screen-center">
-      <section class="oss-screen-card" data-oss-surface="panel">
-        <span class="oss-live-pill" data-oss-pill><span class="oss-live-dot"></span><span data-text-key="startingSoon.badgeText">STARTING SOON</span></span>
-        <h1 class="oss-hero-title" data-text-key="startingSoon.title">EL STREAM EMPIEZA PRONTO</h1>
-        <div id="starting-timer" class="oss-countdown-digits">05:00</div>
-        <p class="oss-hero-subtitle" data-text-key="startingSoon.subtitle">PREPARANDO CAFÉ Y REVISANDO CABLES...</p>
-      </section>
+
+    <main class="oss-starting-stage">
+      <div class="oss-starting-grid">
+        <section class="oss-screen-panel oss-starting-hero" data-oss-surface="panel">
+          <div class="oss-editorial-block">
+            <span class="oss-editorial-stripe" aria-hidden="true"></span>
+            <div class="oss-editorial-content">
+              <span class="oss-hero-tag" data-oss-pill data-text-key="startingSoon.heroTag">// DIRECTO EN BREVE</span>
+              <h1 class="oss-hero-title oss-starting-title" data-text-key="startingSoon.title">EL STREAM EMPIEZA PRONTO</h1>
+              <div class="oss-starting-timer-wrap">
+                <div id="starting-timer" class="oss-countdown-digits oss-starting-digits">05:00</div>
+                <div class="oss-progress-track oss-starting-track" aria-hidden="true">
+                  <div id="starting-progress" class="oss-progress-fill"></div>
+                </div>
+              </div>
+              <p class="oss-hero-subtitle" data-text-key="startingSoon.subtitle">PREPARANDO CAFÉ Y REVISANDO CABLES...</p>
+              <div id="starting-highlight" class="oss-starting-highlight-wrap is-hidden" hidden>
+                <span class="oss-starting-highlight" data-oss-pill>
+                  <span class="oss-live-dot" aria-hidden="true"></span>
+                  <span data-text-key="startingSoon.highlight">¡ARRANCAMOS EN DIRECTO!</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside id="starting-aside" class="oss-screen-panel oss-starting-aside" data-oss-surface="panel">
+          <div class="oss-panel-head">
+            <h2 class="oss-panel-title" data-oss-title data-text-key="startingSoon.agendaTitle">HOY EN EL DIRECTO</h2>
+          </div>
+          <ul id="starting-agenda" class="oss-phase-list"></ul>
+          <div id="starting-chat-wrap" class="oss-starting-chat is-hidden">
+            <div class="oss-starting-chat-head">
+              <span class="oss-starting-chat-title" data-oss-badge data-text-key="chill.chatTitle">CHAT DEL STREAM</span>
+              <span class="oss-starting-chat-status" data-oss-muted data-text-key="chill.chatStatus">CONECTADO</span>
+            </div>
+            <iframe id="starting-chat-frame" title="Chat en directo"></iframe>
+          </div>
+          <div id="starting-socials" class="oss-social-row"></div>
+        </aside>
+      </div>
     </main>
+
     <footer class="oss-bottombar" data-oss-bar>
-      <span data-oss-muted data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
-      <span data-oss-badge data-text-key="startingSoon.liveStatusText">EMPEZANDO...</span>
+      <span class="oss-bar-truncate oss-footer-note" data-oss-muted data-text-key="startingSoon.footerNote">ANDORINA · OPEN STREAM SUITE</span>
+      <span class="oss-footer-status" data-oss-badge data-text-key="startingSoon.liveStatusText">EMPEZANDO...</span>
     </footer>
   </div>
   <script type="module">
     import { initScene, mountCountdown } from '/core/overlay-engine.js';
-    const cd = mountCountdown(document.getElementById('starting-timer'), 300);
+
+    const brandCluster = document.getElementById('brand-cluster');
+    const topbarDot = document.getElementById('topbar-dot');
+    const timerEl = document.getElementById('starting-timer');
+    const progressEl = document.getElementById('starting-progress');
+    const highlightEl = document.getElementById('starting-highlight');
+    const gridEl = document.querySelector('.oss-starting-grid');
+    const asideEl = document.getElementById('starting-aside');
+    const agendaEl = document.getElementById('starting-agenda');
+    const chatWrap = document.getElementById('starting-chat-wrap');
+    const chatFrame = document.getElementById('starting-chat-frame');
+    const socialsEl = document.getElementById('starting-socials');
+
+    const esc = (str) => String(str ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+
+    const SOCIAL_META = [
+      { key: 'twitch', label: 'Twitch', icon: '<svg class="oss-social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h17v11l-4 4h-4l-3 3v-3H6V6H4V3zm3 2v10h4v2l2-2h4l2-2V5H7zm8 3h2v4h-2V8zm-4 0h2v4h-2V8z"/></svg>' },
+      { key: 'youtube', label: 'YouTube', icon: '<svg class="oss-social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8zM10 15.2V8.8l5.4 3.2-5.4 3.2z"/></svg>' },
+      { key: 'twitter', label: 'X', icon: '<svg class="oss-social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.2 3H21l-6.1 7 7.2 11h-5.6l-4.4-6.8L6.1 21H3.3l6.5-7.5L2.9 3h5.7l4 6.1L18.2 3zm-1 16.3h1.6L7.9 4.6H6.2l11 14.7z"/></svg>' },
+      { key: 'instagram', label: 'Instagram', icon: '<svg class="oss-social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>' },
+      { key: 'github', label: 'GitHub', icon: '<svg class="oss-social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c2-1.3 2.8-1 2.8-1a3.6 3.6 0 0 1 .1 2.7 3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>' },
+    ];
+
+    const renderSocials = (socials) => {
+      if (!socialsEl) return;
+      if (!socials || socials.visible === false) {
+        socialsEl.innerHTML = '';
+        socialsEl.classList.add('is-hidden');
+        return;
+      }
+      const items = SOCIAL_META
+        .map((m) => ({ ...m, val: String(socials[m.key] || '').trim() }))
+        .filter((m) => m.val !== '');
+      if (!items.length) {
+        socialsEl.innerHTML = '';
+        socialsEl.classList.add('is-hidden');
+        return;
+      }
+      socialsEl.classList.remove('is-hidden');
+      socialsEl.innerHTML = items.map((m) => {
+        const handle = m.val.startsWith('@') || m.val.includes('/') ? m.val : `@${m.val}`;
+        return `<span class="oss-social-chip" title="${esc(m.label)}">${m.icon}<span>${esc(handle)}</span></span>`;
+      }).join('');
+    };
+
+    const setHighlightVisible = (visible) => {
+      if (!highlightEl) return;
+      highlightEl.classList.toggle('is-hidden', !visible);
+      highlightEl.hidden = !visible;
+      highlightEl.style.display = visible ? '' : 'none';
+    };
+
+    let bootstrapped = false;
+    let userControlled = false;
+
+    const cd = mountCountdown(timerEl, 300, {
+      autoStart: false,
+      onTick(remaining, base) {
+        const pct = base > 0 ? Math.max(0, Math.min(100, ((base - remaining) / base) * 100)) : 100;
+        if (progressEl) progressEl.style.width = `${pct.toFixed(1)}%`;
+        if (remaining > 0) {
+          setHighlightVisible(false);
+          if (timerEl) timerEl.classList.remove('is-complete');
+          if (topbarDot) topbarDot.classList.add('is-paused');
+        }
+      },
+      onComplete() {
+        if (progressEl) progressEl.style.width = '100%';
+        setHighlightVisible(true);
+        if (timerEl) timerEl.classList.add('is-complete');
+        if (topbarDot) topbarDot.classList.remove('is-paused');
+      },
+    });
+
+    setTimeout(() => {
+      if (!bootstrapped && !userControlled) {
+        bootstrapped = true;
+        cd.start();
+      }
+    }, 900);
+
     initScene({
       sceneKey: 'oss_starting',
-      onTexts(t) {
-        if (t?.startingSoon?.countdownSeconds) cd.setSeconds(t.startingSoon.countdownSeconds);
+      onTexts(t, meta) {
+        const ch = t?.channel || {};
+        if (brandCluster) brandCluster.classList.toggle('is-hidden', ch.visible === false);
+        if (topbarDot) topbarDot.classList.toggle('is-hidden', ch.showLiveIndicator === false);
+
+        const st = t?.startingSoon || {};
+        if (st.countdownSeconds !== undefined) {
+          const rawSecs = Number(st.countdownSeconds);
+          const secs = Number.isFinite(rawSecs) && rawSecs >= 0 ? rawSecs : 300;
+          cd.setDefaultSeconds(secs);
+        }
+        if (!bootstrapped && !userControlled && !meta?.isPreview) {
+          bootstrapped = true;
+          cd.start();
+        }
+
+        if (agendaEl) {
+          const items = Array.isArray(st.agendaItems) ? st.agendaItems.filter((x) => String(x ?? '').trim() !== '') : [];
+          agendaEl.classList.toggle('is-hidden', items.length === 0);
+          agendaEl.innerHTML = items.map((item, i) => `
+            <li class="oss-phase-item ${i === 0 ? 'is-current' : ''}">
+              <span>${esc(item)}</span>
+              <span class="oss-agenda-num">${String(i + 1).padStart(2, '0')}</span>
+            </li>
+          `).join('');
+        }
+
+        const showChat = st.showChatPanel === true;
+        if (gridEl) gridEl.classList.toggle('has-chat', showChat);
+        if (asideEl) asideEl.classList.toggle('has-chat', showChat);
+        if (chatWrap) chatWrap.classList.toggle('is-hidden', !showChat);
+        if (showChat && chatFrame && !chatFrame.getAttribute('src')) {
+          chatFrame.setAttribute('src', '/widgets/chat/index.html?embed=1');
+        }
+
+        renderSocials(ch.socials);
       },
-      onControl(action, params) {
-        if (action === 'start') cd.start();
-        else if (action === 'pause') cd.pause();
-        else if (action === 'reset') cd.reset(params?.seconds);
+      onControl(action, params = {}) {
+        userControlled = true;
+        bootstrapped = true;
+        if (action === 'start') {
+          cd.start();
+        } else if (action === 'pause') {
+          cd.pause();
+        } else if (action === 'reset') {
+          const sec = params?.seconds !== undefined ? Number(params.seconds) : cd.getBaseSeconds();
+          if (Number.isFinite(sec)) cd.reset(sec);
+          if (cd.getRemaining() > 0) setHighlightVisible(false);
+        } else if (action === 'set_time') {
+          const sec = Number(params?.seconds);
+          const cfg = typeof params?.start === 'boolean' ? { start: params.start } : {};
+          if (Number.isFinite(sec)) cd.applySecondsNow(sec, cfg);
+          if (cd.getRemaining() > 0) setHighlightVisible(false);
+        } else if (action === 'adjust') {
+          const delta = Number(params?.delta);
+          if (Number.isFinite(delta)) cd.adjustSeconds(delta);
+          if (cd.getRemaining() > 0) setHighlightVisible(false);
+        }
       },
     });
   </script>

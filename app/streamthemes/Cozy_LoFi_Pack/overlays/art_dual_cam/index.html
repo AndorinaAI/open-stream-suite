@@ -7,9 +7,132 @@
   <link rel="stylesheet" href="/core/overlay-scene.css">
   <style>
     @layer widget {
-      .oss-cozy-grid { grid-template-columns: minmax(0, 1fr) 410px; }
-      .oss-sidebar-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
-      .oss-side-cam { flex: 1; min-height: 220px; }
+      .oss-art-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(380px, 23vw, 430px);
+        gap: 18px;
+      }
+
+      .art-dock {
+        gap: 12px 18px;
+        flex-wrap: wrap;
+      }
+
+      .art-dock-meta {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+        min-width: 0;
+        flex: 1 1 360px;
+      }
+
+      .art-project-title {
+        margin: 0;
+        font-size: 1.05em;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+      }
+
+      .art-detail-text {
+        margin: 0;
+        font-size: 0.86em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .art-swatches {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .art-swatch {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 1.5px solid color-mix(in srgb, var(--oss-text) 28%, transparent);
+        box-shadow: 0 2px 6px color-mix(in srgb, var(--oss-bg) 55%, transparent);
+      }
+
+      .art-swatch-1 { background: var(--oss-accent); }
+      .art-swatch-2 { background: var(--oss-accent-2); }
+      .art-swatch-3 { background: var(--oss-border); }
+
+      .art-phases-card {
+        flex: 0 1 auto;
+        min-height: 0;
+        gap: 10px;
+      }
+
+      .oss-sidebar-col.no-chat .art-phases-card {
+        flex: 1 1 auto;
+      }
+
+      .oss-sidebar-col.has-chat .art-phases-card {
+        max-height: 295px;
+        padding: 13px 16px;
+        gap: 8px;
+      }
+
+      .art-phases-card .oss-phase-list {
+        gap: 6px;
+      }
+
+      .art-phases-card .oss-phase-item {
+        padding: 6px 10px;
+        font-size: 0.84em;
+      }
+
+      .art-panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .art-panel-title {
+        font-size: 0.8em;
+        font-weight: 700;
+      }
+
+      .art-phase-pill {
+        font-size: 0.74em;
+        font-weight: 700;
+        padding: 3px 10px;
+      }
+
+      .art-phase-step {
+        font-size: 0.78em;
+        font-variant-numeric: tabular-nums;
+        opacity: 0.85;
+      }
+
+      .art-chat-col {
+        flex: 1;
+        min-height: 0;
+      }
+
+      .art-chat-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 2px 4px 6px;
+        border-bottom: 1px solid color-mix(in srgb, var(--oss-border) 26%, transparent);
+      }
+
+      .art-chat-title {
+        font-size: 0.95em;
+      }
+
+      .art-chat-status {
+        font-size: 0.74em;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
     }
   </style>
 </head>
@@ -18,38 +141,166 @@
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
       <div class="oss-brand-cluster">
-        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
+        <span id="art-brand-name" class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span id="art-brand-tagline" class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
       </div>
-      <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+      <div class="oss-bar-cluster">
+        <span class="oss-scene-pill" data-oss-pill data-text-key="art.panelTitle">OBRA ACTUAL</span>
+        <div id="art-live-pill" class="oss-live-pill" data-oss-pill>
+          <span class="oss-live-dot"></span>
+          <span data-text-key="channel.liveText">EN DIRECTO</span>
+        </div>
       </div>
     </header>
-    <main class="oss-stage-main oss-cozy-grid">
-      <div class="oss-cam-frame " data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="art.canvasLabel">MESA DE ARTE / LIENZO</span>
-      </div>
-      <aside class="oss-sidebar-col">
-      <div class="oss-cam-frame oss-side-cam" data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="art.faceLabel">ARTISTA</span>
-      </div>
-        <section class="oss-panel-card" data-oss-surface="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <span data-oss-badge style="font-size:0.8rem;font-weight:700;" data-text-key="art.panelTitle">OBRA ACTUAL</span>
-            <span data-oss-pill style="font-size:0.75rem;padding:3px 10px;" data-text-key="art.currentPhase">BOCETO</span>
+
+    <main class="oss-stage-main oss-art-grid">
+      <div class="oss-main-col">
+        <div class="oss-fit-16x9">
+          <div class="oss-cam-frame oss-cam-16x9" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+            <span class="oss-cam-tag" data-text-key="art.canvasLabel">MESA DE ARTE / LIENZO</span>
           </div>
-          <h2 data-oss-title style="margin:0;font-size:1.3rem;" data-text-key="art.projectName">ILUSTRACIÓN DIGITAL</h2>
-          <p data-oss-muted style="margin:0;font-size:0.9rem;" data-text-key="art.detail">Tinta · Acuarela · Trazo</p>
+        </div>
+        <div class="oss-dock-strip art-dock" data-oss-surface="compact">
+          <div class="art-dock-meta">
+            <h2 class="art-project-title" data-oss-title data-text-key="art.projectName">ILUSTRACIÓN DIGITAL</h2>
+            <p class="art-detail-text" data-oss-muted data-text-key="art.detail">Tinta · Acuarela · Trazo</p>
+          </div>
+          <div class="art-swatches" aria-hidden="true">
+            <span class="art-swatch art-swatch-1"></span>
+            <span class="art-swatch art-swatch-2"></span>
+            <span class="art-swatch art-swatch-3"></span>
+          </div>
+        </div>
+      </div>
+
+      <aside id="art-sidebar" class="oss-sidebar-col has-chat">
+        <div class="oss-cam-frame oss-side-cam" data-oss-cam>
+          <div class="oss-cam-hole" data-oss-viewport></div>
+          <span class="oss-cam-tag" data-text-key="art.faceLabel">ARTISTA</span>
+        </div>
+
+        <section class="oss-panel-card art-phases-card" data-oss-surface="panel">
+          <div class="art-panel-head">
+            <span class="art-panel-title" data-oss-badge data-text-key="art.panelTitle">OBRA ACTUAL</span>
+            <span id="art-current-phase" class="art-phase-pill" data-oss-pill data-text-key="art.currentPhase">BOCETO</span>
+          </div>
+          <div class="oss-phase-scroll">
+            <ul id="art-phases" class="oss-phase-list"></ul>
+          </div>
         </section>
+
+        <aside id="art-chat-col" class="chat-column art-chat-col" data-oss-surface="panel">
+          <div class="art-chat-head">
+            <strong class="oss-bar-truncate art-chat-title" data-oss-title data-text-key="cozy.chatTitle">CAFÉ &amp; CHAT</strong>
+            <span class="art-chat-status" data-oss-muted data-text-key="chill.chatStatus">CONECTADO</span>
+          </div>
+          <iframe src="/widgets/chat/index.html?embed=1" title="Chat estudio de arte"></iframe>
+        </aside>
       </aside>
     </main>
   </div>
+
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
-    initScene({ sceneKey: 'cozy_art' });
+
+    const esc = (s) => String(s ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+
+    const brandNameEl = document.getElementById('art-brand-name');
+    const brandTaglineEl = document.getElementById('art-brand-tagline');
+    const sidebarEl = document.getElementById('art-sidebar');
+    const phasesEl = document.getElementById('art-phases');
+    const curPhasePillEl = document.getElementById('art-current-phase');
+    const chatColEl = document.getElementById('art-chat-col');
+    const livePillEl = document.getElementById('art-live-pill');
+
+    let phases = ['BOCETO', 'LINEART', 'COLOR', 'SOMBRAS', 'DETALLES'];
+    let curIdx = 0;
+    let initialized = false;
+    let lastServerPhaseKey = null;
+
+    const renderPhases = () => {
+      if (!phasesEl) return;
+      if (!phases.length) {
+        phasesEl.innerHTML = '';
+        return;
+      }
+      curIdx = Math.max(0, Math.min(phases.length - 1, curIdx));
+      if (curPhasePillEl && phases[curIdx]) {
+        curPhasePillEl.textContent = phases[curIdx];
+      }
+      phasesEl.innerHTML = phases.map((label, idx) => {
+        const isDone = idx < curIdx;
+        const isCur = idx === curIdx;
+        const cls = isCur ? 'is-current' : (isDone ? 'is-done' : '');
+        const marker = isDone ? '✓' : (isCur ? '●' : String(idx + 1).padStart(2, '0'));
+        return `
+          <li class="oss-phase-item ${cls}">
+            <span>${esc(label)}</span>
+            <span class="art-phase-step">${marker}</span>
+          </li>
+        `;
+      }).join('');
+    };
+
+    renderPhases();
+
+    initScene({
+      sceneKey: 'cozy_art',
+      onTexts(t) {
+        const art = t?.art || {};
+        const ch = t?.channel || {};
+        if (brandNameEl) brandNameEl.style.display = ch.visible === false ? 'none' : '';
+        if (brandTaglineEl) brandTaglineEl.style.display = ch.visible === false ? 'none' : '';
+        if (livePillEl) {
+          livePillEl.style.display = ch.showLiveIndicator === false ? 'none' : '';
+        }
+
+        const showChat = art.showChatPanel !== false;
+        if (chatColEl) chatColEl.style.display = showChat ? '' : 'none';
+        if (sidebarEl) {
+          sidebarEl.classList.toggle('has-chat', showChat);
+          sidebarEl.classList.toggle('no-chat', !showChat);
+        }
+
+        if (Array.isArray(art.phases) && art.phases.length) {
+          phases = art.phases.map((p) => String(p ?? '').trim()).filter(Boolean);
+        }
+
+        const curName = String(art.currentPhase || '').trim().toUpperCase();
+        const serverPhaseKey = `${curName}|${art.currentPhaseIndex ?? ''}`;
+        if (!initialized || serverPhaseKey !== lastServerPhaseKey) {
+          const foundIdx = curName
+            ? phases.findIndex((p) => p.trim().toUpperCase() === curName)
+            : -1;
+          if (foundIdx >= 0) {
+            curIdx = foundIdx;
+          } else if (art.currentPhaseIndex !== undefined && Number.isFinite(Number(art.currentPhaseIndex))) {
+            curIdx = Math.max(0, Math.min(Math.max(0, phases.length - 1), Number(art.currentPhaseIndex)));
+          }
+          lastServerPhaseKey = serverPhaseKey;
+          initialized = true;
+        }
+
+        renderPhases();
+      },
+      onControl(action, params = {}) {
+        if (!phases.length) return;
+        if (action === 'next_phase' || action === 'prev_phase') {
+          if (params?.index !== undefined && Number.isFinite(Number(params.index))) {
+            curIdx = Math.max(0, Math.min(phases.length - 1, Number(params.index)));
+          } else {
+            const delta = action === 'next_phase' ? 1 : -1;
+            curIdx = Math.max(0, Math.min(phases.length - 1, curIdx + delta));
+          }
+          renderPhases();
+        }
+      },
+    });
   </script>
 </body>
 </html>

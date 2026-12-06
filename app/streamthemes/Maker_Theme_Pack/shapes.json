@@ -4,7 +4,7 @@
       "id": "maker_blueprint",
       "name": "Blueprint Técnico CAD",
       "icon": "🛠️",
-      "description": "Cuadrícula técnica CAD milimétrica y escuadras de precisión en las esquinas.",
+      "description": "Cuadrícula milimétrica ultrafina, regla graduada superior, escuadras CAD y cruz geométrica de registro.",
       "recommendedTheme": "maker",
       "presetLabel": "Blueprint CAD",
       "radius": "4px",
@@ -19,7 +19,7 @@
       "id": "maker_workbench",
       "name": "Banco de Trabajo Studio",
       "icon": "📐",
-      "description": "Borde técnico superior destacado y estética limpia de taller modular.",
+      "description": "Rack modular de taller con rieles laterales reforzados, tornillos metálicos y micro-franja superior.",
       "recommendedTheme": "print",
       "presetLabel": "Taller Studio",
       "radius": "6px",
@@ -32,18 +32,19 @@
     },
     {
       "id": "maker_circuit_pcb",
-      "name": "Placa de Circuito PCB",
+      "name": "Hardware Matte PCB",
       "icon": "📟",
-      "description": "Pistas electrónicas recoloreables, chaflán de esquina, pines +5V GND y serigrafía REV 2.4.",
+      "description": "Placa mate minimalista con doble chaflán asimétrico, micro-LED SMD y conector dorado de 5 pines.",
       "recommendedTheme": "pcb_classic",
-      "presetLabel": "Circuito PCB",
+      "presetLabel": "Hardware PCB",
       "radius": "0px",
-      "clip": "polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%)",
+      "clip": "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 10px 100%, 0 calc(100% - 10px))",
+      "barClip": "polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))",
       "borderWidth": "2px",
       "borderStyle": "solid",
       "blur": "blur(10px)",
       "fontDisplay": "'JetBrains Mono', monospace",
-      "fontBody": "'JetBrains Mono', monospace"
+      "fontBody": "'Inter', sans-serif"
     }
   ]
 }

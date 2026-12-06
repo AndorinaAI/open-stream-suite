@@ -1,6 +1,7 @@
 /**
- * OPEN STREAM SUITE v5 — Controles Dedicados por Escena (app/ui/scene-controls.js)
- * Muestra dinámicamente las funciones y controles propios de la escena seleccionada.
+ * OPEN STREAM SUITE v5 — Controles Dedicados, Editores Dinámicos y Live-Safety (app/ui/scene-controls.js)
+ * Separa estrictamente "⚡ Controles en Directo (OBS)" (con confirmación rápida en 2 clics para acciones
+ * destructivas) de "📝 Configuración y Textos (Borrador)" (editar jamás reinicia relojes ni borra splits).
  */
 import { OverlayTextsAPI, esc, showToast } from './api-client.js';
 
@@ -25,20 +26,20 @@ export function detectSceneFamily(scene) {
 }
 
 const FAMILY_META = {
-  podcast: { title: '🎙️ Controles de Podcast / Entrevista', badge: '2-4 CÁMARAS' },
-  pomodoro: { title: '⏱️ Controles de Estudio Pomodoro', badge: 'RELOJ EN VIVO' },
-  speedrun: { title: '🏁 Controles de Speedrun & Splits', badge: 'CRONÓMETRO + SPLITS' },
-  maker: { title: '🛠️ Controles de Taller Maker', badge: 'FASES DEL PROYECTO' },
-  print: { title: '🖨️ Controles de Corte / Impresión', badge: 'FASES DE TRABAJO' },
-  art: { title: '🎨 Controles de Estudio de Arte', badge: 'OBRA Y FASE' },
-  starting: { title: '🌅 Controles de Starting Soon', badge: 'CUENTA ATRÁS' },
+  podcast: { title: '🎙️ Controles de Podcast / Entrevista', badge: '1-6+ CÁMARAS' },
+  pomodoro: { title: '⏱️ Controles de Estudio Pomodoro', badge: 'LIVE-SAFE' },
+  speedrun: { title: '🏁 Controles de Speedrun & Splits', badge: 'CRONO + SPLITS' },
+  maker: { title: '🛠️ Controles de Taller Maker', badge: 'FASES DINÁMICAS' },
+  print: { title: '🖨️ Controles de Corte / Impresión', badge: 'TELEMETRÍA + FASES' },
+  art: { title: '🎨 Controles de Estudio de Arte', badge: 'OBRA Y FASES' },
+  starting: { title: '🌅 Controles de Starting Soon', badge: 'RELOJ + AGENDA' },
   brb: { title: '☕ Controles de Pausa / BRB', badge: 'PAUSA + FRASES' },
-  ending: { title: '🌙 Controles de Fin de Stream', badge: 'CRÉDITOS' },
-  chat: { title: '💬 Controles de Charla & Chat', badge: 'LAYOUT CHAT' },
-  gameplay: { title: '🎮 Controles de Gameplay HUD', badge: 'MODO JUEGO' },
-  desktop: { title: '🖥️ Controles de Escritorio Compartido', badge: 'TITULAR Y CÁMARA' },
-  victory: { title: '🏆 Controles de Pantalla Victoria', badge: 'CLUTCH' },
-  custom: { title: '🎬 Controles de Escena', badge: 'CANAL' },
+  ending: { title: '🌙 Controles de Fin de Stream', badge: 'CRÉDITOS + REDES' },
+  chat: { title: '💬 Controles de Charla & Chat', badge: 'CHAT + TEMA' },
+  gameplay: { title: '🎮 Controles de Gameplay HUD', badge: 'PIP + STATS' },
+  desktop: { title: '🖥️ Controles de Escritorio Compartido', badge: 'PIP / SIDEBAR' },
+  victory: { title: '🏆 Controles de Pantalla Victoria', badge: 'CLUTCH + KPIS' },
+  custom: { title: '🧩 Controles de Escena Personalizada', badge: 'AUTODETECCIÓN' },
 };
 
 const DEFAULT_SPLITS = [
@@ -48,19 +49,71 @@ const DEFAULT_SPLITS = [
   { name: '4. Meta Final', time: '42:18' },
 ];
 
-function parseLines(raw) {
-  return String(raw || '').split('\n').map((s) => s.trim()).filter(Boolean);
+function getByPath(obj, dotPath) {
+  let cur = obj;
+  for (const part of String(dotPath || '').split('.')) {
+    if (!cur || typeof cur !== 'object') return undefined;
+    cur = cur[part];
+  }
+  return cur;
 }
 
-function parseSplitsText(raw) {
-  return parseLines(raw).map((line) => {
-    const idx = line.indexOf('|');
-    if (idx === -1) return { name: line, time: '' };
-    return {
-      name: line.slice(0, idx).trim(),
-      time: line.slice(idx + 1).trim(),
-    };
+function setByPath(obj, dotPath, value) {
+  const parts = String(dotPath || '').split('.');
+  let cur = obj;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const k = parts[i];
+    if (!cur[k] || typeof cur[k] !== 'object' || Array.isArray(cur[k])) cur[k] = {};
+    cur = cur[k];
+  }
+  cur[parts[parts.length - 1]] = value;
+}
+
+function armTwoStepButton(btn, confirmLabel, onConfirmed) {
+  if (!btn) return;
+  let timer = null;
+  const origHtml = btn.innerHTML;
+  const origDanger = btn.classList.contains('oss-btn-danger');
+  const disarm = () => {
+    clearTimeout(timer);
+    btn.dataset.armed = '';
+    btn.innerHTML = origHtml;
+    if (!origDanger) btn.classList.remove('oss-btn-danger');
+  };
+  btn.addEventListener('click', () => {
+    if (btn.dataset.armed === '1') {
+      disarm();
+      onConfirmed();
+      return;
+    }
+    btn.dataset.armed = '1';
+    btn.innerHTML = esc(confirmLabel);
+    btn.classList.add('oss-btn-danger');
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (btn.isConnected) disarm(); }, 3500);
   });
+}
+
+function renderPipSelector(prefix, corner = 'br', showCam = true) {
+  const corners = [
+    { id: 'tl', label: '↖ Arriba Izq' },
+    { id: 'tr', label: '↗ Arriba Der' },
+    { id: 'bl', label: '↙ Abajo Izq' },
+    { id: 'br', label: '↘ Abajo Der' },
+  ];
+  return `
+    <div class="oss-field">
+      <label class="oss-label">Posición Webcam Flotante (PiP) en vivo</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        ${corners.map((c) => `
+          <button type="button" class="oss-btn oss-btn-sm ${showCam && corner === c.id ? 'oss-btn-primary' : ''}" data-pip-corner="${esc(c.id)}" data-pip-prefix="${esc(prefix)}">${c.label}</button>
+        `).join('')}
+        <button type="button" class="oss-btn oss-btn-sm ${!showCam ? 'oss-btn-primary' : ''}" data-pip-toggle="${esc(prefix)}">${showCam ? '🙈 Ocultar PiP' : '👁️ Mostrar PiP'}</button>
+      </div>
+      <input type="hidden" name="${esc(prefix)}.camCorner" value="${esc(corner)}">
+      <input type="hidden" name="${esc(prefix)}.showCam" value="${showCam ? 'true' : 'false'}">
+    </div>
+  `;
 }
 
 export function mountSceneControls(container, opts = {}) {
@@ -76,7 +129,7 @@ export function mountSceneControls(container, opts = {}) {
     container.innerHTML = `
       <div class="oss-card">
         <div class="oss-card-title"><span>🧪 Controles de Escena</span></div>
-        <p style="font-size:12px;color:var(--ui-text-dim);margin:0;">Elige arriba una escena real (ej. Podcast, Pomodoro, Speedrun, Taller Maker, Starting Soon...) para ver y controlar sus funciones en directo.</p>
+        <p style="font-size:12px;color:var(--ui-text-dim);margin:0;">Elige arriba una escena real (Podcast, Pomodoro, Speedrun, Taller Maker, Starting Soon...) para manejar sus controles en vivo.</p>
       </div>
     `;
     return { destroy() {}, refresh() {} };
@@ -84,10 +137,85 @@ export function mountSceneControls(container, opts = {}) {
 
   let destroyed = false;
   let curTexts = JSON.parse(JSON.stringify(overlayTexts || {}));
+  let customDiscoveredFields = [];
+  let previewDebounceTimer = null;
+  let dirty = false;
+
   const family = detectSceneFamily(scene);
   const meta = FAMILY_META[family] || FAMILY_META.custom;
-
+  const skey = String(scene.key || '');
   const getIframe = () => (typeof getPreviewIframe === 'function' ? getPreviewIframe() : getPreviewIframe);
+
+  // Estado local de listas dinámicas (se sincroniza al guardar)
+  const listDrafts = {
+    speakers: [],
+    phases: [],
+    splits: [],
+    tasks: [],
+    stats: [],
+    agenda: [],
+    phrases: [],
+    credits: [],
+  };
+
+  const syncListDraftsFromCurTexts = () => {
+    const cl = curTexts.chill || {};
+    const oss = curTexts.oss || {};
+    const mk = curTexts.maker || {};
+    const pr = curTexts.print || {};
+    const art = curTexts.art || {};
+    const sp = curTexts.speedrun || {};
+    const pm = curTexts.pomodoro || {};
+    const gm = curTexts.game || {};
+    const vic = curTexts.victory || {};
+    const st = curTexts.startingSoon || {};
+    const brb = curTexts.beRightBack || {};
+    const ed = curTexts.ending || {};
+
+    const guests = Array.isArray(cl.guestNameplates) ? cl.guestNameplates : ['INVITADO 1', 'INVITADO 2', 'INVITADO 3', 'INVITADO 4'];
+    const roles = Array.isArray(cl.guestRoles) ? cl.guestRoles : [];
+    const states = Array.isArray(cl.speakerStates) ? cl.speakerStates : [];
+    const camCount = Math.max(1, Math.min(8, Number(cl.podcastCameras || 2)));
+    listDrafts.speakers = [
+      {
+        name: oss.mainCamLabel || 'HOST // PRESENTADOR',
+        role: 'HOST',
+        state: states[0] || 'normal',
+        isHost: true,
+        active: true,
+      },
+      ...Array.from({ length: Math.max(guests.length, camCount - 1, 5) }, (_, i) => ({
+        name: guests[i] ?? `INVITADO ${i + 1}`,
+        role: roles[i] ?? 'INVITADO',
+        state: states[i + 1] || 'normal',
+        isHost: false,
+        active: i < camCount - 1,
+      })),
+    ];
+
+    if (family === 'maker') {
+      listDrafts.phases = Array.isArray(mk.phases) && mk.phases.length ? [...mk.phases] : ['01 PLAN', '02 MONTAJE', '03 SOFTWARE', '04 PRUEBAS'];
+    } else if (family === 'print') {
+      listDrafts.phases = Array.isArray(pr.phases) && pr.phases.length ? [...pr.phases] : ['01 DISEÑO', '02 CORTE', '03 PELADO', '04 APLICACIÓN'];
+    } else if (family === 'art') {
+      listDrafts.phases = Array.isArray(art.phases) && art.phases.length ? [...art.phases] : ['BOCETO', 'LINEART', 'COLOR', 'SOMBRAS', 'DETALLES'];
+    }
+
+    listDrafts.splits = (Array.isArray(sp.splits) && sp.splits.length ? sp.splits : DEFAULT_SPLITS)
+      .map((s) => ({ name: String(s?.name || ''), time: String(s?.time || '') }));
+
+    listDrafts.tasks = (Array.isArray(pm.tasks) ? pm.tasks : [])
+      .map((t) => ({ text: String(t?.text || ''), done: Boolean(t?.done) }));
+
+    const statSource = (family === 'victory' || skey === 'gamer_ending') ? vic.stats : gm.stats;
+    listDrafts.stats = (Array.isArray(statSource) ? statSource : [])
+      .map((x) => ({ label: String(x?.label || ''), value: String(x?.value || '') }));
+
+    listDrafts.agenda = Array.isArray(st.agendaItems) ? st.agendaItems.map(String) : [];
+    listDrafts.phrases = Array.isArray(brb.statusPhrases) ? brb.statusPhrases.map(String) : [];
+    listDrafts.credits = Array.isArray(ed.credits) ? ed.credits.map(String) : [];
+  };
+  syncListDraftsFromCurTexts();
 
   const sendPreview = (patch) => {
     const iframe = getIframe();
@@ -103,17 +231,20 @@ export function mountSceneControls(container, opts = {}) {
     const iframe = getIframe();
     if (iframe && iframe.contentWindow) {
       try {
-        iframe.contentWindow.postMessage({ type: 'oss:scene-control', sceneKey: scene.key, action, params: payloadParams }, window.location.origin);
+        iframe.contentWindow.postMessage({ type: 'oss:scene-control', sceneKey: skey, action, params: payloadParams }, window.location.origin);
       } catch (_) {}
     }
-    OverlayTextsAPI.control(scene.key, action, payloadParams).catch(() => {});
+    OverlayTextsAPI.control(skey, action, payloadParams).catch(() => {});
   };
 
-  const persistPatch = async (patch, toastMsg = '✓ Cambios aplicados en directo para OBS') => {
+  const persistPatch = async (patch, toastMsg = '✓ Cambios guardados en OBS') => {
     try {
       const res = await OverlayTextsAPI.save(patch);
       if (res?.texts) curTexts = res.texts;
-      sendPreview(curTexts);
+      dirty = false;
+      const dBadge = container.querySelector('#oss-sc-dirty-badge');
+      if (dBadge) dBadge.hidden = true;
+      sendPreview(patch);
       if (typeof onTextsUpdated === 'function') onTextsUpdated(curTexts);
       if (toastMsg) showToast(toastMsg);
     } catch (err) {
@@ -121,9 +252,247 @@ export function mountSceneControls(container, opts = {}) {
     }
   };
 
-  const renderFamilyBody = () => {
+  const markDirty = () => {
+    dirty = true;
+    const dBadge = container.querySelector('#oss-sc-dirty-badge');
+    if (dBadge) dBadge.hidden = false;
+  };
+
+  // Descubrir campos dinámicamente para escenas personalizadas / terceros
+  const onFieldReply = (ev) => {
+    const m = ev?.data;
+    if (destroyed || !m || m.type !== 'oss:scene-fields' || (m.sceneKey && m.sceneKey !== skey)) return;
+    const keys = Array.isArray(m.fields) ? m.fields : [];
+    if (keys.length && family === 'custom') {
+      const prevStr = JSON.stringify(customDiscoveredFields.map((f) => f.key));
+      const nextStr = JSON.stringify(keys.map((f) => f.key));
+      if (prevStr !== nextStr) {
+        customDiscoveredFields = keys;
+        render();
+      }
+    }
+  };
+  window.addEventListener('message', onFieldReply);
+  const queryCustomFields = () => {
+    if (family !== 'custom') return;
+    const iframe = getIframe();
+    if (iframe?.contentWindow) {
+      try { iframe.contentWindow.postMessage({ type: 'oss:get-fields' }, window.location.origin); } catch (_) {}
+    }
+  };
+
+  const renderSocialsFields = () => {
+    const soc = curTexts.channel?.socials || {};
+    return `
+      <details style="border:1px solid var(--ui-border);border-radius:8px;padding:8px 10px;">
+        <summary style="cursor:pointer;font-size:12px;font-weight:700;">🌐 Redes sociales del canal (opcional)</summary>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" name="channel.socials.visible"${soc.visible !== false ? ' checked' : ''}>
+            Mostrar chips de redes sociales en las pantallas
+          </label>
+          <div class="oss-grid-2">
+            <div class="oss-field"><label class="oss-label">Twitch</label><input class="oss-input oss-input-sm" name="channel.socials.twitch" value="${esc(soc.twitch || '')}"></div>
+            <div class="oss-field"><label class="oss-label">YouTube</label><input class="oss-input oss-input-sm" name="channel.socials.youtube" value="${esc(soc.youtube || '')}"></div>
+            <div class="oss-field"><label class="oss-label">X / Twitter</label><input class="oss-input oss-input-sm" name="channel.socials.twitter" value="${esc(soc.twitter || '')}"></div>
+            <div class="oss-field"><label class="oss-label">Instagram</label><input class="oss-input oss-input-sm" name="channel.socials.instagram" value="${esc(soc.instagram || '')}"></div>
+            <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">GitHub</label><input class="oss-input oss-input-sm" name="channel.socials.github" value="${esc(soc.github || '')}"></div>
+          </div>
+        </div>
+      </details>
+    `;
+  };
+
+  const renderChannelHeaderFields = () => {
+    const ch = curTexts.channel || {};
+    return `
+      <details style="border:1px solid var(--ui-border);border-radius:8px;padding:8px 10px;">
+        <summary style="cursor:pointer;font-size:12px;font-weight:700;">📺 Cabecera y Canal (Nombre, Tagline, Estado Live)</summary>
+        <div class="oss-grid-2" style="margin-top:10px;">
+          <div class="oss-field"><label class="oss-label">Nombre del Canal</label><input class="oss-input oss-input-sm" name="channel.name" value="${esc(ch.name || 'ANDORINA')}"></div>
+          <div class="oss-field"><label class="oss-label">Indicador En Directo</label><input class="oss-input oss-input-sm" name="channel.liveText" value="${esc(ch.liveText || 'EN DIRECTO')}"></div>
+          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Tagline del Canal</label><input class="oss-input oss-input-sm" name="channel.tagline" value="${esc(ch.tagline || '')}"></div>
+        </div>
+      </details>
+    `;
+  };
+
+  const renderLiveSectionHtml = () => {
+    const cl = curTexts.chill || {};
+    const pm = curTexts.pomodoro || {};
+    const mk = curTexts.maker || {};
+    const pr = curTexts.print || {};
+    const art = curTexts.art || {};
+    const gm = curTexts.game || {};
+    const oss = curTexts.oss || {};
+    const sp = curTexts.speedrun || {};
+    const st = curTexts.startingSoon || {};
+    const brb = curTexts.beRightBack || {};
+
+    if (family === 'podcast') {
+      const cams = Math.max(1, Math.min(8, Number(cl.podcastCameras || 2)));
+      return `
+        <div class="oss-field">
+          <label class="oss-label">Número de Cámaras en Pantalla (1 a 6+ sin achatar 16:9)</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${[1, 2, 3, 4, 5, 6].map((n) => `
+              <button type="button" class="oss-btn oss-btn-sm ${cams === n ? 'oss-btn-primary' : ''}" data-sc-cams="${n}">
+                🎙️ ${n} ${n === 1 ? 'Solo' : 'Cams'}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${listDrafts.speakers.slice(0, cams).map((s, idx) => `
+            <div style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid var(--ui-border);border-radius:8px;font-size:11px;">
+              <b>${esc(s.isHost ? 'Host' : `Inv.${idx}`)}:</b>
+              <button type="button" class="oss-btn oss-btn-sm ${s.state === 'speaking' ? 'oss-btn-primary' : ''}" data-spk-state="speaking" data-spk-idx="${idx}" title="Resaltar hablando">🎙️</button>
+              <button type="button" class="oss-btn oss-btn-sm ${s.state === 'muted' ? 'oss-btn-danger' : ''}" data-spk-state="muted" data-spk-idx="${idx}" title="Marcar mute">🔇</button>
+              <button type="button" class="oss-btn oss-btn-sm ${s.state === 'normal' ? 'oss-btn-primary' : ''}" data-spk-state="normal" data-spk-idx="${idx}" title="Estado normal">●</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    if (family === 'pomodoro') {
+      const mode = pm.mode || 'focus';
+      const cycCur = Number(pm.cycleCurrent || 1);
+      const cycTot = Number(pm.cycleTotal || 4);
+      return `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-sc-ctrl="start">▶ Iniciar</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="pause">⏸ Pausar</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-adj="-60">-1 min</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-adj="60">+1 min</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-confirm-ctrl="reset" data-confirm-label="⚠️ ¿Reiniciar reloj?">↺ Reiniciar</button>
+        </div>
+        <div class="oss-field">
+          <label class="oss-label">Cambiar Fase (pausa el reloj y carga su duración; doble clic para evitar fallos)</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="oss-btn oss-btn-sm ${mode === 'focus' ? 'oss-btn-primary' : ''}" data-pomo-mode="focus">🎯 Concentración</button>
+            <button type="button" class="oss-btn oss-btn-sm ${mode === 'shortBreak' ? 'oss-btn-primary' : ''}" data-pomo-mode="shortBreak">☕ Descanso Corto</button>
+            <button type="button" class="oss-btn oss-btn-sm ${mode === 'longBreak' ? 'oss-btn-primary' : ''}" data-pomo-mode="longBreak">🛋️ Descanso Largo</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="oss-label" style="margin:0;">Ciclo en directo: <b id="sc-pomo-cycle-lbl">${cycCur} / ${cycTot}</b></span>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="prev_cycle">-1 Ciclo</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="next_cycle">+1 Ciclo</button>
+        </div>
+      `;
+    }
+
+    if (family === 'speedrun') {
+      const att = Number(sp.attemptNumber || 1);
+      return `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-sc-ctrl="start">▶ Start Run</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="pause">⏸ Pausa</button>
+          <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-sc-ctrl="next_split">🚩 Siguiente Split</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="prev_split">◀ Anterior</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="skip_split">⏭ Saltar</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-confirm-ctrl="reset" data-confirm-label="⚠️ ¿Reset Run?">↺ Reset Run</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--ui-text-dim);">Intento actual: <b id="sc-sp-att-lbl">#${att}</b></span>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="inc_attempt">+1 Intento</button>
+        </div>
+      `;
+    }
+
+    if (family === 'maker' || family === 'print' || family === 'art') {
+      const sec = family === 'maker' ? 'maker' : (family === 'print' ? 'print' : 'art');
+      const curPhase = String((family === 'maker' ? mk.currentPhase : (family === 'print' ? pr.currentPhase : art.currentPhase)) || '');
+      return `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="oss-btn oss-btn-sm" data-phase-step="-1" data-phase-sec="${sec}">⏮ Fase Anterior</button>
+          <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-phase-step="1" data-phase-sec="${sec}">⏭ Siguiente Fase</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${listDrafts.phases.map((p, idx) => `
+            <button type="button" class="oss-btn oss-btn-sm ${String(p).trim().toUpperCase() === curPhase.trim().toUpperCase() ? 'oss-btn-primary' : ''}" data-sc-phase="${esc(p)}" data-sc-phase-idx="${idx}" data-phase-sec="${sec}">
+              ${String(p).trim().toUpperCase() === curPhase.trim().toUpperCase() ? '● ' : ''}${esc(p)}
+            </button>
+          `).join('')}
+        </div>
+        ${skey === 'print-design' ? renderPipSelector('print', pr.camCorner || 'br', pr.showCam !== false) : ''}
+      `;
+    }
+
+    if (family === 'starting' || family === 'brb') {
+      const secName = family === 'starting' ? 'startingSoon' : 'beRightBack';
+      return `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-sc-ctrl="start">▶ Iniciar reloj</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="pause">⏸ Pausar</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-adj="-60">-1 min</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-adj="60">+1 min</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-apply-draft-time="${secName}" title="Requiere 2 clics para evitar reinicios accidentales">⏱️ Fijar tiempo del borrador</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-confirm-ctrl="reset" data-confirm-label="⚠️ ¿Reiniciar cuenta atrás?">↺ Reiniciar</button>
+        </div>
+        <div style="font-size:11px;color:var(--ui-text-dim);">🔒 Seguridad: editar textos o minutos abajo <b>NO</b> reinicia el reloj en marcha. Usa <b>⏱️ Fijar tiempo del borrador</b> (2 clics) si quieres aplicarlo ya.</div>
+      `;
+    }
+
+    if (family === 'ending') {
+      return `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-sc-ctrl="replay_credits">🎞️ Reproducir scroll de créditos</button>
+        </div>
+      `;
+    }
+
+    if (family === 'gameplay') {
+      return renderPipSelector('game', gm.camCorner || (skey === 'game' ? 'br' : 'bl'), gm.showCam !== false);
+    }
+
+    if (family === 'desktop') {
+      const layout = oss.desktopLayout || 'pip';
+      return `
+        <div class="oss-field">
+          <label class="oss-label">Modo de Diseño en Directo</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="oss-btn oss-btn-sm ${layout === 'pip' ? 'oss-btn-primary' : ''}" data-desktop-layout="pip">🪟 Pantalla + Webcam PiP</button>
+            <button type="button" class="oss-btn oss-btn-sm ${layout === 'sidebar' ? 'oss-btn-primary' : ''}" data-desktop-layout="sidebar">📐 Escritorio + Barra Lateral (no tapa pantalla)</button>
+          </div>
+          <input type="hidden" name="oss.desktopLayout" value="${esc(layout)}">
+        </div>
+        ${layout === 'pip' ? renderPipSelector('oss', oss.camCorner || 'br', oss.showCam !== false) : ''}
+      `;
+    }
+
+    if (family === 'victory') {
+      return `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-sc-ctrl="celebrate">🎉 Disparar Celebración en OBS</button>
+        </div>
+      `;
+    }
+
+    if (family === 'chat') {
+      const curShow = skey === 'oss_chatting' ? oss.showChatPanel !== false
+        : (skey === 'cozy_cafe' ? curTexts.cozy?.showChatPanel !== false : cl.showChatPanel !== false);
+      const chatSide = cl.chatSide || 'right';
+      return `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="oss-btn oss-btn-sm ${curShow ? 'oss-btn-primary' : ''}" data-chat-toggle-live>
+            ${curShow ? '💬 Chat visible (clic para ocultar)' : '💬 Chat oculto (clic para mostrar)'}
+          </button>
+          <button type="button" class="oss-btn oss-btn-sm" data-chat-side-toggle>
+            ⇄ Chat a la ${chatSide === 'left' ? 'Derecha' : 'Izquierda'}
+          </button>
+        </div>
+      `;
+    }
+
+    return `<div style="font-size:12px;color:var(--ui-text-dim);">Esta escena personalizada escucha automáticamente sus campos de texto debajo.</div>`;
+  };
+
+  const renderDraftSectionHtml = () => {
     const cl = curTexts.chill || {};
     const oss = curTexts.oss || {};
+    const cozy = curTexts.cozy || {};
     const mk = curTexts.maker || {};
     const pr = curTexts.print || {};
     const st = curTexts.startingSoon || {};
@@ -133,722 +502,1151 @@ export function mountSceneControls(container, opts = {}) {
     const sp = curTexts.speedrun || {};
     const gm = curTexts.game || {};
     const art = curTexts.art || {};
-    const cz = curTexts.cozy || {};
     const vic = curTexts.victory || {};
 
+    const wrapBody = (html) => `${html}${renderChannelHeaderFields()}`;
+
     if (family === 'podcast') {
-      const cams = Math.max(2, Math.min(4, Number(cl.podcastCameras || 2)));
-      const guests = Array.isArray(cl.guestNameplates) ? cl.guestNameplates : ['INVITADO 1', 'INVITADO 2', 'INVITADO 3'];
-      return `
-        <div class="oss-field">
-          <label class="oss-label">Número de Cámaras</label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${[2, 3, 4].map((n) => `
-              <button type="button" class="oss-btn oss-btn-sm ${cams === n ? 'oss-btn-primary' : ''}" data-sc-cams="${n}">
-                🎙️ ${n} Cámaras
-              </button>
-            `).join('')}
-          </div>
-          <input type="hidden" name="chill.podcastCameras" value="${cams}">
-        </div>
+      const cams = Math.max(1, Math.min(8, Number(cl.podcastCameras || 2)));
+      const sl = cl.statusLabels || {};
+      return wrapBody(`
+        <input type="hidden" name="chill.podcastCameras" value="${cams}">
         <div class="oss-grid-2">
-          <div class="oss-field">
-            <label class="oss-label">Título del Podcast</label>
-            <input class="oss-input" name="chill.podcastTitle" value="${esc(cl.podcastTitle || 'OPEN STREAM PODCAST')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Subtítulo Barra Inferior</label>
-            <input class="oss-input" name="chill.subtitle" value="${esc(cl.subtitle || '')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Rótulo Host</label>
-            <input class="oss-input" name="oss.podcastHost" value="${esc(oss.podcastHost || 'HOST')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Invitado 1</label>
-            <input class="oss-input" name="guest.0" value="${esc(guests[0] || 'INVITADO 1')}">
-          </div>
-          <div class="oss-field" data-guest-slot="2" ${cams < 3 ? 'style="display:none;"' : ''}>
-            <label class="oss-label">Invitado 2</label>
-            <input class="oss-input" name="guest.1" value="${esc(guests[1] || 'INVITADO 2')}">
-          </div>
-          <div class="oss-field" data-guest-slot="3" ${cams < 4 ? 'style="display:none;"' : ''}>
-            <label class="oss-label">Invitado 3</label>
-            <input class="oss-input" name="guest.2" value="${esc(guests[2] || 'INVITADO 3')}">
-          </div>
+          <div class="oss-field"><label class="oss-label">Título del Podcast</label><input class="oss-input oss-input-sm" name="chill.podcastTitle" value="${esc(cl.podcastTitle || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Etiqueta Episodio</label><input class="oss-input oss-input-sm" name="chill.episodeBadge" value="${esc(cl.episodeBadge || 'EP. 01')}"></div>
+          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Tema del Debate (barra inferior)</label><input class="oss-input oss-input-sm" name="chill.episodeTopic" value="${esc(cl.episodeTopic || '')}"></div>
         </div>
-      `;
+        <div class="oss-field">
+          <label class="oss-label">Participantes (Host + Invitados 1..N)</label>
+          <div id="sc-list-speakers" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <button type="button" class="oss-btn oss-btn-sm" data-add-item="speakers" style="margin-top:6px;">➕ Añadir participante / cámara</button>
+        </div>
+        <details style="border:1px solid var(--ui-border);border-radius:8px;padding:8px 10px;">
+          <summary style="cursor:pointer;font-size:12px;font-weight:700;">🏷️ Etiquetas de estado y contador</summary>
+          <div class="oss-grid-2" style="margin-top:10px;">
+            <div class="oss-field"><label class="oss-label">Estado Normal</label><input class="oss-input oss-input-sm" name="chill.statusLabels.normal" value="${esc(sl.normal || '● EN VIVO')}"></div>
+            <div class="oss-field"><label class="oss-label">Estado Hablando</label><input class="oss-input oss-input-sm" name="chill.statusLabels.speaking" value="${esc(sl.speaking || '🎙️ HABLANDO')}"></div>
+            <div class="oss-field"><label class="oss-label">Estado Silenciado</label><input class="oss-input oss-input-sm" name="chill.statusLabels.muted" value="${esc(sl.muted || '🔇 MUTE')}"></div>
+            <div class="oss-field"><label class="oss-label">Texto 1 Cámara</label><input class="oss-input oss-input-sm" name="chill.camCountSingular" value="${esc(cl.camCountSingular || 'CÁMARA')}"></div>
+            <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Texto N Cámaras (plural)</label><input class="oss-input oss-input-sm" name="chill.camCountLabel" value="${esc(cl.camCountLabel || 'CÁMARAS')}"></div>
+          </div>
+        </details>
+      `);
     }
 
     if (family === 'pomodoro') {
-      const mode = String(pm.mode || 'focus');
-      const focusMin = Math.max(1, Math.round(Number(pm.focusSeconds || 1500) / 60));
-      const shortMin = Math.max(1, Math.round(Number(pm.shortBreakSeconds || 300) / 60));
-      const longMin = Math.max(1, Math.round(Number(pm.longBreakSeconds || 900) / 60));
-      return `
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-sc-ctrl="start">▶ Iniciar</button>
-          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="pause">⏸ Pausar</button>
-          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="reset">↺ Reiniciar</button>
-        </div>
-        <div class="oss-field">
-          <label class="oss-label">Modo del Ciclo</label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="oss-btn oss-btn-sm ${mode === 'focus' ? 'oss-btn-primary' : ''}" data-pomo-mode="focus">🎯 Concentración</button>
-            <button type="button" class="oss-btn oss-btn-sm ${mode === 'shortBreak' ? 'oss-btn-primary' : ''}" data-pomo-mode="shortBreak">☕ Descanso Corto</button>
-            <button type="button" class="oss-btn oss-btn-sm ${mode === 'longBreak' ? 'oss-btn-primary' : ''}" data-pomo-mode="longBreak">🛋️ Descanso Largo</button>
-          </div>
-          <input type="hidden" name="pomodoro.mode" value="${esc(mode)}">
-        </div>
-        <div class="oss-grid-3">
-          <div class="oss-field">
-            <label class="oss-label">Min. Concentración</label>
-            <input type="number" min="1" max="180" class="oss-input" name="pomodoro.focusMin" value="${focusMin}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Min. Descanso Corto</label>
-            <input type="number" min="1" max="60" class="oss-input" name="pomodoro.shortMin" value="${shortMin}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Min. Descanso Largo</label>
-            <input type="number" min="1" max="90" class="oss-input" name="pomodoro.longMin" value="${longMin}">
-          </div>
+      const fMin = Math.max(1, Math.round((pm.focusSeconds || 1500) / 60));
+      const sMin = Math.max(1, Math.round((pm.shortBreakSeconds || 300) / 60));
+      const lMin = Math.max(1, Math.round((pm.longBreakSeconds || 900) / 60));
+      const ml = pm.modeLabels || {};
+      return wrapBody(`
+        <input type="hidden" name="pomodoro.mode" value="${esc(pm.mode || 'focus')}">
+        <input type="hidden" name="pomodoro.cycleCurrent" value="${esc(pm.cycleCurrent || 1)}">
+        <div class="oss-grid-2">
+          <div class="oss-field"><label class="oss-label">Concentración (min)</label><input type="number" min="1" max="180" class="oss-input oss-input-sm" name="pomodoro.focusMin" value="${fMin}"></div>
+          <div class="oss-field"><label class="oss-label">Descanso Corto (min)</label><input type="number" min="1" max="60" class="oss-input oss-input-sm" name="pomodoro.shortMin" value="${sMin}"></div>
+          <div class="oss-field"><label class="oss-label">Descanso Largo (min)</label><input type="number" min="1" max="90" class="oss-input oss-input-sm" name="pomodoro.longMin" value="${lMin}"></div>
+          <div class="oss-field"><label class="oss-label">Total Ciclos / Meta</label><input type="number" min="1" max="12" class="oss-input oss-input-sm" name="pomodoro.cycleTotal" value="${esc(pm.cycleTotal || 4)}"></div>
         </div>
         <div class="oss-grid-2">
-          <div class="oss-field">
-            <label class="oss-label">Tarea Actual</label>
-            <input class="oss-input" name="pomodoro.taskName" value="${esc(pm.taskName || '')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Título del Panel</label>
-            <input class="oss-input" name="pomodoro.panelTitle" value="${esc(pm.panelTitle || 'CICLO POMODORO')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Rótulo Cámara</label>
-            <input class="oss-input" name="cozy.studyCamLabel" value="${esc(cz.studyCamLabel || 'ESTUDIO LO-FI')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Subtítulo Superior</label>
-            <input class="oss-input" name="chill.subtitle" value="${esc(cl.subtitle || '')}">
+          <div class="oss-field"><label class="oss-label">Título Objetivo Principal</label><input class="oss-input oss-input-sm" name="pomodoro.taskName" value="${esc(pm.taskName || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Título Panel Reloj</label><input class="oss-input oss-input-sm" name="pomodoro.panelTitle" value="${esc(pm.panelTitle || 'SESIÓN POMODORO')}"></div>
+          <div class="oss-field"><label class="oss-label">Subtítulo Topbar</label><input class="oss-input oss-input-sm" name="pomodoro.subtitle" value="${esc(pm.subtitle || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Rótulo Cámara</label><input class="oss-input oss-input-sm" name="cozy.studyCamLabel" value="${esc(cozy.studyCamLabel || '')}"></div>
+          <div class="oss-field" style="grid-column:1/-1;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;margin-top:4px;">
+              <input type="checkbox" name="pomodoro.showChatPanel"${pm.showChatPanel !== false ? ' checked' : ''}>
+              Mostrar Chat debajo del Pomodoro
+            </label>
           </div>
         </div>
-      `;
+        <div class="oss-field">
+          <label class="oss-label">Checklist de Objetivos de la Sesión (visible bajo cámara)</label>
+          <div id="sc-list-tasks" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <button type="button" class="oss-btn oss-btn-sm" data-add-item="tasks" style="margin-top:6px;">➕ Añadir objetivo</button>
+        </div>
+        <details style="border:1px solid var(--ui-border);border-radius:8px;padding:8px 10px;">
+          <summary style="cursor:pointer;font-size:12px;font-weight:700;">🏷️ Etiquetas de fases y chat</summary>
+          <div class="oss-grid-2" style="margin-top:10px;">
+            <div class="oss-field"><label class="oss-label">Etiqueta Concentración</label><input class="oss-input oss-input-sm" name="pomodoro.modeLabels.focus" value="${esc(ml.focus || 'CONCENTRACIÓN')}"></div>
+            <div class="oss-field"><label class="oss-label">Etiqueta Descanso Corto</label><input class="oss-input oss-input-sm" name="pomodoro.modeLabels.shortBreak" value="${esc(ml.shortBreak || 'DESCANSO CORTO')}"></div>
+            <div class="oss-field"><label class="oss-label">Etiqueta Descanso Largo</label><input class="oss-input oss-input-sm" name="pomodoro.modeLabels.longBreak" value="${esc(ml.longBreak || 'DESCANSO LARGO')}"></div>
+            <div class="oss-field"><label class="oss-label">Título Chat</label><input class="oss-input oss-input-sm" name="cozy.chatTitle" value="${esc(cozy.chatTitle || '')}"></div>
+            <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Estado Conexión Chat</label><input class="oss-input oss-input-sm" name="chill.chatStatus" value="${esc(cl.chatStatus || '')}"></div>
+          </div>
+        </details>
+      `);
     }
 
     if (family === 'speedrun') {
-      const splits = Array.isArray(sp.splits) && sp.splits.length ? sp.splits : DEFAULT_SPLITS;
-      const curIdx = Math.max(0, Math.min(splits.length - 1, Number(sp.currentSplit || 0)));
-      const splitsText = splits.map((s) => (s.time ? `${s.name} | ${s.time}` : s.name)).join('\n');
-      return `
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-sc-ctrl="start">▶ Start Run</button>
-          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="pause">⏸ Pausa</button>
-          <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-sc-ctrl="next_split">🚩 Siguiente Split</button>
-          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="prev_split">◀ Split Anterior</button>
-          <button type="button" class="oss-btn oss-btn-danger oss-btn-sm" data-sc-ctrl="reset">↺ Reset Run</button>
-        </div>
+      const pb = sp.personalBest || curTexts.game?.personalBest || '42:18';
+      return wrapBody(`
         <div class="oss-grid-2">
-          <div class="oss-field">
-            <label class="oss-label">Juego</label>
-            <input class="oss-input" name="speedrun.game" value="${esc(sp.game || 'SPEEDRUN')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Categoría</label>
-            <input class="oss-input" name="speedrun.category" value="${esc(sp.category || 'ANY% GLITCHLESS')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Récord Personal (PB)</label>
-            <input class="oss-input" name="game.personalBest" value="${esc(gm.personalBest || '00:42:18')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Split Activo</label>
-            <select class="oss-select" name="speedrun.currentSplit">
-              ${splits.map((s, idx) => `<option value="${idx}"${idx === curIdx ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}
-            </select>
-          </div>
+          <div class="oss-field"><label class="oss-label">Juego</label><input class="oss-input oss-input-sm" name="speedrun.game" value="${esc(sp.game || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Categoría</label><input class="oss-input oss-input-sm" name="speedrun.category" value="${esc(sp.category || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Etiqueta PB (ej: PB OBJETIVO)</label><input class="oss-input oss-input-sm" name="speedrun.pbLabel" value="${esc(sp.pbLabel || 'PB OBJETIVO')}"></div>
+          <div class="oss-field"><label class="oss-label">Tiempo PB</label><input class="oss-input oss-input-sm" name="speedrun.personalBest" value="${esc(pb)}"></div>
+          <div class="oss-field"><label class="oss-label">Rótulo Cámara Runner</label><input class="oss-input oss-input-sm" name="speedrun.runnerCam" value="${esc(sp.runnerCam || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Rótulo Captura Juego</label><input class="oss-input oss-input-sm" name="speedrun.captureLabel" value="${esc(sp.captureLabel || 'GAMEPLAY')}"></div>
+          <div class="oss-field"><label class="oss-label">Número de Intento (#)</label><input type="number" min="1" class="oss-input oss-input-sm" name="speedrun.attemptNumber" value="${esc(sp.attemptNumber || 1)}"></div>
         </div>
         <div class="oss-field">
-          <label class="oss-label">Rótulo Cámara Runner</label>
-          <input class="oss-input" name="speedrun.runnerCam" value="${esc(sp.runnerCam || 'RUNNER')}">
+          <label class="oss-label">Splits / Tramos de la Run (añade o reordena sin límite)</label>
+          <div id="sc-list-splits" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <button type="button" class="oss-btn oss-btn-sm" data-add-item="splits" style="margin-top:6px;">➕ Añadir split</button>
         </div>
-        <div class="oss-field">
-          <label class="oss-label">Lista de Splits (Nombre | Tiempo, uno por línea)</label>
-          <textarea class="oss-textarea" rows="4" name="speedrun.splitsText">${esc(splitsText)}</textarea>
-        </div>
-      `;
+        <details style="border:1px solid var(--ui-border);border-radius:8px;padding:8px 10px;">
+          <summary style="cursor:pointer;font-size:12px;font-weight:700;">🏷️ Cabeceras de tabla y prefijos</summary>
+          <div class="oss-grid-2" style="margin-top:10px;">
+            <div class="oss-field"><label class="oss-label">Prefijo Intento</label><input class="oss-input oss-input-sm" name="speedrun.attemptPrefix" value="${esc(sp.attemptPrefix || 'INTENTO')}"></div>
+            <div class="oss-field"><label class="oss-label">Etiqueta Progreso Splits</label><input class="oss-input oss-input-sm" name="speedrun.splitsLabel" value="${esc(sp.splitsLabel || 'SPLITS')}"></div>
+            <div class="oss-field"><label class="oss-label">Columna Segmento</label><input class="oss-input oss-input-sm" name="speedrun.colSplit" value="${esc(sp.colSplit || 'SEGMENTO')}"></div>
+            <div class="oss-field"><label class="oss-label">Columna Delta</label><input class="oss-input oss-input-sm" name="speedrun.colDelta" value="${esc(sp.colDelta || 'DELTA')}"></div>
+            <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Columna Tiempo</label><input class="oss-input oss-input-sm" name="speedrun.colTime" value="${esc(sp.colTime || 'TIEMPO')}"></div>
+          </div>
+        </details>
+      `);
     }
 
-    if (family === 'maker' || family === 'print') {
-      const sec = family;
-      const data = sec === 'maker' ? mk : pr;
-      const phases = Array.isArray(data.phases) && data.phases.length ? data.phases : ['01 INICIO', '02 PROCESO', '03 FIN'];
-      const curPhase = String(data.currentPhase || phases[0] || '');
-      const hasAuxCam = scene.key === 'maker-desk' || scene.key === 'print-machine';
-      return `
-        <div class="oss-field">
-          <label class="oss-label">Fase Actual en Directo (1 clic)</label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${phases.map((p) => `
-              <button type="button" class="oss-btn oss-btn-sm ${String(p).trim().toUpperCase() === curPhase.trim().toUpperCase() ? 'oss-btn-primary' : ''}" data-sc-phase="${esc(p)}" data-phase-sec="${sec}">
-                ● ${esc(p)}
-              </button>
-            `).join('')}
-          </div>
-          <input type="hidden" name="${sec}.currentPhase" value="${esc(curPhase)}">
+    if (family === 'maker' || family === 'print' || family === 'art') {
+      const sec = family === 'maker' ? 'maker' : (family === 'print' ? 'print' : 'art');
+      const curObj = family === 'maker' ? mk : (family === 'print' ? pr : art);
+      const isDesk = skey === 'maker-desk';
+      const isPc = skey === 'maker-pc';
+      const isMachine = skey === 'print-machine';
+      const isDesign = skey === 'print-design';
+      const curIdx = listDrafts.phases.findIndex((p) => String(p).trim().toUpperCase() === String(curObj.currentPhase || '').trim().toUpperCase());
+      return wrapBody(`
+        <input type="hidden" name="${sec}.currentPhase" value="${esc(curObj.currentPhase || '')}">
+        <input type="hidden" name="${sec}.currentPhaseIndex" value="${curIdx >= 0 ? curIdx : 0}">
+        <div class="oss-grid-2">
+          ${(family === 'maker' || isMachine) ? `<div class="oss-field"><label class="oss-label">${family === 'print' ? 'Prefijo Trabajo' : 'Prefijo Proyecto'}</label><input class="oss-input oss-input-sm" name="${sec}.projectPrefix" value="${esc(curObj.projectPrefix || (family === 'print' ? 'TRABAJO:' : 'PROYECTO:'))}"></div>` : ''}
+          <div class="oss-field"><label class="oss-label">${family === 'print' ? 'Trabajo' : (family === 'art' ? 'Título de la Obra' : 'Proyecto')}</label><input class="oss-input oss-input-sm" name="${sec}.projectName" value="${esc(curObj.projectName || '')}"></div>
+          ${family === 'print'
+            ? `<div class="oss-field"><label class="oss-label">Material</label><input class="oss-input oss-input-sm" name="print.material" value="${esc(pr.material || '')}"></div>`
+            : `<div class="oss-field"><label class="oss-label">Subtítulo / Detalles</label><input class="oss-input oss-input-sm" name="${sec}.detail" value="${esc(curObj.detail || '')}"></div>`
+          }
+          ${family === 'maker' ? `
+            <div class="oss-field"><label class="oss-label">Hardware / Stack (chips)</label><input class="oss-input oss-input-sm" name="maker.specs" value="${esc(mk.specs || '')}"></div>
+            <div class="oss-field"><label class="oss-label">ETA / Estado breve</label><input class="oss-input oss-input-sm" name="maker.eta" value="${esc(mk.eta || '')}"></div>
+          ` : ''}
+          ${family === 'print' ? `
+            <div class="oss-field"><label class="oss-label">Progreso Fabricación (%)</label><input type="number" min="0" max="100" class="oss-input oss-input-sm" name="print.progress" value="${esc(pr.progress ?? 45)}"></div>
+            <div class="oss-field"><label class="oss-label">Tiempo Restante / ETA</label><input class="oss-input oss-input-sm" name="print.eta" value="${esc(pr.eta || '')}"></div>
+            <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Parámetros (Boquilla / Capa / Velocidad)</label><input class="oss-input oss-input-sm" name="print.settings" value="${esc(pr.settings || '')}"></div>
+          ` : ''}
+          ${!isDesign ? `<div class="oss-field"><label class="oss-label">Título del Panel</label><input class="oss-input oss-input-sm" name="${sec}.panelTitle" value="${esc(curObj.panelTitle || '')}"></div>` : ''}
+          ${family === 'art' ? `
+            <div class="oss-field"><label class="oss-label">Rótulo Lienzo</label><input class="oss-input oss-input-sm" name="art.canvasLabel" value="${esc(art.canvasLabel || '')}"></div>
+            <div class="oss-field"><label class="oss-label">Rótulo Artista</label><input class="oss-input oss-input-sm" name="art.faceLabel" value="${esc(art.faceLabel || '')}"></div>
+          ` : `
+            ${(isDesk || isMachine) ? `<div class="oss-field"><label class="oss-label">Rótulo Cámara Principal</label><input class="oss-input oss-input-sm" name="${sec}.frames.main" value="${esc(curObj.frames?.main || '')}"></div>` : ''}
+            <div class="oss-field"><label class="oss-label">Rótulo Cámara Streamer</label><input class="oss-input oss-input-sm" name="${sec}.frames.face" value="${esc(curObj.frames?.face || '')}"></div>
+            <div class="oss-field"><label class="oss-label">${(isPc || isDesign) ? 'Rótulo Pantalla Principal (PC / CAD)' : 'Rótulo Cámara Auxiliar'}</label><input class="oss-input oss-input-sm" name="${sec}.frames.aux" value="${esc(curObj.frames?.aux || '')}"></div>
+          `}
         </div>
-        ${hasAuxCam ? `
+        ${(isDesk || isMachine) ? `
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
-            <input type="checkbox" name="${sec}.showAuxView" ${data.showAuxView !== false ? 'checked' : ''}>
-            Mostrar cámara auxiliar / terminal
+            <input type="checkbox" name="${sec}.showAuxView"${curObj.showAuxView !== false ? ' checked' : ''}>
+            Mostrar cámara auxiliar en barra lateral (sin deformar webcam 16:9)
           </label>
         ` : ''}
-        <div class="oss-grid-2">
-          <div class="oss-field">
-            <label class="oss-label">${sec === 'maker' ? 'Proyecto Maker' : 'Trabajo Actual'}</label>
-            <input class="oss-input" name="${sec}.projectName" value="${esc(data.projectName || '')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">${sec === 'maker' ? 'Detalle Técnico' : 'Material / Filamento'}</label>
-            <input class="oss-input" name="${sec}.${sec === 'maker' ? 'detail' : 'material'}" value="${esc(sec === 'maker' ? (data.detail || '') : (data.material || ''))}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Título del Panel</label>
-            <input class="oss-input" name="${sec}.panelTitle" value="${esc(data.panelTitle || '')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Rótulo Cámara Cara</label>
-            <input class="oss-input" name="${sec}.frames.face" value="${esc(data.frames?.face || 'STREAMER')}">
-          </div>
-          ${hasAuxCam ? `
-            <div class="oss-field">
-              <label class="oss-label">Rótulo Cámara Principal</label>
-              <input class="oss-input" name="${sec}.frames.main" value="${esc(data.frames?.main || '')}">
+        ${isPc ? `
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" name="maker.showChatInPc"${mk.showChatInPc ? ' checked' : ''}>
+            Mostrar chat en directo debajo de las fases
+          </label>
+          <details style="border:1px solid var(--ui-border);border-radius:8px;padding:8px 10px;">
+            <summary style="cursor:pointer;font-size:12px;font-weight:700;">💬 Etiquetas de chat (Maker PC)</summary>
+            <div class="oss-grid-2" style="margin-top:10px;">
+              <div class="oss-field"><label class="oss-label">Título del Chat</label><input class="oss-input oss-input-sm" name="chill.chatTitle" value="${esc(cl.chatTitle || '')}"></div>
+              <div class="oss-field"><label class="oss-label">Estado Conexión Chat</label><input class="oss-input oss-input-sm" name="chill.chatStatus" value="${esc(cl.chatStatus || '')}"></div>
             </div>
-            <div class="oss-field">
-              <label class="oss-label">Rótulo Cámara Auxiliar</label>
-              <input class="oss-input" name="${sec}.frames.aux" value="${esc(data.frames?.aux || '')}">
+          </details>
+        ` : ''}
+        ${family === 'art' ? `
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" name="art.showChatPanel"${art.showChatPanel !== false ? ' checked' : ''}>
+            Mostrar mini-chat en barra lateral
+          </label>
+          <details style="border:1px solid var(--ui-border);border-radius:8px;padding:8px 10px;">
+            <summary style="cursor:pointer;font-size:12px;font-weight:700;">💬 Etiquetas de mini-chat</summary>
+            <div class="oss-grid-2" style="margin-top:10px;">
+              <div class="oss-field"><label class="oss-label">Título del Chat</label><input class="oss-input oss-input-sm" name="cozy.chatTitle" value="${esc(cozy.chatTitle || '')}"></div>
+              <div class="oss-field"><label class="oss-label">Estado Conexión Chat</label><input class="oss-input oss-input-sm" name="chill.chatStatus" value="${esc(cl.chatStatus || '')}"></div>
             </div>
-          ` : ''}
-        </div>
+          </details>
+        ` : ''}
         <div class="oss-field">
-          <label class="oss-label">Lista de Fases (una por línea)</label>
-          <textarea class="oss-textarea" rows="3" name="${sec}.phasesText">${esc(phases.join('\n'))}</textarea>
+          <label class="oss-label">Fases / Pasos del Proyecto (ilimitados, haz clic en ● para activar)</label>
+          <div id="sc-list-phases" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <button type="button" class="oss-btn oss-btn-sm" data-add-item="phases" style="margin-top:6px;">➕ Añadir fase</button>
         </div>
-      `;
-    }
-
-    if (family === 'art') {
-      const artPhases = ['BOCETO', 'LINEART', 'COLOR', 'SOMBRAS', 'DETALLES'];
-      const curArtPhase = String(art.currentPhase || 'BOCETO');
-      return `
-        <div class="oss-field">
-          <label class="oss-label">Fase Artística Rápida</label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${artPhases.map((p) => `
-              <button type="button" class="oss-btn oss-btn-sm ${curArtPhase.toUpperCase() === p ? 'oss-btn-primary' : ''}" data-sc-phase="${p}" data-phase-sec="art">
-                ${p}
-              </button>
-            `).join('')}
-          </div>
-        </div>
-        <div class="oss-grid-2">
-          <div class="oss-field">
-            <label class="oss-label">Obra Actual</label>
-            <input class="oss-input" name="art.projectName" value="${esc(art.projectName || '')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Fase (Editable)</label>
-            <input class="oss-input" name="art.currentPhase" value="${esc(curArtPhase)}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Técnica / Detalle</label>
-            <input class="oss-input" name="art.detail" value="${esc(art.detail || '')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Título Panel</label>
-            <input class="oss-input" name="art.panelTitle" value="${esc(art.panelTitle || 'OBRA ACTUAL')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Rótulo Lienzo</label>
-            <input class="oss-input" name="art.canvasLabel" value="${esc(art.canvasLabel || 'MESA DE ARTE / LIENZO')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Rótulo Artista</label>
-            <input class="oss-input" name="art.faceLabel" value="${esc(art.faceLabel || 'ARTISTA')}">
-          </div>
-        </div>
-      `;
+      `);
     }
 
     if (family === 'starting') {
-      const mins = Math.max(1, Math.round(Number(st.countdownSeconds || 300) / 60));
-      return `
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-sc-ctrl="start">▶ Iniciar</button>
-          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="pause">⏸ Pausar</button>
-          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="reset">↺ Reiniciar</button>
-          <span style="width:1px;height:18px;background:var(--ui-border);"></span>
-          ${[3, 5, 10, 15].map((m) => `
-            <button type="button" class="oss-btn oss-btn-sm ${mins === m ? 'oss-btn-primary' : ''}" data-cd-preset="${m * 60}" data-cd-sec="startingSoon">${m} min</button>
-          `).join('')}
-        </div>
+      const mins = Math.max(1, Math.round((st.countdownSeconds || 300) / 60));
+      const ctxHtml = skey === 'cozy_starting' ? `
+        <div class="oss-field"><label class="oss-label">Mood / Bebida</label><input class="oss-input oss-input-sm" name="cozy.moodText" value="${esc(cozy.moodText || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Música Lo-Fi sonando</label><input class="oss-input oss-input-sm" name="cozy.musicLabel" value="${esc(cozy.musicLabel || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Título Chat</label><input class="oss-input oss-input-sm" name="cozy.chatTitle" value="${esc(cozy.chatTitle || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Estado Chat</label><input class="oss-input oss-input-sm" name="chill.chatStatus" value="${esc(cl.chatStatus || '')}"></div>
+      ` : (skey === 'gamer_starting' ? `
+        <div class="oss-field"><label class="oss-label">Juego / Título</label><input class="oss-input oss-input-sm" name="game.runTitle" value="${esc(gm.runTitle || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Categoría / Modo</label><input class="oss-input oss-input-sm" name="game.runCategory" value="${esc(gm.runCategory || '')}"></div>
+      ` : (skey === 'startingSoon' ? `
+        <div class="oss-field"><label class="oss-label">Prefijo Proyecto</label><input class="oss-input oss-input-sm" name="maker.projectPrefix" value="${esc(mk.projectPrefix || 'PROYECTO:')}"></div>
+        <div class="oss-field"><label class="oss-label">Nombre Proyecto</label><input class="oss-input oss-input-sm" name="maker.projectName" value="${esc(mk.projectName || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Detalle Proyecto</label><input class="oss-input oss-input-sm" name="maker.detail" value="${esc(mk.detail || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Hardware / Stack</label><input class="oss-input oss-input-sm" name="maker.specs" value="${esc(mk.specs || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Título Chat</label><input class="oss-input oss-input-sm" name="chill.chatTitle" value="${esc(cl.chatTitle || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Estado Chat</label><input class="oss-input oss-input-sm" name="chill.chatStatus" value="${esc(cl.chatStatus || '')}"></div>
+      ` : `
+        <div class="oss-field"><label class="oss-label">Título Chat</label><input class="oss-input oss-input-sm" name="chill.chatTitle" value="${esc(cl.chatTitle || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Estado Chat</label><input class="oss-input oss-input-sm" name="chill.chatStatus" value="${esc(cl.chatStatus || '')}"></div>
+      `));
+      return wrapBody(`
         <div class="oss-grid-2">
           <div class="oss-field">
-            <label class="oss-label">Duración (minutos)</label>
-            <input type="number" min="1" max="120" class="oss-input" name="startingSoon.minutes" value="${mins}">
+            <label class="oss-label">Duración por defecto (minutos)</label>
+            <input type="number" min="1" max="180" class="oss-input oss-input-sm" name="startingSoon.minutes" value="${mins}">
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+              ${[3, 5, 10, 15].map((m) => `<button type="button" class="oss-btn oss-btn-sm" data-draft-mins="${m}" data-draft-sec="startingSoon" title="Solo rellena el borrador; no reinicia el reloj activo">${m}m</button>`).join('')}
+            </div>
           </div>
-          <div class="oss-field">
-            <label class="oss-label">Badge Estado</label>
-            <input class="oss-input" name="startingSoon.badgeText" value="${esc(st.badgeText || 'STARTING SOON')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Título Principal</label>
-            <input class="oss-input" name="startingSoon.title" value="${esc(st.title || '')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Subtítulo</label>
-            <input class="oss-input" name="startingSoon.subtitle" value="${esc(st.subtitle || '')}">
-          </div>
+          <div class="oss-field"><label class="oss-label">Badge Estado (Topbar)</label><input class="oss-input oss-input-sm" name="startingSoon.badgeText" value="${esc(st.badgeText || 'INICIANDO')}"></div>
+          <div class="oss-field"><label class="oss-label">Etiqueta Hero</label><input class="oss-input oss-input-sm" name="startingSoon.heroTag" value="${esc(st.heroTag || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Estado Inferior</label><input class="oss-input oss-input-sm" name="startingSoon.liveStatusText" value="${esc(st.liveStatusText || '')}"></div>
+          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Título Principal</label><input class="oss-input oss-input-sm" name="startingSoon.title" value="${esc(st.title || '')}"></div>
+          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Subtítulo</label><input class="oss-input oss-input-sm" name="startingSoon.subtitle" value="${esc(st.subtitle || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Mensaje al llegar a 00:00</label><input class="oss-input oss-input-sm" name="startingSoon.highlight" value="${esc(st.highlight || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Nota Pie (Footer)</label><input class="oss-input oss-input-sm" name="startingSoon.footerNote" value="${esc(st.footerNote || '')}"></div>
+          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Título Bloque Agenda</label><input class="oss-input oss-input-sm" name="startingSoon.agendaTitle" value="${esc(st.agendaTitle || 'HOY EN EL DIRECTO')}"></div>
         </div>
-      `;
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+          <input type="checkbox" name="startingSoon.showChatPanel"${st.showChatPanel ? ' checked' : ''}>
+          Mostrar chat embebido en el bloque de agenda
+        </label>
+        <div class="oss-field">
+          <label class="oss-label">Puntos de la Agenda de Hoy</label>
+          <div id="sc-list-agenda" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <button type="button" class="oss-btn oss-btn-sm" data-add-item="agenda" style="margin-top:6px;">➕ Añadir punto de agenda</button>
+        </div>
+        ${ctxHtml ? `
+          <details style="border:1px solid var(--ui-border);border-radius:8px;padding:8px 10px;">
+            <summary style="cursor:pointer;font-size:12px;font-weight:700;">🎨 Detalles propios de esta pantalla</summary>
+            <div class="oss-grid-2" style="margin-top:10px;">${ctxHtml}</div>
+          </details>
+        ` : ''}
+        ${renderSocialsFields()}
+      `);
     }
 
     if (family === 'brb') {
-      const mins = Math.max(1, Math.round(Number(brb.countdownSeconds || 300) / 60));
-      const phrases = Array.isArray(brb.statusPhrases) ? brb.statusPhrases : [];
-      return `
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-sc-ctrl="start">▶ Iniciar</button>
-          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="pause">⏸ Pausar</button>
-          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="reset">↺ Reiniciar</button>
-          <span style="width:1px;height:18px;background:var(--ui-border);"></span>
-          ${[3, 5, 10].map((m) => `
-            <button type="button" class="oss-btn oss-btn-sm ${mins === m ? 'oss-btn-primary' : ''}" data-cd-preset="${m * 60}" data-cd-sec="beRightBack">${m} min</button>
-          `).join('')}
-        </div>
-        <div class="oss-grid-3">
-          <div class="oss-field">
-            <label class="oss-label">Duración (min)</label>
-            <input type="number" min="1" max="120" class="oss-input" name="beRightBack.minutes" value="${mins}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Rotación Frases (seg)</label>
-            <input type="number" min="2" max="60" class="oss-input" name="beRightBack.phraseIntervalSeconds" value="${Number(brb.phraseIntervalSeconds || 5)}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Badge Pausa</label>
-            <input class="oss-input" name="beRightBack.badgeText" value="${esc(brb.badgeText || 'PAUSA TÉCNICA')}">
-          </div>
-        </div>
+      const mins = Math.max(1, Math.round((brb.countdownSeconds || 300) / 60));
+      const ctxHtml = skey === 'oss_brb' ? `
+        <div class="oss-field"><label class="oss-label">Badge Temático</label><input class="oss-input oss-input-sm" name="chill.footerBadge" value="${esc(cl.footerBadge || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Tema Actual</label><input class="oss-input oss-input-sm" name="chill.topic" value="${esc(cl.topic || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Título Chat</label><input class="oss-input oss-input-sm" name="chill.chatTitle" value="${esc(cl.chatTitle || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Estado Chat</label><input class="oss-input oss-input-sm" name="chill.chatStatus" value="${esc(cl.chatStatus || '')}"></div>
+      ` : (skey === 'cozy_brb' ? `
+        <div class="oss-field"><label class="oss-label">Mood / Bebida</label><input class="oss-input oss-input-sm" name="cozy.moodText" value="${esc(cozy.moodText || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Música Lo-Fi</label><input class="oss-input oss-input-sm" name="cozy.musicLabel" value="${esc(cozy.musicLabel || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Título Chat</label><input class="oss-input oss-input-sm" name="cozy.chatTitle" value="${esc(cozy.chatTitle || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Estado Chat</label><input class="oss-input oss-input-sm" name="chill.chatStatus" value="${esc(cl.chatStatus || '')}"></div>
+      ` : (skey === 'gamer_brb' ? `
+        <div class="oss-field"><label class="oss-label">Juego en Curso</label><input class="oss-input oss-input-sm" name="game.runTitle" value="${esc(gm.runTitle || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Categoría / Modo</label><input class="oss-input oss-input-sm" name="game.runCategory" value="${esc(gm.runCategory || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Subtítulo Gameplay</label><input class="oss-input oss-input-sm" name="game.tagline" value="${esc(gm.tagline || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Badge Modo Juego</label><input class="oss-input oss-input-sm" name="game.badgeText" value="${esc(gm.badgeText || '')}"></div>
+      ` : `
+        <div class="oss-field"><label class="oss-label">Título Panel Proyecto</label><input class="oss-input oss-input-sm" name="maker.panelTitle" value="${esc(mk.panelTitle || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Nombre Proyecto</label><input class="oss-input oss-input-sm" name="maker.projectName" value="${esc(mk.projectName || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Fase Actual</label><input class="oss-input oss-input-sm" name="maker.currentPhase" value="${esc(mk.currentPhase || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Detalle Proyecto</label><input class="oss-input oss-input-sm" name="maker.detail" value="${esc(mk.detail || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Título Chat</label><input class="oss-input oss-input-sm" name="chill.chatTitle" value="${esc(cl.chatTitle || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Estado Chat</label><input class="oss-input oss-input-sm" name="chill.chatStatus" value="${esc(cl.chatStatus || '')}"></div>
+      `));
+      return wrapBody(`
         <div class="oss-grid-2">
           <div class="oss-field">
-            <label class="oss-label">Título Pausa</label>
-            <input class="oss-input" name="beRightBack.title" value="${esc(brb.title || 'YA VUELVO')}">
+            <label class="oss-label">Duración por defecto (minutos)</label>
+            <input type="number" min="1" max="180" class="oss-input oss-input-sm" name="beRightBack.minutes" value="${mins}">
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+              ${[3, 5, 10, 15].map((m) => `<button type="button" class="oss-btn oss-btn-sm" data-draft-mins="${m}" data-draft-sec="beRightBack" title="Solo rellena el borrador; no reinicia el reloj activo">${m}m</button>`).join('')}
+            </div>
           </div>
-          <div class="oss-field">
-            <label class="oss-label">Subtítulo</label>
-            <input class="oss-input" name="beRightBack.subtitle" value="${esc(brb.subtitle || '')}">
-          </div>
+          <div class="oss-field"><label class="oss-label">Intervalo Rotación (seg)</label><input type="number" min="2" max="60" class="oss-input oss-input-sm" name="beRightBack.phraseIntervalSeconds" value="${esc(brb.phraseIntervalSeconds || 5)}"></div>
+          <div class="oss-field"><label class="oss-label">Título Pausa</label><input class="oss-input oss-input-sm" name="beRightBack.title" value="${esc(brb.title || '')}"></div>
+          <div class="oss-field"><label class="oss-label">${skey === 'cozy_brb' ? 'Badge Café (Cozy)' : 'Badge Pausa'}</label><input class="oss-input oss-input-sm" name="${skey === 'cozy_brb' ? 'cozy.coffeeBadge' : 'beRightBack.badgeText'}" value="${esc(skey === 'cozy_brb' ? (cozy.coffeeBadge || brb.badgeText || '') : (brb.badgeText || ''))}"></div>
+          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Subtítulo Fijo (siempre visible)</label><input class="oss-input oss-input-sm" name="beRightBack.subtitle" value="${esc(brb.subtitle || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Estado Inferior</label><input class="oss-input oss-input-sm" name="beRightBack.liveStatusText" value="${esc(brb.liveStatusText || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Nota Pie (Footer)</label><input class="oss-input oss-input-sm" name="beRightBack.footerNote" value="${esc(brb.footerNote || '')}"></div>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" name="beRightBack.showTimer"${brb.showTimer !== false ? ' checked' : ''}>
+            Mostrar reloj de cuenta atrás
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" name="beRightBack.showChatPanel"${brb.showChatPanel ? ' checked' : ''}>
+            Mostrar panel lateral de chat
+          </label>
         </div>
         <div class="oss-field">
-          <label class="oss-label">Frases Rotativas (una por línea)</label>
-          <textarea class="oss-textarea" rows="3" name="beRightBack.phrasesText">${esc(phrases.join('\n'))}</textarea>
+          <label class="oss-label">Frases Rotativas en Píldora (vacíala si no quieres rotación)</label>
+          <div id="sc-list-phrases" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <button type="button" class="oss-btn oss-btn-sm" data-add-item="phrases" style="margin-top:6px;">➕ Añadir frase</button>
         </div>
-      `;
+        <details style="border:1px solid var(--ui-border);border-radius:8px;padding:8px 10px;">
+          <summary style="cursor:pointer;font-size:12px;font-weight:700;">🎨 Detalles propios de esta pantalla</summary>
+          <div class="oss-grid-2" style="margin-top:10px;">${ctxHtml}</div>
+        </details>
+        ${renderSocialsFields()}
+      `);
     }
 
     if (family === 'ending') {
-      const credits = Array.isArray(ed.credits) ? ed.credits : [];
-      return `
+      const isGamerEnd = skey === 'gamer_ending';
+      const isCozyEnd = skey === 'cozy_ending';
+      const isMakerEnd = skey === 'ending';
+      return wrapBody(`
         <div class="oss-grid-2">
+          <div class="oss-field"><label class="oss-label">Etiqueta Despedida</label><input class="oss-input oss-input-sm" name="ending.farewellTag" value="${esc(ed.farewellTag || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Badge Estado (Topbar)</label><input class="oss-input oss-input-sm" name="ending.badgeText" value="${esc(ed.badgeText || 'OFFLINE')}"></div>
+          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Título Despedida</label><input class="oss-input oss-input-sm" name="ending.title" value="${esc(ed.title || '')}"></div>
+          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Subtítulo</label><input class="oss-input oss-input-sm" name="ending.subtitle" value="${esc(ed.subtitle || '')}"></div>
+          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Mensaje de Cierre</label><input class="oss-input oss-input-sm" name="ending.farewellMessage" value="${esc(ed.farewellMessage || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Próximo Directo</label><input class="oss-input oss-input-sm" name="ending.nextStream" value="${esc(ed.nextStream || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Título Bloque Créditos</label><input class="oss-input oss-input-sm" name="ending.creditsTitle" value="${esc(ed.creditsTitle || 'CRÉDITOS & COMUNIDAD')}"></div>
+          <div class="oss-field"><label class="oss-label">Nota Pie (Footer)</label><input class="oss-input oss-input-sm" name="ending.footerNote" value="${esc(ed.footerNote || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Estado Inferior</label><input class="oss-input oss-input-sm" name="ending.liveStatusText" value="${esc(ed.liveStatusText || '')}"></div>
+        </div>
+        ${isCozyEnd ? `
+          <div class="oss-field"><label class="oss-label">Música Lo-Fi sonando</label><input class="oss-input oss-input-sm" name="cozy.musicLabel" value="${esc(cozy.musicLabel || '')}"></div>
+        ` : ''}
+        ${isGamerEnd ? `
+          <div class="oss-field"><label class="oss-label">Juego del Resumen</label><input class="oss-input oss-input-sm" name="game.runTitle" value="${esc(gm.runTitle || '')}"></div>
           <div class="oss-field">
-            <label class="oss-label">Título Final</label>
-            <input class="oss-input" name="ending.title" value="${esc(ed.title || 'STREAM FINALIZADO')}">
+            <label class="oss-label">Tarjetas KPI Post-Stream (Scoreboard)</label>
+            <div id="sc-list-stats" style="display:flex;flex-direction:column;gap:6px;"></div>
+            <button type="button" class="oss-btn oss-btn-sm" data-add-item="stats" style="margin-top:6px;">➕ Añadir KPI</button>
           </div>
-          <div class="oss-field">
-            <label class="oss-label">Badge Estado</label>
-            <input class="oss-input" name="ending.badgeText" value="${esc(ed.badgeText || 'OFFLINE')}">
+        ` : ''}
+        ${isMakerEnd ? `
+          <div class="oss-grid-2">
+            <div class="oss-field"><label class="oss-label">Prefijo Proyecto</label><input class="oss-input oss-input-sm" name="maker.projectPrefix" value="${esc(mk.projectPrefix || 'PROYECTO:')}"></div>
+            <div class="oss-field"><label class="oss-label">Nombre Proyecto</label><input class="oss-input oss-input-sm" name="maker.projectName" value="${esc(mk.projectName || '')}"></div>
+            <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Fase Completada / Actual</label><input class="oss-input oss-input-sm" name="maker.currentPhase" value="${esc(mk.currentPhase || '')}"></div>
           </div>
-        </div>
+        ` : ''}
         <div class="oss-field">
-          <label class="oss-label">Subtítulo</label>
-          <input class="oss-input" name="ending.subtitle" value="${esc(ed.subtitle || '')}">
+          <label class="oss-label">Líneas de Créditos y Agradecimientos</label>
+          <div id="sc-list-credits" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <button type="button" class="oss-btn oss-btn-sm" data-add-item="credits" style="margin-top:6px;">➕ Añadir crédito</button>
         </div>
-        <div class="oss-field">
-          <label class="oss-label">Créditos / Agradecimientos (uno por línea)</label>
-          <textarea class="oss-textarea" rows="4" name="ending.creditsText">${esc(credits.join('\n'))}</textarea>
-        </div>
-      `;
+        ${renderSocialsFields()}
+      `);
     }
 
     if (family === 'chat') {
-      const showChat = oss.showChatPanel !== false && cl.showChatPanel !== false && cz.showChatPanel !== false;
-      const camField = scene.key === 'cozy_cafe' ? 'cozy.cafeCamLabel' : (scene.key === 'chill' ? 'chill.frames.main' : 'oss.mainCamLabel');
-      const camVal = scene.key === 'cozy_cafe' ? (cz.cafeCamLabel || 'CÁMARA PRINCIPAL') : (scene.key === 'chill' ? (cl.frames?.main || 'CÁMARA PRINCIPAL') : (oss.mainCamLabel || 'CÁMARA PRINCIPAL'));
-      return `
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
-          <input type="checkbox" name="oss.showChatPanel" ${showChat ? 'checked' : ''}>
-          Mostrar columna lateral de chat (si se desmarca, la cámara se expande al 100%)
-        </label>
-        <div class="oss-grid-2">
-          <div class="oss-field">
-            <label class="oss-label">Tema Charla / Barra Inferior</label>
-            <input class="oss-input" name="chill.topic" value="${esc(cl.topic || '')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Rótulo Cámara</label>
-            <input class="oss-input" name="${camField}" value="${esc(camVal)}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Título Columna Chat</label>
-            <input class="oss-input" name="${scene.key === 'cozy_cafe' ? 'cozy.chatTitle' : 'chill.chatTitle'}" value="${esc(scene.key === 'cozy_cafe' ? (cz.chatTitle || 'CAFÉ & CHAT') : (cl.chatTitle || 'CHAT DEL STREAM'))}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Estado Chat</label>
-            <input class="oss-input" name="chill.chatStatus" value="${esc(cl.chatStatus || 'CONECTADO A TWITCH')}">
-          </div>
-        </div>
-      `;
-    }
-
-    if (family === 'gameplay') {
-      return `
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <span style="font-size:11px;color:var(--ui-text-dim);">FPS Rápido:</span>
-          ${['60 FPS', '120 FPS', '240 FPS'].map((fps) => `
-            <button type="button" class="oss-btn oss-btn-sm ${String(gm.fps || '') === fps ? 'oss-btn-primary' : ''}" data-fps-preset="${fps}">${fps}</button>
-          `).join('')}
+      const isOss = skey === 'oss_chatting';
+      const isCafe = skey === 'cozy_cafe';
+      const showChat = isOss ? oss.showChatPanel !== false : (isCafe ? cozy.showChatPanel !== false : cl.showChatPanel !== false);
+      const side = cl.chatSide || 'right';
+      return wrapBody(`
+        <input type="hidden" name="chill.chatSide" value="${esc(side)}">
+        <div style="display:flex;gap:14px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" name="__chat_show"${showChat ? ' checked' : ''}>
+            Mostrar columna de Chat en Directo
+          </label>
         </div>
         <div class="oss-grid-2">
-          <div class="oss-field">
-            <label class="oss-label">Badge Modo Juego</label>
-            <input class="oss-input" name="game.badgeText" value="${esc(gm.badgeText || 'GAME MODE')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Categoría / Run</label>
-            <input class="oss-input" name="game.runCategory" value="${esc(gm.runCategory || 'ANY%')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">FPS</label>
-            <input class="oss-input" name="game.fps" value="${esc(gm.fps || '60 FPS')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Rótulo Webcam</label>
-            <input class="oss-input" name="game.camLabel" value="${esc(gm.camLabel || 'STREAMER')}">
-          </div>
+          <div class="oss-field"><label class="oss-label">Título del Chat</label><input class="oss-input oss-input-sm" name="${isCafe ? 'cozy.chatTitle' : 'chill.chatTitle'}" value="${esc(isCafe ? (cozy.chatTitle || '') : (cl.chatTitle || ''))}"></div>
+          <div class="oss-field"><label class="oss-label">Estado Conexión Chat</label><input class="oss-input oss-input-sm" name="chill.chatStatus" value="${esc(cl.chatStatus || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Rótulo Cámara Principal</label><input class="oss-input oss-input-sm" name="${isOss ? 'oss.mainCamLabel' : (isCafe ? 'cozy.cafeCamLabel' : 'chill.frames.main')}" value="${esc(isOss ? (oss.mainCamLabel || '') : (isCafe ? (cozy.cafeCamLabel || '') : (cl.frames?.main || '')))}"></div>
+          <div class="oss-field"><label class="oss-label">Badge / Titular</label><input class="oss-input oss-input-sm" name="${isOss ? 'oss.newsHeadline' : (isCafe ? 'cozy.cafeBadge' : 'chill.footerBadge')}" value="${esc(isOss ? (oss.newsHeadline || '') : (isCafe ? (cozy.cafeBadge || '') : (cl.footerBadge || '')))}"></div>
+          ${isOss ? `<div class="oss-field"><label class="oss-label">Etiqueta Tema (Badge)</label><input class="oss-input oss-input-sm" name="oss.topicBadge" value="${esc(oss.topicBadge || 'TEMA')}"></div>` : ''}
+          <div class="oss-field"><label class="oss-label">Subtítulo Cabecera (Topbar)</label><input class="oss-input oss-input-sm" name="chill.subtitle" value="${esc(cl.subtitle || '')}"></div>
+          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Tema Actual / Agenda</label><input class="oss-input oss-input-sm" name="chill.topic" value="${esc(cl.topic || '')}"></div>
+          ${isCafe ? `
+            <div class="oss-field"><label class="oss-label">Mood / Bebida</label><input class="oss-input oss-input-sm" name="cozy.moodText" value="${esc(cozy.moodText || '')}"></div>
+            <div class="oss-field"><label class="oss-label">Música Lo-Fi sonando</label><input class="oss-input oss-input-sm" name="cozy.musicLabel" value="${esc(cozy.musicLabel || '')}"></div>
+          ` : ''}
         </div>
-        <div class="oss-field">
-          <label class="oss-label">Subtítulo Gameplay</label>
-          <input class="oss-input" name="game.tagline" value="${esc(gm.tagline || 'MODO JUEGO / GAMEPLAY')}">
-        </div>
-      `;
+        ${renderSocialsFields()}
+      `);
     }
 
     if (family === 'desktop') {
-      return `
+      return wrapBody(`
         <div class="oss-grid-2">
-          <div class="oss-field">
-            <label class="oss-label">Titular Superior</label>
-            <input class="oss-input" name="oss.newsHeadline" value="${esc(oss.newsHeadline || 'BIENVENIDOS AL DIRECTO')}">
+          <div class="oss-field"><label class="oss-label">Rótulo Escritorio / Pantalla</label><input class="oss-input oss-input-sm" name="oss.screenCamLabel" value="${esc(oss.screenCamLabel || 'PANTALLA COMPARTIDA')}"></div>
+          <div class="oss-field"><label class="oss-label">Rótulo Cámara Streamer</label><input class="oss-input oss-input-sm" name="oss.desktopCam" value="${esc(oss.desktopCam || '')}"></div>
+          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Nota / Qué estamos haciendo (barra inferior)</label><input class="oss-input oss-input-sm" name="oss.desktopNote" value="${esc(oss.desktopNote || '')}"></div>
+          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Subtítulo / Tema derecho</label><input class="oss-input oss-input-sm" name="chill.topic" value="${esc(cl.topic || '')}"></div>
+        </div>
+      `);
+    }
+
+    if (family === 'gameplay') {
+      const isGamer = skey === 'gamer_gameplay';
+      return wrapBody(`
+        <div class="oss-grid-2">
+          <div class="oss-field"><label class="oss-label">Juego / Título en vivo</label><input class="oss-input oss-input-sm" name="game.runTitle" value="${esc(gm.runTitle || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Subtítulo</label><input class="oss-input oss-input-sm" name="game.tagline" value="${esc(gm.tagline || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Badge Modo Juego</label><input class="oss-input oss-input-sm" name="game.badgeText" value="${esc(gm.badgeText || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Rótulo Webcam</label><input class="oss-input oss-input-sm" name="game.camLabel" value="${esc(gm.camLabel || '')}"></div>
+          ${isGamer ? `
+            <div class="oss-field"><label class="oss-label">Categoría / Modo Run</label><input class="oss-input oss-input-sm" name="game.runCategory" value="${esc(gm.runCategory || '')}"></div>
+            <div class="oss-field"><label class="oss-label">FPS en pantalla</label><input class="oss-input oss-input-sm" name="game.fps" value="${esc(gm.fps || '60 FPS')}"></div>
+          ` : ''}
+        </div>
+        ${isGamer ? `
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span class="oss-label" style="margin:0;">FPS rápidos:</span>
+            ${['60 FPS', '120 FPS', '144 FPS', '240 FPS'].map((f) => `
+              <button type="button" class="oss-btn oss-btn-sm ${String(gm.fps) === f ? 'oss-btn-primary' : ''}" data-fps-preset="${esc(f)}">${esc(f)}</button>
+            `).join('')}
           </div>
           <div class="oss-field">
-            <label class="oss-label">Rótulo Webcam</label>
-            <input class="oss-input" name="oss.desktopCam" value="${esc(oss.desktopCam || 'WEBCAM')}">
+            <label class="oss-label">Badges de Estadísticas en Topbar</label>
+            <div id="sc-list-stats" style="display:flex;flex-direction:column;gap:6px;"></div>
+            <button type="button" class="oss-btn oss-btn-sm" data-add-item="stats" style="margin-top:6px;">➕ Añadir estadística</button>
           </div>
-        </div>
-        <div class="oss-field">
-          <label class="oss-label">Barra Inferior / Tema</label>
-          <input class="oss-input" name="chill.topic" value="${esc(cl.topic || '')}">
-        </div>
-      `;
+        ` : ''}
+      `);
     }
 
     if (family === 'victory') {
-      return `
+      return wrapBody(`
         <div class="oss-grid-2">
-          <div class="oss-field">
-            <label class="oss-label">Título Victoria</label>
-            <input class="oss-input" name="victory.title" value="${esc(vic.title || '¡VICTORIA!')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Subtítulo</label>
-            <input class="oss-input" name="victory.subtitle" value="${esc(vic.subtitle || '')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Badge Trofeo</label>
-            <input class="oss-input" name="game.badgeText" value="${esc(gm.badgeText || 'CLUTCH GG')}">
-          </div>
-          <div class="oss-field">
-            <label class="oss-label">Rótulo Webcam</label>
-            <input class="oss-input" name="victory.camLabel" value="${esc(vic.camLabel || 'STREAMER')}">
-          </div>
+          <div class="oss-field"><label class="oss-label">Badge Trofeo</label><input class="oss-input oss-input-sm" name="victory.badgeText" value="${esc(vic.badgeText || 'VICTORIA · GG')}"></div>
+          <div class="oss-field"><label class="oss-label">Rótulo Cámara Reacción</label><input class="oss-input oss-input-sm" name="victory.camLabel" value="${esc(vic.camLabel || '')}"></div>
+          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Título Victoria</label><input class="oss-input oss-input-sm" name="victory.title" value="${esc(vic.title || '')}"></div>
+          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Subtítulo / Destacado</label><input class="oss-input oss-input-sm" name="victory.subtitle" value="${esc(vic.subtitle || '')}"></div>
         </div>
-      `;
+        <div class="oss-field">
+          <label class="oss-label">Tarjetas KPI de Resultado</label>
+          <div id="sc-list-stats" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <button type="button" class="oss-btn oss-btn-sm" data-add-item="stats" style="margin-top:6px;">➕ Añadir KPI</button>
+        </div>
+      `);
     }
 
-    return `<p style="font-size:12px;color:var(--ui-text-dim);margin:0;">Escena de pack externo: ajusta aquí los textos globales del canal o cambia su apariencia física y colores.</p>`;
+    // Fallback inteligente para escenas de packs externos (campos detectados desde el DOM del iframe)
+    if (customDiscoveredFields.length) {
+      return wrapBody(`
+        <div class="oss-grid-2">
+          ${customDiscoveredFields.map((f) => {
+            const curV = getByPath(curTexts, f.key);
+            return `
+              <div class="oss-field">
+                <label class="oss-label">${esc(f.key)}</label>
+                <input class="oss-input oss-input-sm" data-custom-key="${esc(f.key)}" value="${esc(curV !== undefined ? curV : f.value)}">
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `);
+    }
+
+    return wrapBody(`<div style="font-size:12px;color:var(--ui-text-dim);">Edita los textos principales del canal debajo; cualquier etiqueta <code>data-text-key</code> extra se cargará al iniciar la vista previa.</div>`);
   };
 
-  const buildPatchFromForm = (formEl) => {
-    const fd = new FormData(formEl);
-    const ch = curTexts.channel || {};
-    const patch = {
-      channel: {
-        ...ch,
-        name: fd.get('channel.name') ?? ch.name,
-        tagline: fd.get('channel.tagline') ?? ch.tagline,
-        liveText: fd.get('channel.liveText') ?? ch.liveText,
-      },
-    };
+  // Construye un patch SOLO de textos/visuales (previewSafe=true omite valores numéricos de duración/splits activos para Live-Safety)
+  const buildPatchFromForm = (form, { previewSafe = false } = {}) => {
+    const fd = new FormData(form);
+    const patch = {};
+    const chName = fd.get('channel.name');
+    const chTagline = fd.get('channel.tagline');
+    const chLive = fd.get('channel.liveText');
+    if (chName !== null || chTagline !== null || chLive !== null) {
+      patch.channel = {
+        ...(chName !== null ? { name: String(chName) } : {}),
+        ...(chTagline !== null ? { tagline: String(chTagline) } : {}),
+        ...(chLive !== null ? { liveText: String(chLive) } : {}),
+      };
+    }
+
+    if (form.querySelector('[name="channel.socials.twitch"]')) {
+      patch.channel = patch.channel || {};
+      patch.channel.socials = {
+        visible: form.querySelector('[name="channel.socials.visible"]')?.checked !== false,
+        twitch: String(fd.get('channel.socials.twitch') || ''),
+        youtube: String(fd.get('channel.socials.youtube') || ''),
+        twitter: String(fd.get('channel.socials.twitter') || ''),
+        instagram: String(fd.get('channel.socials.instagram') || ''),
+        github: String(fd.get('channel.socials.github') || ''),
+      };
+    }
 
     if (family === 'podcast') {
+      const cams = Math.max(1, Math.min(8, Number(fd.get('chill.podcastCameras') || 2)));
+      const host = listDrafts.speakers[0] || { name: 'HOST // PRESENTADOR', state: 'normal' };
+      const guests = listDrafts.speakers.slice(1);
+      patch.oss = { mainCamLabel: host.name };
       patch.chill = {
-        ...(curTexts.chill || {}),
-        podcastCameras: Number(fd.get('chill.podcastCameras') || 2),
-        podcastTitle: fd.get('chill.podcastTitle'),
-        subtitle: fd.get('chill.subtitle'),
-        guestNameplates: [fd.get('guest.0') || 'INVITADO 1', fd.get('guest.1') || 'INVITADO 2', fd.get('guest.2') || 'INVITADO 3'],
-      };
-      patch.oss = { ...(curTexts.oss || {}), podcastHost: fd.get('oss.podcastHost') };
-    } else if (family === 'pomodoro') {
-      const fMin = Math.max(1, Number(fd.get('pomodoro.focusMin') || 25));
-      const sMin = Math.max(1, Number(fd.get('pomodoro.shortMin') || 5));
-      const lMin = Math.max(1, Number(fd.get('pomodoro.longMin') || 15));
-      patch.pomodoro = {
-        ...(curTexts.pomodoro || {}),
-        mode: fd.get('pomodoro.mode') || 'focus',
-        focusSeconds: Math.round(fMin * 60),
-        shortBreakSeconds: Math.round(sMin * 60),
-        longBreakSeconds: Math.round(lMin * 60),
-        taskName: fd.get('pomodoro.taskName'),
-        panelTitle: fd.get('pomodoro.panelTitle'),
-      };
-      patch.cozy = { ...(curTexts.cozy || {}), studyCamLabel: fd.get('cozy.studyCamLabel') };
-      patch.chill = { ...(curTexts.chill || {}), subtitle: fd.get('chill.subtitle') };
-    } else if (family === 'speedrun') {
-      const splits = parseSplitsText(fd.get('speedrun.splitsText'));
-      patch.speedrun = {
-        ...(curTexts.speedrun || {}),
-        game: fd.get('speedrun.game'),
-        category: fd.get('speedrun.category'),
-        runnerCam: fd.get('speedrun.runnerCam'),
-        currentSplit: Number(fd.get('speedrun.currentSplit') || 0),
-        splits: splits.length ? splits : DEFAULT_SPLITS,
-      };
-      patch.game = { ...(curTexts.game || {}), personalBest: fd.get('game.personalBest') };
-    } else if (family === 'maker' || family === 'print') {
-      const baseSec = curTexts[family] || {};
-      const phases = parseLines(fd.get(`${family}.phasesText`));
-      patch[family] = {
-        ...baseSec,
-        projectName: fd.get(`${family}.projectName`),
-        currentPhase: fd.get(`${family}.currentPhase`),
-        panelTitle: fd.get(`${family}.panelTitle`),
-        phases: phases.length ? phases : baseSec.phases,
-        frames: {
-          ...(baseSec.frames || {}),
-          face: fd.get(`${family}.frames.face`) ?? baseSec.frames?.face,
-          main: fd.get(`${family}.frames.main`) ?? baseSec.frames?.main,
-          aux: fd.get(`${family}.frames.aux`) ?? baseSec.frames?.aux,
+        podcastCameras: cams,
+        podcastTitle: String(fd.get('chill.podcastTitle') || ''),
+        episodeBadge: String(fd.get('chill.episodeBadge') || 'EP. 01'),
+        episodeTopic: String(fd.get('chill.episodeTopic') || ''),
+        camCountSingular: String(fd.get('chill.camCountSingular') || 'CÁMARA'),
+        camCountLabel: String(fd.get('chill.camCountLabel') || 'CÁMARAS'),
+        statusLabels: {
+          normal: String(fd.get('chill.statusLabels.normal') || '● EN VIVO'),
+          speaking: String(fd.get('chill.statusLabels.speaking') || '🎙️ HABLANDO'),
+          muted: String(fd.get('chill.statusLabels.muted') || '🔇 MUTE'),
         },
+        guestNameplates: guests.map((g) => g.name),
+        guestRoles: guests.map((g) => g.role),
+        speakerStates: listDrafts.speakers.map((s) => s.state || 'normal'),
       };
-      if (family === 'maker') patch.maker.detail = fd.get('maker.detail');
-      else patch.print.material = fd.get('print.material');
-      const auxChk = formEl.querySelector(`[name="${family}.showAuxView"]`);
-      if (auxChk) patch[family].showAuxView = auxChk.checked;
-    } else if (family === 'art') {
-      patch.art = {
-        ...(curTexts.art || {}),
-        projectName: fd.get('art.projectName'),
-        currentPhase: fd.get('art.currentPhase'),
-        detail: fd.get('art.detail'),
-        panelTitle: fd.get('art.panelTitle'),
-        canvasLabel: fd.get('art.canvasLabel'),
-        faceLabel: fd.get('art.faceLabel'),
+    } else if (family === 'pomodoro') {
+      patch.cozy = {
+        studyCamLabel: String(fd.get('cozy.studyCamLabel') || ''),
+        ...(fd.get('cozy.chatTitle') !== null ? { chatTitle: String(fd.get('cozy.chatTitle')) } : {}),
       };
+      patch.pomodoro = {
+        taskName: String(fd.get('pomodoro.taskName') || ''),
+        panelTitle: String(fd.get('pomodoro.panelTitle') || 'SESIÓN POMODORO'),
+        subtitle: String(fd.get('pomodoro.subtitle') || ''),
+        cycleTotal: Math.max(1, Math.min(12, Number(fd.get('pomodoro.cycleTotal') || 4))),
+        showChatPanel: form.querySelector('[name="pomodoro.showChatPanel"]')?.checked !== false,
+        tasks: listDrafts.tasks.map((t) => ({ text: t.text, done: Boolean(t.done) })),
+        ...(fd.get('pomodoro.modeLabels.focus') !== null ? {
+          modeLabels: {
+            focus: String(fd.get('pomodoro.modeLabels.focus') || 'CONCENTRACIÓN'),
+            shortBreak: String(fd.get('pomodoro.modeLabels.shortBreak') || 'DESCANSO CORTO'),
+            longBreak: String(fd.get('pomodoro.modeLabels.longBreak') || 'DESCANSO LARGO'),
+          },
+        } : {}),
+      };
+      if (!previewSafe) {
+        patch.pomodoro.mode = String(fd.get('pomodoro.mode') || 'focus');
+        patch.pomodoro.cycleCurrent = Math.max(1, Number(fd.get('pomodoro.cycleCurrent') || 1));
+        patch.pomodoro.focusSeconds = Math.max(60, Number(fd.get('pomodoro.focusMin') || 25) * 60);
+        patch.pomodoro.shortBreakSeconds = Math.max(60, Number(fd.get('pomodoro.shortMin') || 5) * 60);
+        patch.pomodoro.longBreakSeconds = Math.max(60, Number(fd.get('pomodoro.longMin') || 15) * 60);
+      }
+    } else if (family === 'speedrun') {
+      patch.speedrun = {
+        game: String(fd.get('speedrun.game') || ''),
+        category: String(fd.get('speedrun.category') || ''),
+        pbLabel: String(fd.get('speedrun.pbLabel') || 'PB OBJETIVO'),
+        personalBest: String(fd.get('speedrun.personalBest') || ''),
+        runnerCam: String(fd.get('speedrun.runnerCam') || ''),
+        captureLabel: String(fd.get('speedrun.captureLabel') || 'GAMEPLAY'),
+        attemptNumber: Math.max(1, Number(fd.get('speedrun.attemptNumber') || 1)),
+        attemptPrefix: String(fd.get('speedrun.attemptPrefix') || 'INTENTO'),
+        splitsLabel: String(fd.get('speedrun.splitsLabel') || 'SPLITS'),
+        colSplit: String(fd.get('speedrun.colSplit') || 'SEGMENTO'),
+        colDelta: String(fd.get('speedrun.colDelta') || 'DELTA'),
+        colTime: String(fd.get('speedrun.colTime') || 'TIEMPO'),
+        ...(!previewSafe ? { splits: listDrafts.splits.map((s) => ({ name: s.name, time: s.time })) } : {}),
+      };
+    } else if (family === 'maker' || family === 'print' || family === 'art') {
+      const sec = family === 'maker' ? 'maker' : (family === 'print' ? 'print' : 'art');
+      const prev = curTexts[sec] || {};
+      patch[sec] = {
+        projectName: String(fd.get(`${sec}.projectName`) || ''),
+        currentPhase: String(fd.get(`${sec}.currentPhase`) || ''),
+        currentPhaseIndex: Math.max(0, Number(fd.get(`${sec}.currentPhaseIndex`) || 0)),
+        phases: listDrafts.phases.filter((p) => String(p).trim() !== ''),
+      };
+      if (fd.get(`${sec}.projectPrefix`) !== null) patch[sec].projectPrefix = String(fd.get(`${sec}.projectPrefix`) || '');
+      const panelTitle = fd.get(`${sec}.panelTitle`);
+      if (panelTitle !== null) patch[sec].panelTitle = String(panelTitle);
+      if (family === 'print') {
+        patch.print.material = String(fd.get('print.material') || '');
+        patch.print.eta = String(fd.get('print.eta') || '');
+        patch.print.progress = Math.max(0, Math.min(100, Number(fd.get('print.progress') || 0)));
+        patch.print.settings = String(fd.get('print.settings') || '');
+        if (skey === 'print-design') {
+          patch.print.camCorner = String(fd.get('print.camCorner') || curTexts.print?.camCorner || 'br');
+          patch.print.showCam = fd.get('print.showCam') !== null ? fd.get('print.showCam') !== 'false' : (curTexts.print?.showCam !== false);
+        } else {
+          patch.print.showAuxView = form.querySelector('[name="print.showAuxView"]')?.checked !== false;
+        }
+        patch.print.frames = {
+          ...(prev.frames || {}),
+          ...(fd.get('print.frames.main') !== null ? { main: String(fd.get('print.frames.main')) } : {}),
+          face: String(fd.get('print.frames.face') || ''),
+          aux: String(fd.get('print.frames.aux') || ''),
+        };
+      } else if (family === 'maker') {
+        patch.maker.detail = String(fd.get('maker.detail') || '');
+        patch.maker.specs = String(fd.get('maker.specs') || '');
+        patch.maker.eta = String(fd.get('maker.eta') || '');
+        if (skey === 'maker-desk') {
+          patch.maker.showAuxView = form.querySelector('[name="maker.showAuxView"]')?.checked !== false;
+        } else {
+          patch.maker.showChatInPc = Boolean(form.querySelector('[name="maker.showChatInPc"]')?.checked);
+        }
+        patch.maker.frames = {
+          ...(prev.frames || {}),
+          ...(fd.get('maker.frames.main') !== null ? { main: String(fd.get('maker.frames.main')) } : {}),
+          face: String(fd.get('maker.frames.face') || ''),
+          aux: String(fd.get('maker.frames.aux') || ''),
+        };
+      } else {
+        patch.art.detail = String(fd.get('art.detail') || '');
+        patch.art.canvasLabel = String(fd.get('art.canvasLabel') || '');
+        patch.art.faceLabel = String(fd.get('art.faceLabel') || '');
+        patch.art.showChatPanel = form.querySelector('[name="art.showChatPanel"]')?.checked !== false;
+      }
     } else if (family === 'starting') {
-      const mins = Math.max(1, Number(fd.get('startingSoon.minutes') || 5));
       patch.startingSoon = {
-        ...(curTexts.startingSoon || {}),
-        countdownSeconds: Math.round(mins * 60),
-        badgeText: fd.get('startingSoon.badgeText'),
-        title: fd.get('startingSoon.title'),
-        subtitle: fd.get('startingSoon.subtitle'),
+        badgeText: String(fd.get('startingSoon.badgeText') || ''),
+        heroTag: String(fd.get('startingSoon.heroTag') || ''),
+        title: String(fd.get('startingSoon.title') || ''),
+        subtitle: String(fd.get('startingSoon.subtitle') || ''),
+        highlight: String(fd.get('startingSoon.highlight') || ''),
+        footerNote: String(fd.get('startingSoon.footerNote') || ''),
+        liveStatusText: String(fd.get('startingSoon.liveStatusText') || ''),
+        agendaTitle: String(fd.get('startingSoon.agendaTitle') || ''),
+        agendaItems: listDrafts.agenda.filter((x) => x.trim() !== ''),
+        showChatPanel: Boolean(form.querySelector('[name="startingSoon.showChatPanel"]')?.checked),
+        ...(!previewSafe ? { countdownSeconds: Math.max(60, Number(fd.get('startingSoon.minutes') || 5) * 60) } : {}),
       };
     } else if (family === 'brb') {
-      const mins = Math.max(1, Number(fd.get('beRightBack.minutes') || 5));
-      const phrases = parseLines(fd.get('beRightBack.phrasesText'));
       patch.beRightBack = {
-        ...(curTexts.beRightBack || {}),
-        countdownSeconds: Math.round(mins * 60),
+        title: String(fd.get('beRightBack.title') || ''),
+        subtitle: String(fd.get('beRightBack.subtitle') || ''),
+        liveStatusText: String(fd.get('beRightBack.liveStatusText') || ''),
+        footerNote: String(fd.get('beRightBack.footerNote') || ''),
         phraseIntervalSeconds: Math.max(2, Number(fd.get('beRightBack.phraseIntervalSeconds') || 5)),
-        badgeText: fd.get('beRightBack.badgeText'),
-        title: fd.get('beRightBack.title'),
-        subtitle: fd.get('beRightBack.subtitle'),
-        statusPhrases: phrases.length ? phrases : (curTexts.beRightBack?.statusPhrases || []),
+        showTimer: form.querySelector('[name="beRightBack.showTimer"]')?.checked !== false,
+        showChatPanel: Boolean(form.querySelector('[name="beRightBack.showChatPanel"]')?.checked),
+        statusPhrases: listDrafts.phrases.map((x) => x.trim()).filter(Boolean),
+        ...(!previewSafe ? { countdownSeconds: Math.max(60, Number(fd.get('beRightBack.minutes') || 5) * 60) } : {}),
       };
-    } else if (family === 'ending') {
-      const credits = parseLines(fd.get('ending.creditsText'));
-      patch.ending = {
-        ...(curTexts.ending || {}),
-        title: fd.get('ending.title'),
-        subtitle: fd.get('ending.subtitle'),
-        badgeText: fd.get('ending.badgeText'),
-        credits,
-      };
-    } else if (family === 'chat') {
-      const show = Boolean(formEl.querySelector('[name="oss.showChatPanel"]')?.checked);
-      patch.oss = { ...(curTexts.oss || {}), showChatPanel: show };
-      patch.chill = { ...(curTexts.chill || {}), showChatPanel: show, topic: fd.get('chill.topic'), chatStatus: fd.get('chill.chatStatus') };
-      patch.cozy = { ...(curTexts.cozy || {}), showChatPanel: show };
-      if (scene.key === 'cozy_cafe') {
-        patch.cozy.cafeCamLabel = fd.get('cozy.cafeCamLabel');
-        patch.cozy.chatTitle = fd.get('cozy.chatTitle');
-      } else if (scene.key === 'chill') {
-        patch.chill.frames = { ...(curTexts.chill?.frames || {}), main: fd.get('chill.frames.main') };
-        patch.chill.chatTitle = fd.get('chill.chatTitle');
+      if (skey === 'cozy_brb') {
+        patch.cozy = { coffeeBadge: String(fd.get('cozy.coffeeBadge') || '') };
       } else {
-        patch.oss.mainCamLabel = fd.get('oss.mainCamLabel');
-        patch.chill.chatTitle = fd.get('chill.chatTitle');
+        patch.beRightBack.badgeText = String(fd.get('beRightBack.badgeText') || '');
       }
+    } else if (family === 'ending') {
+      patch.ending = {
+        farewellTag: String(fd.get('ending.farewellTag') || ''),
+        badgeText: String(fd.get('ending.badgeText') || 'OFFLINE'),
+        title: String(fd.get('ending.title') || ''),
+        subtitle: String(fd.get('ending.subtitle') || ''),
+        farewellMessage: String(fd.get('ending.farewellMessage') || ''),
+        nextStream: String(fd.get('ending.nextStream') || ''),
+        creditsTitle: String(fd.get('ending.creditsTitle') || 'CRÉDITOS & COMUNIDAD'),
+        footerNote: String(fd.get('ending.footerNote') || ''),
+        liveStatusText: String(fd.get('ending.liveStatusText') || ''),
+        credits: listDrafts.credits.map((x) => x.trim()).filter(Boolean),
+      };
+      if (skey === 'gamer_ending') {
+        patch.victory = { stats: listDrafts.stats.filter((s) => s.label || s.value) };
+      }
+    } else if (family === 'chat') {
+      const showChat = form.querySelector('[name="__chat_show"]')?.checked !== false;
+      const side = String(fd.get('chill.chatSide') || 'right');
+      patch.chill = {
+        chatStatus: String(fd.get('chill.chatStatus') || ''),
+        subtitle: String(fd.get('chill.subtitle') || ''),
+        topic: String(fd.get('chill.topic') || ''),
+        chatSide: side,
+      };
+      if (skey === 'oss_chatting') {
+        patch.oss = {
+          showChatPanel: showChat,
+          mainCamLabel: String(fd.get('oss.mainCamLabel') || ''),
+          newsHeadline: String(fd.get('oss.newsHeadline') || ''),
+          topicBadge: String(fd.get('oss.topicBadge') || 'TEMA'),
+        };
+        patch.chill.chatTitle = String(fd.get('chill.chatTitle') || '');
+      } else if (skey === 'cozy_cafe') {
+        patch.cozy = {
+          showChatPanel: showChat,
+          cafeCamLabel: String(fd.get('cozy.cafeCamLabel') || ''),
+          cafeBadge: String(fd.get('cozy.cafeBadge') || ''),
+          chatTitle: String(fd.get('cozy.chatTitle') || ''),
+          moodText: String(fd.get('cozy.moodText') || ''),
+          musicLabel: String(fd.get('cozy.musicLabel') || ''),
+        };
+      } else {
+        patch.chill.showChatPanel = showChat;
+        patch.chill.chatTitle = String(fd.get('chill.chatTitle') || '');
+        patch.chill.footerBadge = String(fd.get('chill.footerBadge') || '');
+        patch.chill.frames = { ...(curTexts.chill?.frames || {}), main: String(fd.get('chill.frames.main') || '') };
+      }
+    } else if (family === 'desktop') {
+      patch.oss = {
+        desktopLayout: String(fd.get('oss.desktopLayout') || curTexts.oss?.desktopLayout || 'pip'),
+        camCorner: String(fd.get('oss.camCorner') || curTexts.oss?.camCorner || 'br'),
+        showCam: fd.get('oss.showCam') !== null ? fd.get('oss.showCam') !== 'false' : (curTexts.oss?.showCam !== false),
+        screenCamLabel: String(fd.get('oss.screenCamLabel') || ''),
+        desktopCam: String(fd.get('oss.desktopCam') || ''),
+        desktopNote: String(fd.get('oss.desktopNote') || ''),
+      };
+      patch.chill = { topic: String(fd.get('chill.topic') || '') };
     } else if (family === 'gameplay') {
       patch.game = {
-        ...(curTexts.game || {}),
-        badgeText: fd.get('game.badgeText'),
-        runCategory: fd.get('game.runCategory'),
-        fps: fd.get('game.fps'),
-        camLabel: fd.get('game.camLabel'),
-        tagline: fd.get('game.tagline'),
+        runTitle: String(fd.get('game.runTitle') || ''),
+        tagline: String(fd.get('game.tagline') || ''),
+        badgeText: String(fd.get('game.badgeText') || ''),
+        camLabel: String(fd.get('game.camLabel') || ''),
+        camCorner: String(fd.get('game.camCorner') || curTexts.game?.camCorner || (skey === 'game' ? 'br' : 'bl')),
+        showCam: fd.get('game.showCam') !== null ? fd.get('game.showCam') !== 'false' : (curTexts.game?.showCam !== false),
       };
-    } else if (family === 'desktop') {
-      patch.oss = { ...(curTexts.oss || {}), newsHeadline: fd.get('oss.newsHeadline'), desktopCam: fd.get('oss.desktopCam') };
-      patch.chill = { ...(curTexts.chill || {}), topic: fd.get('chill.topic') };
+      if (skey === 'gamer_gameplay') {
+        patch.game.runCategory = String(fd.get('game.runCategory') || '');
+        patch.game.fps = String(fd.get('game.fps') || '60 FPS');
+        patch.game.stats = listDrafts.stats.filter((s) => s.label || s.value);
+      }
     } else if (family === 'victory') {
       patch.victory = {
-        ...(curTexts.victory || {}),
-        title: fd.get('victory.title'),
-        subtitle: fd.get('victory.subtitle'),
-        camLabel: fd.get('victory.camLabel'),
+        badgeText: String(fd.get('victory.badgeText') || ''),
+        camLabel: String(fd.get('victory.camLabel') || ''),
+        title: String(fd.get('victory.title') || ''),
+        subtitle: String(fd.get('victory.subtitle') || ''),
+        stats: listDrafts.stats.filter((s) => s.label || s.value),
       };
-      patch.game = { ...(curTexts.game || {}), badgeText: fd.get('game.badgeText') };
+    } else if (family === 'custom' && customDiscoveredFields.length) {
+      form.querySelectorAll('[data-custom-key]').forEach((inp) => {
+        setByPath(patch, inp.dataset.customKey, inp.value);
+      });
     }
+
+    // Recoger campos contextuales adicionales si están presentes en la escena actual
+    [
+      ['cozy', 'moodText'], ['cozy', 'musicLabel'], ['cozy', 'chatTitle'],
+      ['game', 'runTitle'], ['game', 'runCategory'], ['game', 'tagline'], ['game', 'badgeText'],
+      ['maker', 'projectPrefix'], ['maker', 'projectName'], ['maker', 'detail'],
+      ['maker', 'specs'], ['maker', 'panelTitle'], ['maker', 'currentPhase'],
+      ['chill', 'footerBadge'], ['chill', 'topic'], ['chill', 'chatTitle'],
+      ['chill', 'chatStatus'], ['chill', 'subtitle'], ['oss', 'topicBadge'],
+    ].forEach(([section, key]) => {
+      const val = fd.get(`${section}.${key}`);
+      if (val !== null) {
+        patch[section] = patch[section] || {};
+        if (patch[section][key] === undefined) patch[section][key] = String(val);
+      }
+    });
 
     return patch;
   };
 
+  // Renderizadores de Listas Dinámicas dentro del formulario
+  const renderDynamicLists = (form) => {
+    const moveItem = (arr, idx, dir) => {
+      const next = idx + dir;
+      if (next < 0 || next >= arr.length) return;
+      [arr[idx], arr[next]] = [arr[next], arr[idx]];
+    };
+
+    const speakersEl = form.querySelector('#sc-list-speakers');
+    if (speakersEl) {
+      speakersEl.innerHTML = listDrafts.speakers.map((s, i) => `
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="oss-badge" style="min-width:46px;text-align:center;">${s.isHost ? 'HOST' : `#${i + 1}`}</span>
+          <input class="oss-input oss-input-sm" style="flex:1.4;" data-spk-field="name" data-idx="${i}" value="${esc(s.name)}" placeholder="Nombre / Rótulo">
+          ${s.isHost ? '' : `<input class="oss-input oss-input-sm" style="flex:0.8;" data-spk-field="role" data-idx="${i}" value="${esc(s.role)}" placeholder="Rol (ej: Co-Host)">`}
+          ${i > 1 ? `<button type="button" class="oss-btn oss-btn-sm" data-list-del="speakers" data-idx="${i}">🗑️</button>` : ''}
+        </div>
+      `).join('');
+      speakersEl.querySelectorAll('[data-spk-field]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          listDrafts.speakers[Number(inp.dataset.idx)][inp.dataset.spkField] = inp.value;
+          markDirty();
+          sendPreview(buildPatchFromForm(form, { previewSafe: true }));
+        });
+      });
+    }
+
+    const phasesEl = form.querySelector('#sc-list-phases');
+    if (phasesEl) {
+      const sec = family === 'maker' ? 'maker' : (family === 'print' ? 'print' : 'art');
+      const curPhaseVal = String(form.querySelector(`[name="${sec}.currentPhase"]`)?.value || '').trim().toUpperCase();
+      phasesEl.innerHTML = listDrafts.phases.map((p, i) => {
+        const isCur = String(p).trim().toUpperCase() === curPhaseVal;
+        return `
+        <div style="display:flex;gap:5px;align-items:center;">
+          <button type="button" class="oss-btn oss-btn-sm ${isCur ? 'oss-btn-primary' : ''}" data-phase-activate="${i}" title="Marcar fase como activa en vivo">●</button>
+          <input class="oss-input oss-input-sm" style="flex:1;" data-list-text="phases" data-idx="${i}" value="${esc(p)}">
+          <button type="button" class="oss-btn oss-btn-sm" data-list-move="phases" data-dir="-1" data-idx="${i}">▲</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-list-move="phases" data-dir="1" data-idx="${i}">▼</button>
+          ${listDrafts.phases.length > 1 ? `<button type="button" class="oss-btn oss-btn-sm" data-list-del="phases" data-idx="${i}">🗑️</button>` : ''}
+        </div>`;
+      }).join('');
+      phasesEl.querySelectorAll('[data-phase-activate]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const i = Number(btn.dataset.phaseActivate);
+          const val = listDrafts.phases[i];
+          const inpPhase = form.querySelector(`[name="${sec}.currentPhase"]`);
+          const inpIdx = form.querySelector(`[name="${sec}.currentPhaseIndex"]`);
+          if (inpPhase) inpPhase.value = val;
+          if (inpIdx) inpIdx.value = String(i);
+          await persistPatch(buildPatchFromForm(form), `● Fase activa: ${val}`);
+          render();
+        });
+      });
+    }
+
+    const splitsEl = form.querySelector('#sc-list-splits');
+    if (splitsEl) {
+      splitsEl.innerHTML = listDrafts.splits.map((s, i) => `
+        <div style="display:flex;gap:5px;align-items:center;">
+          <span class="oss-badge">${i + 1}</span>
+          <input class="oss-input oss-input-sm" style="flex:1.6;" data-split-field="name" data-idx="${i}" value="${esc(s.name)}" placeholder="Nombre del Split">
+          <input class="oss-input oss-input-sm" style="width:90px;" data-split-field="time" data-idx="${i}" value="${esc(s.time)}" placeholder="04:12">
+          <button type="button" class="oss-btn oss-btn-sm" data-list-move="splits" data-dir="-1" data-idx="${i}">▲</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-list-move="splits" data-dir="1" data-idx="${i}">▼</button>
+          ${listDrafts.splits.length > 1 ? `<button type="button" class="oss-btn oss-btn-sm" data-list-del="splits" data-idx="${i}">🗑️</button>` : ''}
+        </div>
+      `).join('');
+      splitsEl.querySelectorAll('[data-split-field]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          listDrafts.splits[Number(inp.dataset.idx)][inp.dataset.splitField] = inp.value;
+          markDirty();
+        });
+      });
+    }
+
+    const tasksEl = form.querySelector('#sc-list-tasks');
+    if (tasksEl) {
+      tasksEl.innerHTML = listDrafts.tasks.map((t, i) => `
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="checkbox" data-task-done="${i}"${t.done ? ' checked' : ''} title="Marcar objetivo completado">
+          <input class="oss-input oss-input-sm" style="flex:1;${t.done ? 'text-decoration:line-through;opacity:0.7;' : ''}" data-task-text="${i}" value="${esc(t.text)}" placeholder="Objetivo de estudio...">
+          <button type="button" class="oss-btn oss-btn-sm" data-list-del="tasks" data-idx="${i}">🗑️</button>
+        </div>
+      `).join('');
+      tasksEl.querySelectorAll('[data-task-done]').forEach((chk) => {
+        chk.addEventListener('change', async () => {
+          listDrafts.tasks[Number(chk.dataset.taskDone)].done = chk.checked;
+          await persistPatch(buildPatchFromForm(form), '✓ Objetivo actualizado');
+          renderDynamicLists(form);
+        });
+      });
+      tasksEl.querySelectorAll('[data-task-text]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          listDrafts.tasks[Number(inp.dataset.taskText)].text = inp.value;
+          markDirty();
+          sendPreview(buildPatchFromForm(form, { previewSafe: true }));
+        });
+      });
+    }
+
+    const statsEl = form.querySelector('#sc-list-stats');
+    if (statsEl) {
+      statsEl.innerHTML = listDrafts.stats.map((stItem, i) => `
+        <div style="display:flex;gap:5px;align-items:center;">
+          <input class="oss-input oss-input-sm" style="flex:1;" data-stat-field="label" data-idx="${i}" value="${esc(stItem.label)}" placeholder="Etiqueta (ej: RANGO)">
+          <input class="oss-input oss-input-sm" style="flex:1;" data-stat-field="value" data-idx="${i}" value="${esc(stItem.value)}" placeholder="Valor (ej: ORO II)">
+          <button type="button" class="oss-btn oss-btn-sm" data-list-del="stats" data-idx="${i}">🗑️</button>
+        </div>
+      `).join('');
+      statsEl.querySelectorAll('[data-stat-field]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          listDrafts.stats[Number(inp.dataset.idx)][inp.dataset.statField] = inp.value;
+          markDirty();
+          sendPreview(buildPatchFromForm(form, { previewSafe: true }));
+        });
+      });
+    }
+
+    [['agenda', '#sc-list-agenda'], ['phrases', '#sc-list-phrases'], ['credits', '#sc-list-credits']].forEach(([key, sel]) => {
+      const box = form.querySelector(sel);
+      if (!box) return;
+      box.innerHTML = listDrafts[key].map((txt, i) => `
+        <div style="display:flex;gap:5px;align-items:center;">
+          <input class="oss-input oss-input-sm" style="flex:1;" data-list-text="${key}" data-idx="${i}" value="${esc(txt)}">
+          <button type="button" class="oss-btn oss-btn-sm" data-list-move="${key}" data-dir="-1" data-idx="${i}">▲</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-list-move="${key}" data-dir="1" data-idx="${i}">▼</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-list-del="${key}" data-idx="${i}">🗑️</button>
+        </div>
+      `).join('');
+    });
+
+    form.querySelectorAll('[data-list-text]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const key = inp.dataset.listText;
+        listDrafts[key][Number(inp.dataset.idx)] = inp.value;
+        markDirty();
+        if (key !== 'splits') sendPreview(buildPatchFromForm(form, { previewSafe: true }));
+      });
+    });
+    form.querySelectorAll('[data-list-move]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.listMove;
+        moveItem(listDrafts[key], Number(btn.dataset.idx), Number(btn.dataset.dir));
+        markDirty();
+        renderDynamicLists(form);
+        sendPreview(buildPatchFromForm(form, { previewSafe: true }));
+      });
+    });
+    form.querySelectorAll('[data-list-del]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.listDel;
+        listDrafts[key].splice(Number(btn.dataset.idx), 1);
+        markDirty();
+        renderDynamicLists(form);
+        if (key !== 'splits') sendPreview(buildPatchFromForm(form, { previewSafe: true }));
+      });
+    });
+  };
+
   const render = () => {
     if (destroyed) return;
-    const ch = curTexts.channel || {};
     container.innerHTML = `
-      <form class="oss-card" id="oss-scene-controls-form" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="oss-card" style="display:flex;flex-direction:column;gap:14px;">
         <div class="oss-card-title">
           <span>${esc(meta.title)}</span>
           <span class="oss-badge">${esc(meta.badge)}</span>
         </div>
 
-        ${renderFamilyBody()}
-
-        <details style="border-top:1px solid var(--ui-border);padding-top:10px;">
-          <summary style="cursor:pointer;font-size:12px;font-weight:600;color:var(--ui-text-dim);">🏷️ Datos generales del canal (nombre, eslogan, estado EN DIRECTO)</summary>
-          <div class="oss-grid-3" style="margin-top:10px;">
-            <div class="oss-field">
-              <label class="oss-label">Nombre Canal</label>
-              <input class="oss-input" name="channel.name" value="${esc(ch.name || 'ANDORINA')}">
-            </div>
-            <div class="oss-field">
-              <label class="oss-label">Eslogan</label>
-              <input class="oss-input" name="channel.tagline" value="${esc(ch.tagline || '')}">
-            </div>
-            <div class="oss-field">
-              <label class="oss-label">Etiqueta Directo</label>
-              <input class="oss-input" name="channel.liveText" value="${esc(ch.liveText || 'EN DIRECTO')}">
-            </div>
+        <div style="padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ui-accent,#57d6c4) 35%,transparent);background:color-mix(in srgb,var(--ui-accent,#57d6c4) 6%,transparent);display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.06em;color:var(--ui-accent,#57d6c4);">⚡ CONTROLES EN DIRECTO (OBS)</div>
+          <div id="oss-sc-live-zone" style="display:flex;flex-direction:column;gap:8px;">
+            ${renderLiveSectionHtml()}
           </div>
-        </details>
-
-        <div style="display:flex;justify-content:flex-end;">
-          <button type="submit" class="oss-btn oss-btn-primary">💾 Guardar y Aplicar en OBS</button>
         </div>
-      </form>
+
+        <form id="oss-scene-controls-form" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:11px;font-weight:800;letter-spacing:0.06em;color:var(--ui-text-dim);">📝 CONFIGURACIÓN Y TEXTOS (BORRADOR SEGURO)</span>
+            <span class="oss-badge" id="oss-sc-dirty-badge"${dirty ? '' : ' hidden'}>● Cambios sin guardar</span>
+          </div>
+          ${renderDraftSectionHtml()}
+          <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">
+            <button type="submit" class="oss-btn oss-btn-primary oss-btn-sm">💾 Guardar Configuración y Textos en OBS</button>
+          </div>
+        </form>
+      </div>
     `;
 
+    const liveZone = container.querySelector('#oss-sc-live-zone');
     const form = container.querySelector('#oss-scene-controls-form');
+    renderDynamicLists(form);
 
-    form.addEventListener('input', () => sendPreview(buildPatchFromForm(form)));
-    form.addEventListener('change', () => sendPreview(buildPatchFromForm(form)));
+    // Debounce de preview solo para textos/opciones visuales (NUNCA resetea relojes ni splits)
+    form.addEventListener('input', () => {
+      markDirty();
+      clearTimeout(previewDebounceTimer);
+      previewDebounceTimer = setTimeout(() => {
+        if (!destroyed) sendPreview(buildPatchFromForm(form, { previewSafe: true }));
+      }, 150);
+    });
+    form.addEventListener('change', (e) => {
+      markDirty();
+      if (e.target && e.target.type === 'checkbox') {
+        sendPreview(buildPatchFromForm(form, { previewSafe: true }));
+      }
+    });
 
-    form.querySelectorAll('[data-sc-cams]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const cams = Number(btn.dataset.scCams || 2);
-        form.querySelector('input[name="chill.podcastCameras"]').value = String(cams);
-        form.querySelectorAll('[data-sc-cams]').forEach((b) => b.classList.toggle('oss-btn-primary', Number(b.dataset.scCams) === cams));
-        form.querySelectorAll('[data-guest-slot]').forEach((el) => {
-          el.style.display = Number(el.dataset.guestSlot) <= cams - 1 ? '' : 'none';
-        });
-        const patch = buildPatchFromForm(form);
-        await persistPatch(patch, `🎙️ Podcast ajustado a ${cams} cámaras en OBS`);
+    form.querySelectorAll('[data-add-item]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.addItem;
+        if (key === 'speakers') listDrafts.speakers.push({ name: `INVITADO ${listDrafts.speakers.length}`, role: 'INVITADO', state: 'normal', isHost: false, active: true });
+        else if (key === 'phases') listDrafts.phases.push(`FASE ${listDrafts.phases.length + 1}`);
+        else if (key === 'splits') listDrafts.splits.push({ name: `${listDrafts.splits.length + 1}. Nuevo Split`, time: '00:00' });
+        else if (key === 'tasks') listDrafts.tasks.push({ text: 'Nuevo objetivo', done: false });
+        else if (key === 'stats') listDrafts.stats.push({ label: 'DATO', value: '0' });
+        else if (key === 'agenda') listDrafts.agenda.push('Nuevo punto de la escaleta');
+        else if (key === 'phrases') listDrafts.phrases.push('Nueva frase en pausa...');
+        else if (key === 'credits') listDrafts.credits.push('Gracias a la comunidad');
+        markDirty();
+        renderDynamicLists(form);
+        if (key !== 'splits') sendPreview(buildPatchFromForm(form, { previewSafe: true }));
       });
     });
 
-    form.querySelectorAll('[data-sc-ctrl]').forEach((btn) => {
+    // Botones Live (sin confirmación destructiva)
+    liveZone.querySelectorAll('[data-sc-cams]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const cams = Number(btn.dataset.scCams || 2);
+        form.querySelector('input[name="chill.podcastCameras"]').value = String(cams);
+        await persistPatch(buildPatchFromForm(form), `🎙️ Podcast ajustado a ${cams} cámara(s)`);
+        render();
+      });
+    });
+
+    liveZone.querySelectorAll('[data-spk-state]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const idx = Number(btn.dataset.spkIdx);
+        const st = btn.dataset.spkState;
+        if (listDrafts.speakers[idx]) listDrafts.speakers[idx].state = st;
+        sendControl('set_speaker_state', { slotIndex: idx, state: st });
+        await persistPatch({ chill: { speakerStates: listDrafts.speakers.map((s) => s.state || 'normal') } }, `🎙️ Estado altavoz actualizado`);
+        render();
+      });
+    });
+
+    liveZone.querySelectorAll('[data-sc-ctrl]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const act = btn.dataset.scCtrl;
         sendControl(act, {});
-        if (family === 'speedrun' && act === 'next_split') {
-          const sel = form.querySelector('select[name="speedrun.currentSplit"]');
-          if (sel && sel.options.length) {
-            sel.selectedIndex = Math.min(sel.options.length - 1, sel.selectedIndex + 1);
+        if (family === 'pomodoro' && (act === 'next_cycle' || act === 'prev_cycle')) {
+          const cycInp = form.querySelector('input[name="pomodoro.cycleCurrent"]');
+          const cycTot = Number(form.querySelector('input[name="pomodoro.cycleTotal"]')?.value || 4);
+          if (cycInp) {
+            const curV = Number(cycInp.value || 1);
+            const nxt = Math.max(1, Math.min(cycTot, curV + (act === 'next_cycle' ? 1 : -1)));
+            cycInp.value = String(nxt);
+            const lbl = liveZone.querySelector('#sc-pomo-cycle-lbl');
+            if (lbl) lbl.textContent = `${nxt} / ${cycTot}`;
           }
-        } else if (family === 'speedrun' && act === 'prev_split') {
-          const sel = form.querySelector('select[name="speedrun.currentSplit"]');
-          if (sel && sel.options.length) {
-            sel.selectedIndex = Math.max(0, sel.selectedIndex - 1);
+        } else if (family === 'speedrun' && act === 'inc_attempt') {
+          const attInp = form.querySelector('input[name="speedrun.attemptNumber"]');
+          if (attInp) {
+            const nextAtt = Math.max(1, Number(attInp.value || 1) + 1);
+            attInp.value = String(nextAtt);
+            if (!curTexts.speedrun) curTexts.speedrun = {};
+            curTexts.speedrun.attemptNumber = nextAtt;
+            const lbl = liveZone.querySelector('#sc-sp-att-lbl');
+            if (lbl) lbl.textContent = `#${nextAtt}`;
           }
-        } else if (family === 'speedrun' && act === 'reset') {
-          const sel = form.querySelector('select[name="speedrun.currentSplit"]');
-          if (sel && sel.options.length) sel.selectedIndex = 0;
         }
         showToast(`⚡ Comando enviado a OBS: ${act}`);
       });
     });
 
-    form.querySelectorAll('[data-pomo-mode]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
+    liveZone.querySelectorAll('[data-sc-adj]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const delta = Number(btn.dataset.scAdj || 0);
+        sendControl('adjust', { delta });
+        showToast(`⏱️ Tiempo ajustado ${delta > 0 ? `+${delta}s` : `${delta}s`}`);
+      });
+    });
+
+    // Botones destructivos con confirmación de 2 clics (Live-Safety)
+    liveZone.querySelectorAll('[data-sc-confirm-ctrl]').forEach((btn) => {
+      armTwoStepButton(btn, btn.dataset.confirmLabel || '⚠️ ¿Confirmar?', () => {
+        const act = btn.dataset.scConfirmCtrl;
+        sendControl(act, {});
+        showToast(`↺ Acción confirmada en OBS: ${act}`);
+      });
+    });
+
+    liveZone.querySelectorAll('[data-sc-apply-draft-time]').forEach((btn) => {
+      armTwoStepButton(btn, '⚠️ ¿Aplicar tiempo ya?', async () => {
+        const secName = btn.dataset.scApplyDraftTime;
+        const mins = Math.max(1, Number(form.querySelector(`[name="${secName}.minutes"]`)?.value || 5));
+        const secs = mins * 60;
+        sendControl('set_time', { seconds: secs });
+        await persistPatch({ [secName]: { countdownSeconds: secs } }, `⏱️ Reloj fijado en ${mins} minutos`);
+      });
+    });
+
+    liveZone.querySelectorAll('[data-pomo-mode]').forEach((btn) => {
+      armTwoStepButton(btn, '⚠️ ¿Cambiar fase?', async () => {
         const nextMode = btn.dataset.pomoMode;
         form.querySelector('input[name="pomodoro.mode"]').value = nextMode;
-        form.querySelectorAll('[data-pomo-mode]').forEach((b) => b.classList.toggle('oss-btn-primary', b.dataset.pomoMode === nextMode));
         const patch = buildPatchFromForm(form);
         const secs = nextMode === 'shortBreak'
           ? patch.pomodoro.shortBreakSeconds
           : (nextMode === 'longBreak' ? patch.pomodoro.longBreakSeconds : patch.pomodoro.focusSeconds);
         sendControl('set_mode', { mode: nextMode, seconds: secs });
-        await persistPatch(patch, `⏱️ Modo Pomodoro cambiado`);
+        await persistPatch(patch, `⏱️ Fase Pomodoro cambiada`);
+        render();
       });
     });
 
-    form.querySelectorAll('[data-sc-phase]').forEach((btn) => {
+    liveZone.querySelectorAll('[data-sc-phase]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const phaseVal = btn.dataset.scPhase;
+        const idx = Number(btn.dataset.scPhaseIdx || 0);
         const sec = btn.dataset.phaseSec;
         const inp = form.querySelector(`[name="${sec}.currentPhase"]`);
+        const inpIdx = form.querySelector(`[name="${sec}.currentPhaseIndex"]`);
         if (inp) inp.value = phaseVal;
-        form.querySelectorAll('[data-sc-phase]').forEach((b) => b.classList.toggle('oss-btn-primary', b.dataset.scPhase === phaseVal));
-        const patch = buildPatchFromForm(form);
-        await persistPatch(patch, `● Fase activa: ${phaseVal}`);
+        if (inpIdx) inpIdx.value = String(idx);
+        await persistPatch(buildPatchFromForm(form), `● Fase activa: ${phaseVal}`);
+        render();
       });
     });
 
-    form.querySelectorAll('[data-cd-preset]').forEach((btn) => {
+    liveZone.querySelectorAll('[data-phase-step]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        const secTotal = Number(btn.dataset.cdPreset || 300);
-        const secName = btn.dataset.cdSec;
-        const mins = Math.max(1, Math.round(secTotal / 60));
-        const minInp = form.querySelector(`[name="${secName}.minutes"]`);
-        if (minInp) minInp.value = String(mins);
-        form.querySelectorAll('[data-cd-preset]').forEach((b) => b.classList.toggle('oss-btn-primary', Number(b.dataset.cdPreset) === secTotal));
-        const patch = buildPatchFromForm(form);
-        sendControl('reset', { seconds: secTotal });
-        await persistPatch(patch, `⏱️ Contador fijado en ${mins} minutos`);
+        const step = Number(btn.dataset.phaseStep || 1);
+        const sec = btn.dataset.phaseSec;
+        if (!listDrafts.phases.length) return;
+        const inpIdx = form.querySelector(`[name="${sec}.currentPhaseIndex"]`);
+        const curIdx = Number(inpIdx?.value || 0);
+        const nextIdx = Math.max(0, Math.min(listDrafts.phases.length - 1, curIdx + step));
+        const nextVal = listDrafts.phases[nextIdx];
+        const inp = form.querySelector(`[name="${sec}.currentPhase"]`);
+        if (inp) inp.value = nextVal;
+        if (inpIdx) inpIdx.value = String(nextIdx);
+        sendControl(step > 0 ? 'next_phase' : 'prev_phase', { index: nextIdx, phase: nextVal });
+        await persistPatch(buildPatchFromForm(form), `● Fase: ${nextVal}`);
+        render();
+      });
+    });
+
+    liveZone.querySelectorAll('[data-pip-corner]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const corner = btn.dataset.pipCorner;
+        const prefix = btn.dataset.pipPrefix;
+        const cInp = liveZone.querySelector(`input[name="${prefix}.camCorner"]`);
+        const sInp = liveZone.querySelector(`input[name="${prefix}.showCam"]`);
+        if (cInp) cInp.value = corner;
+        if (sInp) sInp.value = 'true';
+        sendControl('set_cam_layout', { corner, showCam: true });
+        await persistPatch({ [prefix]: { camCorner: corner, showCam: true } }, `📷 PiP movida`);
+        render();
+      });
+    });
+
+    liveZone.querySelectorAll('[data-pip-toggle]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const prefix = btn.dataset.pipToggle;
+        const sInp = liveZone.querySelector(`input[name="${prefix}.showCam"]`);
+        const nextShow = sInp ? sInp.value !== 'true' : true;
+        if (sInp) sInp.value = nextShow ? 'true' : 'false';
+        sendControl('set_cam_layout', { showCam: nextShow });
+        await persistPatch({ [prefix]: { showCam: nextShow } }, nextShow ? '👁️ Webcam visible' : '🙈 Webcam oculta');
+        render();
+      });
+    });
+
+    liveZone.querySelectorAll('[data-desktop-layout]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const layout = btn.dataset.desktopLayout;
+        const lInp = liveZone.querySelector('input[name="oss.desktopLayout"]');
+        if (lInp) lInp.value = layout;
+        sendControl('set_cam_layout', { layout });
+        await persistPatch({ oss: { desktopLayout: layout } }, `🖥️ Modo Escritorio: ${layout}`);
+        render();
+      });
+    });
+
+    const chatToggleBtn = liveZone.querySelector('[data-chat-toggle-live]');
+    if (chatToggleBtn) {
+      chatToggleBtn.addEventListener('click', async () => {
+        const chk = form.querySelector('[name="__chat_show"]');
+        if (chk) chk.checked = !chk.checked;
+        await persistPatch(buildPatchFromForm(form), chk?.checked ? '💬 Chat visible en OBS' : '💬 Chat oculto en OBS');
+        render();
+      });
+    }
+
+    const chatSideBtn = liveZone.querySelector('[data-chat-side-toggle]');
+    if (chatSideBtn) {
+      chatSideBtn.addEventListener('click', async () => {
+        const inp = form.querySelector('input[name="chill.chatSide"]');
+        const nextSide = inp?.value === 'left' ? 'right' : 'left';
+        if (inp) inp.value = nextSide;
+        await persistPatch(buildPatchFromForm(form), `⇄ Chat movido a la ${nextSide === 'left' ? 'izquierda' : 'derecha'}`);
+        render();
+      });
+    }
+
+    form.querySelectorAll('[data-draft-mins]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mins = btn.dataset.draftMins;
+        const sec = btn.dataset.draftSec;
+        const inp = form.querySelector(`input[name="${sec}.minutes"]`);
+        if (inp) inp.value = String(mins);
+        markDirty();
+        showToast(`📝 Borrador ajustado a ${mins} min (no reinicia el reloj en directo)`);
       });
     });
 
@@ -857,9 +1655,9 @@ export function mountSceneControls(container, opts = {}) {
         const fpsVal = btn.dataset.fpsPreset;
         const inp = form.querySelector('input[name="game.fps"]');
         if (inp) inp.value = fpsVal;
-        form.querySelectorAll('[data-fps-preset]').forEach((b) => b.classList.toggle('oss-btn-primary', b.dataset.fpsPreset === fpsVal));
-        const patch = buildPatchFromForm(form);
-        await persistPatch(patch, `🎮 FPS actualizados a ${fpsVal}`);
+        markDirty();
+        await persistPatch(buildPatchFromForm(form), `🎮 FPS actualizados a ${fpsVal}`);
+        render();
       });
     });
 
@@ -867,14 +1665,23 @@ export function mountSceneControls(container, opts = {}) {
       e.preventDefault();
       await persistPatch(buildPatchFromForm(form));
     });
+
+    queryCustomFields();
   };
 
   render();
 
   return {
-    destroy() { destroyed = true; },
+    destroy() {
+      destroyed = true;
+      clearTimeout(previewDebounceTimer);
+      window.removeEventListener('message', onFieldReply);
+    },
     refresh(nextTexts) {
-      if (nextTexts) curTexts = JSON.parse(JSON.stringify(nextTexts));
+      if (nextTexts) {
+        curTexts = JSON.parse(JSON.stringify(nextTexts));
+        syncListDraftsFromCurTexts();
+      }
       render();
     },
   };

@@ -7,9 +7,129 @@
   <link rel="stylesheet" href="/core/overlay-scene.css">
   <style>
     @layer widget {
-      .oss-maker-grid { grid-template-columns: minmax(0, 1fr) 410px; }
-      .oss-sidebar-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
-      .oss-side-cam { flex: 1; min-height: 160px; }
+      .oss-stage-main.oss-maker-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(380px, 23vw, 430px);
+        grid-template-rows: minmax(0, 1fr);
+        gap: 16px;
+      }
+
+      .maker-dock {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .maker-dock-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-width: 0;
+      }
+
+      .maker-dock-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .maker-dock-title-row {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .maker-dock-prefix {
+        font-family: var(--oss-font-display);
+        font-size: 0.76em;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--oss-accent-2);
+        flex-shrink: 0;
+      }
+
+      .maker-dock-project {
+        margin: 0;
+        font-family: var(--oss-font-display);
+        font-size: 1.12em;
+        font-weight: 800;
+        color: var(--oss-accent);
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .maker-dock-detail {
+        margin: 0;
+        font-size: 0.84em;
+        color: var(--oss-text-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .maker-dock-chips {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        flex-shrink: 0;
+      }
+
+      .maker-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        font-size: 0.76em;
+        font-weight: 700;
+        border-radius: calc(var(--oss-radius) * 0.6);
+        border: 1px solid color-mix(in srgb, var(--oss-border) 42%, transparent);
+        background: color-mix(in srgb, var(--oss-surface-raw) 52%, transparent);
+        color: var(--oss-text);
+        white-space: nowrap;
+      }
+
+      .maker-chip-eta {
+        border-color: color-mix(in srgb, var(--oss-accent-2) 52%, transparent);
+        color: var(--oss-accent-2);
+      }
+
+      .oss-sidebar-col > .oss-panel-card {
+        flex: 1;
+        min-height: 0;
+      }
+
+      .maker-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .maker-panel-title {
+        font-size: 0.8em;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .maker-phase-pill {
+        font-size: 0.74em;
+        font-weight: 700;
+        padding: 3px 10px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
     }
   </style>
 </head>
@@ -17,57 +137,159 @@
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
-      <div class="oss-brand-cluster">
+      <div id="brand-cluster" class="oss-brand-cluster">
         <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
+        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · COMPARTIR</span>
       </div>
-      <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+      <div class="oss-bar-cluster">
+        <span class="oss-scene-pill" data-oss-pill data-text-key="maker.panelTitle">ESTADO DEL PROYECTO</span>
+        <div id="live-pill" class="oss-live-pill" data-oss-pill>
+          <span class="oss-live-dot"></span>
+          <span data-text-key="channel.liveText">EN DIRECTO</span>
+        </div>
       </div>
     </header>
+
     <main class="oss-stage-main oss-maker-grid">
-      <div class="oss-cam-frame oss-main-cam" data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="maker.frames.main">CÁMARA CENITAL · BANCO DE TRABAJO</span>
+      <div class="oss-main-col">
+        <div class="oss-fit-16x9">
+          <div class="oss-cam-frame oss-cam-16x9" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+            <span class="oss-cam-tag" data-text-key="maker.frames.main">CÁMARA CENITAL · BANCO DE TRABAJO</span>
+          </div>
+        </div>
+        <section class="oss-dock-strip maker-dock" data-oss-surface="compact">
+          <div class="maker-dock-top">
+            <div class="maker-dock-info">
+              <div class="maker-dock-title-row">
+                <span class="maker-dock-prefix" data-text-key="maker.projectPrefix">PROYECTO:</span>
+                <h2 class="maker-dock-project" data-text-key="maker.projectName">SUPER ESTACION MAKER 2026</h2>
+              </div>
+              <p class="maker-dock-detail" data-text-key="maker.detail">Armbian OS · PCB v1.2 · Caja a medida</p>
+            </div>
+            <div class="maker-dock-chips">
+              <span id="maker-specs-chip" class="maker-chip" data-text-key="maker.specs">Raspberry Pi · Armbian OS</span>
+              <span id="maker-eta-chip" class="maker-chip maker-chip-eta" data-text-key="maker.eta">En progreso</span>
+            </div>
+          </div>
+          <div class="oss-progress-track">
+            <div id="maker-progress" class="oss-progress-fill"></div>
+          </div>
+        </section>
       </div>
+
       <aside class="oss-sidebar-col">
-      <div class="oss-cam-frame oss-side-cam" data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="maker.frames.face">STREAMER</span>
-      </div>
+        <div class="oss-cam-frame oss-side-cam" data-oss-cam>
+          <div class="oss-cam-hole" data-oss-viewport></div>
+          <span class="oss-cam-tag" data-text-key="maker.frames.face">STREAMER</span>
+        </div>
         <div id="aux-cam-wrap" class="oss-cam-frame oss-side-cam" data-oss-cam>
           <div class="oss-cam-hole" data-oss-viewport></div>
           <span class="oss-cam-tag" data-text-key="maker.frames.aux">PC / TERMINAL</span>
         </div>
         <section class="oss-panel-card" data-oss-surface="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <span data-oss-badge style="font-size:0.8rem;font-weight:700;" data-text-key="maker.panelTitle">ESTADO DEL PROYECTO</span>
-            <span data-oss-pill style="font-size:0.75rem;padding:3px 10px;" data-text-key="maker.currentPhase">02 MONTAJE</span>
+          <div class="maker-panel-head">
+            <span class="maker-panel-title" data-oss-badge data-text-key="maker.panelTitle">ESTADO DEL PROYECTO</span>
+            <span id="maker-phase-pill" class="maker-phase-pill" data-oss-pill data-text-key="maker.currentPhase">02 MONTAJE</span>
           </div>
-          <h2 data-oss-title style="margin:0;font-size:1.3rem;" data-text-key="maker.projectName">NAS CON RASPBERRY PI</h2>
-          <p data-oss-muted style="margin:0;font-size:0.88rem;" data-text-key="maker.detail">Armbian OS · PCB v1.2 · Caja a medida</p>
-          <ul id="maker-phases" class="oss-phase-list"></ul>
+          <div class="oss-phase-scroll">
+            <ul id="maker-phases" class="oss-phase-list"></ul>
+          </div>
         </section>
       </aside>
     </main>
   </div>
+
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
-    const phasesEl = document.getElementById('maker-phases');
+
+    const brandEl = document.getElementById('brand-cluster');
+    const livePillEl = document.getElementById('live-pill');
     const auxEl = document.getElementById('aux-cam-wrap');
+    const phasesEl = document.getElementById('maker-phases');
+    const phasePillEl = document.getElementById('maker-phase-pill');
+    const progressEl = document.getElementById('maker-progress');
+    const specsChipEl = document.getElementById('maker-specs-chip');
+    const etaChipEl = document.getElementById('maker-eta-chip');
+
+    const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    const norm = (s) => String(s ?? '').trim().toUpperCase();
+
+    let phasesList = [];
+    let activeIdx = 0;
+    let lastServerSig = '';
+
+    function resolveIdx(list, idxRaw, textRaw) {
+      if (!list.length) return -1;
+      const hasIdx = idxRaw !== undefined && idxRaw !== null && idxRaw !== '' && Number.isFinite(Number(idxRaw));
+      if (hasIdx) {
+        const idx = Math.trunc(Number(idxRaw));
+        if (idx >= 0 && idx < list.length) return idx;
+      }
+      const target = norm(textRaw);
+      const found = list.findIndex((p) => norm(p) === target);
+      return found >= 0 ? found : 0;
+    }
+
+    function renderPhases(fallbackText = '') {
+      if (!phasesList.length) {
+        phasesEl.innerHTML = '';
+        progressEl.style.width = '0%';
+        return;
+      }
+      const safeIdx = Math.max(0, Math.min(phasesList.length - 1, activeIdx));
+      activeIdx = safeIdx;
+      const currentLabel = phasesList[safeIdx] ?? fallbackText;
+      if (currentLabel) phasePillEl.textContent = currentLabel;
+
+      phasesEl.innerHTML = phasesList.map((p, i) => {
+        const isDone = i < safeIdx;
+        const isCur = i === safeIdx;
+        const cls = isCur ? 'is-current' : (isDone ? 'is-done' : '');
+        const icon = isDone ? '✓' : (isCur ? '●' : '○');
+        return `<li class="oss-phase-item ${cls}"><span>${esc(p)}</span><span aria-hidden="true">${icon}</span></li>`;
+      }).join('');
+
+      const pct = Math.round(((safeIdx + 1) / phasesList.length) * 100);
+      progressEl.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+
+      const curNode = phasesEl.querySelector('.is-current');
+      if (curNode && typeof curNode.scrollIntoView === 'function') {
+        curNode.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
     initScene({
       sceneKey: 'maker-desk',
       onTexts(t) {
+        const ch = t.channel || {};
+        brandEl.style.display = ch.visible === false ? 'none' : '';
+        livePillEl.style.display = ch.showLiveIndicator === false ? 'none' : '';
+
         const mk = t.maker || {};
         auxEl.style.display = mk.showAuxView === false ? 'none' : '';
-        const list = Array.isArray(mk.phases) ? mk.phases : [];
-        const cur = String(mk.currentPhase || '').trim().toUpperCase();
-        const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-        phasesEl.innerHTML = list.map((p) => {
-          const active = String(p).trim().toUpperCase() === cur;
-          return `<li class="oss-phase-item ${active ? 'is-current' : ''}"><span>${esc(p)}</span>${active ? '<span>●</span>' : ''}</li>`;
-        }).join('');
+        specsChipEl.style.display = String(mk.specs ?? '').trim() ? '' : 'none';
+        etaChipEl.style.display = String(mk.eta ?? '').trim() ? '' : 'none';
+
+        const list = Array.isArray(mk.phases) ? mk.phases.map((p) => String(p ?? '')).filter(Boolean) : [];
+        const sig = JSON.stringify([list, mk.currentPhaseIndex ?? null, mk.currentPhase ?? '']);
+        phasesList = list;
+        if (sig !== lastServerSig) {
+          lastServerSig = sig;
+          activeIdx = resolveIdx(list, mk.currentPhaseIndex, mk.currentPhase);
+        }
+        renderPhases(mk.currentPhase || '');
+      },
+      onControl(action, params) {
+        if (action !== 'next_phase' && action !== 'prev_phase') return;
+        if (!phasesList.length) return;
+        if (params && params.index !== undefined && params.index !== null && Number.isFinite(Number(params.index))) {
+          activeIdx = Math.max(0, Math.min(phasesList.length - 1, Math.trunc(Number(params.index))));
+        } else {
+          const step = action === 'next_phase' ? 1 : -1;
+          activeIdx = Math.max(0, Math.min(phasesList.length - 1, activeIdx + step));
+        }
+        renderPhases(params?.phase || '');
       },
     });
   </script>

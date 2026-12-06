@@ -43,7 +43,8 @@ async def handle_save_overlay_texts(request):
     # Emitir evento en caliente a OBS Studio para actualizar textos y layout al instante
     await system.broadcast({
         "type": "overlay_texts_update",
-        "texts": full_merged
+        "changedSections": list(texts.keys()),
+        "texts": full_merged,
     })
 
     logger.info("📢 Textos de escenas y overlays actualizados en vivo")

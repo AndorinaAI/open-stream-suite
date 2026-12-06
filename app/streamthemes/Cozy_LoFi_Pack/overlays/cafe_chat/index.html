@@ -5,46 +5,264 @@
   <title>Cozy Cafe Chat — Open Stream Suite v5</title>
   <link rel="stylesheet" href="/core/oss-core.css">
   <link rel="stylesheet" href="/core/overlay-scene.css">
+  <style>
+    @layer widget {
+      @keyframes cafeSteamFloat {
+        0%, 100% {
+          transform: translateY(0) scaleY(1);
+          opacity: 0.45;
+        }
+        50% {
+          transform: translateY(-3px) scaleY(1.06);
+          opacity: 0.95;
+        }
+      }
+
+      .cafe-topbar {
+        padding: 10px 20px;
+      }
+
+      .cafe-cup-art {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        color: var(--oss-accent);
+      }
+
+      .cafe-steam {
+        color: var(--oss-accent-2);
+        transform-box: fill-box;
+        transform-origin: center bottom;
+        animation: cafeSteamFloat 3.4s ease-in-out infinite;
+      }
+
+      .cafe-steam-2 {
+        animation-delay: 0.8s;
+      }
+
+      .cafe-steam-3 {
+        animation-delay: 1.6s;
+      }
+
+      .cafe-badge-pill {
+        font-size: 0.72em;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        padding: 3px 10px;
+      }
+
+      .cafe-layout {
+        grid-template-columns: minmax(0, 1fr) 410px;
+      }
+
+      .cafe-layout.is-chat-left:not(.is-chat-hidden) {
+        grid-template-columns: 410px minmax(0, 1fr);
+      }
+
+      .cafe-layout.is-chat-hidden {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .cafe-layout.is-chat-hidden .oss-main-col {
+        align-items: center;
+      }
+
+      .cafe-lounge-grid {
+        width: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr);
+        gap: 14px;
+        flex-shrink: 0;
+        min-width: 0;
+      }
+
+      .cafe-layout.is-chat-hidden .cafe-lounge-grid {
+        max-width: min(100%, 1520px);
+      }
+
+      .cafe-lounge-card {
+        padding: 13px 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        min-width: 0;
+      }
+
+      .cafe-eyebrow {
+        font-size: 0.72em;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .cafe-topic-heading {
+        margin: 0;
+        font-size: 1.02em;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      .cafe-vibe-card {
+        padding: 13px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .cafe-vinyl-ico {
+        width: 28px;
+        height: 28px;
+        color: var(--oss-accent-2);
+        flex-shrink: 0;
+      }
+
+      .cafe-ambient-row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .cafe-pill {
+        font-size: 0.8em;
+        font-weight: 600;
+        padding: 4px 11px;
+        white-space: nowrap;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .cafe-pill-mood {
+        color: var(--oss-text);
+        border-color: color-mix(in srgb, var(--oss-border) 48%, transparent);
+        background: color-mix(in srgb, var(--oss-surface-raw) 56%, transparent);
+      }
+
+      .cafe-pill-music {
+        color: var(--oss-accent-2);
+        border-color: color-mix(in srgb, var(--oss-accent-2) 50%, transparent);
+        background: color-mix(in srgb, var(--oss-accent-2) 14%, transparent);
+      }
+
+      .cafe-chat-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 2px 4px 8px;
+        border-bottom: 1px solid color-mix(in srgb, var(--oss-border) 26%, transparent);
+        min-width: 0;
+      }
+
+      .cafe-chat-title {
+        font-size: 0.96em;
+      }
+
+      .cafe-chat-status {
+        font-size: 0.74em;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .cafe-steam {
+          animation: none;
+        }
+      }
+
+      :root.no-animations .cafe-steam {
+        animation: none;
+      }
+    }
+  </style>
 </head>
 <body>
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
-    <header class="oss-topbar" data-oss-bar>
+    <header class="oss-topbar cafe-topbar" data-oss-bar>
       <div class="oss-brand-cluster">
-        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <svg class="cafe-cup-art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="cafe-steam cafe-steam-1" d="M22 20c-2-3.5 2-6 0-9.5"></path>
+          <path class="cafe-steam cafe-steam-2" d="M31 18c-2-3.5 2-6 0-9.5"></path>
+          <path class="cafe-steam cafe-steam-3" d="M40 20c-2-3.5 2-6 0-9.5"></path>
+          <path d="M15 27h30v13a13 13 0 0 1-13 13h-4a13 13 0 0 1-13-13V27z"></path>
+          <path d="M45 30h4.5a5.5 5.5 0 0 1 0 11H45"></path>
+          <path d="M11 54h38"></path>
+        </svg>
+        <span id="cafe-channel-name" class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
         <span class="oss-brand-tagline" data-text-key="chill.subtitle">CHARLA TRANQUILA · CAFÉ · COMUNIDAD</span>
       </div>
-      <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+      <div class="oss-bar-cluster">
+        <span class="oss-scene-pill cafe-badge-pill" data-oss-pill data-text-key="cozy.cafeBadge">CAFÉ &amp; CHARLA</span>
+        <div id="cafe-live-pill" class="oss-live-pill" data-oss-pill>
+          <span class="oss-live-dot"></span>
+          <span data-text-key="channel.liveText">EN DIRECTO</span>
+        </div>
       </div>
     </header>
-    <main id="cozy-cafe-layout" class="oss-chat-layout">
-      <div class="oss-cam-frame " data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="cozy.cafeCamLabel">CÁMARA PRINCIPAL</span>
+
+    <main id="cozy-cafe-layout" class="oss-chat-layout cafe-layout">
+      <div class="oss-main-col">
+        <div class="oss-fit-16x9">
+          <div class="oss-cam-frame oss-cam-16x9" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+            <span class="oss-cam-tag" data-text-key="cozy.cafeCamLabel">☕ Café &amp; Charla Tranquila</span>
+          </div>
+        </div>
+        <div class="cafe-lounge-grid">
+          <section class="cafe-lounge-card" data-oss-surface="compact">
+            <span class="oss-bar-truncate cafe-eyebrow" data-oss-badge data-text-key="cozy.cafeBadge">CAFÉ &amp; CHARLA</span>
+            <h2 class="oss-bar-truncate cafe-topic-heading" data-oss-title data-text-key="chill.topic">CHARLA EN DIRECTO · COMUNIDAD</h2>
+          </section>
+          <section class="cafe-vibe-card" data-oss-surface="compact">
+            <svg class="cafe-vinyl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="2.5"></circle>
+            </svg>
+            <div class="cafe-ambient-row">
+              <span class="cafe-pill cafe-pill-mood" data-oss-pill data-text-key="cozy.moodText">☕ Café recién hecho</span>
+              <span class="cafe-pill cafe-pill-music" data-oss-pill data-text-key="cozy.musicLabel">🎵 Lo-Fi Beats</span>
+            </div>
+          </section>
+        </div>
       </div>
-      <aside class="chat-column" data-oss-surface="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:2px 4px;">
-          <strong data-oss-title style="font-size:0.95rem;" data-text-key="cozy.chatTitle">CAFÉ & CHAT</strong>
-          <span data-oss-muted style="font-size:0.72rem;" data-text-key="chill.chatStatus">EN DIRECTO</span>
+
+      <aside class="chat-column cafe-chat-card" data-oss-surface="panel">
+        <div class="cafe-chat-head">
+          <strong class="oss-bar-truncate cafe-chat-title" data-oss-title data-text-key="cozy.chatTitle">💬 Rincón del Café</strong>
+          <span class="cafe-chat-status" data-oss-muted data-text-key="chill.chatStatus">CONECTADO</span>
         </div>
         <iframe src="/widgets/chat/index.html?embed=1" title="Chat Cozy"></iframe>
       </aside>
     </main>
-    <footer class="oss-bottombar" data-oss-bar>
-      <span data-oss-badge style="font-weight:700;" data-text-key="chill.podcastTitle">CAFÉ CON LA COMUNIDAD</span>
-      <span data-oss-muted data-text-key="chill.topic">CHARLA EN DIRECTO · COMUNIDAD</span>
-    </footer>
   </div>
+
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
+
     const layout = document.getElementById('cozy-cafe-layout');
+    const channelNameEl = document.getElementById('cafe-channel-name');
+    const livePillEl = document.getElementById('cafe-live-pill');
+
     initScene({
       sceneKey: 'cozy_cafe',
       onTexts(t) {
-        const show = t?.cozy?.showChatPanel !== false && t?.oss?.showChatPanel !== false && t?.chill?.showChatPanel !== false;
+        if (channelNameEl) {
+          channelNameEl.style.display = t?.channel?.visible === false ? 'none' : '';
+        }
+        if (livePillEl) {
+          livePillEl.style.display = t?.channel?.showLiveIndicator === false ? 'none' : '';
+        }
+        const show = t?.cozy?.showChatPanel !== false;
         layout.classList.toggle('is-chat-hidden', !show);
+        layout.classList.toggle('is-chat-left', t?.chill?.chatSide === 'left');
       },
     });
   </script>

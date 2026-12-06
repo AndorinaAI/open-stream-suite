@@ -7,7 +7,74 @@
   <link rel="stylesheet" href="/core/overlay-scene.css">
   <style>
     @layer widget {
-      .oss-floating-cam { position: absolute; right: 20px; bottom: 20px; width: 340px; aspect-ratio: 16 / 9; z-index: 4; }
+      .oss-scene .is-hidden {
+        display: none;
+      }
+
+      .oss-desktop-stage.is-sidebar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 390px;
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .oss-desktop-info {
+        flex: 1;
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 20px 24px;
+      }
+
+      .oss-desktop-info-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid color-mix(in srgb, var(--oss-border) 30%, transparent);
+      }
+
+      .oss-desktop-rail {
+        width: 4px;
+        height: 18px;
+        border-radius: 9999px;
+        background: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .oss-desktop-badge {
+        font-size: 0.78em;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+      }
+
+      .oss-desktop-note {
+        margin: 0;
+        font-size: 1.06em;
+        font-weight: 600;
+        line-height: 1.48;
+        color: var(--oss-text);
+      }
+
+      .oss-desktop-topic-wrap {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid color-mix(in srgb, var(--oss-border) 32%, transparent);
+      }
+
+      .oss-desktop-topic-label {
+        font-size: 0.9em;
+        line-height: 1.4;
+      }
+
+      .oss-desktop-note-bar {
+        flex: 1 1 auto;
+        font-weight: 700;
+      }
+
+      .oss-desktop-topic-bar {
+        flex: 0 1 42%;
+        text-align: right;
+      }
     }
   </style>
 </head>
@@ -15,33 +82,128 @@
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
-      <div class="oss-brand-cluster">
+      <div id="brand-cluster" class="oss-brand-cluster">
         <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
         <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
       </div>
-      <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+      <div class="oss-bar-cluster">
+        <span class="oss-scene-pill" data-oss-pill data-text-key="oss.screenCamLabel">PANTALLA COMPARTIDA</span>
+        <div id="live-pill" class="oss-live-pill" data-oss-pill>
+          <span class="oss-live-dot" aria-hidden="true"></span>
+          <span data-text-key="channel.liveText">EN DIRECTO</span>
+        </div>
       </div>
     </header>
-    <main class="oss-stage-main" style="position:relative;">
-      <div class="oss-cam-frame " data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="oss.newsHeadline">PANTALLA COMPARTIDA</span>
+    <main id="desktop-stage" class="oss-stage-main oss-desktop-stage">
+      <div class="oss-fit-16x9">
+        <div id="desktop-pip-anchor" class="oss-pip-anchor">
+          <div class="oss-cam-frame oss-cam-16x9" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+            <span class="oss-cam-tag" data-text-key="oss.screenCamLabel">PANTALLA COMPARTIDA</span>
+          </div>
+          <div id="desktop-cam" class="oss-cam-frame oss-floating-cam oss-pip-br" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+            <span class="oss-cam-tag" data-text-key="oss.desktopCam">WEBCAM</span>
+          </div>
+        </div>
       </div>
-      <div class="oss-floating-cam oss-cam-frame" data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="oss.desktopCam">WEBCAM</span>
-      </div>
+      <aside id="desktop-sidebar" class="oss-sidebar-col is-hidden">
+        <section class="oss-panel-card oss-desktop-info" data-oss-surface="panel">
+          <div class="oss-desktop-info-head">
+            <span class="oss-desktop-rail" aria-hidden="true"></span>
+            <span class="oss-desktop-badge" data-oss-badge data-text-key="oss.screenCamLabel">PANTALLA COMPARTIDA</span>
+          </div>
+          <p class="oss-desktop-note" data-text-key="oss.desktopNote">Compartiendo escritorio y proyectos en vivo</p>
+          <div class="oss-desktop-topic-wrap">
+            <span class="oss-desktop-topic-label" data-oss-muted data-text-key="chill.topic">CHARLA EN DIRECTO · COMUNIDAD</span>
+          </div>
+        </section>
+      </aside>
     </main>
     <footer class="oss-bottombar" data-oss-bar>
-      <span data-oss-badge style="font-weight:700;" data-text-key="chill.topic">COMPARTIENDO ESCRITORIO</span>
-      <span data-oss-muted data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
+      <span class="oss-bar-truncate oss-desktop-note-bar" data-oss-badge data-text-key="oss.desktopNote">Compartiendo escritorio y proyectos en vivo</span>
+      <span class="oss-bar-truncate oss-desktop-topic-bar" data-oss-muted data-text-key="chill.topic">CHARLA EN DIRECTO · COMUNIDAD</span>
     </footer>
   </div>
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
-    initScene({ sceneKey: 'oss_desktop' });
+
+    const brandCluster = document.getElementById('brand-cluster');
+    const livePill = document.getElementById('live-pill');
+    const stage = document.getElementById('desktop-stage');
+    const pipAnchor = document.getElementById('desktop-pip-anchor');
+    const sidebar = document.getElementById('desktop-sidebar');
+    const camFrame = document.getElementById('desktop-cam');
+
+    const CORNERS = ['br', 'bl', 'tr', 'tl'];
+    const SIZES = ['sm', 'md', 'lg'];
+    const camState = {
+      layout: 'pip',
+      corner: 'br',
+      size: 'md',
+      showCam: true,
+    };
+
+    const applyCamLayout = () => {
+      const isSidebar = camState.layout === 'sidebar';
+      stage.classList.toggle('is-sidebar', isSidebar);
+      sidebar.classList.toggle('is-hidden', !isSidebar);
+
+      camFrame.classList.remove(
+        'oss-floating-cam',
+        'oss-side-cam',
+        'oss-cam-16x9',
+        'oss-pip-br',
+        'oss-pip-bl',
+        'oss-pip-tr',
+        'oss-pip-tl',
+        'oss-pip-sm',
+        'oss-pip-md',
+        'oss-pip-lg',
+        'is-hidden',
+      );
+
+      if (isSidebar) {
+        if (camFrame.parentElement !== sidebar) sidebar.prepend(camFrame);
+        camFrame.classList.add('oss-side-cam', 'oss-cam-16x9');
+      } else {
+        const pipHost = pipAnchor || stage;
+        if (camFrame.parentElement !== pipHost) pipHost.appendChild(camFrame);
+        camFrame.classList.add('oss-floating-cam', `oss-pip-${camState.corner}`, `oss-pip-${camState.size}`);
+        if (!camState.showCam) camFrame.classList.add('is-hidden');
+      }
+    };
+
+    initScene({
+      sceneKey: 'oss_desktop',
+      onTexts(t) {
+        const ch = t?.channel || {};
+        if (brandCluster) brandCluster.classList.toggle('is-hidden', ch.visible === false);
+        if (livePill) {
+          const hideLive = ch.showLiveIndicator === false;
+          livePill.classList.toggle('is-hidden', hideLive);
+          livePill.style.display = hideLive ? 'none' : '';
+        }
+
+        const oss = t?.oss || {};
+        if (oss.desktopLayout === 'pip' || oss.desktopLayout === 'sidebar') camState.layout = oss.desktopLayout;
+        if (CORNERS.includes(oss.camCorner)) camState.corner = oss.camCorner;
+        if (SIZES.includes(oss.camSize)) camState.size = oss.camSize;
+        if (typeof oss.showCam === 'boolean') camState.showCam = oss.showCam;
+        applyCamLayout();
+      },
+      onControl(action, params) {
+        if (action === 'set_cam_layout') {
+          const p = params || {};
+          if (p.layout === 'pip' || p.layout === 'sidebar') camState.layout = p.layout;
+          if (CORNERS.includes(p.corner)) camState.corner = p.corner;
+          if (SIZES.includes(p.size)) camState.size = p.size;
+          if (typeof p.showCam === 'boolean') camState.showCam = p.showCam;
+          applyCamLayout();
+          requestAnimationFrame(() => window.__OSS_SCENE__?.refreshApertures?.());
+        }
+      },
+    });
   </script>
 </body>
 </html>

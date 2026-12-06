@@ -4,9 +4,9 @@
     "tagline": "PLAY · CREATE · SHARE",
     "visible": true,
     "showLiveIndicator": true,
-    "liveText": "STREAM STARTING SOON",
+    "liveText": "LIVE",
     "socials": {
-      "visible": false,
+      "visible": true,
       "twitch": "channel",
       "youtube": "channel",
       "twitter": "channel",
@@ -17,46 +17,27 @@
   "game": {
     "badgeText": "GAME MODE",
     "tagline": "GAMEPLAY / GAMING STREAM",
-    "camLabel": "STREAMER // CAM",
-    "fps": 240,
-    "matchType": "COMPETITIVE",
-    "personalBest": "16:15.00",
-    "runCategory": "16 STARS · N64 ORIGINAL",
     "runTitle": "SUPER MARIO 64",
-    "splits": [
-      {
-        "name": "01 BOB-OMB",
-        "delta": "-00:14",
-        "time": "02:18",
-        "type": "negative"
-      },
-      {
-        "name": "02 WHOMP'S FORT",
-        "delta": "-00:42",
-        "time": "05:30",
-        "type": "negative"
-      },
-      {
-        "name": "03 CCM MOUNTAIN",
-        "delta": "+00:08",
-        "time": "09:15",
-        "type": "positive",
-        "active": true
-      },
-      {
-        "name": "04 BOWSER IN DARK",
-        "delta": "-00:25",
-        "time": "15:40",
-        "type": "negative"
-      }
+    "runCategory": "16 STARS · N64",
+    "personalBest": "16:15.00",
+    "fps": "60 FPS",
+    "camLabel": "STREAMER",
+    "camCorner": "bl",
+    "showCam": true,
+    "stats": [
+      { "label": "RANK", "value": "GOLD II" },
+      { "label": "STREAK", "value": "3W" }
     ]
   },
   "maker": {
     "projectName": "MAKER WORKBENCH 2026",
     "currentPhase": "02 ASSEMBLY",
+    "currentPhaseIndex": 1,
     "panelTitle": "PROJECT STATUS",
     "projectPrefix": "PROJECT:",
     "detail": "Hardware build · Custom enclosure · Live coding",
+    "specs": "Raspberry Pi · Linux",
+    "eta": "In Progress",
     "frames": {
       "main": "OVERHEAD CAM · WORKBENCH",
       "face": "STREAMER CAM",
@@ -69,12 +50,18 @@
       "04 TESTING"
     ],
     "showAuxView": true,
-    "panelStatus": "DEV: ACTIVE"
+    "showChatInPc": false
   },
   "print": {
     "projectName": "CUSTOM 3D & VINYL PRINTS",
     "material": "Holographic Adhesive Vinyl",
-    "currentPhase": "CUTTING & PRINTING",
+    "currentPhase": "02 CUT/PRINT",
+    "currentPhaseIndex": 1,
+    "eta": "01:15h",
+    "progress": 45,
+    "settings": "0.2mm · PLA · 210°C",
+    "camCorner": "br",
+    "showCam": true,
     "panelTitle": "PRODUCTION STATUS",
     "projectPrefix": "JOB:",
     "frames": {
@@ -95,38 +82,66 @@
     "showChatPanel": true,
     "chatTitle": "LIVE CHAT",
     "topic": "Questions, weekly projects, and community hangouts",
-    "chatPrompt": "Say hello in the chat!",
-    "chatStatus": "CONNECTED TO TWITCH",
+    "chatStatus": "CONNECTED",
     "frames": {
-      "face": "STREAMER"
+      "main": "MAIN CAMERA",
+      "guest": "GUEST"
     },
     "guestNameplates": [
       "GUEST 1",
-      "GUEST 2"
+      "GUEST 2",
+      "GUEST 3",
+      "GUEST 4",
+      "GUEST 5"
     ],
-    "podcastTitle": "OPEN STREAM PODCAST"
+    "guestRoles": [
+      "GUEST",
+      "GUEST",
+      "GUEST",
+      "GUEST",
+      "GUEST"
+    ],
+    "speakerStates": [
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "normal"
+    ],
+    "podcastTitle": "OPEN STREAM PODCAST",
+    "episodeBadge": "EP. 14",
+    "episodeTopic": "Weekly roundtable & community Q&A",
+    "footerBadge": "JUST CHATTING",
+    "camCountSingular": "CAMERA",
+    "camCountLabel": "CAMERAS",
+    "statusLabels": {
+      "normal": "● LIVE",
+      "speaking": "🎙️ SPEAKING",
+      "muted": "🔇 MUTED"
+    },
+    "podcastCameras": 4
   },
   "startingSoon": {
     "heroTag": "// LIVE BROADCAST",
-    "title": "STARTING",
-    "highlight": "GOING LIVE IN A MOMENT :)",
+    "title": "STARTING SOON",
+    "highlight": "GOING LIVE RIGHT NOW!",
     "subtitle": "WARMING UP AND SETTING UP GEAR...",
-    "countdownMinutes": 10,
     "footerNote": "OPEN STREAM SUITE · BROADCAST READY",
     "liveStatusText": "STARTING SOON",
-    "modeLabels": [
-      "01 // GAME",
-      "02 // MAKER",
-      "03 // PRINT",
-      "04 // CHILL"
-    ],
-    "showModesOverview": true,
     "badgeText": "STARTING SOON",
-    "countdownSeconds": 300
+    "countdownSeconds": 300,
+    "agendaTitle": "ON TODAY'S STREAM",
+    "agendaItems": [
+      "Welcome & community catch-up",
+      "Today's main project",
+      "Q&A and hangout"
+    ],
+    "showChatPanel": false
   },
   "beRightBack": {
     "title": "BE RIGHT BACK",
-    "subtitle": "SHORT BREAK...",
+    "subtitle": "SHORT BREAK · BACK IN A MOMENT",
     "statusPhrases": [
       "GRABBING A COFFEE...",
       "SETTING UP THE NEXT SCENE...",
@@ -137,49 +152,99 @@
     "footerNote": "THE STREAM WILL RESUME SHORTLY",
     "liveStatusText": "SHORT BREAK",
     "badgeText": "SHORT BREAK",
-    "countdownSeconds": 300
+    "countdownSeconds": 300,
+    "showTimer": true,
+    "showChatPanel": false
   },
   "ending": {
     "title": "THANKS FOR WATCHING",
     "subtitle": "SEE YOU IN THE NEXT STREAM",
-    "farewellMessage": "Thank you for hanging out today! Don't forget to follow the channel to catch the next stream.",
+    "farewellMessage": "Thank you for hanging out today! Follow the channel to catch the next stream.",
     "farewellTag": "// UNTIL NEXT TIME",
     "footerNote": "OPEN STREAM SUITE · STREAM CONCLUDED",
+    "nextStream": "NEXT STREAM · COMING SOON",
+    "creditsTitle": "CREDITS & COMMUNITY",
+    "showSocials": true,
     "liveStatusText": "STREAM ENDED",
     "badgeText": "OFFLINE",
     "credits": [
       "Thanks to all subscribers and VIPs for your support",
-      "See you on the next stream",
-      "Have a great day!"
+      "Thank you community for hanging out today",
+      "See you on the next stream!"
     ]
   },
   "pomodoro": {
     "taskName": "DEEP FOCUS & STUDY SESSION",
-    "panelTitle": "SESSION GOALS",
+    "subtitle": "Calm Lo-Fi focus & goal session",
+    "panelTitle": "POMODORO CYCLE",
     "focusSeconds": 1500,
     "shortBreakSeconds": 300,
-    "longBreakSeconds": 900
+    "longBreakSeconds": 900,
+    "mode": "focus",
+    "cycleCurrent": 1,
+    "cycleTotal": 4,
+    "showChatPanel": true,
+    "modeLabels": {
+      "focus": "DEEP FOCUS",
+      "shortBreak": "SHORT BREAK",
+      "longBreak": "LONG BREAK"
+    },
+    "tasks": [
+      { "text": "Review today's goals", "done": false },
+      { "text": "Main deep work block", "done": false },
+      { "text": "Wrap-up & notes", "done": false }
+    ]
   },
   "victory": {
-    "title": "VICTORY & CLUTCH CHAMPION",
-    "subtitle": "⚡ 1v4 CLUTCH CONQUERED · MATCH MVP",
-    "camLabel": "CHAMPION // REACTION FEED"
+    "title": "MATCH VICTORY!",
+    "subtitle": "⚡ CLUTCH PERFORMANCE · MATCH MVP",
+    "badgeText": "VICTORY · GG",
+    "camLabel": "REACTION // STREAMER",
+    "stats": [
+      { "label": "PLACE", "value": "1ST" },
+      { "label": "K/D/A", "value": "14 / 2 / 7" },
+      { "label": "RANK", "value": "MVP S+" }
+    ]
   },
   "art": {
     "canvasLabel": "🎨 CREATIVE CANVAS · DIGITAL ART",
-    "faceLabel": "✨ CREATOR // STREAM ✨",
-    "panelTitle": "ILLUSTRATION DETAILS",
+    "faceLabel": "✨ ARTIST // LIVE ✨",
+    "panelTitle": "ARTWORK DETAILS",
     "projectName": "Digital Illustration — 'Tea Afternoon'",
-    "currentPhase": "Final lineart & base coloring",
-    "detail": "Drawing Tablet · 4K Oil Brush · Pastel Palette"
+    "currentPhase": "LINEART",
+    "phases": ["SKETCH", "LINEART", "COLOR", "SHADING", "DETAILS"],
+    "detail": "Drawing Tablet · 4K Oil Brush · Pastel Palette",
+    "showChatPanel": true
   },
   "speedrun": {
-    "game": "ELDEN RING // ANY% GLITCHLESS",
-    "category": "GLITCHLESS · CURRENT RECORD ATTEMPT",
-    "runnerCam": "RUNNER CAM // LIVE"
+    "game": "ELDEN RING",
+    "category": "ANY% GLITCHLESS · RECORD ATTEMPT",
+    "runnerCam": "RUNNER CAM // LIVE",
+    "captureLabel": "GAMEPLAY",
+    "personalBest": "42:18",
+    "pbLabel": "TARGET PB",
+    "attemptPrefix": "ATTEMPT",
+    "colSplit": "SPLIT",
+    "colDelta": "DELTA",
+    "colTime": "TIME",
+    "splitsLabel": "SPLITS",
+    "attemptNumber": 12,
+    "currentSplit": 0,
+    "splits": [
+      { "name": "1. Prologue / Intro", "time": "04:12" },
+      { "name": "2. Central Sector", "time": "16:40" },
+      { "name": "3. Final Bosses", "time": "34:05" },
+      { "name": "4. Final Finish", "time": "42:18" }
+    ]
   },
   "oss": {
     "mainCamLabel": "MAIN CAMERA // HOST",
+    "screenCamLabel": "SCREEN SHARE",
+    "topicBadge": "TOPIC",
+    "desktopNote": "Sharing workspace, code & live projects",
+    "desktopLayout": "pip",
+    "camCorner": "br",
+    "showCam": true,
     "newsHeadline": "Live community debate with chat · News, highlights and thoughts",
     "podcastHost": "HOST // PRESENTER",
     "podcastGuest": "GUEST // CO-HOST",
@@ -188,6 +253,10 @@
   },
   "cozy": {
     "cafeCamLabel": "☕ Cozy Cafe & Chat",
+    "cafeBadge": "COZY CAFE",
+    "coffeeBadge": "COFFEE BREAK",
+    "moodText": "☕ Freshly brewed coffee",
+    "musicLabel": "🎵 Lo-Fi Beats",
     "chatTitle": "💬 Cafe Corner",
     "studyCamLabel": "📖 STUDY DESK · STREAM",
     "showChatPanel": true

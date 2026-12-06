@@ -5,42 +5,413 @@
   <title>Maker Ending — Open Stream Suite v5</title>
   <link rel="stylesheet" href="/core/oss-core.css">
   <link rel="stylesheet" href="/core/overlay-scene.css">
+  <style>
+    @layer widget {
+      @keyframes creditsRollIn {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .oss-scene .is-hidden {
+        display: none;
+      }
+
+      .signoff-stage {
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .signoff-shell {
+        width: min(1560px, 100%);
+        max-height: min(720px, 100%);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-height: 0;
+        min-width: 0;
+      }
+
+      /* Banda técnica superior completa: Acta de cierre */
+      .signoff-band {
+        padding: 18px 26px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+        min-width: 0;
+      }
+
+      .signoff-band-hero {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        min-width: 0;
+        flex: 1 1 520px;
+      }
+
+      .signoff-band-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .signoff-tag {
+        font-family: var(--oss-font-display);
+        font-size: 0.84em;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        color: var(--oss-accent-2);
+      }
+
+      .signoff-title {
+        font-size: clamp(2em, 3.3vw, 3em);
+        line-height: 1.06;
+      }
+
+      .signoff-project-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 12px 16px;
+        border-radius: calc(var(--oss-radius) * 0.7);
+        border: 1px solid color-mix(in srgb, var(--oss-border) 42%, transparent);
+        background: color-mix(in srgb, var(--oss-surface-raw) 44%, transparent);
+        min-width: 0;
+        flex: 0 1 520px;
+      }
+
+      .signoff-project-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .signoff-project-prefix {
+        font-family: var(--oss-font-display);
+        font-size: 0.74em;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: var(--oss-accent-2);
+      }
+
+      .signoff-project-name {
+        font-size: 1.06em;
+        font-weight: 800;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .signoff-phase-pill {
+        font-size: 0.75em;
+        font-weight: 700;
+        padding: 4px 11px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* Grid inferior 2 columnas */
+      .signoff-grid {
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .signoff-panel-left {
+        padding: 28px 32px;
+        justify-content: center;
+        gap: 18px;
+      }
+
+      .signoff-subtitle {
+        font-size: clamp(1.15em, 1.65vw, 1.48em);
+        font-weight: 700;
+        color: var(--oss-text);
+      }
+
+      .signoff-message-box {
+        padding: 16px 20px;
+        border-radius: calc(var(--oss-radius) * 0.72);
+        border: 1px solid color-mix(in srgb, var(--oss-border) 38%, transparent);
+        border-left: 4px solid var(--oss-accent);
+        background: color-mix(in srgb, var(--oss-surface-raw) 44%, transparent);
+      }
+
+      .signoff-message {
+        margin: 0;
+        font-size: 1.04em;
+        line-height: 1.55;
+        color: var(--oss-text);
+      }
+
+      .signoff-next {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        align-self: flex-start;
+        padding: 8px 14px;
+        border-radius: calc(var(--oss-radius) * 0.65);
+        border: 1px solid color-mix(in srgb, var(--oss-border) 40%, transparent);
+        background: color-mix(in srgb, var(--oss-surface-raw) 48%, transparent);
+        font-family: var(--oss-font-display);
+        font-size: 0.84em;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: var(--oss-accent);
+      }
+
+      .signoff-panel-right {
+        padding: 28px 32px;
+        justify-content: flex-start;
+        gap: 14px;
+      }
+
+      .signoff-credits-top {
+        padding-bottom: 10px;
+        border-bottom: 1px solid color-mix(in srgb, var(--oss-border) 32%, transparent);
+        flex-shrink: 0;
+      }
+
+      .signoff-credits-head {
+        margin: 0;
+        font-size: 1.08em;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+
+      .signoff-panel-right .oss-credits-viewport {
+        max-height: 360px;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+
+      .oss-credits-list.is-replaying li {
+        animation: creditsRollIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .oss-credits-list.is-replaying li {
+          animation: none;
+        }
+      }
+
+      :root.no-animations .oss-credits-list.is-replaying li {
+        animation: none;
+      }
+
+      .oss-social-chip svg {
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .signoff-footer-status {
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+    }
+  </style>
 </head>
 <body>
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
-      <div class="oss-brand-cluster">
+      <div id="brand-cluster" class="oss-brand-cluster">
         <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
+        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · COMPARTIR</span>
       </div>
-      <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+      <div class="oss-bar-cluster">
+        <span class="oss-live-pill" data-oss-pill>
+          <span class="oss-live-dot is-offline"></span>
+          <span data-text-key="ending.liveStatusText">FIN DE TRANSMISIÓN</span>
+        </span>
       </div>
     </header>
-    <main class="oss-screen-center">
-      <section class="oss-screen-card" data-oss-surface="panel">
-        <span class="oss-live-pill" data-oss-pill><span data-text-key="ending.badgeText">OFFLINE</span></span>
-        <h1 class="oss-hero-title" data-text-key="ending.title">STREAM FINALIZADO</h1>
-        <p class="oss-hero-subtitle" data-text-key="ending.subtitle">¡MUCHAS GRACIAS POR ACOMPAÑARME!</p>
-        <ul id="ending-credits" class="oss-credits-list"></ul>
+
+    <main class="signoff-stage">
+      <div class="signoff-shell">
+      <section class="signoff-band" data-oss-surface="compact">
+        <div class="signoff-band-hero">
+          <div class="signoff-band-meta">
+            <span class="oss-live-pill" data-oss-pill>
+              <span class="oss-live-dot is-offline"></span>
+              <span data-text-key="ending.badgeText">OFFLINE</span>
+            </span>
+            <span class="signoff-tag" data-text-key="ending.farewellTag">// HASTA LA PRÓXIMA</span>
+          </div>
+          <h1 class="oss-hero-title signoff-title" data-text-key="ending.title">GRACIAS POR PASARTE</h1>
+        </div>
+
+        <div class="signoff-project-box">
+          <div class="signoff-project-info">
+            <span class="signoff-project-prefix" data-text-key="maker.projectPrefix">PROYECTO:</span>
+            <strong class="signoff-project-name" data-oss-title data-text-key="maker.projectName">SUPER ESTACION MAKER 2026</strong>
+          </div>
+          <span class="signoff-phase-pill" data-oss-pill data-text-key="maker.currentPhase">02 MONTAJE</span>
+        </div>
       </section>
+
+      <div class="signoff-grid">
+        <section class="oss-screen-panel signoff-panel-left" data-oss-surface="panel">
+          <p class="oss-hero-subtitle signoff-subtitle" data-text-key="ending.subtitle">NOS VEMOS EN EL PRÓXIMO DIRECTO</p>
+
+          <div class="signoff-message-box">
+            <p class="signoff-message" data-text-key="ending.farewellMessage">¡Gracias por acompañar el stream! Recuerda seguir el canal para no perderte el próximo directo.</p>
+          </div>
+
+          <div class="signoff-next">
+            <span class="oss-live-dot is-offline" aria-hidden="true"></span>
+            <span data-text-key="ending.nextStream">PRÓXIMO DIRECTO · MUY PRONTO</span>
+          </div>
+
+          <div id="ending-socials" class="oss-social-row"></div>
+        </section>
+
+        <aside class="oss-screen-panel signoff-panel-right" data-oss-surface="panel">
+          <div class="signoff-credits-top">
+            <h2 id="ending-credits-heading" class="signoff-credits-head" data-oss-title data-text-key="ending.creditsTitle">CRÉDITOS &amp; COMUNIDAD</h2>
+          </div>
+          <div id="credits-viewport" class="oss-credits-viewport">
+            <ul id="ending-credits" class="oss-credits-list"></ul>
+          </div>
+        </aside>
+      </div>
+      </div>
     </main>
+
     <footer class="oss-bottombar" data-oss-bar>
-      <span data-oss-muted data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
-      <span data-oss-badge data-text-key="ending.liveStatusText">FIN DEL STREAM</span>
+      <span class="oss-bar-truncate" data-text-key="ending.footerNote">ANDORINA · TRANSMISIÓN FINALIZADA</span>
+      <span class="signoff-footer-status" data-oss-badge data-text-key="ending.liveStatusText">FIN DE TRANSMISIÓN</span>
     </footer>
   </div>
+
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
+
+    const brandEl = document.getElementById('brand-cluster');
+    const creditsViewport = document.getElementById('credits-viewport');
     const creditsEl = document.getElementById('ending-credits');
+    const socialsEl = document.getElementById('ending-socials');
+
+    const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+    const SOCIAL_ICONS = {
+      twitch: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16v12l-4 4h-4l-3 3v-3H4z"/><path d="M10 7v4M15 7v4"/></svg>',
+      youtube: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></svg>',
+      twitter: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>',
+      instagram: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+      github: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="14" y1="5" x2="10" y2="19"/></svg>',
+    };
+
+    function renderSocials(socials, showFlag) {
+      if (!socials || socials.visible === false || showFlag === false) {
+        socialsEl.innerHTML = '';
+        socialsEl.classList.add('is-hidden');
+        return;
+      }
+      const order = ['twitch', 'youtube', 'twitter', 'instagram', 'github'];
+      const chips = order
+        .map((key) => {
+          const raw = String(socials[key] ?? '').trim();
+          if (!raw) return '';
+          const handle = raw.startsWith('@') || raw.startsWith('http') ? raw : `@${raw}`;
+          return `<span class="oss-social-chip">${SOCIAL_ICONS[key]}<span>${esc(handle)}</span></span>`;
+        })
+        .filter(Boolean);
+      socialsEl.innerHTML = chips.join('');
+      socialsEl.classList.toggle('is-hidden', chips.length === 0);
+    }
+
+    let scrollRafId = 0;
+    let lastCreditsKey = '';
+
+    const isReducedMotion = () => (
+      document.documentElement.classList.contains('no-animations')
+      || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    );
+
+    function stopScroll() {
+      if (scrollRafId) {
+        cancelAnimationFrame(scrollRafId);
+        scrollRafId = 0;
+      }
+    }
+
+    function playCreditsScroll() {
+      stopScroll();
+      creditsViewport.scrollTop = 0;
+      creditsEl.classList.remove('is-replaying');
+      if (isReducedMotion()) return;
+
+      void creditsEl.offsetWidth;
+      creditsEl.classList.add('is-replaying');
+
+      const maxScroll = creditsViewport.scrollHeight - creditsViewport.clientHeight;
+      if (maxScroll <= 4) return;
+
+      const durationMs = Math.max(8000, Math.min(35000, maxScroll * 28));
+      const startTime = performance.now();
+      const step = (now) => {
+        if (isReducedMotion()) {
+          stopScroll();
+          return;
+        }
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        creditsViewport.scrollTop = maxScroll * t;
+        if (t < 1) {
+          scrollRafId = requestAnimationFrame(step);
+        } else {
+          scrollRafId = 0;
+        }
+      };
+      scrollRafId = requestAnimationFrame(step);
+    }
+
     initScene({
       sceneKey: 'ending',
       onTexts(t) {
-        const list = Array.isArray(t?.ending?.credits) ? t.ending.credits : [];
-        const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-        creditsEl.innerHTML = list.map((line) => `<li>${esc(line)}</li>`).join('');
+        const ch = t.channel || {};
+        brandEl.classList.toggle('is-hidden', ch.visible === false);
+
+        const ed = t.ending || {};
+        renderSocials(ch.socials, ed.showSocials);
+
+        const list = Array.isArray(ed.credits) ? ed.credits.map((x) => String(x ?? '').trim()).filter(Boolean) : [];
+        const key = JSON.stringify(list);
+        if (key !== lastCreditsKey) {
+          lastCreditsKey = key;
+          creditsEl.innerHTML = list
+            .map((line, i) => `<li style="animation-delay:${Math.min(i * 90, 900)}ms;">${esc(line)}</li>`)
+            .join('');
+          playCreditsScroll();
+        }
+      },
+      onControl(action) {
+        if (action === 'replay_credits') {
+          playCreditsScroll();
+        }
       },
     });
   </script>

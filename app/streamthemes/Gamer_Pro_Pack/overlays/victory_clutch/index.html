@@ -7,7 +7,155 @@
   <link rel="stylesheet" href="/core/overlay-scene.css">
   <style>
     @layer widget {
-      .oss-victory-grid { grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.8fr); align-items: stretch; }
+      @keyframes ossVictoryTrophy {
+        0% { transform: scale(1) translateY(0); }
+        25% { transform: scale(1.16) translateY(-8px) rotate(-4deg); }
+        55% { transform: scale(1.1) translateY(-4px) rotate(3deg); }
+        100% { transform: scale(1) translateY(0) rotate(0deg); }
+      }
+
+      @keyframes ossVictoryHalo {
+        0% { transform: scale(0.75); opacity: 0.9; }
+        100% { transform: scale(1.65); opacity: 0; }
+      }
+
+      @keyframes ossVictoryPanel {
+        0%, 100% {
+          box-shadow: var(--oss-shadow), var(--oss-glow);
+          border-color: var(--oss-border);
+        }
+        35% {
+          box-shadow:
+            0 0 36px color-mix(in srgb, var(--oss-accent) 55%, transparent),
+            0 0 64px color-mix(in srgb, var(--oss-accent-2) 35%, transparent),
+            var(--oss-shadow);
+          border-color: var(--oss-accent);
+        }
+      }
+
+      .oss-stage-main.oss-victory-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.85fr);
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .oss-victory-dock {
+        padding: 14px 22px 18px;
+      }
+
+      .oss-victory-dock .oss-kpi-card {
+        border-left: 3px solid var(--oss-accent);
+        background:
+          linear-gradient(90deg, color-mix(in srgb, var(--oss-accent) 9%, transparent) 0%, transparent 48%),
+          color-mix(in srgb, var(--oss-surface-raw) 44%, transparent);
+      }
+
+      .oss-kpi-label {
+        font-size: 0.72em;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--oss-text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .oss-kpi-value {
+        font-family: var(--oss-font-display);
+        font-size: 1.35em;
+        font-weight: 800;
+        color: var(--oss-accent);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .oss-victory-panel {
+        align-self: center;
+        width: 100%;
+        min-height: min(560px, 100%);
+        padding: 44px 36px;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        gap: 18px;
+        overflow: hidden;
+      }
+
+      .oss-victory-panel .oss-hero-title,
+      .oss-victory-panel .oss-hero-subtitle {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+
+      .oss-trophy-stage {
+        position: relative;
+        width: 112px;
+        height: 112px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .oss-trophy-halo {
+        position: absolute;
+        inset: 6px;
+        border-radius: 50%;
+        border: 2px solid color-mix(in srgb, var(--oss-accent) 55%, transparent);
+        background: radial-gradient(
+          circle,
+          color-mix(in srgb, var(--oss-accent) 22%, transparent) 0%,
+          color-mix(in srgb, var(--oss-accent-2) 10%, transparent) 55%,
+          transparent 75%
+        );
+        pointer-events: none;
+      }
+
+      .oss-trophy-svg {
+        position: relative;
+        z-index: 1;
+        width: 92px;
+        height: 92px;
+        color: var(--oss-accent);
+        filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--oss-accent) 35%, transparent));
+      }
+
+      .oss-svg-laurel {
+        color: var(--oss-accent-2);
+      }
+
+      .oss-victory-panel.is-celebrating {
+        animation: ossVictoryPanel 1.4s ease-out 2;
+      }
+
+      .oss-victory-panel.is-celebrating .oss-trophy-svg {
+        animation: ossVictoryTrophy 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2;
+      }
+
+      .oss-victory-panel.is-celebrating .oss-trophy-halo {
+        animation: ossVictoryHalo 1.1s ease-out 2;
+      }
+
+      .is-hidden {
+        display: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .oss-victory-panel.is-celebrating,
+        .oss-victory-panel.is-celebrating .oss-trophy-svg,
+        .oss-victory-panel.is-celebrating .oss-trophy-halo {
+          animation: none;
+        }
+      }
+
+      :root.no-animations .oss-victory-panel.is-celebrating,
+      :root.no-animations .oss-victory-panel.is-celebrating .oss-trophy-svg,
+      :root.no-animations .oss-victory-panel.is-celebrating .oss-trophy-halo {
+        animation: none;
+      }
     }
   </style>
 </head>
@@ -16,29 +164,119 @@
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
       <div class="oss-brand-cluster">
-        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
+        <span id="brand-name" class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · COMPARTIR</span>
       </div>
-      <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+      <div class="oss-bar-cluster">
+        <span class="oss-scene-pill" data-oss-pill data-text-key="victory.badgeText">VICTORIA · GG</span>
+        <div class="oss-live-pill" data-oss-pill>
+          <span id="live-dot" class="oss-live-dot"></span>
+          <span data-text-key="channel.liveText">EN DIRECTO</span>
+        </div>
       </div>
     </header>
     <main class="oss-stage-main oss-victory-grid">
-      <div class="oss-cam-frame " data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="victory.camLabel">STREAMER</span>
+      <div class="oss-main-col">
+        <div class="oss-fit-16x9">
+          <div class="oss-cam-frame oss-cam-16x9" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+            <span class="oss-cam-tag" data-text-key="victory.camLabel">REACCIÓN // STREAMER</span>
+          </div>
+        </div>
+        <div id="victory-dock" class="oss-dock-strip oss-victory-dock" data-oss-surface="compact">
+          <div id="victory-stats" class="oss-kpi-grid"></div>
+        </div>
       </div>
-      <section class="oss-panel-card" data-oss-surface="panel" style="justify-content:center;align-items:center;text-align:center;">
-        <span class="oss-live-pill" data-oss-pill><span>🏆</span><span data-text-key="game.badgeText">CLUTCH GG</span></span>
-        <h1 class="oss-hero-title" data-text-key="victory.title">¡VICTORIA!</h1>
-        <p class="oss-hero-subtitle" data-text-key="victory.subtitle">CLUTCH DEL DÍA · GG WP</p>
+      <section id="victory-panel" class="oss-screen-panel oss-victory-panel" data-oss-surface="panel">
+        <div class="oss-trophy-stage" aria-hidden="true">
+          <span class="oss-trophy-halo"></span>
+          <svg class="oss-trophy-svg" viewBox="0 0 96 96" fill="none">
+            <g class="oss-svg-laurel" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 68C14 58 12 43 16 29"/>
+              <path d="M16 40C11 38 9 33 11 28"/>
+              <path d="M16 52C10 51 8 46 10 41"/>
+              <path d="M19 63C13 63 11 59 13 54"/>
+              <path d="M74 68C82 58 84 43 80 29"/>
+              <path d="M80 40C85 38 87 33 85 28"/>
+              <path d="M80 52C86 51 88 46 86 41"/>
+              <path d="M77 63C83 63 85 59 83 54"/>
+            </g>
+            <path d="M32 22H64V40C64 50.5 56.8 58 48 58C39.2 58 32 50.5 32 40V22Z" stroke="currentColor" stroke-width="3.2" fill="color-mix(in srgb, var(--oss-accent) 18%, transparent)"/>
+            <path d="M32 27H24C24 37 27 43 33 44" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M64 27H72C72 37 69 43 63 44" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M48 58V70" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M35 76H61L57 70H39L35 76Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round" fill="color-mix(in srgb, var(--oss-accent) 24%, transparent)"/>
+            <path d="M48 29L50.8 34.7L57 35.6L52.5 40L53.6 46.2L48 43.3L42.4 46.2L43.5 40L39 35.6L45.2 34.7L48 29Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="oss-live-pill" data-oss-pill>
+          <span class="oss-live-dot"></span>
+          <span data-text-key="victory.badgeText">VICTORIA · GG</span>
+        </span>
+        <h1 class="oss-hero-title" data-text-key="victory.title">¡VICTORIA EN LA PARTIDA!</h1>
+        <p class="oss-hero-subtitle" data-text-key="victory.subtitle">⚡ REMONTADA ÉPICA · MVP DEL PARTIDO</p>
       </section>
     </main>
   </div>
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
-    initScene({ sceneKey: 'gamer_victory' });
+
+    const statsEl = document.getElementById('victory-stats');
+    const dockEl = document.getElementById('victory-dock');
+    const panelEl = document.getElementById('victory-panel');
+    const brandNameEl = document.getElementById('brand-name');
+    const liveDotEl = document.getElementById('live-dot');
+
+    let celebrateTimer = null;
+
+    const esc = (s) => String(s ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+
+    const renderStats = (stats) => {
+      if (!statsEl) return;
+      const list = Array.isArray(stats) ? stats.filter((s) => s && (s.label || s.value)) : [];
+      if (dockEl) dockEl.classList.toggle('is-hidden', list.length === 0);
+      statsEl.innerHTML = list.map((s) => `
+        <div class="oss-kpi-card">
+          <span class="oss-kpi-label">${esc(s.label)}</span>
+          <strong class="oss-kpi-value">${esc(s.value)}</strong>
+        </div>
+      `).join('');
+    };
+
+    const animationsDisabled = () => (
+      document.documentElement.classList.contains('no-animations')
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+
+    const triggerCelebration = () => {
+      if (!panelEl || animationsDisabled()) return;
+      panelEl.classList.remove('is-celebrating');
+      void panelEl.offsetWidth;
+      panelEl.classList.add('is-celebrating');
+      clearTimeout(celebrateTimer);
+      celebrateTimer = setTimeout(() => {
+        panelEl.classList.remove('is-celebrating');
+      }, 2800);
+    };
+
+    initScene({
+      sceneKey: 'gamer_victory',
+      onTexts(t) {
+        const ch = t?.channel || {};
+        if (brandNameEl) brandNameEl.classList.toggle('is-hidden', ch.visible === false);
+        if (liveDotEl) liveDotEl.classList.toggle('is-hidden', ch.showLiveIndicator === false);
+        renderStats(t?.victory?.stats);
+      },
+      onControl(action) {
+        if (action === 'celebrate') {
+          triggerCelebration();
+        }
+      },
+    });
   </script>
 </body>
 </html>

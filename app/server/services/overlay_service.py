@@ -32,15 +32,25 @@ DEFAULT_OVERLAY_TEXTS = {
     "game": {
         "badgeText": "GAME MODE",
         "tagline": "MODO JUEGO / GAMEPLAY",
+        "runTitle": "MODO JUEGO",
         "camLabel": "STREAMER",
         "fps": "60 FPS",
         "runCategory": "ANY%",
-        "personalBest": "00:42:18"
+        "personalBest": "00:42:18",
+        "camCorner": "bl",
+        "showCam": True,
+        "stats": [
+            {"label": "RANGO", "value": "ORO"},
+            {"label": "RACHA", "value": "3W"}
+        ]
     },
     "maker": {
         "projectName": "NAS CON RASPBERRY PI",
         "currentPhase": "02 MONTAJE",
+        "currentPhaseIndex": 1,
         "detail": "Armbian OS · PCB v1.2 · Caja a medida",
+        "specs": "Raspberry Pi · Linux",
+        "eta": "En progreso",
         "panelTitle": "ESTADO DEL PROYECTO",
         "projectPrefix": "PROYECTO:",
         "frames": {
@@ -54,12 +64,19 @@ DEFAULT_OVERLAY_TEXTS = {
             "03 SOFTWARE",
             "04 PRUEBAS"
         ],
-        "showAuxView": True
+        "showAuxView": True,
+        "showChatInPc": False
     },
     "print": {
         "projectName": "PEGATINAS PERSONALIZADAS",
         "material": "Vinilo Holográfico Adhesivo",
         "currentPhase": "CORTE DE VINILO",
+        "currentPhaseIndex": 1,
+        "eta": "01:15h",
+        "progress": 45,
+        "settings": "0.2mm · Estándar",
+        "camCorner": "br",
+        "showCam": True,
         "panelTitle": "TRABAJO DE CORTE / IMPRESIÓN",
         "projectPrefix": "TRABAJO:",
         "frames": {
@@ -80,7 +97,17 @@ DEFAULT_OVERLAY_TEXTS = {
         "chatTitle": "CHAT DEL STREAM",
         "chatStatus": "CONECTADO A TWITCH",
         "podcastTitle": "OPEN STREAM PODCAST",
+        "episodeBadge": "EP. 01",
+        "episodeTopic": "Mesa redonda con la comunidad",
+        "footerBadge": "CHARLA EN DIRECTO",
         "podcastCameras": 2,
+        "camCountSingular": "CÁMARA",
+        "camCountLabel": "CÁMARAS",
+        "statusLabels": {
+            "normal": "● EN VIVO",
+            "speaking": "🎙️ HABLANDO",
+            "muted": "🔇 MUTE"
+        },
         "showChatPanel": True,
         "topic": "CHARLA EN DIRECTO · COMUNIDAD",
         "frames": {
@@ -90,15 +117,42 @@ DEFAULT_OVERLAY_TEXTS = {
         "guestNameplates": [
             "INVITADO 1",
             "INVITADO 2",
-            "INVITADO 3"
+            "INVITADO 3",
+            "INVITADO 4",
+            "INVITADO 5"
+        ],
+        "guestRoles": [
+            "INVITADO",
+            "INVITADO",
+            "INVITADO",
+            "INVITADO",
+            "INVITADO"
+        ],
+        "speakerStates": [
+            "normal",
+            "normal",
+            "normal",
+            "normal",
+            "normal",
+            "normal"
         ]
     },
     "startingSoon": {
         "title": "EL STREAM EMPIEZA PRONTO",
         "subtitle": "PREPARANDO CAFÉ Y REVISANDO CABLES...",
         "countdownSeconds": 300,
-        "badgeText": "STARTING SOON",
-        "liveStatusText": "EMPEZANDO..."
+        "badgeText": "INICIANDO",
+        "liveStatusText": "EMPEZANDO...",
+        "heroTag": "// DIRECTO EN BREVE",
+        "highlight": "¡ARRANCAMOS EN DIRECTO!",
+        "footerNote": "ANDORINA · OPEN STREAM SUITE",
+        "agendaTitle": "HOY EN EL DIRECTO",
+        "agendaItems": [
+            "Bienvenida y charla inicial",
+            "Bloque principal de hoy",
+            "Preguntas y comunidad"
+        ],
+        "showChatPanel": False
     },
     "beRightBack": {
         "title": "YA VUELVO",
@@ -106,6 +160,9 @@ DEFAULT_OVERLAY_TEXTS = {
         "countdownSeconds": 300,
         "badgeText": "PAUSA TÉCNICA",
         "liveStatusText": "PAUSA",
+        "showTimer": True,
+        "showChatPanel": False,
+        "footerNote": "EL DIRECTO CONTINÚA EN BREVES INSTANTES",
         "statusPhrases": [
             "UN BREVE DESCANSO · VOLVEMOS ENSEGUIDA",
             "RECARGANDO ENERGÍAS Y CAFÉ...",
@@ -118,6 +175,12 @@ DEFAULT_OVERLAY_TEXTS = {
         "subtitle": "¡MUCHAS GRACIAS POR ACOMPAÑARME!",
         "badgeText": "OFFLINE",
         "liveStatusText": "FIN DEL STREAM",
+        "farewellTag": "// HASTA LA PRÓXIMA",
+        "farewellMessage": "¡Gracias por acompañarme en este directo! Nos vemos muy pronto.",
+        "footerNote": "ANDORINA · TRANSMISIÓN FINALIZADA",
+        "nextStream": "PRÓXIMO DIRECTO · MUY PRONTO",
+        "creditsTitle": "CRÉDITOS & COMUNIDAD",
+        "showSocials": True,
         "credits": [
             "Gracias por el apoyo a todos los suscriptores y vips",
             "Nos vemos en el próximo directo",
@@ -126,16 +189,39 @@ DEFAULT_OVERLAY_TEXTS = {
     },
     "pomodoro": {
         "taskName": "SESIÓN DE CONCENTRACIÓN & ESTUDIO",
+        "subtitle": "Sesión de enfoque y productividad",
         "panelTitle": "CICLO POMODORO",
         "mode": "focus",
         "focusSeconds": 1500,
         "shortBreakSeconds": 300,
-        "longBreakSeconds": 900
+        "longBreakSeconds": 900,
+        "cycleCurrent": 1,
+        "cycleTotal": 4,
+        "showChatPanel": True,
+        "modeLabels": {
+            "focus": "CONCENTRACIÓN",
+            "shortBreak": "DESCANSO CORTO",
+            "longBreak": "DESCANSO LARGO"
+        },
+        "tasks": [
+            {"text": "Revisar objetivos de la sesión", "done": False},
+            {"text": "Bloque principal de trabajo", "done": False},
+            {"text": "Repaso y notas finales", "done": False}
+        ]
     },
     "speedrun": {
         "game": "SPEEDRUN",
         "category": "ANY% GLITCHLESS",
         "runnerCam": "RUNNER",
+        "captureLabel": "GAMEPLAY",
+        "personalBest": "42:18",
+        "pbLabel": "PB OBJETIVO",
+        "attemptPrefix": "INTENTO",
+        "colSplit": "SEGMENTO",
+        "colDelta": "DELTA",
+        "colTime": "TIEMPO",
+        "splitsLabel": "SPLITS",
+        "attemptNumber": 1,
         "currentSplit": 0,
         "splits": [
             {"name": "1. Prólogo / Intro", "time": "04:12"},
@@ -146,8 +232,14 @@ DEFAULT_OVERLAY_TEXTS = {
     },
     "victory": {
         "title": "¡VICTORIA!",
-        "subtitle": "CLUTCH DEL DÍA · GG WP",
-        "camLabel": "STREAMER"
+        "subtitle": "REMONTADA DEL DÍA · GG WP",
+        "badgeText": "VICTORIA · GG",
+        "camLabel": "STREAMER",
+        "stats": [
+            {"label": "RESULTADO", "value": "1º LUGAR"},
+            {"label": "K/D/A", "value": "14 / 2 / 7"},
+            {"label": "RANGO", "value": "MVP S+"}
+        ]
     },
     "art": {
         "canvasLabel": "MESA DE ARTE / LIENZO",
@@ -155,10 +247,18 @@ DEFAULT_OVERLAY_TEXTS = {
         "panelTitle": "OBRA ACTUAL",
         "projectName": "ILUSTRACIÓN DIGITAL",
         "currentPhase": "BOCETO",
-        "detail": "Tinta · Acuarela · Trazo"
+        "phases": ["BOCETO", "LINEART", "COLOR", "SOMBRAS", "DETALLES"],
+        "detail": "Tinta · Acuarela · Trazo",
+        "showChatPanel": True
     },
     "oss": {
         "mainCamLabel": "CÁMARA PRINCIPAL",
+        "screenCamLabel": "PANTALLA COMPARTIDA",
+        "topicBadge": "TEMA",
+        "desktopNote": "Compartiendo escritorio y proyectos en vivo",
+        "desktopLayout": "pip",
+        "camCorner": "br",
+        "showCam": True,
         "newsHeadline": "BIENVENIDOS AL DIRECTO",
         "podcastHost": "HOST",
         "podcastGuest": "INVITADO",
@@ -167,6 +267,10 @@ DEFAULT_OVERLAY_TEXTS = {
     },
     "cozy": {
         "cafeCamLabel": "CÁMARA PRINCIPAL",
+        "cafeBadge": "CAFÉ & CHARLA",
+        "coffeeBadge": "PAUSA DE CAFÉ",
+        "moodText": "☕ Café recién hecho",
+        "musicLabel": "🎵 Lo-Fi Beats",
         "chatTitle": "CAFÉ & CHAT",
         "studyCamLabel": "ESTUDIO LO-FI",
         "showChatPanel": True

@@ -5,56 +5,279 @@
   <title>Podcast &amp; Entrevista — Open Stream Suite v5</title>
   <link rel="stylesheet" href="/core/oss-core.css">
   <link rel="stylesheet" href="/core/overlay-scene.css">
+  <style>
+    @layer widget {
+      .oss-scene .is-hidden {
+        display: none;
+      }
+
+      .oss-podcast-brand-sep {
+        width: 1px;
+        height: 16px;
+        background: color-mix(in srgb, var(--oss-border) 55%, transparent);
+        flex-shrink: 0;
+      }
+
+      .oss-podcast-title-tag {
+        font-family: var(--oss-font-display);
+        font-size: 0.94em;
+        font-weight: 700;
+        color: var(--oss-text);
+        opacity: 0.92;
+      }
+
+      .oss-episode-badge {
+        font-size: 0.76em;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+      }
+
+      .oss-podcast-grid[data-cams="7"],
+      .oss-podcast-grid[data-cams="8"] {
+        grid-template-columns: repeat(4, minmax(0, min(22vw, 410px)));
+        row-gap: 32px;
+        column-gap: 18px;
+      }
+
+      .oss-speaker-meta .oss-cam-tag {
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: calc(100% - 120px);
+      }
+
+      .oss-speaker-role {
+        font-weight: 500;
+        opacity: 0.82;
+        font-size: 0.9em;
+      }
+
+      .oss-speaker-role:empty {
+        display: none;
+      }
+
+      .oss-speaker-role:not(:empty)::before {
+        content: " · ";
+        opacity: 0.7;
+      }
+
+      .oss-speaker-status {
+        flex-shrink: 0;
+      }
+
+      .oss-podcast-card.is-speaking .oss-speaker-status {
+        background: color-mix(in srgb, var(--oss-accent) 24%, var(--oss-bar-bg));
+        border-color: var(--oss-accent);
+        color: var(--oss-accent);
+      }
+
+      .oss-podcast-topic {
+        flex: 1 1 auto;
+        font-weight: 700;
+      }
+
+      .oss-podcast-count {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-weight: 700;
+        font-size: 0.85em;
+        letter-spacing: 0.05em;
+      }
+    }
+  </style>
 </head>
 <body>
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
-      <div class="oss-brand-cluster">
+      <div id="brand-cluster" class="oss-brand-cluster">
         <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="oss-brand-tagline" data-text-key="chill.podcastTitle">OPEN STREAM PODCAST</span>
+        <span class="oss-podcast-brand-sep" aria-hidden="true"></span>
+        <span class="oss-brand-tagline oss-podcast-title-tag" data-text-key="chill.podcastTitle">OPEN STREAM PODCAST</span>
       </div>
-      <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+      <div class="oss-bar-cluster">
+        <span class="oss-episode-badge" data-oss-pill data-text-key="chill.episodeBadge">EP. 01</span>
+        <div id="live-pill" class="oss-live-pill" data-oss-pill>
+          <span class="oss-live-dot" aria-hidden="true"></span>
+          <span data-text-key="channel.liveText">EN DIRECTO</span>
+        </div>
       </div>
     </header>
     <main id="podcast-grid" class="oss-podcast-grid" data-cams="2">
-      <div class="oss-cam-frame oss-podcast-card" data-oss-cam data-cam-slot="1">
+      <div class="oss-cam-frame oss-podcast-card oss-cam-16x9" data-oss-cam data-cam-slot="1">
         <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="oss.podcastHost">HOST</span>
+        <div class="oss-speaker-meta">
+          <span class="oss-cam-tag" data-text-key="oss.mainCamLabel">CÁMARA PRINCIPAL</span>
+          <span class="oss-speaker-status" data-oss-pill data-text-key="chill.statusLabels.normal">● EN VIVO</span>
+        </div>
       </div>
-      <div class="oss-cam-frame oss-podcast-card" data-oss-cam data-cam-slot="2">
+      <div class="oss-cam-frame oss-podcast-card oss-cam-16x9" data-oss-cam data-cam-slot="2">
         <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="chill.guestNameplates.0">INVITADO 1</span>
+        <div class="oss-speaker-meta">
+          <span class="oss-cam-tag"><span data-text-key="chill.guestNameplates.0">INVITADO 1</span><span class="oss-speaker-role" data-text-key="chill.guestRoles.0">INVITADO</span></span>
+          <span class="oss-speaker-status" data-oss-pill data-text-key="chill.statusLabels.normal">● EN VIVO</span>
+        </div>
       </div>
-      <div class="oss-cam-frame oss-podcast-card is-hidden" data-oss-cam data-cam-slot="3">
+      <div class="oss-cam-frame oss-podcast-card oss-cam-16x9 is-hidden" data-oss-cam data-cam-slot="3">
         <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="chill.guestNameplates.1">INVITADO 2</span>
+        <div class="oss-speaker-meta">
+          <span class="oss-cam-tag"><span data-text-key="chill.guestNameplates.1">INVITADO 2</span><span class="oss-speaker-role" data-text-key="chill.guestRoles.1">INVITADO</span></span>
+          <span class="oss-speaker-status" data-oss-pill data-text-key="chill.statusLabels.normal">● EN VIVO</span>
+        </div>
       </div>
-      <div class="oss-cam-frame oss-podcast-card is-hidden" data-oss-cam data-cam-slot="4">
+      <div class="oss-cam-frame oss-podcast-card oss-cam-16x9 is-hidden" data-oss-cam data-cam-slot="4">
         <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="chill.guestNameplates.2">INVITADO 3</span>
+        <div class="oss-speaker-meta">
+          <span class="oss-cam-tag"><span data-text-key="chill.guestNameplates.2">INVITADO 3</span><span class="oss-speaker-role" data-text-key="chill.guestRoles.2">INVITADO</span></span>
+          <span class="oss-speaker-status" data-oss-pill data-text-key="chill.statusLabels.normal">● EN VIVO</span>
+        </div>
+      </div>
+      <div class="oss-cam-frame oss-podcast-card oss-cam-16x9 is-hidden" data-oss-cam data-cam-slot="5">
+        <div class="oss-cam-hole" data-oss-viewport></div>
+        <div class="oss-speaker-meta">
+          <span class="oss-cam-tag"><span data-text-key="chill.guestNameplates.3">INVITADO 4</span><span class="oss-speaker-role" data-text-key="chill.guestRoles.3">INVITADO</span></span>
+          <span class="oss-speaker-status" data-oss-pill data-text-key="chill.statusLabels.normal">● EN VIVO</span>
+        </div>
+      </div>
+      <div class="oss-cam-frame oss-podcast-card oss-cam-16x9 is-hidden" data-oss-cam data-cam-slot="6">
+        <div class="oss-cam-hole" data-oss-viewport></div>
+        <div class="oss-speaker-meta">
+          <span class="oss-cam-tag"><span data-text-key="chill.guestNameplates.4">INVITADO 5</span><span class="oss-speaker-role" data-text-key="chill.guestRoles.4">INVITADO</span></span>
+          <span class="oss-speaker-status" data-oss-pill data-text-key="chill.statusLabels.normal">● EN VIVO</span>
+        </div>
       </div>
     </main>
     <footer class="oss-bottombar" data-oss-bar>
-      <span data-oss-badge style="font-weight:700;" data-text-key="chill.podcastTitle">MESA DE DEBATE</span>
-      <span data-oss-muted data-text-key="chill.subtitle">CHARLA TRANQUILA · COMUNIDAD</span>
+      <span class="oss-bar-truncate oss-podcast-topic" data-oss-badge data-text-key="chill.episodeTopic">Mesa redonda con la comunidad</span>
+      <span id="podcast-cam-count" class="oss-podcast-count" data-oss-muted><span id="podcast-cam-num">2</span> <span id="podcast-cam-unit" data-text-key="chill.camCountLabel">CÁMARAS</span></span>
     </footer>
   </div>
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
+
+    const brandCluster = document.getElementById('brand-cluster');
+    const livePill = document.getElementById('live-pill');
     const grid = document.getElementById('podcast-grid');
-    const slots = [1, 2, 3, 4].map((n) => grid.querySelector(`[data-cam-slot="${n}"]`));
+    const camNumEl = document.getElementById('podcast-cam-num');
+    const camUnitEl = document.getElementById('podcast-cam-unit');
+    const speakerStates = ['normal', 'normal', 'normal', 'normal', 'normal', 'normal', 'normal', 'normal'];
+
+    let statusLabelsConfig = {};
+    let camCountConfig = { singular: '', plural: '' };
+
+    const isEn = () => String(document.documentElement.lang || '').toLowerCase().startsWith('en');
+
+    const statusLabel = (st) => {
+      const configured = statusLabelsConfig?.[st];
+      if (configured !== undefined && configured !== null && String(configured).trim() !== '') {
+        return String(configured).trim();
+      }
+      const en = isEn();
+      if (st === 'speaking') return en ? '🎙️ SPEAKING' : '🎙️ HABLANDO';
+      if (st === 'muted') return en ? '🔇 MUTED' : '🔇 MUTE';
+      return en ? '● LIVE' : '● EN VIVO';
+    };
+
+    const ensureSlot = (slotNum) => {
+      let el = grid.querySelector(`[data-cam-slot="${slotNum}"]`);
+      if (el) return el;
+      const gIdx = slotNum - 2;
+      el = document.createElement('div');
+      el.className = 'oss-cam-frame oss-podcast-card oss-cam-16x9 is-hidden';
+      el.dataset.ossCam = '';
+      el.dataset.camSlot = String(slotNum);
+      el.innerHTML = `
+        <div class="oss-cam-hole" data-oss-viewport></div>
+        <div class="oss-speaker-meta">
+          <span class="oss-cam-tag"><span data-text-key="chill.guestNameplates.${gIdx}"></span><span class="oss-speaker-role" data-text-key="chill.guestRoles.${gIdx}"></span></span>
+          <span class="oss-speaker-status" data-oss-pill data-text-key="chill.statusLabels.normal"></span>
+        </div>
+      `;
+      grid.appendChild(el);
+      return el;
+    };
+
+    const applySpeakerState = (slotIdx) => {
+      const card = grid.querySelector(`[data-cam-slot="${slotIdx + 1}"]`);
+      if (!card) return;
+      const st = speakerStates[slotIdx] || 'normal';
+      card.classList.toggle('is-speaking', st === 'speaking');
+      card.classList.toggle('is-muted', st === 'muted');
+      const badge = card.querySelector('.oss-speaker-status');
+      if (badge) {
+        badge.dataset.textKey = `chill.statusLabels.${st}`;
+        badge.textContent = statusLabel(st);
+      }
+    };
+
+    const updateCamCounter = (cams) => {
+      if (camNumEl) camNumEl.textContent = String(cams);
+      if (camUnitEl) {
+        const en = isEn();
+        const singular = String(camCountConfig.singular ?? '').trim() || (en ? 'CAMERA' : 'CÁMARA');
+        const plural = String(camCountConfig.plural ?? '').trim() || (en ? 'CAMERAS' : 'CÁMARAS');
+        camUnitEl.dataset.textKey = cams === 1 ? 'chill.camCountSingular' : 'chill.camCountLabel';
+        camUnitEl.textContent = cams === 1 ? singular : plural;
+      }
+    };
+
     initScene({
       sceneKey: 'oss_podcast',
       onTexts(t) {
-        const raw = Number(t?.chill?.podcastCameras || 2);
-        const cams = Math.max(2, Math.min(4, Number.isFinite(raw) ? raw : 2));
+        const ch = t?.channel || {};
+        if (brandCluster) brandCluster.classList.toggle('is-hidden', ch.visible === false);
+        if (livePill) {
+          const hideLive = ch.showLiveIndicator === false;
+          livePill.classList.toggle('is-hidden', hideLive);
+          livePill.style.display = hideLive ? 'none' : '';
+        }
+
+        const cl = t?.chill || {};
+        statusLabelsConfig = cl.statusLabels && typeof cl.statusLabels === 'object' ? cl.statusLabels : {};
+        camCountConfig = {
+          singular: cl.camCountSingular,
+          plural: cl.camCountLabel,
+        };
+
+        const raw = Number(cl.podcastCameras ?? 2);
+        const cams = Math.max(1, Math.min(8, Number.isFinite(raw) ? Math.round(raw) : 2));
+        for (let i = 1; i <= Math.max(6, cams); i += 1) {
+          const card = ensureSlot(i);
+          card.classList.toggle('is-hidden', i > cams);
+          if (i >= 2) {
+            const gIdx = i - 2;
+            const nameEl = card.querySelector(`[data-text-key="chill.guestNameplates.${gIdx}"]`);
+            const roleEl = card.querySelector(`[data-text-key="chill.guestRoles.${gIdx}"]`);
+            const nameVal = Array.isArray(cl.guestNameplates) ? cl.guestNameplates[gIdx] : undefined;
+            const roleVal = Array.isArray(cl.guestRoles) ? cl.guestRoles[gIdx] : undefined;
+            if (nameEl) {
+              nameEl.textContent = nameVal !== undefined && nameVal !== null && String(nameVal).trim() !== ''
+                ? String(nameVal)
+                : (isEn() ? `GUEST ${gIdx + 1}` : `INVITADO ${gIdx + 1}`);
+            }
+            if (roleEl) roleEl.textContent = roleVal !== undefined && roleVal !== null ? String(roleVal).trim() : '';
+          }
+        }
         grid.dataset.cams = String(cams);
-        slots.forEach((el, idx) => {
-          if (el) el.classList.toggle('is-hidden', idx >= cams);
-        });
+        updateCamCounter(cams);
+
+        const incomingStates = Array.isArray(cl.speakerStates) ? cl.speakerStates : [];
+        for (let idx = 0; idx < 8; idx += 1) {
+          if (idx < incomingStates.length && ['normal', 'speaking', 'muted'].includes(incomingStates[idx])) {
+            speakerStates[idx] = incomingStates[idx];
+          }
+          applySpeakerState(idx);
+        }
+      },
+      onControl(action, params) {
+        if (action === 'set_speaker_state') {
+          const idx = Number(params?.slotIndex);
+          const st = params?.state;
+          if (Number.isInteger(idx) && idx >= 0 && idx < 8 && ['normal', 'speaking', 'muted'].includes(st)) {
+            speakerStates[idx] = st;
+            applySpeakerState(idx);
+          }
+        }
       },
     });
   </script>

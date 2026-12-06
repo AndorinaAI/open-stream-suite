@@ -12,9 +12,9 @@ window.OSS_CONFIG = {
     "tagline": "JUGAR · CREAR · COMPARTIR",
     "visible": true,
     "showLiveIndicator": true,
-    "liveText": "TRANSMISIÓN INICIANDO",
+    "liveText": "EN DIRECTO",
     "socials": {
-      "visible": false,
+      "visible": true,
       "twitch": "andorina",
       "youtube": "andorina",
       "twitter": "andorina",
@@ -23,46 +23,33 @@ window.OSS_CONFIG = {
     }
   },
   "game": {
-    "badgeText": "GAME MODE",
+    "badgeText": "MODO JUEGO",
     "tagline": "MODO JUEGO / GAMEPLAY",
     "runTitle": "SUPER MARIO 64",
-    "runCategory": "16 STARS · N64 ORIGINAL",
+    "runCategory": "16 ESTRELLAS · N64",
     "personalBest": "16:15.00",
-    "matchType": "COMPETITIVE",
-    "fps": "240",
-    "camLabel": "STREAMER // CAM",
-    "splits": [
+    "fps": "60 FPS",
+    "camLabel": "STREAMER",
+    "camCorner": "tl",
+    "showCam": true,
+    "stats": [
       {
-        "name": "01 BOB-OMB",
-        "delta": "-00:14",
-        "time": "02:18",
-        "type": "negative"
+        "label": "RANGO",
+        "value": "ORO II"
       },
       {
-        "name": "02 WHOMP'S FORT",
-        "delta": "-00:42",
-        "time": "05:30",
-        "type": "negative"
-      },
-      {
-        "name": "03 CCM MOUNTAIN",
-        "delta": "+00:08",
-        "time": "09:15",
-        "type": "positive",
-        "active": true
-      },
-      {
-        "name": "04 BOWSER IN DARK",
-        "delta": "-00:25",
-        "time": "15:40",
-        "type": "negative"
+        "label": "RACHA",
+        "value": "3W"
       }
     ]
   },
   "maker": {
     "projectName": "SUPER ESTACION MAKER 2026",
     "currentPhase": "02 MONTAJE",
+    "currentPhaseIndex": 1,
     "detail": "Armbian OS · PCB v1.2 · Caja a medida",
+    "specs": "Raspberry Pi · Armbian OS",
+    "eta": "En progreso",
     "panelTitle": "ESTADO DEL PROYECTO",
     "projectPrefix": "PROYECTO:",
     "frames": {
@@ -77,12 +64,18 @@ window.OSS_CONFIG = {
       "04 PRUEBAS"
     ],
     "showAuxView": true,
-    "panelStatus": "DEV: ACTIVE"
+    "showChatInPc": false
   },
   "print": {
     "projectName": "PEGATINAS PERSONALIZADAS",
     "material": "Vinilo Holográfico Adhesivo",
-    "currentPhase": "02 CORTE",
+    "currentPhase": "04 APLICACIÓN",
+    "currentPhaseIndex": 3,
+    "eta": "01:15h",
+    "progress": 45,
+    "settings": "0.2mm · PLA · 210°C",
+    "camCorner": "br",
+    "showCam": true,
     "panelTitle": "TRABAJO DE CORTE / IMPRESIÓN",
     "projectPrefix": "TRABAJO:",
     "frames": {
@@ -95,58 +88,85 @@ window.OSS_CONFIG = {
       "02 CORTE",
       "03 PELADO",
       "04 APLICACIÓN",
-      "05 OTRO"
+      "05 ACABADO"
     ],
     "showAuxView": true
   },
   "chill": {
-    "subtitle": "CHARLA / DUDAS / IDEAS / COMUNIDAD",
+    "subtitle": "CHARLA · DUDAS · IDEAS · COMUNIDAD",
     "chatTitle": "CHAT EN DIRECTO",
-    "chatStatus": "CONECTADO A TWITCH",
+    "chatStatus": "CONECTADO",
     "podcastTitle": "OPEN STREAM PODCAST",
+    "episodeBadge": "EP. 14",
+    "episodeTopic": "Mesa redonda y proyectos de la semana",
+    "footerBadge": "CHARLA EN DIRECTO",
+    "camCountSingular": "CÁMARA",
+    "camCountLabel": "CÁMARAS",
+    "statusLabels": {
+      "normal": "● EN VIVO",
+      "speaking": "🎙️ HABLANDO",
+      "muted": "🔇 MUTE"
+    },
     "guestNameplates": [
       "INVITADO 1",
       "INVITADO 2",
-      "INVITADO 3"
+      "INVITADO 3",
+      "INVITADO 4",
+      "INVITADO 5"
+    ],
+    "guestRoles": [
+      "INVITADO",
+      "INVITADO",
+      "INVITADO",
+      "INVITADO",
+      "INVITADO"
+    ],
+    "speakerStates": [
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "muted",
+      "normal"
     ],
     "showChatPanel": true,
     "topic": "Preguntas, proyectos de la semana y comunidad",
-    "chatPrompt": "¡Escribe en el chat para participar!",
     "frames": {
-      "face": "STREAMER",
       "main": "CÁMARA PRINCIPAL",
       "guest": "INVITADO"
     },
-    "podcastCameras": 4
+    "podcastCameras": 3,
+    "chatSide": "right"
   },
   "startingSoon": {
-    "title": "ENSEGUIDA",
-    "subtitle": "PREPARANDO EL DIRECTO...",
+    "title": "EL STREAM EMPIEZA PRONTO",
+    "subtitle": "PREPARANDO CAFÉ, CÁMARAS Y EL DIRECTO...",
     "countdownSeconds": 300,
-    "badgeText": "STARTING SOON",
+    "badgeText": "INICIANDO",
     "liveStatusText": "TRANSMISIÓN INICIANDO",
-    "heroTag": "// STREAM EN DIRECTO",
-    "highlight": "ESTAMOS EN DIRECTO :)",
-    "countdownMinutes": 3,
+    "heroTag": "// DIRECTO EN BREVE",
+    "highlight": "¡ARRANCAMOS EN DIRECTO!",
     "footerNote": "ANDORINA · OPEN STREAM SUITE",
-    "showModesOverview": true,
-    "modeLabels": [
-      "01 // GAME",
-      "02 // MAKER",
-      "03 // PRINT",
-      "04 // CHILL"
-    ]
+    "agendaTitle": "HOY EN EL DIRECTO",
+    "agendaItems": [
+      "Bienvenida y charla con el chat",
+      "Proyecto principal de hoy",
+      "Preguntas y comunidad"
+    ],
+    "showChatPanel": false
   },
   "beRightBack": {
     "title": "AHORA VUELVO",
-    "subtitle": "UN MOMENTO...",
+    "subtitle": "BREVE DESCANSO · VOLVEMOS ENSEGUIDA",
     "countdownSeconds": 300,
     "badgeText": "PAUSA TÉCNICA",
     "liveStatusText": "PAUSA TÉCNICA",
+    "showTimer": true,
+    "showChatPanel": false,
     "statusPhrases": [
       "TOMANDO UN CAFÉ...",
-      "PREPARANDO TODO...",
-      "PROBANDO COSAS...",
+      "PREPARANDO LA SIGUIENTE ESCENA...",
+      "AJUSTANDO EL TALLER...",
       "VOLVEMOS ENSEGUIDA"
     ],
     "phraseIntervalSeconds": 6,
@@ -158,50 +178,137 @@ window.OSS_CONFIG = {
     "badgeText": "OFFLINE",
     "liveStatusText": "FIN DE TRANSMISIÓN",
     "credits": [
-      "Gracias por el apoyo a todos los suscriptores y vips",
-      "Nos vemos en el próximo directo",
-      "¡Que tengáis un buen día!"
+      "Gracias por el apoyo a todos los suscriptores y VIPs",
+      "Gracias a toda la comunidad por estar ahí",
+      "¡Nos vemos en el próximo directo!"
     ],
     "farewellMessage": "¡Gracias por acompañar el stream! Recuerda seguir el canal para no perderte el próximo directo.",
     "farewellTag": "// HASTA LA PRÓXIMA",
-    "footerNote": "ANDORINA · OPEN STREAM SUITE · TRANSMISIÓN FINALIZADA"
+    "footerNote": "ANDORINA · TRANSMISIÓN FINALIZADA",
+    "nextStream": "PRÓXIMO DIRECTO · MUY PRONTO",
+    "creditsTitle": "CRÉDITOS & COMUNIDAD",
+    "showSocials": true
   },
   "pomodoro": {
     "taskName": "SESIÓN DE CONCENTRACIÓN & ESTUDIO",
-    "panelTitle": "OBJETIVOS DE LA SESIÓN",
-    "focusSeconds": 3600,
+    "subtitle": "Enfoque tranquilo con Lo-Fi y objetivos",
+    "panelTitle": "CICLO POMODORO",
+    "focusSeconds": 1500,
     "shortBreakSeconds": 300,
     "longBreakSeconds": 900,
-    "mode": "shortBreak"
+    "mode": "focus",
+    "cycleCurrent": 1,
+    "cycleTotal": 4,
+    "showChatPanel": true,
+    "modeLabels": {
+      "focus": "CONCENTRACIÓN",
+      "shortBreak": "DESCANSO CORTO",
+      "longBreak": "DESCANSO LARGO"
+    },
+    "tasks": [
+      {
+        "text": "Revisar objetivos del día",
+        "done": false
+      },
+      {
+        "text": "Bloque principal de trabajo",
+        "done": false
+      },
+      {
+        "text": "Repaso y notas finales",
+        "done": false
+      }
+    ]
   },
   "victory": {
-    "title": "VICTORIA & CLUTCH CHAMPION",
-    "subtitle": "⚡ 1v4 CLUTCH CONQUERED · MATCH MVP",
-    "camLabel": "CHAMPION // REACTION FEED"
+    "title": "¡VICTORIA EN LA PARTIDA!",
+    "subtitle": "⚡ REMONTADA ÉPICA · MVP DEL PARTIDO",
+    "badgeText": "GG WP TEST",
+    "camLabel": "REACCIÓN // STREAMER",
+    "stats": [
+      {
+        "label": "RESULTADO",
+        "value": "1º LUGAR"
+      },
+      {
+        "label": "K/D/A",
+        "value": "14 / 2 / 7"
+      },
+      {
+        "label": "RANGO",
+        "value": "MVP S+"
+      }
+    ]
   },
   "art": {
     "canvasLabel": "🎨 LIENZO CREATIVO · ILUSTRACIÓN",
-    "faceLabel": "✨ CREADOR // STREAM ✨",
-    "panelTitle": "DETALLES DE LA ILUSTRACIÓN",
+    "faceLabel": "✨ ARTISTA // EN VIVO ✨",
+    "panelTitle": "DETALLES DE LA OBRA",
     "projectName": "Ilustración Digital — 'Tarde de Té'",
-    "currentPhase": "Lineart final & coloreado base",
-    "detail": "Tableta Gráfica · Pincel Óleo 4K · Paleta Pastel"
+    "currentPhase": "LINEART",
+    "phases": [
+      "BOCETO",
+      "LINEART",
+      "COLOR",
+      "SOMBRAS",
+      "DETALLES"
+    ],
+    "detail": "Tableta Gráfica · Pincel Óleo 4K · Paleta Pastel",
+    "showChatPanel": true
   },
   "speedrun": {
-    "game": "ELDEN RING // ANY% GLITCHLESS",
-    "category": "GLITCHLESS · CURRENT RECORD ATTEMPT",
-    "runnerCam": "RUNNER CAM // LIVE"
+    "game": "ELDEN RING",
+    "category": "ANY% GLITCHLESS · INTENTO DE RÉCORD",
+    "runnerCam": "RUNNER EN VIVO",
+    "captureLabel": "GAMEPLAY",
+    "personalBest": "42:18",
+    "pbLabel": "PB OBJETIVO",
+    "attemptPrefix": "INTENTO",
+    "colSplit": "SEGMENTO",
+    "colDelta": "DELTA",
+    "colTime": "TIEMPO",
+    "splitsLabel": "SPLITS",
+    "attemptNumber": 12,
+    "currentSplit": 0,
+    "splits": [
+      {
+        "name": "1. Prólogo / Intro",
+        "time": "04:12"
+      },
+      {
+        "name": "2. Sector Central",
+        "time": "16:40"
+      },
+      {
+        "name": "3. Jefes Finales",
+        "time": "34:05"
+      },
+      {
+        "name": "4. Meta Final",
+        "time": "42:18"
+      }
+    ]
   },
   "oss": {
-    "mainCamLabel": "CÁMARA PRINCIPAL // HOST",
+    "mainCamLabel": "CÁMARA PRINCIPAL // PRESENTADOR",
+    "screenCamLabel": "PANTALLA COMPARTIDA",
+    "topicBadge": "TEMA",
+    "desktopNote": "Compartiendo código, navegador y proyectos en vivo",
+    "desktopLayout": "pip",
+    "camCorner": "br",
+    "showCam": true,
     "newsHeadline": "Abriendo debate en directo con el chat · Opiniones, actualidad y reflexiones",
     "podcastHost": "HOST // PRESENTADOR",
     "podcastGuest": "INVITADO // CO-HOST",
-    "desktopCam": "STREAMER // PRESENTADOR",
+    "desktopCam": "STREAMER // WEBCAM",
     "showChatPanel": true
   },
   "cozy": {
     "cafeCamLabel": "☕ Café & Charla Tranquila",
+    "cafeBadge": "CAFÉ & CHARLA",
+    "coffeeBadge": "PAUSA DE CAFÉ",
+    "moodText": "☕ Café recién hecho",
+    "musicLabel": "🎵 Lo-Fi Beats",
     "chatTitle": "💬 Rincón del Café",
     "studyCamLabel": "📖 MESA DE ESTUDIO · STREAM",
     "showChatPanel": true
@@ -209,16 +316,22 @@ window.OSS_CONFIG = {
   "performance": {
     "enableAnimations": true
   },
-  "activeTheme": "latte_caramel",
-  "activeShape": "cozy_polaroid",
+  "activeTheme": "pcb_classic",
+  "activeShape": "maker_circuit_pcb",
   "globalThemeActive": true,
   "designState": {
     "state": {
       "version": 5,
       "global": {
-        "theme": "latte_caramel",
-        "shape": "cozy_polaroid",
-        "overrides": {}
+        "theme": "pcb_classic",
+        "shape": "maker_circuit_pcb",
+        "overrides": {},
+        "backdrop": {
+          "mode": "none",
+          "opacity": 100,
+          "blur": 0,
+          "dimmer": 0
+        }
       },
       "targets": {
         "widget:ticker": {
@@ -234,7 +347,7 @@ window.OSS_CONFIG = {
         },
         "alert:card": {
           "inherit": false,
-          "theme": "stealth_mono",
+          "theme": "pcb_classic",
           "shape": "maker_circuit_pcb",
           "overrides": {},
           "backdrop": null
@@ -262,8 +375,8 @@ window.OSS_CONFIG = {
         },
         "widget:chat": {
           "inherit": false,
-          "theme": "latte_caramel",
-          "shape": "cozy_polaroid",
+          "theme": "pcb_classic",
+          "shape": "maker_circuit_pcb",
           "overrides": {},
           "backdrop": null
         },
@@ -280,15 +393,21 @@ window.OSS_CONFIG = {
     "effective": {
       "global": {
         "inherit": false,
-        "theme": "latte_caramel",
-        "shape": "cozy_polaroid",
+        "theme": "pcb_classic",
+        "shape": "maker_circuit_pcb",
         "overrides": {},
-        "backdrop": null
+        "backdrop": {
+          "mode": "none",
+          "opacity": 100,
+          "blur": 0,
+          "dimmer": 0,
+          "fit": "cover"
+        }
       },
       "widget:chat": {
         "inherit": false,
-        "theme": "latte_caramel",
-        "shape": "cozy_polaroid",
+        "theme": "pcb_classic",
+        "shape": "maker_circuit_pcb",
         "overrides": {},
         "backdrop": null
       },
@@ -306,8 +425,8 @@ window.OSS_CONFIG = {
       },
       "widget:goal": {
         "inherit": true,
-        "theme": "latte_caramel",
-        "shape": "cozy_polaroid",
+        "theme": "pcb_classic",
+        "shape": "maker_circuit_pcb",
         "overrides": {},
         "backdrop": null
       },
@@ -324,21 +443,21 @@ window.OSS_CONFIG = {
       },
       "widget:shoutout": {
         "inherit": true,
-        "theme": "latte_caramel",
-        "shape": "cozy_polaroid",
+        "theme": "pcb_classic",
+        "shape": "maker_circuit_pcb",
         "overrides": {},
         "backdrop": null
       },
       "widget:promo": {
         "inherit": true,
-        "theme": "latte_caramel",
-        "shape": "cozy_polaroid",
+        "theme": "pcb_classic",
+        "shape": "maker_circuit_pcb",
         "overrides": {},
         "backdrop": null
       },
       "alert:card": {
         "inherit": false,
-        "theme": "stealth_mono",
+        "theme": "pcb_classic",
         "shape": "maker_circuit_pcb",
         "overrides": {},
         "backdrop": null
@@ -357,7 +476,13 @@ window.OSS_CONFIG = {
         "overrides": {
           "borderWidth": 2.5
         },
-        "backdrop": null
+        "backdrop": {
+          "mode": "none",
+          "opacity": 100,
+          "blur": 0,
+          "dimmer": 0,
+          "fit": "cover"
+        }
       }
     }
   },

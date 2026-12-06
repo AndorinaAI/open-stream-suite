@@ -102,9 +102,27 @@ export function mountAppearanceEditor(container, opts = {}) {
   let curState = state;
   let draft = null;
   let saveTimer = null;
+  let pendingSave = false;
+  let syncStatus = 'synced';
   let destroyed = false;
   let boundIframe = null;
   const onIframeLoad = () => postPreview();
+
+  const SYNC_LABELS = {
+    synced: '● Auto-guardado en OBS',
+    saving: '⏳ Guardando...',
+    error: '⚠️ Error al guardar',
+  };
+
+  const setSyncBadge = (status) => {
+    syncStatus = status;
+    const badge = container.querySelector('[data-ae-sync-status]');
+    if (!badge) return;
+    badge.textContent = SYNC_LABELS[status] || SYNC_LABELS.synced;
+    badge.style.color = status === 'error'
+      ? 'var(--ui-danger)'
+      : (status === 'saving' ? 'var(--ui-accent)' : 'var(--ui-success, #34d399)');
+  };
 
   const attachIframeListener = () => {
     const iframe = typeof getPreviewIframe === 'function' ? getPreviewIframe() : getPreviewIframe;
@@ -164,33 +182,51 @@ export function mountAppearanceEditor(container, opts = {}) {
     } catch (_) {}
   };
 
-  const schedulePersist = (delay = 220) => {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(async () => {
-      if (destroyed || !draft) return;
-      try {
-        let res;
-        if (isGlobal) {
-          res = await DesignAPI.saveGlobal({
-            theme: draft.theme,
-            shape: draft.shape,
-            overrides: draft.overrides,
-            replaceOverrides: true,
-          });
-        } else {
-          res = await DesignAPI.saveTarget(targetId, {
-            inherit: draft.inherit,
-            theme: draft.theme,
-            shape: draft.shape,
-            overrides: draft.overrides,
-            replaceOverrides: true,
-          });
-        }
-        if (res?.state) curState = res.state;
-        if (typeof onSaved === 'function') onSaved(res, draft);
-      } catch (err) {
+  const persistDraftNow = async (snapshot) => {
+    const snap = snapshot || (draft ? {
+      inherit: draft.inherit,
+      theme: draft.theme,
+      shape: draft.shape,
+      overrides: { ...(draft.overrides || {}) },
+    } : null);
+    if (!snap) return;
+    pendingSave = false;
+    try {
+      let res;
+      if (isGlobal) {
+        res = await DesignAPI.saveGlobal({
+          theme: snap.theme,
+          shape: snap.shape,
+          overrides: snap.overrides,
+          replaceOverrides: true,
+        });
+      } else {
+        res = await DesignAPI.saveTarget(targetId, {
+          inherit: snap.inherit,
+          theme: snap.theme,
+          shape: snap.shape,
+          overrides: snap.overrides,
+          replaceOverrides: true,
+        });
+      }
+      if (res?.state) curState = res.state;
+      if (!destroyed) setSyncBadge('synced');
+      if (typeof onSaved === 'function') onSaved(res, draft);
+    } catch (err) {
+      if (!destroyed) {
+        setSyncBadge('error');
         showToast(`Error guardando apariencia: ${err.message}`, 'error');
       }
+    }
+  };
+
+  const schedulePersist = (delay = 220) => {
+    pendingSave = true;
+    setSyncBadge('saving');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      if (destroyed || !draft) return;
+      persistDraftNow();
     }, delay);
   };
 
@@ -205,7 +241,7 @@ export function mountAppearanceEditor(container, opts = {}) {
 
     const fields = [...COLOR_FIELDS];
     if (isGlobal || targetId.startsWith('scene:')) {
-      fields.push({ key: 'bg', label: 'Lienzo Fondo (Escena)', tokenKey: 'bg', fb: '#0F1419' });
+      fields.push({ key: 'bg', label: 'Color Base del Tema (Presets/Detalles)', tokenKey: 'bg', fb: '#0F1419' });
     }
 
     const themeOptGroups = (curCatalog.packs || [])
@@ -269,13 +305,19 @@ export function mountAppearanceEditor(container, opts = {}) {
               <button type="button" data-action="inherit-true" class="${draft.inherit ? 'is-active' : ''}">🌐 Seguir Global</button>
               <button type="button" data-action="inherit-false" class="${!draft.inherit ? 'is-active' : ''}">🎯 Personalizar este elemento</button>
             </div>
-            <button type="button" class="oss-btn oss-btn-sm" data-action="reset-all">↺ Restaurar a Global</button>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="oss-badge" data-ae-sync-status>${esc(SYNC_LABELS[syncStatus] || SYNC_LABELS.synced)}</span>
+              <button type="button" class="oss-btn oss-btn-sm" data-action="reset-all">↺ Restaurar a Global</button>
+            </div>
           </div>
           ${draft.inherit ? `<div style="font-size:12px;color:var(--ui-text-dim);margin-bottom:12px;">Este elemento sigue el estilo global (<b style="color:var(--ui-accent);">${esc(activeThemeId)}</b> · <b>${esc(shapeMeta?.name || activeShapeId)}</b>). Elige un estilo rápido o pulsa <b>Personalizar</b>.</div>` : ''}
         ` : `
-          <div class="oss-card-title">
+          <div class="oss-card-title" style="flex-wrap:wrap;gap:8px;">
             <span>🎛️ Forma × Paleta × Ajustes</span>
-            <button type="button" class="oss-btn oss-btn-sm" data-action="reset-overrides">↺ Limpiar Overrides</button>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="oss-badge" data-ae-sync-status>${esc(SYNC_LABELS[syncStatus] || SYNC_LABELS.synced)}</span>
+              <button type="button" class="oss-btn oss-btn-sm" data-action="reset-overrides">↺ Limpiar Overrides</button>
+            </div>
           </div>
         `}
 
@@ -538,6 +580,7 @@ export function mountAppearanceEditor(container, opts = {}) {
         schedulePersist(50);
       });
     });
+    setSyncBadge(syncStatus);
   };
 
   const initSyncOrAsync = () => {
@@ -569,6 +612,14 @@ export function mountAppearanceEditor(container, opts = {}) {
 
   return {
     destroy() {
+      if (pendingSave && draft) {
+        persistDraftNow({
+          inherit: draft.inherit,
+          theme: draft.theme,
+          shape: draft.shape,
+          overrides: { ...(draft.overrides || {}) },
+        });
+      }
       destroyed = true;
       clearTimeout(saveTimer);
       if (boundIframe) {

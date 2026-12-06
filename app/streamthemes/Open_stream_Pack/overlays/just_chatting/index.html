@@ -5,46 +5,284 @@
   <title>Just Chatting — Open Stream Suite v5</title>
   <link rel="stylesheet" href="/core/oss-core.css">
   <link rel="stylesheet" href="/core/overlay-scene.css">
+  <style>
+    @layer widget {
+      .oss-scene .is-hidden {
+        display: none;
+      }
+
+      .oss-chat-layout {
+        grid-template-columns: minmax(0, 1fr) 410px;
+      }
+
+      .oss-chat-layout.is-chat-left:not(.is-chat-hidden) {
+        grid-template-columns: 410px minmax(0, 1fr);
+      }
+
+      .oss-chat-layout.is-chat-hidden {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .oss-chat-layout.is-chat-hidden .oss-main-col {
+        align-items: center;
+      }
+
+      .oss-chat-layout.is-chat-hidden .oss-editorial-dock {
+        width: min(100%, 1520px);
+      }
+
+      .oss-main-col {
+        gap: 12px;
+      }
+
+      .oss-editorial-dock {
+        width: 100%;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 14px;
+        padding: 12px 22px;
+      }
+
+      .oss-dock-rail {
+        width: 4px;
+        border-radius: 9999px;
+        background: linear-gradient(180deg, var(--oss-accent), var(--oss-accent-2));
+        flex-shrink: 0;
+      }
+
+      .oss-dock-body {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .oss-dock-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .oss-dock-topic {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      .oss-dock-badge {
+        font-size: 0.74em;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        padding: 3px 10px;
+        border-radius: calc(var(--oss-radius) * 0.45);
+        border: 1px solid color-mix(in srgb, var(--oss-accent) 45%, transparent);
+        background: color-mix(in srgb, var(--oss-accent) 14%, transparent);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .oss-dock-topic-text {
+        font-weight: 700;
+        font-size: 0.98em;
+        color: var(--oss-text);
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .oss-social-row {
+        justify-content: flex-end;
+        flex-shrink: 0;
+      }
+
+      .oss-social-icon {
+        width: 14px;
+        height: 14px;
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .oss-dock-headline-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-top: 7px;
+        border-top: 1px solid color-mix(in srgb, var(--oss-border) 28%, transparent);
+        min-width: 0;
+      }
+
+      .oss-headline-accent {
+        width: 14px;
+        height: 3px;
+        border-radius: 9999px;
+        background: var(--oss-accent-2);
+        flex-shrink: 0;
+      }
+
+      .oss-news-headline {
+        flex: 1 1 auto;
+        font-size: 0.86em;
+        font-weight: 600;
+        color: var(--oss-text-muted);
+      }
+
+      .chat-column {
+        padding: 16px 18px;
+      }
+
+      .oss-chat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 2px 4px 10px;
+        border-bottom: 1px solid color-mix(in srgb, var(--oss-border) 30%, transparent);
+        min-width: 0;
+        flex-shrink: 0;
+      }
+
+      .oss-chat-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .oss-chat-title {
+        font-size: 0.95em;
+        letter-spacing: 0.05em;
+      }
+
+      .oss-chat-status {
+        font-size: 0.72em;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+    }
+  </style>
 </head>
 <body>
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
-      <div class="oss-brand-cluster">
+      <div id="brand-cluster" class="oss-brand-cluster">
         <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
+        <span class="oss-brand-tagline" data-text-key="chill.subtitle">CHARLA TRANQUILA · CAFÉ · COMUNIDAD</span>
       </div>
-      <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+      <div class="oss-bar-cluster">
+        <span class="oss-scene-pill" data-oss-pill data-text-key="chill.footerBadge">CHARLA EN DIRECTO</span>
+        <div id="live-pill" class="oss-live-pill" data-oss-pill>
+          <span class="oss-live-dot" aria-hidden="true"></span>
+          <span data-text-key="channel.liveText">EN DIRECTO</span>
+        </div>
       </div>
     </header>
+
     <main id="oss-chatting-layout" class="oss-chat-layout">
-      <div class="oss-cam-frame " data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="oss.mainCamLabel">CÁMARA PRINCIPAL</span>
+      <div class="oss-main-col">
+        <div class="oss-fit-16x9">
+          <div class="oss-cam-frame oss-cam-16x9" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+            <span class="oss-cam-tag" data-text-key="oss.mainCamLabel">CÁMARA PRINCIPAL</span>
+          </div>
+        </div>
+        <section class="oss-dock-strip oss-editorial-dock" data-oss-surface="compact">
+          <span class="oss-dock-rail" aria-hidden="true"></span>
+          <div class="oss-dock-body">
+            <div class="oss-dock-top">
+              <div class="oss-dock-topic">
+                <span id="dock-topic-badge" class="oss-dock-badge" data-oss-badge data-text-key="oss.topicBadge">TEMA</span>
+                <span class="oss-dock-topic-text" data-text-key="chill.topic">CHARLA EN DIRECTO · COMUNIDAD</span>
+              </div>
+              <div id="social-chips" class="oss-social-row"></div>
+            </div>
+            <div class="oss-dock-headline-row">
+              <span class="oss-headline-accent" aria-hidden="true"></span>
+              <span class="oss-bar-truncate oss-news-headline" data-text-key="oss.newsHeadline">BIENVENIDOS AL DIRECTO</span>
+            </div>
+          </div>
+        </section>
       </div>
+
       <aside class="chat-column" data-oss-surface="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:2px 4px;">
-          <strong data-oss-title style="font-size:0.95rem;" data-text-key="chill.chatTitle">CHAT DEL STREAM</strong>
-          <span data-oss-muted style="font-size:0.72rem;" data-text-key="chill.chatStatus">EN VIVO</span>
+        <div class="oss-chat-header">
+          <div class="oss-chat-title-wrap">
+            <span class="oss-live-dot" aria-hidden="true"></span>
+            <strong class="oss-bar-truncate oss-chat-title" data-oss-title data-text-key="chill.chatTitle">CHAT DEL STREAM</strong>
+          </div>
+          <span class="oss-chat-status" data-oss-muted data-text-key="chill.chatStatus">EN VIVO</span>
         </div>
         <iframe src="/widgets/chat/index.html?embed=1" title="Chat en directo"></iframe>
       </aside>
     </main>
-    <footer class="oss-bottombar" data-oss-bar>
-      <span data-oss-badge style="font-weight:700;" data-text-key="oss.newsHeadline">BIENVENIDOS AL DIRECTO</span>
-      <span data-oss-muted data-text-key="chill.topic">CHARLA EN DIRECTO · COMUNIDAD</span>
-    </footer>
   </div>
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
+
     const layout = document.getElementById('oss-chatting-layout');
+    const brandCluster = document.getElementById('brand-cluster');
+    const livePill = document.getElementById('live-pill');
+    const socialChips = document.getElementById('social-chips');
+
+    const esc = (str) => String(str ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+
+    const SOCIAL_META = [
+      { key: 'twitch', label: 'Twitch', icon: '<svg class="oss-social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h17v11l-4 4h-4l-3 3v-3H6V6H4V3zm3 2v10h4v2l2-2h4l2-2V5H7zm8 3h2v4h-2V8zm-4 0h2v4h-2V8z"/></svg>' },
+      { key: 'youtube', label: 'YouTube', icon: '<svg class="oss-social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8zM10 15.2V8.8l5.4 3.2-5.4 3.2z"/></svg>' },
+      { key: 'twitter', label: 'X', icon: '<svg class="oss-social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.2 3H21l-6.1 7 7.2 11h-5.6l-4.4-6.8L6.1 21H3.3l6.5-7.5L2.9 3h5.7l4 6.1L18.2 3zm-1 16.3h1.6L7.9 4.6H6.2l11 14.7z"/></svg>' },
+      { key: 'instagram', label: 'Instagram', icon: '<svg class="oss-social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>' },
+      { key: 'github', label: 'GitHub', icon: '<svg class="oss-social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c2-1.3 2.8-1 2.8-1a3.6 3.6 0 0 1 .1 2.7 3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>' },
+    ];
+
+    const renderSocials = (socials) => {
+      if (!socialChips) return;
+      if (!socials || socials.visible === false) {
+        socialChips.innerHTML = '';
+        socialChips.classList.add('is-hidden');
+        return;
+      }
+      const items = SOCIAL_META
+        .map((m) => ({ ...m, val: String(socials[m.key] || '').trim() }))
+        .filter((m) => m.val !== '');
+      if (!items.length) {
+        socialChips.innerHTML = '';
+        socialChips.classList.add('is-hidden');
+        return;
+      }
+      socialChips.classList.remove('is-hidden');
+      socialChips.innerHTML = items.map((m) => {
+        const handle = m.val.startsWith('@') || m.val.includes('/') ? m.val : `@${m.val}`;
+        return `<span class="oss-social-chip" title="${esc(m.label)}">${m.icon}<span>${esc(handle)}</span></span>`;
+      }).join('');
+    };
+
     initScene({
       sceneKey: 'oss_chatting',
       onTexts(t) {
-        const show = t?.oss?.showChatPanel !== false && t?.chill?.showChatPanel !== false;
+        const ch = t?.channel || {};
+        if (brandCluster) brandCluster.classList.toggle('is-hidden', ch.visible === false);
+        if (livePill) {
+          const hideLive = ch.showLiveIndicator === false;
+          livePill.classList.toggle('is-hidden', hideLive);
+          livePill.style.display = hideLive ? 'none' : '';
+        }
+
+        const show = t?.oss?.showChatPanel !== false;
         layout.classList.toggle('is-chat-hidden', !show);
+        layout.classList.toggle('is-chat-left', t?.chill?.chatSide === 'left');
+        renderSocials(ch.socials);
       },
     });
   </script>

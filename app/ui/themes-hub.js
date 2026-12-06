@@ -3,6 +3,7 @@
  */
 import { DesignAPI, OverlayTextsAPI, copyToClipboard, esc, showToast } from './api-client.js';
 import { buildStylePresets, mountAppearanceEditor } from './appearance-editor.js';
+import { describeBackdrop, mountBackdropEditor } from './backdrop-editor.js';
 import { mountSceneControls } from './scene-controls.js';
 import { openMediaPicker } from './media-picker.js';
 
@@ -36,6 +37,7 @@ export function initThemesHub(rootEl) {
   let previewBg = 'dark';
   let previewScenePath = '';
   let editorHandle = null;
+  let backdropHandle = null;
   let controlsHandle = null;
   let stageRo = null;
 
@@ -81,6 +83,7 @@ export function initThemesHub(rootEl) {
     }
     if (stageRo) { stageRo.disconnect(); stageRo = null; }
     if (editorHandle) { editorHandle.destroy(); editorHandle = null; }
+    if (backdropHandle) { backdropHandle.destroy(); backdropHandle = null; }
     if (controlsHandle) { controlsHandle.destroy(); controlsHandle = null; }
 
     rootEl.innerHTML = `
@@ -119,6 +122,7 @@ export function initThemesHub(rootEl) {
   const renderGlobalTab = (body) => {
     if (stageRo) { stageRo.disconnect(); stageRo = null; }
     if (editorHandle) { editorHandle.destroy(); editorHandle = null; }
+    if (backdropHandle) { backdropHandle.destroy(); backdropHandle = null; }
     if (controlsHandle) { controlsHandle.destroy(); controlsHandle = null; }
 
     const scenesByPack = new Map();
@@ -143,26 +147,38 @@ export function initThemesHub(rootEl) {
     const isHarnessPreview = previewScenePath === '/core/test-harness.html';
     const fullPreviewObsUrl = `${window.location.origin}${previewScenePath}`;
     const fusionsList = Object.values(state.fusions || {});
+    const globalBd = state.global?.backdrop || { mode: 'none' };
+    const activeTargetCfg = activePreviewScene ? state.targets?.[`scene:${activePreviewScene.key}`] : null;
+    const previewHasCustomStyle = Boolean(activeTargetCfg && activeTargetCfg.inherit === false);
 
     body.innerHTML = `
       <div class="oss-split">
         <div class="oss-preview-box">
           <div class="oss-card">
             <div class="oss-preview-toolbar" style="margin-bottom:10px;">
-              <strong style="font-size:13px;">👁️ Vista Previa en Directo</strong>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <select class="oss-select" style="width:auto;max-width:290px;padding:4px 8px;font-size:11px;" id="oss-global-preview-src">
+                <strong style="font-size:13px;">👁️ Vista Previa en Directo</strong>
+                <span class="oss-badge" id="oss-global-bd-status">OBS: ${esc(describeBackdrop(globalBd))}</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select class="oss-select" style="width:auto;max-width:270px;padding:4px 8px;font-size:11px;" id="oss-global-preview-src">
                   ${sceneOptGroups}
                   <option value="/core/test-harness.html"${isHarnessPreview ? ' selected' : ''}>🧪 Banco de Pruebas (Panel+Cam+Barra)</option>
                 </select>
                 ${!isHarnessPreview ? `<button type="button" class="oss-btn oss-btn-primary oss-btn-sm" id="oss-global-copy-obs-top">📋 Copiar URL OBS</button>` : ''}
-                <div class="oss-bg-switcher">
+                <div class="oss-bg-switcher" title="Solo cambia el fondo de contraste aquí en el panel; NO afecta a OBS">
                   <button type="button" class="${previewBg === 'dark' ? 'is-active' : ''}" data-pbg="dark">Oscuro</button>
                   <button type="button" class="${previewBg === 'checker' ? 'is-active' : ''}" data-pbg="checker">Ajedrez</button>
                   <button type="button" class="${previewBg === 'light' ? 'is-active' : ''}" data-pbg="light">Claro</button>
                 </div>
               </div>
             </div>
+            ${previewHasCustomStyle ? `
+              <div id="oss-global-custom-scene-notice" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;border-radius:8px;border:1px solid var(--ui-accent);background:rgba(245,158,11,0.12);font-size:12px;">
+                <span>⚠️ Esta escena tiene estilo propio (<b>${esc(activeTargetCfg.theme || state.global.theme)}</b> · <b>${esc(activeTargetCfg.shape || state.global.shape)}</b>), por eso no refleja tus cambios Globales.</span>
+                <button type="button" class="oss-btn oss-btn-sm" data-reset-preview-scene="${esc(activePreviewScene.key)}">↺ Hacer que herede el Global</button>
+              </div>
+            ` : ''}
             <div id="oss-global-stage" class="oss-stage ${previewBg === 'checker' ? 'bg-checker' : (previewBg === 'light' ? 'bg-light' : '')}">
               <iframe id="oss-global-iframe" src="${esc(previewScenePath)}?preview=1" title="Preview Global"></iframe>
             </div>
@@ -175,7 +191,7 @@ export function initThemesHub(rootEl) {
                   <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" id="oss-global-copy-obs">📋 Copiar URL OBS</button>
                   <a class="oss-btn oss-btn-sm" href="${esc(previewScenePath)}" target="_blank">🖥️ 1920×1080</a>
                 </div>
-                <div class="oss-obs-url-hint">💡 Pega esta URL en OBS (Fuente Navegador <b>1920×1080</b>). El enlace nunca cambia: al ajustar colores, forma o controles, OBS se actualiza en directo.</div>
+                <div class="oss-obs-url-hint">💡 Pega esta URL en OBS (Fuente Navegador <b>1920×1080</b>). Oscuro/Ajedrez/Claro arriba es solo fondo de prueba del visor; para poner un fondo real en OBS usa <b>🖼️ Fondo de Escena</b> a la derecha.</div>
               `}
             </div>
           </div>
@@ -185,6 +201,7 @@ export function initThemesHub(rootEl) {
 
         <div style="display:flex;flex-direction:column;gap:14px;">
           <div id="oss-global-ae-mount"></div>
+          <div id="oss-global-backdrop-mount"></div>
           <div class="oss-card">
             <div class="oss-card-title">
               <span>⚡ Perfiles Guardados</span>
@@ -198,7 +215,7 @@ export function initThemesHub(rootEl) {
                   </button>
                 `).join('')}
               </div>
-            ` : `<div style="font-size:12px;color:var(--ui-text-dim);">Guarda esta combinación exacta de colores, forma y ajustes como un Perfil reutilizable en 1 clic.</div>`}
+            ` : `<div style="font-size:12px;color:var(--ui-text-dim);">Guarda esta combinación exacta de colores, forma, fondo y ajustes como un Perfil reutilizable en 1 clic.</div>`}
           </div>
         </div>
       </div>
@@ -261,11 +278,12 @@ export function initThemesHub(rootEl) {
 
     if (iframe && isPreviewPodcast) {
       iframe.addEventListener('load', () => {
-        const curCams = Math.max(2, Math.min(4, Number(overlayTexts?.chill?.podcastCameras || 2)));
+        const curCams = Math.max(1, Math.min(8, Number(overlayTexts?.chill?.podcastCameras || 2)));
         postTextsPreview(iframe, { chill: { podcastCameras: curCams } });
       });
     }
 
+    const bdBadgeEl = body.querySelector('#oss-global-bd-status');
     editorHandle = mountAppearanceEditor(body.querySelector('#oss-global-ae-mount'), {
       targetId: 'global',
       isGlobal: true,
@@ -279,6 +297,21 @@ export function initThemesHub(rootEl) {
         body.querySelectorAll('[data-quick-theme]').forEach((btn) => {
           btn.classList.toggle('oss-btn-primary', btn.dataset.quickTheme === state.global.theme);
         });
+      },
+    });
+
+    backdropHandle = mountBackdropEditor(body.querySelector('#oss-global-backdrop-mount'), {
+      targetId: 'global',
+      isGlobal: true,
+      getPreviewIframe: () => body.querySelector('#oss-global-iframe'),
+      catalog,
+      state,
+      onPreviewChanged: (effBd) => {
+        if (bdBadgeEl) bdBadgeEl.textContent = `OBS: ${describeBackdrop(effBd)}`;
+      },
+      onSaved: (res) => {
+        if (res?.state) state = res.state;
+        if (bdBadgeEl) bdBadgeEl.textContent = `OBS: ${describeBackdrop(state.global?.backdrop)}`;
       },
     });
 
@@ -306,16 +339,32 @@ export function initThemesHub(rootEl) {
       el.addEventListener('click', () => copyToClipboard(fullPreviewObsUrl, 'URL de escena OBS'));
     });
 
+    const resetPreviewBtn = body.querySelector('[data-reset-preview-scene]');
+    if (resetPreviewBtn) {
+      resetPreviewBtn.addEventListener('click', async () => {
+        try {
+          const res = await DesignAPI.resetTarget(`scene:${resetPreviewBtn.dataset.resetPreviewScene}`);
+          state = res.state;
+          showToast('↺ Escena sincronizada con el Estilo Global');
+          renderGlobalTab(body);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
     body.querySelector('#oss-save-as-profile').addEventListener('click', async () => {
-      const name = window.prompt('Nombre del nuevo Perfil (guarda Paleta + Forma + ajustes actuales):');
+      const name = window.prompt('Nombre del nuevo Perfil (guarda Paleta + Forma + ajustes + fondo actuales):');
       if (!name || !name.trim()) return;
       const dr = editorHandle?.getDraft?.() || state.global || {};
+      const bdDraft = backdropHandle?.getDraft?.() || state.global?.backdrop;
       try {
         await DesignAPI.saveFusion({
           name: name.trim(),
           theme: dr.theme || state.global.theme,
           shape: dr.shape || state.global.shape,
           overrides: dr.overrides || {},
+          ...(bdDraft ? { backdrop: bdDraft } : {}),
           applyToGlobal: true,
           members: [],
         });
@@ -401,7 +450,7 @@ export function initThemesHub(rootEl) {
     const presets = buildStylePresets(catalog);
     const scenes = (catalog.scenes || []).filter((s) => {
       if (scenePackFilter !== 'all' && s.packId !== scenePackFilter) return false;
-      if (sceneSearch && !`${s.name} ${s.key} ${s.cat}`.toLowerCase().includes(sceneSearch.toLowerCase())) return false;
+      if (sceneSearch && !`${s.name} ${s.key} ${s.category || ''}`.toLowerCase().includes(sceneSearch.toLowerCase())) return false;
       return true;
     });
 
@@ -409,7 +458,7 @@ export function initThemesHub(rootEl) {
 
     body.innerHTML = `
       <div class="oss-info-banner">
-        💡 Todas las escenas son plantillas de layout: a cualquiera (ej. <b>Podcast 4 cámaras</b>, <b>Just Chatting</b> o <b>Gameplay</b>) puedes aplicarle la apariencia de otro pack (ej. <b>Polaroid con Cintas</b>, <b>PCB</b> o <b>Mecha</b>) al instante.
+        💡 Todas las escenas son plantillas de layout: a cualquiera (ej. <b>Podcast</b>, <b>Just Chatting</b> o <b>Gameplay</b>) puedes aplicarle la apariencia o el fondo que quieras al instante.
       </div>
 
       <div class="oss-card" style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
@@ -429,13 +478,14 @@ export function initThemesHub(rootEl) {
           const effShape = isCustom ? (tState.shape || state.global.shape) : state.global.shape;
           const shInfo = findShapeInfo(effShape);
           const matchedPreset = isCustom ? presets.find((p) => p.theme === effTheme && p.shape === effShape) : null;
+          const bdLabel = describeBackdrop(tState?.backdrop, state.global?.backdrop);
           const fullUrl = `${window.location.origin}${s.path}`;
           return `
             <div class="oss-scene-card">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
                 <div>
                   <div style="font-size:14px;font-weight:700;">${esc(s.icon)} ${esc(s.name)}</div>
-                  <div style="font-size:11px;color:var(--ui-text-dim);margin-top:2px;">Layout de ${esc(s.packId)}</div>
+                  <div style="font-size:11px;color:var(--ui-text-dim);margin-top:2px;">Layout de ${esc(s.packId)} · Fondo: ${esc(bdLabel)}</div>
                 </div>
                 <span class="oss-badge">${isCustom ? `🎯 ${esc(effTheme)} · ${esc(shInfo.icon)} ${esc(shInfo.name)}` : `🌐 Global (${esc(gShapeInfo.icon)} ${esc(gShapeInfo.name)})`}</span>
               </div>
@@ -453,6 +503,7 @@ export function initThemesHub(rootEl) {
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-copy-url="${esc(fullUrl)}">📋 Copiar URL OBS</button>
                 <button type="button" class="oss-btn oss-btn-sm" data-edit-scene="${esc(s.key)}">🎛️ Configurar</button>
+                <button type="button" class="oss-btn oss-btn-sm" data-edit-scene-bd="${esc(s.key)}">🖼️ Fondo</button>
                 <a class="oss-btn oss-btn-sm" href="${esc(s.path)}" target="_blank">🖥️ 1920×1080</a>
               </div>
             </div>
@@ -503,19 +554,23 @@ export function initThemesHub(rootEl) {
       btn.addEventListener('click', () => copyToClipboard(btn.dataset.copyUrl, 'URL de escena OBS'));
     });
     body.querySelectorAll('[data-edit-scene]').forEach((btn) => {
-      btn.addEventListener('click', () => openSceneModal(btn.dataset.editScene));
+      btn.addEventListener('click', () => openSceneModal(btn.dataset.editScene, 'appearance'));
+    });
+    body.querySelectorAll('[data-edit-scene-bd]').forEach((btn) => {
+      btn.addEventListener('click', () => openSceneModal(btn.dataset.editSceneBd, 'backdrop'));
     });
   };
 
-  const openSceneModal = (sceneKey) => {
+  const openSceneModal = (sceneKey, initialTab = 'appearance') => {
     const scene = (catalog.scenes || []).find((s) => s.key === sceneKey);
     if (!scene) return;
     const targetId = `scene:${scene.key}`;
     const fullUrl = `${window.location.origin}${scene.path}`;
     const isPodcast = isPodcastScene(scene);
-    let modalTab = 'appearance';
+    let modalTab = initialTab || 'appearance';
     let modalBg = previewBg || 'dark';
     let modalAe = null;
+    let modalBd = null;
     let modalControls = null;
     let modalRo = null;
 
@@ -543,7 +598,7 @@ export function initThemesHub(rootEl) {
               <div class="oss-preview-toolbar">
                 <strong style="font-size:12px;">👁️ Vista Previa 1920×1080</strong>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                  <div class="oss-bg-switcher">
+                  <div class="oss-bg-switcher" title="Solo cambia el fondo de prueba del visor; no afecta a OBS">
                     <button type="button" class="${modalBg === 'dark' ? 'is-active' : ''}" data-mbg="dark">Oscuro</button>
                     <button type="button" class="${modalBg === 'checker' ? 'is-active' : ''}" data-mbg="checker">Ajedrez</button>
                     <button type="button" class="${modalBg === 'light' ? 'is-active' : ''}" data-mbg="light">Claro</button>
@@ -554,7 +609,7 @@ export function initThemesHub(rootEl) {
                 <iframe id="oss-modal-iframe" src="${esc(scene.path)}?preview=1" title="${esc(scene.name)}"></iframe>
               </div>
               <div class="oss-tabs" style="margin-bottom:0;">
-                <button type="button" class="oss-tab-btn is-active" data-mtab="appearance">🎨 Apariencia y Forma</button>
+                <button type="button" class="oss-tab-btn" data-mtab="appearance">🎨 Apariencia y Forma</button>
                 <button type="button" class="oss-tab-btn" data-mtab="texts">🎛️ Controles y Textos</button>
                 <button type="button" class="oss-tab-btn" data-mtab="backdrop">🖼️ Fondo / Backdrop</button>
               </div>
@@ -567,6 +622,7 @@ export function initThemesHub(rootEl) {
 
     const cleanup = () => {
       if (modalAe) modalAe.destroy();
+      if (modalBd) modalBd.destroy();
       if (modalControls) modalControls.destroy();
       if (modalRo) modalRo.disconnect();
       backdrop.remove();
@@ -584,7 +640,7 @@ export function initThemesHub(rootEl) {
 
     if (iframe && isPodcast) {
       iframe.addEventListener('load', () => {
-        const cams = Math.max(2, Math.min(4, Number(overlayTexts?.chill?.podcastCameras || 2)));
+        const cams = Math.max(1, Math.min(8, Number(overlayTexts?.chill?.podcastCameras || 2)));
         postTextsPreview(iframe, { chill: { podcastCameras: cams } });
       });
     }
@@ -599,6 +655,7 @@ export function initThemesHub(rootEl) {
 
     const renderModalPane = () => {
       if (modalAe) { modalAe.destroy(); modalAe = null; }
+      if (modalBd) { modalBd.destroy(); modalBd = null; }
       if (modalControls) { modalControls.destroy(); modalControls = null; }
       backdrop.querySelectorAll('[data-mtab]').forEach((b) => b.classList.toggle('is-active', b.dataset.mtab === modalTab));
 
@@ -621,65 +678,13 @@ export function initThemesHub(rootEl) {
           },
         });
       } else {
-        const curBd = ((state.targets || {})[targetId]?.backdrop) || { mode: 'none', color: '#0B0E14', preset: 'studio_slate', url: '' };
-        pane.innerHTML = `
-          <form class="oss-card" id="oss-backdrop-form" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="oss-card-title"><span>🖼️ Fondo y Apertura Automática OBS</span></div>
-            <p style="font-size:12px;color:var(--ui-text-dim);margin:0;">Cuando activas un fondo, las cámaras con <code>data-oss-viewport</code> recortan automáticamente una ventana transparente limpia.</p>
-            <div class="oss-field">
-              <label class="oss-label">Modo de Fondo</label>
-              <select class="oss-select" name="mode" id="oss-bd-mode">
-                <option value="none"${curBd.mode === 'none' ? ' selected' : ''}>🚫 Sin fondo (100% Transparente en OBS)</option>
-                <option value="preset"${curBd.mode === 'preset' ? ' selected' : ''}>✨ Preset de Estudio</option>
-                <option value="solid"${curBd.mode === 'solid' ? ' selected' : ''}>🎨 Color Sólido</option>
-                <option value="image"${curBd.mode === 'image' ? ' selected' : ''}>🖼️ Imagen desde Biblioteca</option>
-                <option value="video"${curBd.mode === 'video' ? ' selected' : ''}>🎬 Vídeo en Bucle</option>
-              </select>
-            </div>
-            <div class="oss-field">
-              <label class="oss-label">Preset</label>
-              <select class="oss-select" name="preset">
-                ${(catalog.backdrops || []).filter((b) => b.id !== 'none').map((b) => `<option value="${esc(b.id)}"${curBd.preset === b.id ? ' selected' : ''}>${esc(b.icon)} ${esc(b.name)}</option>`).join('')}
-              </select>
-            </div>
-            <div class="oss-grid-2">
-              <div class="oss-field">
-                <label class="oss-label">Color Sólido</label>
-                <input type="color" class="oss-input" style="height:36px;padding:3px;" name="color" value="${esc(curBd.color || '#0B0E14')}">
-              </div>
-              <div class="oss-field">
-                <label class="oss-label">Archivo Media (/media/...)</label>
-                <div style="display:flex;gap:6px;">
-                  <input class="oss-input" name="url" id="oss-bd-url" value="${esc(curBd.url || '')}" placeholder="/media/images/...">
-                  <button type="button" class="oss-btn oss-btn-sm" id="oss-bd-pick">📁</button>
-                </div>
-              </div>
-            </div>
-            <div style="display:flex;justify-content:flex-end;">
-              <button type="submit" class="oss-btn oss-btn-primary">💾 Aplicar Fondo en Escena</button>
-            </div>
-          </form>
-        `;
-        pane.querySelector('#oss-bd-pick').addEventListener('click', () => {
-          openMediaPicker({
-            filter: 'all',
-            onSelect: ({ url }) => { pane.querySelector('#oss-bd-url').value = url; },
-          });
-        });
-        pane.querySelector('#oss-backdrop-form').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          const backdrop = { mode: fd.get('mode'), preset: fd.get('preset'), color: fd.get('color'), url: fd.get('url') };
-          try {
-            const res = await DesignAPI.saveTarget(targetId, { backdrop });
-            state = res.state;
-            if (iframe?.contentWindow) {
-              iframe.contentWindow.postMessage({ type: 'oss:preview', target: targetId, backdrop }, window.location.origin);
-            }
-            showToast('✓ Fondo / Backdrop actualizado');
-          } catch (err) {
-            showToast(err.message, 'error');
-          }
+        modalBd = mountBackdropEditor(pane, {
+          targetId,
+          isGlobal: false,
+          getPreviewIframe: () => iframe,
+          catalog,
+          state,
+          onSaved: (res) => { if (res?.state) state = res.state; },
         });
       }
     };
@@ -872,6 +877,19 @@ export function initThemesHub(rootEl) {
 
     body.querySelectorAll('[data-del-fusion]').forEach((btn) => {
       btn.addEventListener('click', async () => {
+        if (btn.dataset.armed !== '1') {
+          btn.dataset.armed = '1';
+          const orig = btn.textContent;
+          btn.dataset.origLabel = orig;
+          btn.textContent = '⚠️ ¿Confirmar borrar?';
+          setTimeout(() => {
+            if (btn.isConnected && btn.dataset.armed === '1') {
+              btn.dataset.armed = '';
+              btn.textContent = btn.dataset.origLabel || '🗑️ Borrar';
+            }
+          }, 3500);
+          return;
+        }
         await DesignAPI.deleteFusion(btn.dataset.delFusion);
         showToast('✓ Perfil eliminado');
         await renderRoot();

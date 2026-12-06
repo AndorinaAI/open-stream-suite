@@ -1,83 +1,88 @@
 /* ====================================================================
-   GAMER PRO PACK — Formas Artesanales 100% Recoloreables (v5)
-   CERO colores hex literales, CERO !important, CERO wildcards de fuente.
+   GAMER PRO PACK — Formas Artesanales 100% Recoloreables (v5.1)
+   CERO colores hex literales, CERO !important, CERO textos en content:.
    ==================================================================== */
 
-/* 1. Gamer Mecha: chaflanes a 45° + retículas L tácticas sin tapar texto */
+/* 1. Gamer Mecha: chaflanes agresivos 18px + 4 corchetes L gruesos bicolores */
 :root[data-shape="gamer_mecha"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   background-image:
     linear-gradient(var(--oss-accent), var(--oss-accent)),
     linear-gradient(var(--oss-accent), var(--oss-accent)),
-    linear-gradient(var(--oss-accent), var(--oss-accent)),
-    linear-gradient(var(--oss-accent), var(--oss-accent));
+    linear-gradient(var(--oss-accent-2), var(--oss-accent-2)),
+    linear-gradient(var(--oss-accent-2), var(--oss-accent-2));
   background-position:
     top 6px left 6px, top 6px left 6px,
-    bottom 6px right 16px, bottom 6px right 16px;
+    bottom 6px right 18px, bottom 6px right 18px;
   background-size:
-    14px 2px, 2px 14px,
-    14px 2px, 2px 14px;
+    18px 3px, 3px 18px,
+    18px 3px, 3px 18px;
   background-repeat: no-repeat;
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--oss-accent) 30%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, var(--oss-accent) 22%, transparent),
     var(--oss-shadow),
     var(--oss-glow);
 }
 
-/* 2. Gamer Tactical HUD: riel lateral reforzado + marcas telemétricas superiores */
+/* 2. Gamer Tactical HUD: rieles laterales 4px, escala superior y 3 barritas de señal CSS (0 texto) */
 :root[data-shape="gamer_tactical_hud"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
-  border-left-width: calc(var(--oss-border-width) * 2.5);
-  border-left-color: var(--oss-accent);
+  border-left: 4px solid var(--oss-accent);
+  border-right: 4px solid var(--oss-accent);
   background-image:
     repeating-linear-gradient(
       90deg,
-      color-mix(in srgb, var(--oss-accent) 45%, transparent) 0 2px,
-      transparent 2px 12px
+      color-mix(in srgb, var(--oss-accent) 50%, transparent) 0 2px,
+      transparent 2px 10px
     );
-  background-position: top 4px left 10px;
-  background-size: calc(100% - 34px) 4px;
+  background-position: top 4px left 12px;
+  background-size: calc(100% - 42px) 4px;
   background-repeat: no-repeat;
 }
 
+:root[data-shape="gamer_tactical_hud"] [data-oss-surface="panel"] {
+  padding-bottom: 24px;
+}
+
+/* 3 barritas de señal tácticas CSS puras */
 :root[data-shape="gamer_tactical_hud"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
-  content: "● TAC";
+  content: "";
   position: absolute;
-  bottom: 5px;
-  right: 10px;
-  font-family: var(--oss-font-display);
-  font-size: 8px;
-  letter-spacing: 1.5px;
-  color: var(--oss-accent);
-  opacity: 0.78;
+  bottom: 7px;
+  right: 12px;
+  width: 14px;
+  height: 10px;
+  background-image:
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent-2), var(--oss-accent-2));
+  background-position: left 0 bottom 0, left 5px bottom 0, left 10px bottom 0;
+  background-size: 3px 4px, 3px 7px, 3px 10px;
+  background-repeat: no-repeat;
+  opacity: 0.85;
   pointer-events: none;
   z-index: 4;
 }
 
-:root[data-shape="gamer_tactical_hud"] [data-oss-bar]::after {
-  content: "●";
-  position: absolute;
-  top: 5px;
-  right: 16px;
-  font-size: 8px;
-  color: var(--oss-accent-2);
-  pointer-events: none;
-  z-index: 4;
-}
-
-/* 3. Gamer Stealth: acabado anodizado mate limpio con arista biselada */
+/* 3. Gamer Stealth: fibra de carbono micro-damero mate + único filo diagonal de acento en esquina inferior izquierda */
 :root[data-shape="gamer_stealth"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   background-image:
-    linear-gradient(var(--oss-border), var(--oss-border)),
-    linear-gradient(var(--oss-border), var(--oss-border));
-  background-position: top 5px right 5px, bottom 5px left 5px;
-  background-size: 10px 1.5px, 10px 1.5px;
-  background-repeat: no-repeat;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--oss-text) 10%, transparent),
-    var(--oss-shadow),
-    var(--oss-glow);
+    linear-gradient(135deg, var(--oss-accent) 0 11px, transparent 11px),
+    repeating-linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--oss-text) 2.6%, transparent) 0 2px,
+      transparent 2px 8px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--oss-text) 2.6%, transparent) 0 2px,
+      transparent 2px 8px
+    );
+  background-position: bottom 0 left 0, 0 0, 0 0;
+  background-size: 16px 16px, auto, auto;
+  background-repeat: no-repeat, repeat, repeat;
+  box-shadow: var(--oss-shadow);
 }
 
-/* 4. Gamer Hex Shield: malla de blindaje hexagonal + silueta dedicada en banner */
+/* 4. Gamer Hex Shield: malla hexagonal táctica + doble filete interior */
 :root[data-shape="gamer_hex_shield"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
     radial-gradient(color-mix(in srgb, var(--oss-accent) 13%, transparent) 1.25px, transparent 1.25px);
@@ -86,16 +91,19 @@
 
 :root[data-shape="gamer_hex_shield"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--oss-accent) 22%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, var(--oss-accent) 28%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--oss-accent-2) 14%, transparent),
     var(--oss-shadow),
     var(--oss-glow);
 }
 
-/* 5. Gamer Cyber Glitch: doble filete cromático nítido sin niebla excesiva */
+/* 5. Gamer Cyber Glitch: silueta escalonada asimétrica + aberración cromática dual recoloreable */
 :root[data-shape="gamer_cyber_glitch"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+  filter:
+    drop-shadow(-3px 0 0 color-mix(in srgb, var(--oss-accent) 82%, transparent))
+    drop-shadow(3px 0 0 color-mix(in srgb, var(--oss-accent-2) 82%, transparent));
   box-shadow:
-    -2px 0 0 color-mix(in srgb, var(--oss-accent) 70%, transparent),
-    2px 0 0 color-mix(in srgb, var(--oss-accent-2) 70%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--oss-accent) 36%, transparent),
     var(--oss-shadow),
     var(--oss-glow);
 }
@@ -105,60 +113,77 @@
     linear-gradient(
       to bottom,
       transparent 0%,
+      transparent 22%,
+      color-mix(in srgb, var(--oss-accent) 9%, transparent) 24%,
+      transparent 26%,
       transparent 78%,
-      color-mix(in srgb, var(--oss-accent-2) 10%, transparent) 80%,
-      transparent 83%
+      color-mix(in srgb, var(--oss-accent-2) 11%, transparent) 80%,
+      transparent 82%
     );
 }
 
-/* 6. Gamer Arcade Retro: doble reborde pixel 8-Bit + sombra dura escalonada */
+/* 6. Gamer Arcade Retro: marco 8-Bit de 3 niveles + sombra dura escalonada */
 :root[data-shape="gamer_arcade_retro"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
-    inset 0 0 0 2px var(--oss-bg),
-    inset 0 0 0 4px color-mix(in srgb, var(--oss-accent-2) 65%, transparent),
-    4px 4px 0 color-mix(in srgb, var(--oss-border) 80%, transparent),
+    inset 0 0 0 3px var(--oss-bg),
+    inset 0 0 0 6px color-mix(in srgb, var(--oss-accent-2) 72%, transparent),
+    5px 5px 0 color-mix(in srgb, var(--oss-border) 88%, transparent),
     var(--oss-glow);
 }
 
-/* 7. Fantasy Runic Stone: obsidiana octogonal con glifos rúnicos discretos */
+/* 7. Fantasy Runic Stone: octágono simétrico en 4 esquinas, bisel tallado y marca romboidal CSS (0 texto) */
 :root[data-shape="fantasy_runic_stone"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--oss-border) 35%, transparent),
+    inset 0 1.5px 0 color-mix(in srgb, var(--oss-text) 20%, transparent),
+    inset 0 -3px 0 color-mix(in srgb, var(--oss-bg) 72%, transparent),
+    inset 0 0 0 3px color-mix(in srgb, var(--oss-border) 38%, transparent),
     var(--oss-shadow),
     var(--oss-glow);
 }
 
-:root[data-shape="fantasy_runic_stone"] :is([data-oss-surface="panel"], [data-oss-cam], [data-oss-bar])::before {
-  content: "ᛟ · ᚱ";
+:root[data-shape="fantasy_runic_stone"] [data-oss-surface="panel"] {
+  padding-top: 24px;
+}
+
+:root[data-shape="fantasy_runic_stone"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  content: "";
   position: absolute;
-  top: 5px;
-  right: 12px;
-  font-family: var(--oss-font-display);
-  font-size: 9px;
-  letter-spacing: 2px;
-  color: var(--oss-accent);
-  opacity: 0.72;
+  top: 8px;
+  right: 18px;
+  width: 7px;
+  height: 7px;
+  background: var(--oss-accent);
+  border: 1px solid var(--oss-accent-2);
+  transform: rotate(45deg);
+  opacity: 0.85;
   pointer-events: none;
   z-index: 4;
 }
 
-/* 8. Gothic Vampire: marco doble victoriano con blasón esquinero discreto */
+/* 8. Gothic Vampire: borde doble de 4px, arco ojival y diamante catedralicio centrado arriba */
 :root[data-shape="gothic_vampire"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
-    inset 0 0 0 3px color-mix(in srgb, var(--oss-accent-2) 28%, transparent),
+    inset 0 0 0 3px color-mix(in srgb, var(--oss-accent-2) 32%, transparent),
+    inset 0 0 0 6px color-mix(in srgb, var(--oss-bg) 65%, transparent),
     var(--oss-shadow),
     var(--oss-glow);
 }
 
-:root[data-shape="gothic_vampire"] :is([data-oss-surface="panel"], [data-oss-cam], [data-oss-bar])::before {
-  content: "❖";
+:root[data-shape="gothic_vampire"] [data-oss-surface="panel"] {
+  padding-top: 24px;
+}
+
+:root[data-shape="gothic_vampire"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  content: "";
   position: absolute;
-  top: 5px;
-  right: 14px;
-  font-family: var(--oss-font-display);
-  font-size: 10px;
-  color: var(--oss-accent-2);
-  opacity: 0.8;
+  top: 7px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  background: var(--oss-accent-2);
+  border: 1px solid var(--oss-text);
+  transform: translateX(-50%) rotate(45deg);
+  opacity: 0.86;
   pointer-events: none;
   z-index: 4;
 }
@@ -200,10 +225,12 @@
   border-width: 2px;
 }
 
+:root[data-shape="fantasy_runic_stone"] [data-oss-cam] .oss-cam-tag,
 :root[data-shape="gothic_vampire"] [data-oss-cam] .oss-cam-tag {
   bottom: 18px;
 }
 
+:root[data-shape="fantasy_runic_stone"] [data-oss-cam] .oss-cam-tag.oss-cam-tag-top,
 :root[data-shape="gothic_vampire"] [data-oss-cam] .oss-cam-tag.oss-cam-tag-top {
   bottom: auto;
   top: 12px;

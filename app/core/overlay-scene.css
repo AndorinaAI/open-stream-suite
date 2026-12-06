@@ -1,7 +1,19 @@
 /* ====================================================================
    OPEN STREAM SUITE v5 — ESTILOS COMUNES DE ESCENAS OBS
    Usa var(--oss-*) en @layer widget + apertura transparente de cámaras.
+   Cero !important. 100% compatible con Tema × Forma × Overrides × Backdrop.
    ==================================================================== */
+
+@keyframes ossLivePulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.72;
+  }
+}
 
 @layer widget {
   html,
@@ -21,6 +33,7 @@
     pointer-events: none;
     overflow: hidden;
     display: none;
+    opacity: calc(var(--oss-bd-opacity, 100) / 100);
     mask: url(#oss-aperture-mask);
     -webkit-mask: url(#oss-aperture-mask);
   }
@@ -30,52 +43,93 @@
   }
 
   .oss-backdrop-layer > img,
-  .oss-backdrop-layer > video {
+  .oss-backdrop-layer > video,
+  .oss-backdrop-media {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    filter: blur(var(--oss-bd-blur, 0px));
+    transition: filter 0.25s ease, transform 0.25s ease;
+  }
+
+  .oss-backdrop-media.is-contain {
+    object-fit: contain;
+  }
+
+  .oss-backdrop-media.has-blur {
+    transform: scale(1.06);
+  }
+
+  .oss-backdrop-dimmer {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, calc(var(--oss-bd-dimmer, 0) / 100));
+    pointer-events: none;
+    z-index: 2;
   }
 
   .oss-backdrop-preset-studio_slate {
     background:
-      radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--oss-accent) 18%, transparent), transparent 55%),
-      radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--oss-accent-2) 15%, transparent), transparent 50%),
+      radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--oss-accent) 22%, transparent), transparent 55%),
+      radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--oss-accent-2) 18%, transparent), transparent 50%),
       var(--oss-bg);
   }
 
   .oss-backdrop-preset-carbon_mesh {
     background-color: var(--oss-bg);
     background-image:
-      linear-gradient(45deg, color-mix(in srgb, var(--oss-border) 8%, transparent) 25%, transparent 25%),
-      linear-gradient(-45deg, color-mix(in srgb, var(--oss-border) 8%, transparent) 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--oss-accent) 6%, transparent) 75%),
-      linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--oss-accent) 6%, transparent) 75%);
+      linear-gradient(45deg, color-mix(in srgb, var(--oss-border) 9%, transparent) 25%, transparent 25%),
+      linear-gradient(-45deg, color-mix(in srgb, var(--oss-border) 9%, transparent) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--oss-accent) 7%, transparent) 75%),
+      linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--oss-accent) 7%, transparent) 75%);
     background-size: 28px 28px;
   }
 
   .oss-backdrop-preset-cyber_grid {
     background-color: var(--oss-bg);
     background-image:
+      radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--oss-accent) 16%, transparent), transparent 58%),
       linear-gradient(to right, color-mix(in srgb, var(--oss-accent) 14%, transparent) 1px, transparent 1px),
       linear-gradient(to bottom, color-mix(in srgb, var(--oss-accent-2) 12%, transparent) 1px, transparent 1px);
-    background-size: 48px 48px;
+    background-size: 100% 100%, 48px 48px, 48px 48px;
   }
 
   .oss-backdrop-preset-warm_paper {
     background:
-      radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--oss-surface-raw) 65%, var(--oss-bg)), var(--oss-bg));
+      radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--oss-surface-raw) 68%, var(--oss-bg)), var(--oss-bg));
   }
 
   .oss-backdrop-preset-pcb_traces {
     background-color: var(--oss-bg);
     background-image:
-      repeating-linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--oss-accent) 11%, transparent) 0 2px,
-        transparent 2px 24px
-      ),
-      radial-gradient(circle at 24px 24px, color-mix(in srgb, var(--oss-accent-2) 26%, transparent) 2.5px, transparent 3.5px);
+      radial-gradient(circle at 14% 84%, color-mix(in srgb, var(--oss-accent) 18%, transparent), transparent 46%),
+      radial-gradient(circle at 86% 18%, color-mix(in srgb, var(--oss-accent-2) 14%, transparent), transparent 44%),
+      linear-gradient(to right, color-mix(in srgb, var(--oss-border) 10%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--oss-border) 10%, transparent) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 96px 96px, 96px 96px;
+  }
+
+  .oss-backdrop-preset-aurora_glow {
+    background:
+      radial-gradient(ellipse at 18% 82%, color-mix(in srgb, var(--oss-accent) 28%, transparent), transparent 55%),
+      radial-gradient(ellipse at 85% 18%, color-mix(in srgb, var(--oss-accent-2) 26%, transparent), transparent 52%),
+      radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--oss-surface-raw) 55%, var(--oss-bg)), var(--oss-bg));
+  }
+
+  .oss-backdrop-preset-lofi_sunset {
+    background:
+      linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--oss-accent-2) 22%, var(--oss-bg)) 0%,
+        color-mix(in srgb, var(--oss-surface-raw) 70%, var(--oss-bg)) 48%,
+        color-mix(in srgb, var(--oss-accent) 18%, var(--oss-bg)) 100%
+      );
+  }
+
+  .oss-backdrop-preset-minimal_vignette {
+    background:
+      radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--oss-surface-raw) 40%, var(--oss-bg)) 0%, var(--oss-bg) 82%);
   }
 
   .oss-scene {
@@ -89,6 +143,7 @@
     gap: 16px;
     color: var(--oss-text);
     font-family: var(--oss-font-body);
+    font-size: calc(16px * var(--oss-font-scale, 1));
   }
 
   .oss-topbar,
@@ -97,8 +152,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 12px 18px;
+    padding: 11px 18px;
     flex-shrink: 0;
+    min-width: 0;
   }
 
   .oss-brand-cluster {
@@ -106,20 +162,36 @@
     align-items: center;
     gap: 12px;
     min-width: 0;
+    flex: 1;
   }
 
   .oss-brand-name {
     font-family: var(--oss-font-display);
-    font-size: 1.15rem;
+    font-size: 1.15em;
     font-weight: 800;
     letter-spacing: 0.06em;
     color: var(--oss-accent);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
-  .oss-brand-tagline {
-    font-size: 0.85rem;
+  .oss-brand-tagline,
+  .oss-bar-truncate {
+    font-size: 0.85em;
     color: var(--oss-text-muted);
     letter-spacing: 0.04em;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .oss-bar-cluster {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    min-width: 0;
   }
 
   .oss-live-pill {
@@ -127,25 +199,132 @@
     align-items: center;
     gap: 7px;
     padding: 5px 12px;
-    font-size: 0.78rem;
+    font-size: 0.78em;
     font-weight: 700;
     letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .oss-scene-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    font-family: var(--oss-font-display);
+    font-size: 0.74em;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .oss-live-dot {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: var(--sem-state-live);
-    box-shadow: 0 0 8px var(--sem-state-live);
+    flex-shrink: 0;
+    background: var(--sem-state-live, var(--sem-state-running, var(--oss-accent)));
+    box-shadow: 0 0 8px var(--sem-state-live, var(--sem-state-running, var(--oss-accent)));
+    animation: ossLivePulse 2.4s ease-in-out infinite;
+  }
+
+  .oss-live-dot.is-paused {
+    background: var(--sem-state-paused, var(--oss-accent-2));
+    box-shadow: 0 0 8px var(--sem-state-paused, var(--oss-accent-2));
+    animation: none;
+  }
+
+  .oss-live-dot.is-offline {
+    background: var(--oss-text-muted);
+    box-shadow: none;
+    animation: none;
   }
 
   .oss-stage-main {
     flex: 1;
     min-height: 0;
+    min-width: 0;
     position: relative;
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 16px;
+  }
+
+  /* Columna principal + dock inferior para respetar siempre 16:9 */
+  .oss-main-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .oss-fit-16x9 {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    container-type: size;
+    position: relative;
+  }
+
+  .oss-fit-16x9 > .oss-cam-frame {
+    width: min(100cqw, calc((100cqh - var(--oss-cam-frame-vpad, 16px)) * 16 / 9));
+    max-width: 100%;
+    flex: none;
+    height: auto;
+  }
+
+  .oss-fit-16x9 > .oss-pip-anchor {
+    position: relative;
+    width: min(100cqw, calc((100cqh - var(--oss-cam-frame-vpad, 16px)) * 16 / 9));
+    max-width: 100%;
+    flex: none;
+  }
+
+  .oss-fit-16x9 > .oss-pip-anchor > .oss-cam-frame:not(.oss-floating-cam) {
+    width: 100%;
+    flex: none;
+    height: auto;
+  }
+
+  .oss-fit-16x9 > .oss-pip-anchor > .oss-cam-frame:not(.oss-floating-cam) > .oss-cam-hole {
+    flex: none;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .oss-dock-strip {
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+
+  /* Sidebar reutilizable sin estirar webcams a vertical */
+  .oss-sidebar-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .oss-side-cam {
+    flex: none;
+    width: 100%;
+    height: auto;
   }
 
   /* Encuadres transparentes para webcam / captura */
@@ -171,13 +350,52 @@
     border-radius: inherit;
   }
 
+  .oss-cam-16x9 > .oss-cam-hole,
+  .oss-side-cam > .oss-cam-hole,
+  .oss-floating-cam > .oss-cam-hole,
+  .oss-podcast-card > .oss-cam-hole,
+  .oss-fit-16x9 > .oss-cam-frame > .oss-cam-hole {
+    flex: none;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  /* Webcam PiP flotante con 4 esquinas y 3 tamaños */
+  .oss-floating-cam {
+    position: absolute;
+    z-index: 6;
+    width: 330px;
+    flex: none;
+    height: auto;
+    transition: top 0.3s ease, right 0.3s ease, bottom 0.3s ease, left 0.3s ease, opacity 0.25s ease;
+  }
+
+  .oss-floating-cam.oss-pip-br { right: 20px; bottom: 20px; left: auto; top: auto; }
+  .oss-floating-cam.oss-pip-bl { left: 20px; bottom: 20px; right: auto; top: auto; }
+  .oss-floating-cam.oss-pip-tr { right: 20px; top: 20px; left: auto; bottom: auto; }
+  .oss-floating-cam.oss-pip-tl { left: 20px; top: 20px; right: auto; bottom: auto; }
+
+  .oss-floating-cam.oss-pip-sm { width: 260px; }
+  .oss-floating-cam.oss-pip-md { width: 330px; }
+  .oss-floating-cam.oss-pip-lg { width: 420px; }
+
+  .oss-floating-cam.is-hidden {
+    display: none;
+  }
+
   .oss-cam-tag {
     position: absolute;
     bottom: 12px;
     left: 12px;
     z-index: 5;
+    max-width: calc(100% - 24px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     padding: 5px 12px;
-    font-size: 0.8rem;
+    font-size: 0.8em;
     font-weight: 700;
     letter-spacing: 0.05em;
     background: color-mix(in srgb, var(--oss-bar-bg) 92%, transparent);
@@ -209,6 +427,13 @@
     min-height: 0;
   }
 
+  .oss-phase-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
   .oss-phase-list {
     list-style: none;
     margin: 0;
@@ -220,14 +445,20 @@
 
   .oss-phase-item {
     padding: 9px 12px;
-    border-radius: 8px;
+    border-radius: calc(var(--oss-radius) * 0.65);
     border: 1px solid color-mix(in srgb, var(--oss-border) 35%, transparent);
     background: color-mix(in srgb, var(--oss-surface-raw) 40%, transparent);
-    font-size: 0.9rem;
+    font-size: 0.9em;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+  }
+
+  .oss-phase-item.is-done {
+    border-color: color-mix(in srgb, var(--sem-state-running) 45%, transparent);
+    background: color-mix(in srgb, var(--sem-state-running) 10%, transparent);
+    color: var(--oss-text-muted);
   }
 
   .oss-phase-item.is-current {
@@ -237,13 +468,35 @@
     font-weight: 700;
   }
 
+  /* Barra de progreso reutilizable */
+  .oss-progress-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--oss-border) 24%, transparent);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .oss-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--oss-accent), var(--oss-accent-2));
+    transition: width 0.35s ease;
+  }
+
   /* Just Chatting / Cafe Chat */
   .oss-chat-layout {
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 410px;
+    grid-template-columns: minmax(0, 1fr) clamp(360px, 22vw, 420px);
     gap: 18px;
+  }
+
+  .oss-chat-layout.is-chat-left .chat-column {
+    order: -1;
   }
 
   .oss-chat-layout.is-chat-hidden {
@@ -271,63 +524,125 @@
     background: transparent;
   }
 
-  /* Podcast 2 / 3 / 4 cámaras armónicas 16:9 */
+  /* Podcast 1 a 6+ cámaras armónicas 16:9 */
   .oss-podcast-grid {
     flex: 1;
     min-height: 0;
     display: grid;
-    row-gap: 28px;
+    row-gap: 36px;
     column-gap: 24px;
     align-content: center;
     justify-content: center;
+    justify-items: center;
+  }
+
+  .oss-podcast-grid[data-cams="1"] {
+    grid-template-columns: minmax(0, min(100%, calc((78vh - var(--oss-cam-frame-vpad, 16px)) * 16 / 9)));
   }
 
   .oss-podcast-grid[data-cams="2"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, min(46vw, 860px)));
   }
 
   .oss-podcast-grid[data-cams="3"] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: 32px;
-    column-gap: 26px;
+    grid-template-columns: repeat(2, minmax(0, min(42vw, 660px)));
   }
 
   .oss-podcast-grid[data-cams="3"] .oss-podcast-card[data-cam-slot="1"] {
-    grid-column: 2 / span 2;
-  }
-
-  .oss-podcast-grid[data-cams="3"] .oss-podcast-card[data-cam-slot="2"] {
-    grid-column: 1 / span 2;
-  }
-
-  .oss-podcast-grid[data-cams="3"] .oss-podcast-card[data-cam-slot="3"] {
-    grid-column: 3 / span 2;
+    grid-column: 1 / -1;
+    max-width: min(42vw, 660px);
   }
 
   .oss-podcast-grid[data-cams="4"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 32px;
-    column-gap: 26px;
+    grid-template-columns: repeat(2, minmax(0, min(42vw, 660px)));
+  }
+
+  .oss-podcast-grid[data-cams="5"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 34px;
+    column-gap: 20px;
+    width: 100%;
+    max-width: 1720px;
+    margin: 0 auto;
+  }
+
+  .oss-podcast-grid[data-cams="5"] .oss-podcast-card {
+    grid-column: span 2;
+    max-width: min(29vw, 540px);
+  }
+
+  .oss-podcast-grid[data-cams="5"] .oss-podcast-card[data-cam-slot="4"] {
+    grid-column: 2 / span 2;
+  }
+
+  .oss-podcast-grid[data-cams="5"] .oss-podcast-card[data-cam-slot="5"] {
+    grid-column: 4 / span 2;
+  }
+
+  .oss-podcast-grid[data-cams="6"] {
+    grid-template-columns: repeat(3, minmax(0, min(29.5vw, 550px)));
+    row-gap: 34px;
+    column-gap: 20px;
   }
 
   .oss-podcast-card {
     width: 100%;
     max-width: min(100%, 740px);
-    max-height: 38.5vh;
-    aspect-ratio: 16 / 9;
+    height: auto;
     margin: 0 auto;
+    flex: none;
   }
 
+  .oss-podcast-grid[data-cams="1"] .oss-podcast-card,
   .oss-podcast-grid[data-cams="2"] .oss-podcast-card {
     max-width: 100%;
-    max-height: 68vh;
+  }
+
+  .oss-podcast-grid[data-cams="5"] .oss-podcast-card,
+  .oss-podcast-grid[data-cams="6"] .oss-podcast-card {
+    max-width: min(100%, 550px);
   }
 
   .oss-podcast-card.is-hidden {
     display: none;
   }
 
-  /* Pantallas fullscreen (Starting Soon, BRB, Ending) */
+  .oss-podcast-card.is-speaking {
+    border-color: var(--oss-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--oss-accent) 45%, transparent), var(--oss-shadow);
+  }
+
+  .oss-podcast-card.is-muted .oss-speaker-status {
+    color: var(--sem-state-warning);
+    border-color: color-mix(in srgb, var(--sem-state-warning) 55%, transparent);
+  }
+
+  .oss-speaker-meta {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .oss-speaker-meta .oss-cam-tag {
+    position: static;
+    max-width: calc(100% - 92px);
+  }
+
+  .oss-speaker-status {
+    font-size: 0.68em;
+    font-weight: 700;
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+
+  /* Pantallas fullscreen (Starting Soon, BRB, Ending) modernas 2 columnas */
   .oss-screen-center {
     flex: 1;
     min-height: 0;
@@ -336,35 +651,58 @@
     justify-content: center;
   }
 
+  .oss-screen-split {
+    width: min(1580px, 100%);
+    max-height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(340px, 0.9fr);
+    gap: 24px;
+    align-items: stretch;
+    min-height: 0;
+  }
+
   .oss-screen-card {
     width: min(920px, 92vw);
-    padding: 40px 44px;
+    max-height: 100%;
+    padding: 36px 40px;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 18px;
+    gap: 16px;
+    min-height: 0;
+  }
+
+  .oss-screen-panel {
+    padding: 34px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    min-width: 0;
+    min-height: 0;
   }
 
   .oss-hero-title {
     margin: 0;
     font-family: var(--oss-font-display);
-    font-size: clamp(2rem, 4.2vw, 3.6rem);
+    font-size: clamp(2.1em, 3.8vw, 3.5em);
     font-weight: 800;
     letter-spacing: 0.04em;
     color: var(--oss-accent);
-    line-height: 1.1;
+    line-height: 1.08;
   }
 
   .oss-hero-subtitle {
     margin: 0;
-    font-size: clamp(1rem, 1.5vw, 1.35rem);
+    font-size: clamp(1em, 1.4vw, 1.3em);
     color: var(--oss-text-muted);
+    line-height: 1.45;
   }
 
   .oss-countdown-digits {
     font-family: var(--oss-font-display);
-    font-size: clamp(3.4rem, 7vw, 6.2rem);
+    font-size: clamp(3.2em, 6.2vw, 5.8em);
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.06em;
@@ -372,23 +710,82 @@
     line-height: 1;
   }
 
+  .oss-rotator-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: calc(var(--oss-radius) * 0.75);
+    border: 1px solid color-mix(in srgb, var(--oss-accent-2) 40%, transparent);
+    background: color-mix(in srgb, var(--oss-accent-2) 12%, transparent);
+    color: var(--oss-text);
+    font-size: 0.92em;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  .oss-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+
+  .oss-kpi-card {
+    padding: 10px 12px;
+    border-radius: calc(var(--oss-radius) * 0.65);
+    border: 1px solid color-mix(in srgb, var(--oss-border) 35%, transparent);
+    background: color-mix(in srgb, var(--oss-surface-raw) 42%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .oss-social-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .oss-social-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    font-size: 0.78em;
+    border-radius: calc(var(--oss-radius) * 0.6);
+    border: 1px solid color-mix(in srgb, var(--oss-border) 42%, transparent);
+    background: color-mix(in srgb, var(--oss-surface-raw) 50%, transparent);
+    color: var(--oss-text);
+  }
+
+  .oss-credits-viewport {
+    flex: 1;
+    min-height: 0;
+    max-height: 460px;
+    overflow-y: auto;
+    padding-right: 4px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  }
+
   .oss-credits-list {
     list-style: none;
-    margin: 8px 0 0;
-    padding: 0;
+    margin: 6px 0 0;
+    padding: 8px 0;
     display: flex;
     flex-direction: column;
     gap: 8px;
     width: 100%;
-    max-width: 680px;
   }
 
   .oss-credits-list li {
-    padding: 10px 16px;
-    border-radius: 8px;
+    padding: 10px 14px;
+    border-radius: calc(var(--oss-radius) * 0.65);
     background: color-mix(in srgb, var(--oss-surface-raw) 45%, transparent);
     border: 1px solid color-mix(in srgb, var(--oss-border) 35%, transparent);
-    font-size: 1rem;
+    font-size: 0.95em;
   }
 
   /* Editor flotante HUD solo en navegador normal */
@@ -446,6 +843,16 @@
     color: #f8fafc;
     font-size: 12px;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .oss-live-dot {
+      animation: none;
+    }
+  }
+
+  :root.no-animations .oss-live-dot {
+    animation: none;
+  }
 }
 
 /* Regla estructural: en escenas OBS las ventanas de camara dejan ver la fuente inferior sin relleno opaco */
@@ -455,11 +862,15 @@
   }
 
   :root[data-preview="1"] .oss-cam-hole[data-oss-viewport]::after {
-    content: "CAMARA / CAPTURA OBS";
+    content: "CÁMARA / CAPTURA OBS";
     font-family: var(--oss-font-display);
-    font-size: 0.78rem;
+    font-size: 0.78em;
     letter-spacing: 0.12em;
     color: color-mix(in srgb, var(--oss-text-muted) 45%, transparent);
     pointer-events: none;
+  }
+
+  :root[data-preview="1"][lang="en"] .oss-cam-hole[data-oss-viewport]::after {
+    content: "CAMERA / OBS CAPTURE";
   }
 }

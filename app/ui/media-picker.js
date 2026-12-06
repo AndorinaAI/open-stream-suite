@@ -1,17 +1,24 @@
 /**
  * OPEN STREAM SUITE v5 — Selector Modal Reutilizable de Biblioteca de Medios
  */
-import { apiGet, esc, showToast } from './api-client.js';
+import { apiGet, ensureLocalToken, esc, showToast } from './api-client.js';
 
 export async function openMediaPicker({ filter = 'all', title = 'Seleccionar de Biblioteca Multimedia', onSelect }) {
   let files = [];
-  try {
+  const loadMedia = async () => {
     const res = await apiGet('/api/media');
     files = res.files || res.items || [];
+  };
+  try {
+    await loadMedia();
   } catch (err) {
     showToast(`No se pudo cargar /api/media: ${err.message}`, 'error');
     return;
   }
+
+  const acceptAttr = filter === 'video'
+    ? 'video/*'
+    : (filter === 'image' ? 'image/*' : (filter === 'audio' || filter === 'sound' ? 'audio/*' : 'image/*,video/*,audio/*'));
 
   const backdrop = document.createElement('div');
   backdrop.className = 'oss-ui oss-modal-backdrop';
@@ -25,7 +32,7 @@ export async function openMediaPicker({ filter = 'all', title = 'Seleccionar de 
         <button type="button" class="oss-btn oss-btn-sm" data-close>✕ Cerrar</button>
       </div>
       <div class="oss-modal-body">
-        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
           <input type="text" class="oss-input" style="flex:1;min-width:180px;" placeholder="Buscar archivo..." data-search>
           <select class="oss-select" style="width:170px;" data-filter>
             <option value="all"${filter === 'all' ? ' selected' : ''}>Todos los medios</option>
@@ -33,6 +40,10 @@ export async function openMediaPicker({ filter = 'all', title = 'Seleccionar de 
             <option value="video"${filter === 'video' ? ' selected' : ''}>Vídeos</option>
             <option value="audio"${filter === 'audio' || filter === 'sound' ? ' selected' : ''}>Audio</option>
           </select>
+          <label class="oss-btn oss-btn-primary oss-btn-sm" style="cursor:pointer;">
+            📤 Subir nuevo archivo
+            <input type="file" accept="${esc(acceptAttr)}" data-upload hidden>
+          </label>
         </div>
         <div class="oss-cards-grid" data-list></div>
       </div>
@@ -46,6 +57,7 @@ export async function openMediaPicker({ filter = 'all', title = 'Seleccionar de 
 
   const searchInput = backdrop.querySelector('[data-search]');
   const filterSel = backdrop.querySelector('[data-filter]');
+  const uploadInput = backdrop.querySelector('[data-upload]');
   const listEl = backdrop.querySelector('[data-list]');
 
   const normalizeType = (f) => {
@@ -104,6 +116,27 @@ export async function openMediaPicker({ filter = 'all', title = 'Seleccionar de 
 
   searchInput.addEventListener('input', renderList);
   filterSel.addEventListener('change', renderList);
+  if (uploadInput) {
+    uploadInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const token = await ensureLocalToken();
+        const headers = token ? { 'X-Local-Token': token } : {};
+        const res = await fetch('/api/media/upload', { method: 'POST', headers, body: fd });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        await loadMedia();
+        renderList();
+        showToast(`✓ Archivo '${file.name}' subido`);
+      } catch (err) {
+        showToast(`Error subiendo archivo: ${err.message}`, 'error');
+      }
+    });
+  }
   document.body.appendChild(backdrop);
   renderList();
 }

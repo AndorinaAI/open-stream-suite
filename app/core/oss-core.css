@@ -36,11 +36,18 @@
   initial-value: 1;
 }
 
+@layer base {
+  [data-oss-cam] {
+    position: relative;
+  }
+}
+
 @layer override {
-  /* Cuando se fija un fondo explícito sobre Minimal Ghost, debe prevalecer */
-  :root[data-shape="minimal_ghost"][data-ov-surface] [data-oss-surface],
-  :root[data-shape="minimal_ghost"][data-ov-surface] [data-oss-bar],
-  :root[data-shape="minimal_ghost"][data-ov-surface] [data-oss-cam] {
+  /* Cuando se fija un fondo explícito sobre Minimal Ghost, debe prevalecer sin tapar cámaras */
+  :root[data-shape="minimal_ghost"][data-ov-surface] [data-oss-surface] {
     background-color: var(--oss-surface);
+  }
+  :root[data-shape="minimal_ghost"][data-ov-surface] [data-oss-bar] {
+    background-color: var(--oss-bar-bg);
   }
 }

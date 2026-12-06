@@ -5,50 +5,449 @@
   <title>Gamer BRB — Open Stream Suite v5</title>
   <link rel="stylesheet" href="/core/oss-core.css">
   <link rel="stylesheet" href="/core/overlay-scene.css">
+  <style>
+    @layer widget {
+      @keyframes ossStandbyPulse {
+        0%, 100% { opacity: 0.96; transform: scale(1); }
+        50% { opacity: 0.42; transform: scale(0.9); }
+      }
+
+      .oss-pause-stage {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: clamp(500px, 40vw, 720px) minmax(0, 1fr);
+        gap: 24px;
+        align-items: stretch;
+      }
+
+      .oss-pause-panel {
+        align-self: center;
+        max-height: 100%;
+        padding: 30px 34px;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .oss-pause-head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .oss-pause-svg {
+        width: 58px;
+        height: 58px;
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .oss-pause-core {
+        color: var(--oss-accent-2);
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: ossStandbyPulse 2.4s ease-in-out infinite;
+      }
+
+      .oss-pause-heading-col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .oss-pause-title {
+        font-size: clamp(2em, 3.2vw, 3em);
+        line-height: 1.06;
+        overflow-wrap: anywhere;
+      }
+
+      .oss-timer-block {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px 16px;
+        border-radius: calc(var(--oss-radius) * 0.65);
+        border: 1px solid color-mix(in srgb, var(--oss-border) 30%, transparent);
+        background:
+          linear-gradient(var(--oss-accent), var(--oss-accent)) top left / 14px 2px no-repeat,
+          linear-gradient(var(--oss-accent), var(--oss-accent)) top left / 2px 14px no-repeat,
+          linear-gradient(var(--oss-accent-2), var(--oss-accent-2)) bottom right / 14px 2px no-repeat,
+          linear-gradient(var(--oss-accent-2), var(--oss-accent-2)) bottom right / 2px 14px no-repeat,
+          color-mix(in srgb, var(--oss-surface-raw) 38%, transparent);
+      }
+
+      .oss-pause-digits {
+        font-size: clamp(3.1em, 5.2vw, 4.9em);
+        text-shadow: 0 0 24px color-mix(in srgb, var(--oss-accent) 24%, transparent);
+      }
+
+      .oss-pause-dossier {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 4px;
+        padding: 14px 16px;
+        border-radius: calc(var(--oss-radius) * 0.65);
+        border: 1px solid color-mix(in srgb, var(--oss-border) 38%, transparent);
+        border-left: 3px solid var(--oss-accent-2);
+        background: color-mix(in srgb, var(--oss-surface-raw) 48%, transparent);
+        min-width: 0;
+      }
+
+      .oss-dossier-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .oss-dossier-badge {
+        font-size: 0.76em;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+      }
+
+      .oss-dossier-cat {
+        font-size: 0.8em;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+      }
+
+      .oss-dossier-title {
+        margin: 0;
+        font-size: 1.38em;
+        line-height: 1.15;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .oss-dossier-tag {
+        font-size: 0.88em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .oss-pause-right-zone {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: flex-end;
+        min-width: 0;
+        min-height: 0;
+        pointer-events: none;
+      }
+
+      .oss-pause-dock {
+        pointer-events: auto;
+        width: min(460px, 100%);
+        max-height: 100%;
+        padding: 16px 22px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .oss-pause-dock.has-chat {
+        width: clamp(380px, 28vw, 480px);
+        height: clamp(310px, 44vh, 430px);
+      }
+
+      .oss-embedded-chat {
+        width: 100%;
+        flex: 1;
+        min-height: 200px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px 10px;
+        overflow: hidden;
+        border-radius: calc(var(--oss-radius) * 0.65);
+        border: 1px solid color-mix(in srgb, var(--oss-border) 38%, transparent);
+        background: color-mix(in srgb, var(--oss-bg) 42%, transparent);
+      }
+
+      .oss-chat-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.78em;
+        flex-shrink: 0;
+      }
+
+      .oss-embedded-chat iframe {
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        border: 0;
+        background: transparent;
+      }
+
+      .oss-social-row {
+        justify-content: flex-end;
+      }
+
+      .oss-social-ico {
+        width: 14px;
+        height: 14px;
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .oss-footer-note {
+        flex: 1 1 auto;
+      }
+
+      .oss-footer-status {
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .is-hidden {
+        display: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .oss-pause-core {
+          animation: none;
+        }
+      }
+
+      :root.no-animations .oss-pause-core {
+        animation: none;
+      }
+    }
+  </style>
 </head>
 <body>
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
       <div class="oss-brand-cluster">
-        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
+        <span id="brand-name" class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span id="brand-tagline" class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · COMPARTIR</span>
       </div>
       <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+        <span id="topbar-dot" class="oss-live-dot is-paused"></span>
+        <span data-text-key="beRightBack.badgeText">PAUSA TÉCNICA</span>
       </div>
     </header>
-    <main class="oss-screen-center">
-      <section class="oss-screen-card" data-oss-surface="panel">
-        <span class="oss-live-pill" data-oss-pill><span data-text-key="beRightBack.badgeText">PAUSA TÉCNICA</span></span>
-        <h1 class="oss-hero-title" data-text-key="beRightBack.title">YA VUELVO</h1>
-        <div id="brb-timer" class="oss-countdown-digits">05:00</div>
-        <p id="brb-rotator" class="oss-hero-subtitle" data-text-key="beRightBack.subtitle">UN BREVE DESCANSO · VOLVEMOS EN BREVE</p>
+
+    <main class="oss-stage-main oss-pause-stage">
+      <section class="oss-screen-panel oss-pause-panel" data-oss-surface="panel">
+        <div class="oss-pause-head">
+          <svg class="oss-pause-svg" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <circle cx="28" cy="28" r="24" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.34"/>
+            <circle cx="28" cy="28" r="16" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 3" stroke-opacity="0.72"/>
+            <path d="M28 2V9M28 47V54M2 28H9M47 28H54" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <g class="oss-pause-core">
+              <rect x="22" y="20" width="4" height="16" rx="1" fill="currentColor"/>
+              <rect x="30" y="20" width="4" height="16" rx="1" fill="currentColor"/>
+            </g>
+          </svg>
+          <div class="oss-pause-heading-col">
+            <span class="oss-live-pill" data-oss-pill>
+              <span class="oss-live-dot is-paused" aria-hidden="true"></span>
+              <span data-text-key="beRightBack.badgeText">PAUSA TÉCNICA</span>
+            </span>
+            <h1 class="oss-hero-title oss-pause-title" data-text-key="beRightBack.title">AHORA VUELVO</h1>
+          </div>
+        </div>
+
+        <div id="brb-timer-block" class="oss-timer-block">
+          <div id="brb-timer" class="oss-countdown-digits oss-pause-digits">05:00</div>
+          <div class="oss-progress-track" aria-hidden="true">
+            <div id="brb-progress" class="oss-progress-fill"></div>
+          </div>
+        </div>
+
+        <p class="oss-hero-subtitle" data-text-key="beRightBack.subtitle">BREVE DESCANSO · VOLVEMOS ENSEGUIDA</p>
+
+        <div id="brb-rotator-wrap" class="oss-rotator-pill">
+          <span class="oss-live-dot is-paused" aria-hidden="true"></span>
+          <span id="brb-rotator"></span>
+        </div>
+
+        <div class="oss-pause-dossier">
+          <div class="oss-dossier-top">
+            <span class="oss-dossier-badge" data-oss-pill data-text-key="game.badgeText">MODO JUEGO</span>
+            <span class="oss-dossier-cat" data-oss-muted data-text-key="game.runCategory">16 ESTRELLAS · N64</span>
+          </div>
+          <h2 class="oss-dossier-title" data-oss-title data-text-key="game.runTitle">SUPER MARIO 64</h2>
+          <span class="oss-dossier-tag" data-oss-muted data-text-key="game.tagline">MODO JUEGO / GAMEPLAY</span>
+        </div>
       </section>
+
+      <div class="oss-pause-right-zone">
+        <aside id="brb-dock-card" class="oss-dock-strip oss-pause-dock" data-oss-surface="compact">
+          <div id="brb-chat-wrap" class="oss-embedded-chat is-hidden">
+            <div class="oss-chat-head">
+              <strong data-oss-title data-text-key="chill.chatTitle">CHAT EN DIRECTO</strong>
+              <span data-oss-badge data-text-key="chill.chatStatus">CONECTADO</span>
+            </div>
+            <iframe id="brb-chat-frame" title="Chat en directo"></iframe>
+          </div>
+          <div id="brb-socials" class="oss-social-row"></div>
+        </aside>
+      </div>
     </main>
+
     <footer class="oss-bottombar" data-oss-bar>
-      <span data-oss-muted data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
-      <span data-oss-badge data-text-key="beRightBack.liveStatusText">PAUSA</span>
+      <span class="oss-bar-truncate oss-footer-note" data-oss-muted data-text-key="beRightBack.footerNote">EL DIRECTO CONTINÚA EN BREVES INSTANTES</span>
+      <span class="oss-footer-status" data-oss-badge data-text-key="beRightBack.liveStatusText">PAUSA TÉCNICA</span>
     </footer>
   </div>
+
   <script type="module">
     import { initScene, mountCountdown, mountPhraseRotator } from '/core/overlay-engine.js';
-    const cd = mountCountdown(document.getElementById('brb-timer'), 300);
-    const rot = mountPhraseRotator(document.getElementById('brb-rotator'), [], 5);
+
+    const timerEl = document.getElementById('brb-timer');
+    const progEl = document.getElementById('brb-progress');
+    const timerBlockEl = document.getElementById('brb-timer-block');
+    const rotatorEl = document.getElementById('brb-rotator');
+    const rotatorWrapEl = document.getElementById('brb-rotator-wrap');
+    const dockCardEl = document.getElementById('brb-dock-card');
+    const socialsEl = document.getElementById('brb-socials');
+    const chatWrapEl = document.getElementById('brb-chat-wrap');
+    const chatFrameEl = document.getElementById('brb-chat-frame');
+    const brandNameEl = document.getElementById('brand-name');
+    const brandTagEl = document.getElementById('brand-tagline');
+    const topbarDotEl = document.getElementById('topbar-dot');
+
+    const esc = (s) => String(s ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+
+    const SOCIAL_ICONS = {
+      twitch: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h17v11l-4.5 4.5H13l-2.5 2.5H8v-2.5H4V3zm2 2v11h4v2.2L12.2 16H16l3-3V5H6zm9 3h2v5h-2V8zm-5 0h2v5h-2V8z"/></svg>',
+      youtube: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 7.2a2.6 2.6 0 0 0-1.8-1.8C18 5 12 5 12 5s-6 0-7.7.4A2.6 2.6 0 0 0 2.5 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .5 4.8 2.6 2.6 0 0 0 1.8 1.8C6 19 12 19 12 19s6 0 7.7-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.5-4.8zM10 15.2V8.8L15.5 12 10 15.2z"/></svg>',
+      twitter: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.3 3H21l-6.6 7.5L22 21h-6l-4.7-6.1L6 21H3.3l7-8L2 3h6.1l4.2 5.6L18.3 3zm-1 16h1.6L7.2 4.9H5.5L17.3 19z"/></svg>',
+      instagram: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+      github: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.84c.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>',
+    };
+
+    const renderSocials = (socials) => {
+      if (!socialsEl) return 0;
+      if (!socials || socials.visible === false) {
+        socialsEl.innerHTML = '';
+        socialsEl.classList.add('is-hidden');
+        return 0;
+      }
+      const order = ['twitch', 'youtube', 'twitter', 'instagram', 'github'];
+      const chips = order
+        .map((key) => ({ key, val: String(socials[key] || '').trim() }))
+        .filter((x) => x.val.length > 0);
+      socialsEl.classList.toggle('is-hidden', chips.length === 0);
+      socialsEl.innerHTML = chips.map((c) => {
+        const handle = c.val.startsWith('@') || c.val.includes('/') ? c.val : `@${c.val}`;
+        return `
+          <span class="oss-social-chip">
+            ${SOCIAL_ICONS[c.key] || ''}
+            <span>${esc(handle)}</span>
+          </span>
+        `;
+      }).join('');
+      return chips.length;
+    };
+
+    const syncProgress = (remaining, base) => {
+      const pct = base > 0
+        ? Math.min(100, Math.max(0, ((base - remaining) / base) * 100))
+        : 100;
+      if (progEl) progEl.style.width = `${pct.toFixed(1)}%`;
+    };
+
+    let bootstrapped = false;
+    let userControlled = false;
+
+    const cd = mountCountdown(timerEl, 300, {
+      autoStart: false,
+      onTick(remaining, base) {
+        syncProgress(remaining, base);
+      },
+      onComplete() {
+        syncProgress(0, cd.getBaseSeconds());
+      },
+    });
+
+    setTimeout(() => {
+      if (!bootstrapped && !userControlled) {
+        bootstrapped = true;
+        cd.start();
+      }
+    }, 900);
+
+    const rot = mountPhraseRotator(rotatorEl, [], 6);
+
     initScene({
       sceneKey: 'gamer_brb',
-      onTexts(t) {
+      onTexts(t, meta) {
+        const ch = t?.channel || {};
         const brb = t?.beRightBack || {};
-        if (brb.countdownSeconds) cd.setSeconds(brb.countdownSeconds);
-        if (Array.isArray(brb.statusPhrases) && brb.statusPhrases.length) {
-          rot.update(brb.statusPhrases, brb.phraseIntervalSeconds || 5);
+
+        if (brandNameEl) brandNameEl.classList.toggle('is-hidden', ch.visible === false);
+        if (brandTagEl) brandTagEl.classList.toggle('is-hidden', ch.visible === false);
+        if (topbarDotEl) topbarDotEl.classList.toggle('is-hidden', ch.showLiveIndicator === false);
+
+        const secs = Number(brb.countdownSeconds);
+        if (Number.isFinite(secs) && secs >= 0) {
+          cd.setDefaultSeconds(secs);
+        }
+        if (!bootstrapped && !userControlled && !meta?.isPreview) {
+          bootstrapped = true;
+          cd.start();
+        }
+
+        const showTimer = brb.showTimer !== false;
+        if (timerBlockEl) timerBlockEl.classList.toggle('is-hidden', !showTimer);
+
+        const phrases = Array.isArray(brb.statusPhrases)
+          ? brb.statusPhrases.map((x) => String(x ?? '').trim()).filter(Boolean)
+          : [];
+        const interval = Math.max(2, Number(brb.phraseIntervalSeconds) || 6);
+        rot.update(phrases, interval);
+        if (rotatorWrapEl) rotatorWrapEl.classList.toggle('is-hidden', phrases.length === 0);
+
+        const showChat = brb.showChatPanel === true;
+        const socialCount = renderSocials(ch.socials);
+
+        if (dockCardEl) {
+          dockCardEl.classList.toggle('has-chat', showChat);
+          dockCardEl.classList.toggle('is-hidden', !showChat && socialCount === 0);
+        }
+        if (chatWrapEl) chatWrapEl.classList.toggle('is-hidden', !showChat);
+        if (showChat && chatFrameEl && !chatFrameEl.getAttribute('src')) {
+          chatFrameEl.src = '/widgets/chat/index.html?embed=1';
         }
       },
-      onControl(action, params) {
+      onControl(action, params = {}) {
+        userControlled = true;
+        bootstrapped = true;
         if (action === 'start') cd.start();
         else if (action === 'pause') cd.pause();
         else if (action === 'reset') cd.reset(params?.seconds);
+        else if (action === 'set_time') {
+          const secs = Math.max(0, Number(params?.seconds) || 0);
+          const cfg = typeof params?.start === 'boolean' ? { start: params.start } : {};
+          cd.applySecondsNow(secs, cfg);
+        } else if (action === 'adjust') {
+          cd.adjustSeconds(Number(params?.delta) || 0);
+        }
       },
     });
   </script>

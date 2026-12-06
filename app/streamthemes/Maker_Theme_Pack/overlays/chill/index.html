@@ -5,46 +5,240 @@
   <title>Chill &amp; Chat — Open Stream Suite v5</title>
   <link rel="stylesheet" href="/core/oss-core.css">
   <link rel="stylesheet" href="/core/overlay-scene.css">
+  <style>
+    @layer widget {
+      .oss-chat-layout {
+        grid-template-columns: minmax(0, 1fr) clamp(380px, 23vw, 430px);
+        gap: 18px;
+      }
+
+      .oss-chat-layout.is-chat-left:not(.is-chat-hidden) {
+        grid-template-columns: clamp(380px, 23vw, 430px) minmax(0, 1fr);
+      }
+
+      .oss-chat-layout.is-chat-left:not(.is-chat-hidden) .chill-console-col {
+        order: -1;
+      }
+
+      .oss-chat-layout.is-chat-hidden {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+      }
+
+      .oss-chat-layout.is-chat-hidden .oss-main-col {
+        align-items: center;
+      }
+
+      .chill-console-col {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 0;
+        min-width: 0;
+      }
+
+      .chill-session-card {
+        padding: 16px 18px;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .oss-chat-layout.is-chat-hidden .chill-session-card {
+        width: min(100%, 1520px);
+        margin: 0 auto;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        padding: 12px 20px;
+      }
+
+      .chill-session-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .oss-chat-layout.is-chat-hidden .chill-session-meta {
+        flex-direction: row;
+        align-items: center;
+        gap: 14px;
+        flex: 1 1 320px;
+      }
+
+      .chill-dock-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        font-size: 0.74em;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        border-radius: calc(var(--oss-radius) * 0.6);
+        border: 1px solid color-mix(in srgb, var(--oss-accent) 45%, transparent);
+        background: color-mix(in srgb, var(--oss-accent) 12%, transparent);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .chill-dock-topic {
+        margin: 0;
+        font-size: 1.02em;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--oss-text);
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .chill-chat-card {
+        flex: 1;
+        min-height: 0;
+      }
+
+      .oss-chat-layout.is-chat-hidden .chill-chat-card {
+        display: none;
+      }
+
+      .chill-chat-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 2px 4px;
+      }
+
+      .chill-chat-title {
+        font-size: 0.95em;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .chill-chat-status {
+        font-size: 0.72em;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .chat-column iframe {
+        min-height: 0;
+      }
+
+      .oss-social-chip svg {
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+    }
+  </style>
 </head>
 <body>
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
-      <div class="oss-brand-cluster">
+      <div id="brand-cluster" class="oss-brand-cluster">
         <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="oss-brand-tagline" data-text-key="chill.subtitle">CHARLA TRANQUILA · CAFÉ · COMUNIDAD</span>
+        <span class="oss-brand-tagline" data-text-key="chill.subtitle">CHARLA · DUDAS · IDEAS · COMUNIDAD</span>
       </div>
-      <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+      <div class="oss-bar-cluster">
+        <span class="oss-scene-pill" data-oss-pill data-text-key="chill.footerBadge">CHARLA EN DIRECTO</span>
+        <div id="live-pill" class="oss-live-pill" data-oss-pill>
+          <span class="oss-live-dot"></span>
+          <span data-text-key="channel.liveText">EN DIRECTO</span>
+        </div>
       </div>
     </header>
+
     <main id="chill-layout" class="oss-chat-layout">
-      <div class="oss-cam-frame " data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="chill.frames.main">CÁMARA PRINCIPAL</span>
-      </div>
-      <aside class="chat-column" data-oss-surface="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:2px 4px;">
-          <strong data-oss-title style="font-size:0.95rem;" data-text-key="chill.chatTitle">CHAT DEL STREAM</strong>
-          <span data-oss-muted style="font-size:0.72rem;" data-text-key="chill.chatStatus">CONECTADO</span>
+      <div class="oss-main-col">
+        <div class="oss-fit-16x9">
+          <div class="oss-cam-frame oss-cam-16x9" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+            <span class="oss-cam-tag" data-text-key="chill.frames.main">CÁMARA PRINCIPAL</span>
+          </div>
         </div>
-        <iframe src="/widgets/chat/index.html?embed=1" title="Chat en directo"></iframe>
+      </div>
+
+      <aside class="chill-console-col">
+        <section class="oss-panel-card chill-session-card" data-oss-surface="compact">
+          <div class="chill-session-meta">
+            <span class="chill-dock-badge" data-oss-badge data-text-key="chill.footerBadge">CHARLA EN DIRECTO</span>
+            <h2 class="chill-dock-topic" data-oss-title data-text-key="chill.topic">Preguntas, proyectos de la semana y comunidad</h2>
+          </div>
+          <div id="chill-socials" class="oss-social-row"></div>
+        </section>
+
+        <div id="chill-chat-panel" class="chat-column chill-chat-card" data-oss-surface="panel">
+          <div class="chill-chat-head">
+            <strong class="chill-chat-title" data-oss-title data-text-key="chill.chatTitle">CHAT EN DIRECTO</strong>
+            <span class="chill-chat-status" data-oss-muted data-text-key="chill.chatStatus">CONECTADO</span>
+          </div>
+          <iframe src="/widgets/chat/index.html?embed=1" title="Chat en directo"></iframe>
+        </div>
       </aside>
     </main>
-    <footer class="oss-bottombar" data-oss-bar>
-      <span data-oss-badge style="font-weight:700;" data-text-key="chill.podcastTitle">CHARLA EN DIRECTO</span>
-      <span data-oss-muted data-text-key="chill.topic">CHARLA EN DIRECTO · COMUNIDAD</span>
-    </footer>
   </div>
+
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
-    const layout = document.getElementById('chill-layout');
-    initScene({
+
+    const brandEl = document.getElementById('brand-cluster');
+    const livePillEl = document.getElementById('live-pill');
+    const layoutEl = document.getElementById('chill-layout');
+    const socialsEl = document.getElementById('chill-socials');
+
+    const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+    const SOCIAL_ICONS = {
+      twitch: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16v12l-4 4h-4l-3 3v-3H4z"/><path d="M10 7v4M15 7v4"/></svg>',
+      youtube: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></svg>',
+      twitter: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>',
+      instagram: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+      github: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="14" y1="5" x2="10" y2="19"/></svg>',
+    };
+
+    function renderSocials(socials) {
+      if (!socials || socials.visible === false) {
+        socialsEl.innerHTML = '';
+        socialsEl.style.display = 'none';
+        return;
+      }
+      const order = ['twitch', 'youtube', 'twitter', 'instagram', 'github'];
+      const chips = order
+        .map((key) => {
+          const raw = String(socials[key] ?? '').trim();
+          if (!raw) return '';
+          const handle = raw.startsWith('@') || raw.startsWith('http') ? raw : `@${raw}`;
+          return `<span class="oss-social-chip">${SOCIAL_ICONS[key]}<span>${esc(handle)}</span></span>`;
+        })
+        .filter(Boolean);
+      socialsEl.innerHTML = chips.join('');
+      socialsEl.style.display = chips.length ? '' : 'none';
+    }
+
+    let sceneApi = null;
+
+    sceneApi = await initScene({
       sceneKey: 'chill',
       onTexts(t) {
-        const show = t?.oss?.showChatPanel !== false && t?.chill?.showChatPanel !== false;
-        layout.classList.toggle('is-chat-hidden', !show);
+        const ch = t.channel || {};
+        brandEl.style.display = ch.visible === false ? 'none' : '';
+        livePillEl.style.display = ch.showLiveIndicator === false ? 'none' : '';
+
+        const cl = t.chill || {};
+        const showChat = cl.showChatPanel !== false;
+        layoutEl.classList.toggle('is-chat-hidden', !showChat);
+        layoutEl.classList.toggle('is-chat-left', cl.chatSide === 'left');
+
+        renderSocials(ch.socials);
+
+        if (sceneApi?.aperture) {
+          sceneApi.aperture.scheduleUpdate();
+          setTimeout(() => sceneApi?.aperture?.scheduleUpdate(), 80);
+        }
       },
     });
   </script>

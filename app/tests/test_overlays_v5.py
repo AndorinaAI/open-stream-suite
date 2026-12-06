@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Tests de Contrato y API — Fase 3 v5: Overlays Engine, Aperture Mask y 27 Escenas."""
 import json
+import re
 import sys
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 
 from aiohttp.test_utils import AioHTTPTestCase
@@ -57,6 +59,111 @@ class TestOverlaysV5Static(unittest.TestCase):
             "initScene",
         ):
             self.assertIn(needle, eng)
+
+    def test_3_shapes_have_no_hardcoded_words_in_content(self):
+        for shape_css in sorted((APP / "streamthemes").glob("*/shapes.css")):
+            clean = re.sub(r"/\*.*?\*/", "", shape_css.read_text(encoding="utf-8"), flags=re.S)
+            for m in re.finditer(r'content\s*:\s*"([^"]*)"', clean):
+                val = m.group(1)
+                self.assertFalse(
+                    re.search(r"[A-Za-z0-9]", val),
+                    f"{shape_css} tiene texto hardcodeado en content: {val!r}",
+                )
+
+    def test_4_all_overlay_texts_editable_and_no_hardcoded_html_labels(self):
+        es_cfg = overlay_service.deep_merge(
+            overlay_service.DEFAULT_OVERLAY_TEXTS,
+            json.loads((APP / "overlay_texts_config.json").read_text(encoding="utf-8")),
+        )
+        en_cfg = overlay_service.deep_merge(
+            overlay_service.DEFAULT_OVERLAY_TEXTS,
+            json.loads((APP / "overlay_texts_config.en.json").read_text(encoding="utf-8")),
+        )
+
+        sc_src = (APP / "ui" / "scene-controls.js").read_text(encoding="utf-8")
+        exposed = set()
+        for raw_name in re.findall(r'name="([^"]+)"', sc_src):
+            if "$" not in raw_name:
+                exposed.add(raw_name)
+            elif "${sec}." in raw_name:
+                suffix = raw_name.split("${sec}.", 1)[1]
+                for sec in ("maker", "print", "art"):
+                    exposed.add(f"{sec}.{suffix}")
+            elif "${prefix}." in raw_name:
+                suffix = raw_name.split("${prefix}.", 1)[1]
+                for sec in ("game", "oss", "print"):
+                    exposed.add(f"{sec}.{suffix}")
+            else:
+                exposed.update(re.findall(r"'([a-zA-Z0-9_.]+)'", raw_name))
+        # Campos sincronizados por listas dinámicas u omitidos de name="" por diseño de control en vivo
+        exposed.update({
+            "oss.mainCamLabel", "chill.guestNameplates", "chill.guestRoles", "chill.speakerStates",
+            "victory.stats", "game.stats", "maker.phases", "print.phases", "art.phases",
+            "startingSoon.agendaItems", "beRightBack.statusPhrases", "ending.credits",
+            "pomodoro.tasks", "speedrun.splits",
+        })
+
+        def _has_path(cfg, key):
+            cur = cfg
+            for part in key.split("."):
+                if isinstance(cur, list) and part.isdigit():
+                    idx = int(part)
+                    if idx >= len(cur):
+                        return False
+                    cur = cur[idx]
+                elif isinstance(cur, dict) and part in cur:
+                    cur = cur[part]
+                else:
+                    return False
+            return True
+
+        class _StaticTextScanner(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.stack = []
+                self.unkeyed = []
+
+            def handle_starttag(self, tag, attrs):
+                ad = dict(attrs)
+                self.stack.append((tag, ad.get("data-text-key")))
+
+            def handle_endtag(self, tag):
+                if self.stack:
+                    self.stack.pop()
+
+            def handle_data(self, data):
+                txt = data.strip()
+                if not txt:
+                    return
+                if any(t in ("style", "script", "title", "svg") for t, _ in self.stack):
+                    return
+                if any(k for _, k in self.stack):
+                    return
+                # Permitir únicamente contadores/relojes puros y separadores sin palabras
+                if re.fullmatch(r"[\d\s:./%+\-—✓○●·|]+", txt):
+                    return
+                self.unkeyed.append(txt)
+
+        for s in scenes_catalog.get_scenes():
+            html_path = APP / s["path"].lstrip("/")
+            src = html_path.read_text(encoding="utf-8")
+            scanner = _StaticTextScanner()
+            scanner.feed(src)
+            self.assertEqual(
+                [],
+                scanner.unkeyed,
+                f"{s['key']} ({s['path']}) tiene textos HTML estáticos sin data-text-key: {scanner.unkeyed}",
+            )
+            for key in re.findall(r'data-text-key="([^"]+)"', src):
+                if "${" in key:
+                    continue
+                self.assertTrue(_has_path(es_cfg, key), f"Falta clave '{key}' en ES config (escena {s['key']})")
+                self.assertTrue(_has_path(en_cfg, key), f"Falta clave '{key}' en EN config (escena {s['key']})")
+                base_key = re.sub(r"\.\d+$", "", key)
+                self.assertTrue(
+                    key in exposed or base_key in exposed,
+                    f"Clave '{key}' de {s['key']} no está expuesta/editable en ui/scene-controls.js",
+                )
 
 
 class TestOverlaysV5API(AioHTTPTestCase):

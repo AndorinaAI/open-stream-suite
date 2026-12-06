@@ -5,45 +5,574 @@
   <title>Gamer Starting Soon — Open Stream Suite v5</title>
   <link rel="stylesheet" href="/core/oss-core.css">
   <link rel="stylesheet" href="/core/overlay-scene.css">
+  <style>
+    @layer widget {
+      @keyframes ossRadarSweep {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes ossBlipPulse {
+        0%, 100% { opacity: 0.95; transform: scale(1); }
+        50% { opacity: 0.3; transform: scale(0.7); }
+      }
+
+      .oss-lobby-stage {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+
+      .oss-lobby-band {
+        width: min(1760px, 100%);
+        flex: 1;
+        min-height: 0;
+        max-height: 670px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .oss-lobby-left {
+        justify-content: space-between;
+        gap: 16px;
+        padding: 28px 30px;
+      }
+
+      .oss-lobby-head {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .oss-radar-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .oss-radar-svg {
+        width: 58px;
+        height: 58px;
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .oss-radar-sweep {
+        transform-origin: 28px 28px;
+        animation: ossRadarSweep 5.5s linear infinite;
+        color: var(--oss-accent-2);
+      }
+
+      .oss-radar-blip {
+        color: var(--oss-accent-2);
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: ossBlipPulse 2.4s ease-in-out infinite;
+      }
+
+      .oss-hero-tag {
+        font-size: 0.84em;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .oss-lobby-title {
+        font-size: clamp(1.85em, 2.75vw, 2.7em);
+        line-height: 1.08;
+        overflow-wrap: anywhere;
+      }
+
+      .oss-match-card {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 14px 16px;
+        border-radius: calc(var(--oss-radius) * 0.65);
+        border: 1px solid color-mix(in srgb, var(--oss-border) 38%, transparent);
+        border-left: 4px solid var(--oss-accent);
+        background:
+          linear-gradient(90deg, color-mix(in srgb, var(--oss-accent) 9%, transparent) 0%, transparent 45%),
+          color-mix(in srgb, var(--oss-surface-raw) 48%, transparent);
+        min-width: 0;
+      }
+
+      .oss-match-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .oss-match-ico {
+        width: 18px;
+        height: 18px;
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .oss-match-title {
+        font-size: 1.08em;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .oss-match-cat {
+        font-size: 0.86em;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .oss-lobby-center {
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        gap: 18px;
+        padding: 32px 34px;
+      }
+
+      .oss-core-reticle {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        padding: 22px 20px;
+        border-radius: calc(var(--oss-radius) * 0.7);
+        border: 1px solid color-mix(in srgb, var(--oss-border) 30%, transparent);
+        background:
+          linear-gradient(var(--oss-accent), var(--oss-accent)) top left / 18px 2px no-repeat,
+          linear-gradient(var(--oss-accent), var(--oss-accent)) top left / 2px 18px no-repeat,
+          linear-gradient(var(--oss-accent-2), var(--oss-accent-2)) bottom right / 18px 2px no-repeat,
+          linear-gradient(var(--oss-accent-2), var(--oss-accent-2)) bottom right / 2px 18px no-repeat,
+          color-mix(in srgb, var(--oss-surface-raw) 38%, transparent);
+      }
+
+      .oss-lobby-digits {
+        font-size: clamp(4.2em, 6.6vw, 6.7em);
+        letter-spacing: 0.06em;
+        text-shadow: 0 0 28px color-mix(in srgb, var(--oss-accent) 28%, transparent);
+      }
+
+      .oss-lobby-track {
+        height: 10px;
+      }
+
+      .oss-lobby-subtitle {
+        font-size: clamp(0.96em, 1.28vw, 1.18em);
+        max-width: 34ch;
+        overflow-wrap: anywhere;
+      }
+
+      .oss-highlight-pill {
+        padding: 8px 18px;
+        font-size: 0.92em;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        border-color: var(--sem-state-running, var(--oss-accent));
+        background: color-mix(in srgb, var(--sem-state-running, var(--oss-accent)) 16%, transparent);
+        color: var(--sem-state-running, var(--oss-accent));
+      }
+
+      .oss-lobby-right {
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 28px 28px;
+      }
+
+      .oss-agenda-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex: 1;
+        min-height: 0;
+      }
+
+      .oss-agenda-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid color-mix(in srgb, var(--oss-border) 32%, transparent);
+        flex-shrink: 0;
+      }
+
+      .oss-agenda-title {
+        margin: 0;
+        font-size: 0.9em;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .oss-agenda-list {
+        gap: 9px;
+      }
+
+      .oss-agenda-item {
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 11px 14px;
+      }
+
+      .oss-agenda-item > span:last-child {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .oss-agenda-idx {
+        font-family: var(--oss-font-display);
+        font-size: 0.84em;
+        font-weight: 800;
+        color: var(--oss-accent);
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+      }
+
+      .oss-embedded-chat {
+        width: 100%;
+        flex: 1;
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 12px;
+        overflow: hidden;
+        border-radius: calc(var(--oss-radius) * 0.65);
+        border: 1px solid color-mix(in srgb, var(--oss-border) 38%, transparent);
+        background: color-mix(in srgb, var(--oss-bg) 42%, transparent);
+      }
+
+      .oss-chat-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.78em;
+        flex-shrink: 0;
+      }
+
+      .oss-embedded-chat iframe {
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        border: 0;
+        background: transparent;
+      }
+
+      .oss-lobby-squad {
+        width: min(1760px, 100%);
+        justify-content: center;
+        gap: 14px;
+        padding: 12px 24px 16px;
+      }
+
+      .oss-squad-ico {
+        width: 18px;
+        height: 18px;
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .oss-social-row {
+        justify-content: center;
+      }
+
+      .oss-social-ico {
+        width: 14px;
+        height: 14px;
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .oss-footer-note {
+        flex: 1 1 auto;
+      }
+
+      .oss-footer-status {
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .is-hidden {
+        display: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .oss-radar-sweep,
+        .oss-radar-blip {
+          animation: none;
+        }
+      }
+
+      :root.no-animations .oss-radar-sweep,
+      :root.no-animations .oss-radar-blip {
+        animation: none;
+      }
+    }
+  </style>
 </head>
 <body>
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
       <div class="oss-brand-cluster">
-        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
+        <span id="brand-name" class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span id="brand-tagline" class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · COMPARTIR</span>
       </div>
       <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+        <span id="topbar-dot" class="oss-live-dot is-paused"></span>
+        <span data-text-key="startingSoon.badgeText">INICIANDO</span>
       </div>
     </header>
-    <main class="oss-screen-center">
-      <section class="oss-screen-card" data-oss-surface="panel">
-        <span class="oss-live-pill" data-oss-pill><span class="oss-live-dot"></span><span data-text-key="startingSoon.badgeText">STARTING SOON</span></span>
-        <h1 class="oss-hero-title" data-text-key="startingSoon.title">EL STREAM EMPIEZA PRONTO</h1>
-        <div id="starting-timer" class="oss-countdown-digits">05:00</div>
-        <p class="oss-hero-subtitle" data-text-key="startingSoon.subtitle">PREPARANDO CAFÉ Y REVISANDO CABLES...</p>
+
+    <main class="oss-stage-main oss-lobby-stage">
+      <div class="oss-lobby-band">
+        <section class="oss-screen-panel oss-lobby-left" data-oss-surface="panel">
+          <div class="oss-lobby-head">
+            <div class="oss-radar-row">
+              <svg class="oss-radar-svg" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                <circle cx="28" cy="28" r="24" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.32"/>
+                <circle cx="28" cy="28" r="15" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" stroke-opacity="0.65"/>
+                <circle cx="28" cy="28" r="3.5" fill="currentColor"/>
+                <path d="M28 2V10M28 46V54M2 28H10M46 28H54" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path class="oss-radar-sweep" d="M28 28L44 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <circle class="oss-radar-blip" cx="38" cy="18" r="2.2" fill="currentColor"/>
+              </svg>
+              <span class="oss-hero-tag" data-oss-badge data-text-key="startingSoon.heroTag">// DIRECTO EN BREVE</span>
+            </div>
+            <h1 class="oss-hero-title oss-lobby-title" data-text-key="startingSoon.title">EL STREAM EMPIEZA PRONTO</h1>
+          </div>
+
+          <div class="oss-match-card">
+            <div class="oss-match-row">
+              <svg class="oss-match-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6.5 8.5H17.5C19.7 8.5 21.5 10.3 21.5 12.5L20.5 17C20.2 18.4 19 19.5 17.5 19.5C16.4 19.5 15.4 18.9 14.9 17.9L14.2 16.5H9.8L9.1 17.9C8.6 18.9 7.6 19.5 6.5 19.5C5 19.5 3.8 18.4 3.5 17L2.5 12.5C2.5 10.3 4.3 8.5 6.5 8.5Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M7.5 12.5H10.5M9 11V14M15.5 11.8H15.51M17.5 13.5H17.51" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <strong class="oss-match-title" data-oss-title data-text-key="game.runTitle">SUPER MARIO 64</strong>
+            </div>
+            <span class="oss-match-cat" data-oss-muted data-text-key="game.runCategory">16 ESTRELLAS · N64</span>
+          </div>
+        </section>
+
+        <section class="oss-screen-panel oss-lobby-center" data-oss-surface="panel">
+          <div class="oss-core-reticle">
+            <div id="starting-timer" class="oss-countdown-digits oss-lobby-digits">05:00</div>
+            <div class="oss-progress-track oss-lobby-track" aria-hidden="true">
+              <div id="starting-progress" class="oss-progress-fill"></div>
+            </div>
+          </div>
+          <p id="starting-subtitle" class="oss-hero-subtitle oss-lobby-subtitle" data-text-key="startingSoon.subtitle">PREPARANDO CAFÉ, CÁMARAS Y EL DIRECTO...</p>
+          <div id="starting-highlight" class="oss-highlight-pill is-hidden" data-oss-pill hidden style="display: none;">
+            <span class="oss-live-dot"></span>
+            <span data-text-key="startingSoon.highlight">¡ARRANCAMOS EN DIRECTO!</span>
+          </div>
+        </section>
+
+        <aside class="oss-screen-panel oss-lobby-right" data-oss-surface="panel">
+          <div id="starting-agenda-wrap" class="oss-agenda-wrap">
+            <div class="oss-agenda-head">
+              <svg class="oss-match-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M8 6h13M8 12h13M8 18h13"/>
+                <circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/>
+                <circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+                <circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/>
+              </svg>
+              <h2 class="oss-agenda-title" data-oss-title data-text-key="startingSoon.agendaTitle">HOY EN EL DIRECTO</h2>
+            </div>
+            <div class="oss-phase-scroll">
+              <ul id="starting-agenda" class="oss-phase-list oss-agenda-list"></ul>
+            </div>
+          </div>
+
+          <div id="starting-chat-wrap" class="oss-embedded-chat is-hidden">
+            <div class="oss-chat-head">
+              <strong data-oss-title data-text-key="chill.chatTitle">CHAT EN DIRECTO</strong>
+              <span data-oss-badge data-text-key="chill.chatStatus">CONECTADO</span>
+            </div>
+            <iframe id="starting-chat-frame" title="Chat en directo"></iframe>
+          </div>
+        </aside>
+      </div>
+
+      <section id="starting-squad-strip" class="oss-dock-strip oss-lobby-squad" data-oss-surface="compact">
+        <svg class="oss-squad-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2L4 6v6c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V6l-8-4z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+        <div id="starting-socials" class="oss-social-row"></div>
       </section>
     </main>
+
     <footer class="oss-bottombar" data-oss-bar>
-      <span data-oss-muted data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
-      <span data-oss-badge data-text-key="startingSoon.liveStatusText">EMPEZANDO...</span>
+      <span class="oss-bar-truncate oss-footer-note" data-oss-muted data-text-key="startingSoon.footerNote">ANDORINA · OPEN STREAM SUITE</span>
+      <span class="oss-footer-status" data-oss-badge data-text-key="startingSoon.liveStatusText">TRANSMISIÓN INICIANDO</span>
     </footer>
   </div>
+
   <script type="module">
     import { initScene, mountCountdown } from '/core/overlay-engine.js';
-    const cd = mountCountdown(document.getElementById('starting-timer'), 300);
+
+    const timerEl = document.getElementById('starting-timer');
+    const progEl = document.getElementById('starting-progress');
+    const highlightEl = document.getElementById('starting-highlight');
+    const topbarDotEl = document.getElementById('topbar-dot');
+    const agendaWrapEl = document.getElementById('starting-agenda-wrap');
+    const agendaEl = document.getElementById('starting-agenda');
+    const squadStripEl = document.getElementById('starting-squad-strip');
+    const socialsEl = document.getElementById('starting-socials');
+    const chatWrapEl = document.getElementById('starting-chat-wrap');
+    const chatFrameEl = document.getElementById('starting-chat-frame');
+    const brandNameEl = document.getElementById('brand-name');
+    const brandTagEl = document.getElementById('brand-tagline');
+
+    const esc = (s) => String(s ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+
+    const SOCIAL_ICONS = {
+      twitch: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h17v11l-4.5 4.5H13l-2.5 2.5H8v-2.5H4V3zm2 2v11h4v2.2L12.2 16H16l3-3V5H6zm9 3h2v5h-2V8zm-5 0h2v5h-2V8z"/></svg>',
+      youtube: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 7.2a2.6 2.6 0 0 0-1.8-1.8C18 5 12 5 12 5s-6 0-7.7.4A2.6 2.6 0 0 0 2.5 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .5 4.8 2.6 2.6 0 0 0 1.8 1.8C6 19 12 19 12 19s6 0 7.7-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.5-4.8zM10 15.2V8.8L15.5 12 10 15.2z"/></svg>',
+      twitter: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.3 3H21l-6.6 7.5L22 21h-6l-4.7-6.1L6 21H3.3l7-8L2 3h6.1l4.2 5.6L18.3 3zm-1 16h1.6L7.2 4.9H5.5L17.3 19z"/></svg>',
+      instagram: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+      github: '<svg class="oss-social-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.84c.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>',
+    };
+
+    const renderSocials = (socials) => {
+      if (!socialsEl || !squadStripEl) return;
+      if (!socials || socials.visible === false) {
+        socialsEl.innerHTML = '';
+        squadStripEl.classList.add('is-hidden');
+        return;
+      }
+      const order = ['twitch', 'youtube', 'twitter', 'instagram', 'github'];
+      const chips = order
+        .map((key) => ({ key, val: String(socials[key] || '').trim() }))
+        .filter((x) => x.val.length > 0);
+      if (!chips.length) {
+        socialsEl.innerHTML = '';
+        squadStripEl.classList.add('is-hidden');
+        return;
+      }
+      squadStripEl.classList.remove('is-hidden');
+      socialsEl.innerHTML = chips.map((c) => {
+        const handle = c.val.startsWith('@') || c.val.includes('/') ? c.val : `@${c.val}`;
+        return `
+          <span class="oss-social-chip">
+            ${SOCIAL_ICONS[c.key] || ''}
+            <span>${esc(handle)}</span>
+          </span>
+        `;
+      }).join('');
+    };
+
+    const renderAgenda = (items) => {
+      if (!agendaEl) return;
+      const list = Array.isArray(items) ? items.map((x) => String(x ?? '').trim()).filter(Boolean) : [];
+      agendaEl.classList.toggle('is-hidden', list.length === 0);
+      agendaEl.innerHTML = list.map((item, idx) => `
+        <li class="oss-phase-item oss-agenda-item ${idx === 0 ? 'is-current' : ''}">
+          <span class="oss-agenda-idx">${String(idx + 1).padStart(2, '0')}</span>
+          <span>${esc(item)}</span>
+        </li>
+      `).join('');
+    };
+
+    const syncTimerVisuals = (remaining, base) => {
+      const pct = base > 0
+        ? Math.min(100, Math.max(0, ((base - remaining) / base) * 100))
+        : 100;
+      if (progEl) progEl.style.width = `${pct.toFixed(1)}%`;
+      const done = remaining <= 0;
+      if (highlightEl) {
+        highlightEl.classList.toggle('is-hidden', !done);
+        highlightEl.hidden = !done;
+        highlightEl.style.display = done ? '' : 'none';
+      }
+      if (topbarDotEl) topbarDotEl.classList.toggle('is-paused', !done);
+    };
+
+    let bootstrapped = false;
+    let userControlled = false;
+
+    const cd = mountCountdown(timerEl, 300, {
+      autoStart: false,
+      onTick(remaining, base) {
+        syncTimerVisuals(remaining, base);
+      },
+      onComplete() {
+        syncTimerVisuals(0, cd.getBaseSeconds());
+      },
+    });
+
+    setTimeout(() => {
+      if (!bootstrapped && !userControlled) {
+        bootstrapped = true;
+        cd.start();
+      }
+    }, 900);
+
     initScene({
       sceneKey: 'gamer_starting',
-      onTexts(t) {
-        if (t?.startingSoon?.countdownSeconds) cd.setSeconds(t.startingSoon.countdownSeconds);
+      onTexts(t, meta) {
+        const ch = t?.channel || {};
+        const st = t?.startingSoon || {};
+
+        if (brandNameEl) brandNameEl.classList.toggle('is-hidden', ch.visible === false);
+        if (brandTagEl) brandTagEl.classList.toggle('is-hidden', ch.visible === false);
+        if (topbarDotEl) topbarDotEl.classList.toggle('is-hidden', ch.showLiveIndicator === false);
+
+        const secs = Number(st.countdownSeconds);
+        if (Number.isFinite(secs) && secs >= 0) {
+          cd.setDefaultSeconds(secs);
+        }
+        if (!bootstrapped && !userControlled && !meta?.isPreview) {
+          bootstrapped = true;
+          cd.start();
+        }
+
+        renderAgenda(st.agendaItems);
+
+        const showChat = st.showChatPanel === true;
+        if (agendaWrapEl) agendaWrapEl.classList.toggle('is-hidden', showChat);
+        if (chatWrapEl) chatWrapEl.classList.toggle('is-hidden', !showChat);
+        if (showChat && chatFrameEl && !chatFrameEl.getAttribute('src')) {
+          chatFrameEl.src = '/widgets/chat/index.html?embed=1';
+        }
+
+        renderSocials(ch.socials);
       },
-      onControl(action, params) {
+      onControl(action, params = {}) {
+        userControlled = true;
+        bootstrapped = true;
         if (action === 'start') cd.start();
         else if (action === 'pause') cd.pause();
         else if (action === 'reset') cd.reset(params?.seconds);
+        else if (action === 'set_time') {
+          const secs = Math.max(0, Number(params?.seconds) || 0);
+          const cfg = typeof params?.start === 'boolean' ? { start: params.start } : {};
+          cd.applySecondsNow(secs, cfg);
+        } else if (action === 'adjust') {
+          cd.adjustSeconds(Number(params?.delta) || 0);
+        }
       },
     });
   </script>

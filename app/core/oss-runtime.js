@@ -137,27 +137,37 @@ export function applyDesign(design = {}, targetRoot = document.documentElement) 
 }
 
 export function resolveEffectiveForTarget(state, targetId) {
+  const defaultBackdrop = { mode: 'none', opacity: 100, blur: 0, dimmer: 0 };
   if (!state || typeof state !== 'object') {
     return { inherit: true, theme: 'maker', shape: 'maker_blueprint', overrides: {}, backdrop: null };
   }
-  const globalCfg = state.global || { theme: 'maker', shape: 'maker_blueprint', overrides: {} };
+  const globalCfg = state.global || { theme: 'maker', shape: 'maker_blueprint', overrides: {}, backdrop: defaultBackdrop };
+  const globalBd = (globalCfg.backdrop && typeof globalCfg.backdrop === 'object') ? globalCfg.backdrop : defaultBackdrop;
   if (!targetId || targetId === 'global') {
     return {
       inherit: false,
       theme: globalCfg.theme || 'maker',
       shape: globalCfg.shape || 'maker_blueprint',
       overrides: globalCfg.overrides || {},
-      backdrop: globalCfg.backdrop || null,
+      backdrop: globalBd,
     };
   }
+  const isScene = String(targetId).startsWith('scene:');
   const tCfg = (state.targets && state.targets[targetId]) || null;
+  const resolveSceneBackdrop = () => {
+    if (!isScene) return null;
+    if (tCfg && tCfg.backdrop && typeof tCfg.backdrop === 'object' && !tCfg.backdrop.inherit) {
+      return tCfg.backdrop;
+    }
+    return globalBd;
+  };
   if (!tCfg || tCfg.inherit !== false) {
     return {
       inherit: true,
       theme: globalCfg.theme || 'maker',
       shape: globalCfg.shape || 'maker_blueprint',
       overrides: globalCfg.overrides || {},
-      backdrop: (tCfg && tCfg.backdrop) || null,
+      backdrop: resolveSceneBackdrop(),
     };
   }
   return {
@@ -165,7 +175,7 @@ export function resolveEffectiveForTarget(state, targetId) {
     theme: tCfg.theme || globalCfg.theme || 'maker',
     shape: tCfg.shape || globalCfg.shape || 'maker_blueprint',
     overrides: tCfg.overrides || {},
-    backdrop: tCfg.backdrop || null,
+    backdrop: resolveSceneBackdrop(),
   };
 }
 
@@ -180,6 +190,7 @@ export async function initDesign({ target, onUpdate, connectWs = true, root = do
 
   let currentState = null;
   let previewActive = false;
+  let lastOverrides = {};
 
   // Registrar preview antes del fetch inicial para evitar carreras durante la carga del iframe
   window.addEventListener('message', (ev) => {
@@ -188,11 +199,16 @@ export async function initDesign({ target, onUpdate, connectWs = true, root = do
     if (msg.type === 'oss:preview') {
       if (msg.target && target && msg.target !== target && msg.target !== 'global') return;
       previewActive = true;
+      if (msg.overrides !== undefined) {
+        lastOverrides = msg.overrides && typeof msg.overrides === 'object' ? { ...msg.overrides } : {};
+      }
+      const gBd = currentState?.global?.backdrop || { mode: 'none', opacity: 100, blur: 0, dimmer: 0 };
+      const previewBd = msg.backdrop && msg.backdrop.inherit ? gBd : msg.backdrop;
       const nextDesign = {
         theme: msg.theme !== undefined ? msg.theme : root.dataset.theme,
         shape: msg.shape !== undefined ? msg.shape : root.dataset.shape,
-        overrides: msg.overrides !== undefined ? msg.overrides : {},
-        ...(msg.backdrop !== undefined ? { backdrop: msg.backdrop } : {}),
+        overrides: lastOverrides,
+        ...(msg.backdrop !== undefined ? { backdrop: previewBd } : {}),
       };
       applyDesign(nextDesign, root);
       if (typeof onUpdate === 'function') onUpdate(nextDesign, currentState);
@@ -209,6 +225,7 @@ export async function initDesign({ target, onUpdate, connectWs = true, root = do
       if (queryTheme && !isPreview) eff.theme = queryTheme;
       if (queryShape && !isPreview) eff.shape = queryShape;
       if (!previewActive) {
+        lastOverrides = { ...(eff.overrides || {}) };
         applyDesign(eff, root);
         if (typeof onUpdate === 'function') onUpdate(eff, currentState);
       }
@@ -241,6 +258,7 @@ export async function initDesign({ target, onUpdate, connectWs = true, root = do
             if (msg.state) {
               currentState = msg.state;
               const eff = resolveEffectiveForTarget(currentState, target);
+              lastOverrides = { ...(eff.overrides || {}) };
               applyDesign(eff, root);
               if (typeof onUpdate === 'function') onUpdate(eff, currentState);
             } else {
@@ -249,7 +267,8 @@ export async function initDesign({ target, onUpdate, connectWs = true, root = do
           } else if (msg.type === 'theme_change' && msg.theme) {
             if (!target || !currentState || !currentState.targets?.[target] || currentState.targets[target].inherit !== false) {
               const shape = msg.shape || root.dataset.shape;
-              applyDesign({ theme: msg.theme, shape, overrides: (currentState?.global?.overrides) || {} }, root);
+              lastOverrides = { ...((currentState?.global?.overrides) || {}) };
+              applyDesign({ theme: msg.theme, shape, overrides: lastOverrides }, root);
               if (typeof onUpdate === 'function') onUpdate({ theme: msg.theme, shape }, currentState);
             }
           }

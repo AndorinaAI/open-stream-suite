@@ -30,6 +30,7 @@ html, body {
   --sem-state-paused:     #f59e0b;
   --sem-state-warning:    #ef4444;
   --sem-state-finished:   #ff5555;
+  --sem-state-live:       #ef4444;
 
   --sem-plat-follow:      #9146ff;
   --sem-plat-sub:         #22c55e;

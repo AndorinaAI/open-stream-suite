@@ -5,42 +5,381 @@
   <title>Cozy Ending — Open Stream Suite v5</title>
   <link rel="stylesheet" href="/core/oss-core.css">
   <link rel="stylesheet" href="/core/overlay-scene.css">
+  <style>
+    @layer widget {
+      @keyframes cozyStarTwinkle {
+        0%, 100% {
+          opacity: 0.45;
+          transform: scale(0.92);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.08);
+        }
+      }
+
+      @keyframes cozyCreditsReveal {
+        from {
+          transform: translateY(20px);
+          opacity: 0.25;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .cozy-ending-postcard {
+        width: min(940px, 92vw);
+        max-height: 100%;
+        padding: 28px 38px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        justify-content: center;
+        gap: 12px;
+        min-height: 0;
+      }
+
+      .cozy-hero-top {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .cozy-moon-art {
+        width: 54px;
+        height: 54px;
+        color: var(--oss-accent);
+        flex-shrink: 0;
+      }
+
+      .cozy-star {
+        color: var(--oss-accent-2);
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: cozyStarTwinkle 3.6s ease-in-out infinite;
+      }
+
+      .cozy-star-2 {
+        animation-delay: 1.1s;
+      }
+
+      .cozy-star-3 {
+        animation-delay: 2.2s;
+      }
+
+      .cozy-eyebrow {
+        font-size: 0.8em;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+
+      .cozy-ending-title {
+        font-size: clamp(2em, 3.4vw, 3.1em);
+        line-height: 1.06;
+      }
+
+      .cozy-farewell-note {
+        width: min(740px, 100%);
+        margin: 0;
+        padding: 12px 18px;
+        border-radius: calc(var(--oss-radius) * 0.72);
+        border: 1px solid color-mix(in srgb, var(--oss-border) 38%, transparent);
+        border-left: 3px solid var(--oss-accent);
+        background: color-mix(in srgb, var(--oss-surface-raw) 44%, transparent);
+        color: var(--oss-text);
+        font-size: 0.94em;
+        line-height: 1.45;
+      }
+
+      .cozy-ending-pills {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .cozy-next-stream {
+        font-size: 0.82em;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        padding: 5px 14px;
+        color: var(--oss-accent);
+        border-color: color-mix(in srgb, var(--oss-accent) 50%, transparent);
+        background: color-mix(in srgb, var(--oss-accent) 14%, transparent);
+      }
+
+      .cozy-ambient-pill {
+        font-size: 0.82em;
+        font-weight: 600;
+        padding: 5px 12px;
+        color: var(--oss-accent-2);
+        border-color: color-mix(in srgb, var(--oss-accent-2) 50%, transparent);
+        background: color-mix(in srgb, var(--oss-accent-2) 14%, transparent);
+      }
+
+      .cozy-credits-block {
+        width: min(720px, 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px solid color-mix(in srgb, var(--oss-border) 28%, transparent);
+        min-height: 0;
+      }
+
+      .cozy-credits-heading {
+        margin: 0;
+        font-size: 0.84em;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+
+      .cozy-credits-viewport {
+        width: 100%;
+        min-height: 84px;
+        max-height: 210px;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+
+      .cozy-credits-viewport .oss-credits-list {
+        margin: 0;
+      }
+
+      .cozy-credits-viewport .oss-credits-list li {
+        text-align: center;
+      }
+
+      .oss-credits-list.is-rolling {
+        animation: cozyCreditsReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      .cozy-ending-postcard .oss-social-row {
+        justify-content: center;
+      }
+
+      .cozy-social-icon {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        color: var(--oss-accent);
+      }
+
+      .cozy-footer-note {
+        flex: 1 1 auto;
+      }
+
+      .cozy-footer-status {
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .cozy-star,
+        .oss-credits-list.is-rolling {
+          animation: none;
+        }
+      }
+
+      :root.no-animations .cozy-star,
+      :root.no-animations .oss-credits-list.is-rolling {
+        animation: none;
+      }
+    }
+  </style>
 </head>
 <body>
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
       <div class="oss-brand-cluster">
-        <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
+        <span id="ending-brand-name" class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
+        <span id="ending-brand-tagline" class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
       </div>
       <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+        <span id="ending-live-dot" class="oss-live-dot is-offline"></span>
+        <span data-text-key="ending.badgeText">OFFLINE</span>
       </div>
     </header>
+
     <main class="oss-screen-center">
-      <section class="oss-screen-card" data-oss-surface="panel">
-        <span class="oss-live-pill" data-oss-pill><span data-text-key="ending.badgeText">OFFLINE</span></span>
-        <h1 class="oss-hero-title" data-text-key="ending.title">STREAM FINALIZADO</h1>
+      <section class="oss-screen-card cozy-ending-postcard" data-oss-surface="panel">
+        <div class="cozy-hero-top">
+          <svg class="cozy-moon-art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M38 14a18 18 0 1 0 14 28A14 14 0 0 1 38 14z"></path>
+            <path class="cozy-star cozy-star-1" d="M47 16v6m-3-3h6"></path>
+            <path class="cozy-star cozy-star-2" d="M53 26v4m-2-2h4"></path>
+            <circle class="cozy-star cozy-star-3" cx="41" cy="11" r="1.4" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span class="cozy-eyebrow" data-oss-pill data-text-key="ending.farewellTag">// HASTA LA PRÓXIMA</span>
+        </div>
+
+        <h1 class="oss-hero-title cozy-ending-title" data-text-key="ending.title">STREAM FINALIZADO</h1>
         <p class="oss-hero-subtitle" data-text-key="ending.subtitle">¡MUCHAS GRACIAS POR ACOMPAÑARME!</p>
-        <ul id="ending-credits" class="oss-credits-list"></ul>
+        <blockquote class="cozy-farewell-note" data-text-key="ending.farewellMessage">¡Gracias por acompañarme en este directo! Nos vemos muy pronto.</blockquote>
+
+        <div class="cozy-ending-pills">
+          <span class="cozy-next-stream" data-oss-pill data-text-key="ending.nextStream">PRÓXIMO DIRECTO · MUY PRONTO</span>
+          <span class="cozy-ambient-pill" data-oss-pill data-text-key="cozy.musicLabel">🎵 Lo-Fi Beats</span>
+        </div>
+
+        <div class="cozy-credits-block">
+          <h2 id="ending-credits-heading" class="cozy-credits-heading" data-oss-badge data-text-key="ending.creditsTitle">CRÉDITOS &amp; AGRADECIMIENTOS</h2>
+          <div id="ending-credits-viewport" class="oss-credits-viewport cozy-credits-viewport">
+            <ul id="ending-credits" class="oss-credits-list"></ul>
+          </div>
+        </div>
+
+        <div id="ending-socials" class="oss-social-row"></div>
       </section>
     </main>
+
     <footer class="oss-bottombar" data-oss-bar>
-      <span data-oss-muted data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
-      <span data-oss-badge data-text-key="ending.liveStatusText">FIN DEL STREAM</span>
+      <span class="oss-bar-truncate cozy-footer-note" data-oss-muted data-text-key="ending.footerNote">ANDORINA · TRANSMISIÓN FINALIZADA</span>
+      <span class="cozy-footer-status" data-oss-badge data-text-key="ending.liveStatusText">FIN DEL STREAM</span>
     </footer>
   </div>
+
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
+
+    const esc = (s) => String(s ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+
+    const SOCIAL_DEFS = [
+      { key: 'twitch', label: 'Twitch', path: 'M4 3h16v11l-4 4h-4l-3 3v-3H4V3zm10 4v4m-4-4v4' },
+      { key: 'youtube', label: 'YouTube', path: 'M21 8.5a2.5 2.5 0 0 0-1.8-1.8C17.6 6.2 12 6.2 12 6.2s-5.6 0-7.2.5A2.5 2.5 0 0 0 3 8.5 26 26 0 0 0 2.5 12a26 26 0 0 0 .5 3.5 2.5 2.5 0 0 0 1.8 1.8c1.6.5 7.2.5 7.2.5s5.6 0 7.2-.5a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 21.5 12a26 26 0 0 0-.5-3.5zM10 14.8V9.2l4.8 2.8-4.8 2.8z' },
+      { key: 'twitter', label: 'X', path: 'M4 4l16 16m0-16L4 20' },
+      { key: 'instagram', label: 'Instagram', path: 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm5.2-.8h.01' },
+      { key: 'github', label: 'GitHub', path: 'M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21' },
+    ];
+
+    const renderSocials = (container, socials, allowShow = true) => {
+      if (!container) return;
+      if (!allowShow || !socials || socials.visible === false) {
+        container.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+      const items = SOCIAL_DEFS
+        .map((def) => ({ ...def, handle: String(socials[def.key] ?? '').trim() }))
+        .filter((item) => item.handle !== '');
+      if (!items.length) {
+        container.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+      container.style.display = '';
+      container.innerHTML = items.map((item) => {
+        const display = item.handle.startsWith('@') || item.handle.includes('/') ? item.handle : `@${item.handle}`;
+        return `
+          <span class="oss-social-chip" title="${esc(item.label)}">
+            <svg class="cozy-social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="${item.path}"></path>
+            </svg>
+            <span>${esc(display)}</span>
+          </span>
+        `;
+      }).join('');
+    };
+
+    const brandNameEl = document.getElementById('ending-brand-name');
+    const brandTaglineEl = document.getElementById('ending-brand-tagline');
+    const liveDotEl = document.getElementById('ending-live-dot');
+    const viewportEl = document.getElementById('ending-credits-viewport');
     const creditsEl = document.getElementById('ending-credits');
+    const socialsEl = document.getElementById('ending-socials');
+
+    let rollRaf = 0;
+
+    const animationsDisabled = () => (
+      document.documentElement.classList.contains('no-animations')
+      || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    );
+
+    const stopScrollRoll = () => {
+      if (rollRaf) {
+        cancelAnimationFrame(rollRaf);
+        rollRaf = 0;
+      }
+    };
+
+    const startCreditsRoll = () => {
+      stopScrollRoll();
+      if (!viewportEl || !creditsEl) return;
+      viewportEl.scrollTop = 0;
+      creditsEl.classList.remove('is-rolling');
+      if (animationsDisabled()) return;
+
+      void creditsEl.offsetWidth;
+      creditsEl.classList.add('is-rolling');
+
+      const maxScroll = Math.max(0, viewportEl.scrollHeight - viewportEl.clientHeight);
+      if (maxScroll <= 4) return;
+
+      let lastTs = 0;
+      let pauseUntil = performance.now() + 900;
+      let curScroll = 0;
+      const pxPerSec = 28;
+
+      const tick = (ts) => {
+        if (animationsDisabled()) {
+          stopScrollRoll();
+          return;
+        }
+        if (ts < pauseUntil) {
+          lastTs = ts;
+          rollRaf = requestAnimationFrame(tick);
+          return;
+        }
+        const dt = lastTs ? (ts - lastTs) / 1000 : 0;
+        lastTs = ts;
+        curScroll = Math.min(maxScroll, curScroll + pxPerSec * dt);
+        viewportEl.scrollTop = curScroll;
+        if (curScroll < maxScroll) {
+          rollRaf = requestAnimationFrame(tick);
+        } else {
+          rollRaf = 0;
+        }
+      };
+      rollRaf = requestAnimationFrame(tick);
+    };
+
     initScene({
       sceneKey: 'cozy_ending',
       onTexts(t) {
-        const list = Array.isArray(t?.ending?.credits) ? t.ending.credits : [];
-        const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-        creditsEl.innerHTML = list.map((line) => `<li>${esc(line)}</li>`).join('');
+        const ch = t?.channel || {};
+        const ed = t?.ending || {};
+
+        if (brandNameEl) brandNameEl.style.display = ch.visible === false ? 'none' : '';
+        if (brandTaglineEl) brandTaglineEl.style.display = ch.visible === false ? 'none' : '';
+        if (liveDotEl) liveDotEl.style.display = ch.showLiveIndicator === false ? 'none' : '';
+
+        const list = Array.isArray(ed.credits)
+          ? ed.credits.map((line) => String(line ?? '').trim()).filter(Boolean)
+          : [];
+        if (creditsEl) {
+          creditsEl.innerHTML = list.map((line) => `<li>${esc(line)}</li>`).join('');
+        }
+
+        renderSocials(socialsEl, ch.socials, ed.showSocials !== false);
+        startCreditsRoll();
+      },
+      onControl(action) {
+        if (action === 'replay_credits') {
+          startCreditsRoll();
+        }
       },
     });
   </script>

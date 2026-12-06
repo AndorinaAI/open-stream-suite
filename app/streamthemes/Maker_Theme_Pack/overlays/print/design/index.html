@@ -7,7 +7,79 @@
   <link rel="stylesheet" href="/core/overlay-scene.css">
   <style>
     @layer widget {
-      .oss-floating-cam { position: absolute; right: 20px; bottom: 20px; width: 340px; aspect-ratio: 16 / 9; z-index: 4; }
+      .design-meta-cluster {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        flex: 0 1 auto;
+      }
+
+      .design-project {
+        font-weight: 800;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .design-material {
+        font-size: 0.85em;
+        color: var(--oss-text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .design-eta {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 9px;
+        font-size: 0.74em;
+        font-weight: 700;
+        border-radius: calc(var(--oss-radius) * 0.6);
+        border: 1px solid color-mix(in srgb, var(--oss-accent-2) 52%, transparent);
+        background: color-mix(in srgb, var(--oss-surface-raw) 50%, transparent);
+        color: var(--oss-accent-2);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .design-stepper {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        overflow: hidden;
+        flex-shrink: 1;
+      }
+
+      .design-step {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        border: 1px solid color-mix(in srgb, var(--oss-border) 35%, transparent);
+        background: color-mix(in srgb, var(--oss-surface-raw) 42%, transparent);
+        color: var(--oss-text-muted);
+        font-size: 0.74em;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .design-step.is-done {
+        border-color: color-mix(in srgb, var(--sem-state-running) 45%, transparent);
+        background: color-mix(in srgb, var(--sem-state-running) 10%, transparent);
+        color: var(--oss-text);
+      }
+
+      .design-step.is-current {
+        border-color: var(--oss-accent);
+        background: color-mix(in srgb, var(--oss-accent) 18%, transparent);
+        color: var(--oss-accent);
+        font-weight: 800;
+      }
     }
   </style>
 </head>
@@ -15,36 +87,164 @@
   <div id="oss-backdrop-layer" class="oss-backdrop-layer" aria-hidden="true"></div>
   <div class="oss-scene">
     <header class="oss-topbar" data-oss-bar>
-      <div class="oss-brand-cluster">
+      <div id="brand-cluster" class="oss-brand-cluster">
         <span class="oss-brand-name" data-text-key="channel.name">ANDORINA</span>
-        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · TRASTEAR</span>
+        <span class="oss-brand-tagline" data-text-key="channel.tagline">JUGAR · CREAR · COMPARTIR</span>
       </div>
-      <div class="oss-live-pill" data-oss-pill>
-        <span class="oss-live-dot"></span>
-        <span data-text-key="channel.liveText">EN DIRECTO</span>
+      <div class="oss-bar-cluster">
+        <span class="oss-scene-pill" data-oss-pill data-text-key="print.panelTitle">TRABAJO DE CORTE / IMPRESIÓN</span>
+        <div id="live-pill" class="oss-live-pill" data-oss-pill>
+          <span class="oss-live-dot"></span>
+          <span data-text-key="channel.liveText">EN DIRECTO</span>
+        </div>
       </div>
     </header>
-    <main class="oss-stage-main" style="position:relative;">
-      <div class="oss-cam-frame " data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="print.frames.aux">SOFTWARE & CORTE</span>
+
+    <section class="oss-dock-strip" data-oss-surface="compact">
+      <div class="design-meta-cluster">
+        <span class="design-project" data-oss-badge data-text-key="print.projectName">PEGATINAS PERSONALIZADAS</span>
+        <span class="design-material" data-oss-muted data-text-key="print.material">Vinilo Holográfico Adhesivo</span>
+        <span id="design-eta" class="design-eta" data-text-key="print.eta">01:15h</span>
       </div>
-      <div class="oss-floating-cam oss-cam-frame" data-oss-cam>
-        <div class="oss-cam-hole" data-oss-viewport></div>
-        <span class="oss-cam-tag" data-text-key="print.frames.face">STREAMER</span>
+      <div id="print-design-stepper" class="design-stepper"></div>
+    </section>
+
+    <main class="oss-stage-main">
+      <div class="oss-fit-16x9">
+        <div class="oss-pip-anchor">
+          <div class="oss-cam-frame oss-cam-16x9" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+            <span class="oss-cam-tag" data-text-key="print.frames.aux">SOFTWARE &amp; CORTE</span>
+          </div>
+          <div id="design-pip-cam" class="oss-cam-frame oss-floating-cam oss-pip-br" data-oss-cam>
+            <div class="oss-cam-hole" data-oss-viewport></div>
+            <span class="oss-cam-tag" data-text-key="print.frames.face">STREAMER</span>
+          </div>
+        </div>
       </div>
     </main>
-    <footer class="oss-bottombar" data-oss-bar>
-      <div style="display:flex;align-items:center;gap:12px;">
-        <span data-oss-badge style="font-weight:700;" data-text-key="print.projectName">PEGATINAS PERSONALIZADAS</span>
-        <span data-oss-muted data-text-key="print.material">Vinilo Holográfico Adhesivo</span>
-      </div>
-      <span data-oss-pill style="padding:4px 12px;font-size:0.8rem;" data-text-key="print.currentPhase">DISEÑO VECTORIAL</span>
-    </footer>
   </div>
+
   <script type="module">
     import { initScene } from '/core/overlay-engine.js';
-    initScene({ sceneKey: 'print-design' });
+
+    const brandEl = document.getElementById('brand-cluster');
+    const livePillEl = document.getElementById('live-pill');
+    const pipEl = document.getElementById('design-pip-cam');
+    const etaEl = document.getElementById('design-eta');
+    const stepperEl = document.getElementById('print-design-stepper');
+
+    const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    const norm = (s) => String(s ?? '').trim().toUpperCase();
+
+    const CORNERS = ['br', 'bl', 'tr', 'tl'];
+    const SIZES = ['sm', 'md', 'lg'];
+    let curCorner = 'br';
+    let curSize = 'md';
+    let curShowCam = true;
+    let sceneApi = null;
+    let apertureTimer = null;
+
+    let phasesList = [];
+    let activeIdx = 0;
+    let lastServerSig = '';
+
+    function applyPipLayout() {
+      CORNERS.forEach((c) => pipEl.classList.remove(`oss-pip-${c}`));
+      SIZES.forEach((s) => pipEl.classList.remove(`oss-pip-${s}`));
+      const safeCorner = CORNERS.includes(curCorner) ? curCorner : 'br';
+      pipEl.classList.add(`oss-pip-${safeCorner}`);
+      if (SIZES.includes(curSize)) pipEl.classList.add(`oss-pip-${curSize}`);
+      pipEl.classList.toggle('is-hidden', !curShowCam);
+
+      if (sceneApi?.aperture) {
+        sceneApi.aperture.scheduleUpdate();
+        clearTimeout(apertureTimer);
+        apertureTimer = setTimeout(() => sceneApi?.aperture?.scheduleUpdate(), 340);
+      }
+    }
+
+    function resolveIdx(list, idxRaw, textRaw) {
+      if (!list.length) return -1;
+      const hasIdx = idxRaw !== undefined && idxRaw !== null && idxRaw !== '' && Number.isFinite(Number(idxRaw));
+      if (hasIdx) {
+        const idx = Math.trunc(Number(idxRaw));
+        if (idx >= 0 && idx < list.length) return idx;
+      }
+      const target = norm(textRaw);
+      const found = list.findIndex((p) => norm(p) === target);
+      return found >= 0 ? found : 0;
+    }
+
+    function renderStepper(fallbackText = '') {
+      if (!phasesList.length) {
+        stepperEl.innerHTML = fallbackText
+          ? `<span class="design-step is-current"><span aria-hidden="true">●</span><span>${esc(fallbackText)}</span></span>`
+          : '';
+        return;
+      }
+      const safeIdx = Math.max(0, Math.min(phasesList.length - 1, activeIdx));
+      activeIdx = safeIdx;
+      stepperEl.innerHTML = phasesList.map((p, i) => {
+        const isDone = i < safeIdx;
+        const isCur = i === safeIdx;
+        const cls = isCur ? 'is-current' : (isDone ? 'is-done' : '');
+        const icon = isDone ? '✓' : (isCur ? '●' : '○');
+        return `<span class="design-step ${cls}"><span aria-hidden="true">${icon}</span><span>${esc(p)}</span></span>`;
+      }).join('');
+    }
+
+    sceneApi = await initScene({
+      sceneKey: 'print-design',
+      onTexts(t, meta) {
+        const ch = t.channel || {};
+        brandEl.style.display = ch.visible === false ? 'none' : '';
+        livePillEl.style.display = ch.showLiveIndicator === false ? 'none' : '';
+
+        const pr = t.print || {};
+        etaEl.style.display = String(pr.eta ?? '').trim() ? '' : 'none';
+
+        const changed = meta?.changedSections;
+        if (!changed || changed.includes('print')) {
+          const nextCorner = String(pr.camCorner || '').toLowerCase();
+          const nextSize = String(pr.camSize || '').toLowerCase();
+          if (CORNERS.includes(nextCorner)) curCorner = nextCorner;
+          if (SIZES.includes(nextSize)) curSize = nextSize;
+          if (typeof pr.showCam === 'boolean') curShowCam = pr.showCam;
+          applyPipLayout();
+        }
+
+        const list = Array.isArray(pr.phases) ? pr.phases.map((p) => String(p ?? '')).filter(Boolean) : [];
+        const sig = JSON.stringify([list, pr.currentPhaseIndex ?? null, pr.currentPhase ?? '']);
+        phasesList = list;
+        if (sig !== lastServerSig) {
+          lastServerSig = sig;
+          activeIdx = resolveIdx(list, pr.currentPhaseIndex, pr.currentPhase);
+        }
+        renderStepper(pr.currentPhase || '');
+      },
+      onControl(action, params = {}) {
+        if (action === 'set_cam_layout') {
+          const nextCorner = String(params.corner ?? params.camCorner ?? '').toLowerCase();
+          const nextSize = String(params.size ?? params.camSize ?? '').toLowerCase();
+          if (CORNERS.includes(nextCorner)) curCorner = nextCorner;
+          if (SIZES.includes(nextSize)) curSize = nextSize;
+          if (typeof params.showCam === 'boolean') curShowCam = params.showCam;
+          else if (params.toggle === true) curShowCam = !curShowCam;
+          applyPipLayout();
+          return;
+        }
+        if (action !== 'next_phase' && action !== 'prev_phase') return;
+        if (!phasesList.length) return;
+        if (params && params.index !== undefined && params.index !== null && Number.isFinite(Number(params.index))) {
+          activeIdx = Math.max(0, Math.min(phasesList.length - 1, Math.trunc(Number(params.index))));
+        } else {
+          const step = action === 'next_phase' ? 1 : -1;
+          activeIdx = Math.max(0, Math.min(phasesList.length - 1, activeIdx + step));
+        }
+        renderStepper(params?.phase || '');
+      },
+    });
   </script>
 </body>
 </html>

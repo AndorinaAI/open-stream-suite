@@ -29,6 +29,7 @@ async def handle_save_global(request):
             shape=body.get("shape"),
             overrides=body.get("overrides"),
             replace_overrides=bool(body.get("replaceOverrides", False)),
+            backdrop=body.get("backdrop") if "backdrop" in body else design_service._UNSET,
         )
         return web.json_response({"status": "ok", **res})
     except ValueError as exc:

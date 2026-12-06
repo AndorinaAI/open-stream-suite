@@ -489,6 +489,63 @@ class TestDesignEngineV5API(AioHTTPTestCase):
         self.assertEqual("#22C55E", eff_g["overrides"]["accent"])
         self.assertEqual(80, eff_g["overrides"]["opacity"])
 
+    async def test_6_global_and_scene_backdrop_and_changed_sections(self):
+        # 1. Backdrop gradient global con blur/opacity/dimmer -> heredado en escenas
+        r_bd = await self.client.post(
+            "/api/design/global",
+            headers=self._headers(),
+            json={
+                "backdrop": {
+                    "mode": "gradient",
+                    "gradient": {"type": "linear", "angle": 120, "from": "#0F172A", "to": "#312E81"},
+                    "opacity": 85,
+                    "blur": 12,
+                    "dimmer": 30,
+                }
+            },
+        )
+        self.assertEqual(200, r_bd.status, await r_bd.text())
+        d_bd = await r_bd.json()
+        g_bd = d_bd["effective"]["global"]["backdrop"]
+        self.assertEqual("gradient", g_bd["mode"])
+        self.assertEqual(85, g_bd["opacity"])
+        self.assertEqual(12, g_bd["blur"])
+        self.assertEqual(30, g_bd["dimmer"])
+        eff_pod = design_service.resolve_effective(d_bd["state"], "scene:oss_podcast")
+        self.assertEqual("gradient", eff_pod["backdrop"]["mode"])
+
+        # 2. Forzar transparente explícito solo en scene:gamer_gameplay
+        r_sc = await self.client.post(
+            "/api/design/target/scene:gamer_gameplay",
+            headers=self._headers(),
+            json={"backdrop": {"mode": "none", "opacity": 100, "blur": 0, "dimmer": 0}},
+        )
+        self.assertEqual(200, r_sc.status)
+        d_sc = await r_sc.json()
+        self.assertEqual("none", d_sc["effective"]["scene:gamer_gameplay"]["backdrop"]["mode"])
+        # Podcast sigue heredando el fondo global
+        eff_pod2 = design_service.resolve_effective(d_sc["state"], "scene:oss_podcast")
+        self.assertEqual("gradient", eff_pod2["backdrop"]["mode"])
+
+        # 3. Reset backdrop de escena a heredar global (inherit=True)
+        r_inh = await self.client.post(
+            "/api/design/target/scene:gamer_gameplay",
+            headers=self._headers(),
+            json={"backdrop": {"inherit": True}},
+        )
+        self.assertEqual(200, r_inh.status)
+        eff_gp = design_service.resolve_effective((await r_inh.json())["state"], "scene:gamer_gameplay")
+        self.assertEqual("gradient", eff_gp["backdrop"]["mode"])
+
+        # 4. POST /api/overlays/texts funciona con parche parcial
+        r_txt = await self.client.post(
+            "/api/overlays/texts",
+            headers=self._headers(),
+            json={"texts": {"victory": {"badgeText": "GG WP TEST"}}},
+        )
+        self.assertEqual(200, r_txt.status)
+        self.assertEqual("GG WP TEST", (await r_txt.json())["texts"]["victory"]["badgeText"])
+
 
 if __name__ == "__main__":
     unittest.main()

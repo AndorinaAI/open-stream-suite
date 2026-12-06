@@ -1,23 +1,28 @@
 /* ====================================================================
-   COZY LO-FI PACK — Formas Artesanales 100% Recoloreables (v5)
-   CERO colores hex literales, CERO !important, CERO wildcards de fuente.
+   COZY LO-FI PACK — Formas Artesanales 100% Recoloreables (v5.1)
+   CERO colores hex literales, CERO !important, CERO textos ASCII en content:.
    Soporta paneles [data-oss-surface], banners [data-oss-bar] y cámaras [data-oss-cam].
    ==================================================================== */
 
-/* 1. Cozy Polaroid: marco fotográfico ancho en los 4 lados, pie manuscrito y cinta washi rasgada */
+/* 1. Cozy Polaroid: marco fotográfico ancho, cinta washi rasgada y micro-perforaciones 35mm sin texto */
+:root[data-shape="cozy_polaroid"] {
+  --oss-cam-frame-vpad: 56px;
+}
+
 :root[data-shape="cozy_polaroid"] [data-oss-cam] {
-  border-top-width: calc(var(--oss-border-width) * 3 + 4px);
-  border-left-width: calc(var(--oss-border-width) * 3 + 4px);
-  border-right-width: calc(var(--oss-border-width) * 3 + 4px);
-  border-bottom-width: calc(var(--oss-border-width) * 5 + 28px);
+  border-top-width: calc(max(1.5px, var(--oss-border-width)) * 3 + 4px);
+  border-left-width: calc(max(1.5px, var(--oss-border-width)) * 3 + 4px);
+  border-right-width: calc(max(1.5px, var(--oss-border-width)) * 3 + 4px);
+  border-bottom-width: calc(max(1.5px, var(--oss-border-width)) * 5 + 28px);
 }
 
 :root[data-shape="cozy_polaroid"] [data-oss-surface="panel"] {
-  border-bottom-width: calc(var(--oss-border-width) * 2.5 + 8px);
+  border-bottom-width: calc(max(1.5px, var(--oss-border-width)) * 2.5 + 8px);
+  padding-bottom: 24px;
 }
 
 :root[data-shape="cozy_polaroid"] [data-oss-bar] {
-  border-bottom-width: calc(var(--oss-border-width) * 1.6 + 4px);
+  border-bottom-width: calc(max(1.5px, var(--oss-border-width)) * 1.6 + 4px);
 }
 
 :root[data-shape="cozy_polaroid"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
@@ -48,7 +53,7 @@
 }
 
 :root[data-shape="cozy_polaroid"] [data-oss-cam]::before {
-  top: calc(-1 * (var(--oss-border-width) * 3 + 4px) - 10px);
+  top: calc(-1 * (max(1.5px, var(--oss-border-width)) * 3 + 4px) - 10px);
   width: 112px;
   height: 22px;
 }
@@ -78,15 +83,19 @@
 }
 
 :root[data-shape="cozy_polaroid"] [data-oss-cam] .oss-cam-tag {
-  bottom: calc(-1 * (var(--oss-border-width) * 5 + 28px) + 5px);
+  bottom: calc(-1 * (max(1.5px, var(--oss-border-width)) * 5 + 28px) + 5px);
   left: 8px;
+  max-width: calc(100% - 56px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 3px 11px;
   border-radius: 4px;
   background: color-mix(in srgb, var(--oss-bg) 82%, transparent);
   color: var(--oss-text);
   border: 1px solid color-mix(in srgb, var(--oss-text) 18%, transparent);
   font-family: var(--oss-font-display);
-  font-size: 0.78rem;
+  font-size: 0.78em;
   letter-spacing: 0.04em;
 }
 
@@ -95,31 +104,21 @@
   top: 12px;
 }
 
-:root[data-shape="cozy_polaroid"] [data-oss-surface="panel"]::after {
-  content: "✦ 35mm";
-  position: absolute;
-  bottom: 5px;
-  right: 12px;
-  font-family: var(--oss-font-display);
-  font-size: 8px;
-  letter-spacing: 1px;
-  color: var(--oss-text-muted);
-  opacity: 0.72;
-  pointer-events: none;
-  z-index: 4;
-}
-
+/* 3 micro-perforaciones de carrete fotográfico CSS puro en el pie Polaroid (0 texto) */
 :root[data-shape="cozy_polaroid"] [data-oss-cam]::after {
-  content: "✦ 35mm";
+  content: "";
   position: absolute;
-  bottom: calc(-1 * (var(--oss-border-width) * 5 + 28px) + 11px);
-  right: 10px;
-  font-family: var(--oss-font-display);
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--oss-bg);
-  opacity: 0.78;
+  bottom: calc(-1 * (max(1.5px, var(--oss-border-width)) * 5 + 28px) + 14px);
+  right: 12px;
+  width: 24px;
+  height: 6px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--oss-bg) 72%, var(--oss-text)) 0 5px,
+    transparent 5px 9px
+  );
+  border-radius: 1px;
+  opacity: 0.85;
   pointer-events: none;
   z-index: 4;
 }
@@ -129,7 +128,7 @@
   border-style: dashed;
 }
 
-/* 2. Cozy Canvas: tejido de lienzo + doble chincheta metálica 3D en esquinas superiores */
+/* 2. Cozy Canvas: tejido de lino suave, bastidor interior y doble chincheta metálica 3D */
 :root[data-shape="cozy_canvas"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
     repeating-linear-gradient(0deg, color-mix(in srgb, var(--oss-text) 3.5%, transparent) 0 1px, transparent 1px 7px),
@@ -167,11 +166,11 @@
 }
 
 :root[data-shape="cozy_canvas"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam])::before {
-  left: 12px;
+  left: 20px;
 }
 
 :root[data-shape="cozy_canvas"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam])::after {
-  right: 12px;
+  right: 20px;
 }
 
 :root[data-shape="cozy_canvas"] [data-oss-bar]::before,
@@ -186,23 +185,37 @@
   border-style: dashed;
 }
 
-/* 3. Cozy Soft: píldora minimal limpia con reflejo superior satinado */
-:root[data-shape="cozy_soft"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+/* 3. Cozy Soft: cápsula acolchada kawaii con borde inferior 3D grueso y reflejo cremoso */
+:root[data-shape="cozy_soft"] :is([data-oss-surface], [data-oss-cam]) {
+  border-bottom-width: 4px;
+  border-bottom-color: color-mix(in srgb, var(--oss-accent-2) 60%, var(--oss-border));
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--oss-text) 14%, transparent),
-    var(--oss-shadow),
+    inset 0 3px 0 color-mix(in srgb, var(--oss-text) 16%, transparent),
+    0 8px 20px color-mix(in srgb, var(--oss-bg) 35%, transparent),
+    var(--oss-glow);
+}
+
+:root[data-shape="cozy_soft"] [data-oss-bar] {
+  border-radius: 9999px;
+  border-bottom-width: 4px;
+  border-bottom-color: color-mix(in srgb, var(--oss-accent-2) 60%, var(--oss-border));
+  padding-inline: 22px;
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 18%, transparent),
+    0 6px 16px color-mix(in srgb, var(--oss-bg) 30%, transparent),
     var(--oss-glow);
 }
 
 :root[data-shape="cozy_soft"] :is(.oss-cam-tag, [data-oss-pill]) {
   border-radius: 9999px;
+  border-bottom-width: 2.5px;
 }
 
-/* 4. Fantasy Parchment: textura pergamino, doble filete interior y sello de lacre */
+/* 4. Fantasy Parchment: textura pergamino, doble filete interior, diamante geométrico y lacre */
 :root[data-shape="fantasy_parchment"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
-    radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--oss-accent-2) 7%, transparent), transparent 55%),
-    radial-gradient(circle at 80% 75%, color-mix(in srgb, var(--oss-border) 6%, transparent), transparent 55%);
+    radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--oss-accent-2) 8%, transparent), transparent 55%),
+    radial-gradient(circle at 80% 75%, color-mix(in srgb, var(--oss-border) 7%, transparent), transparent 55%);
 }
 
 :root[data-shape="fantasy_parchment"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
@@ -213,14 +226,25 @@
     var(--oss-glow);
 }
 
-:root[data-shape="fantasy_parchment"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
-  content: "❖";
+:root[data-shape="fantasy_parchment"] [data-oss-surface="panel"] {
+  padding-bottom: 28px;
+}
+
+:root[data-shape="fantasy_parchment"] [data-oss-bar] {
+  padding-right: 40px;
+}
+
+/* Diamante puro geométrico CSS en esquina superior izquierda (sin texto) */
+:root[data-shape="fantasy_parchment"] [data-oss-surface="panel"]::before {
+  content: "";
   position: absolute;
-  top: 7px;
+  top: 9px;
   left: 11px;
-  font-size: 11px;
-  color: var(--oss-accent-2);
-  opacity: 0.72;
+  width: 7px;
+  height: 7px;
+  background: var(--oss-accent-2);
+  transform: rotate(45deg);
+  opacity: 0.78;
   pointer-events: none;
   z-index: 4;
 }
@@ -253,8 +277,9 @@
   width: 17px;
   height: 17px;
   font-size: 9px;
-  bottom: 4px;
-  right: 9px;
+  bottom: 50%;
+  transform: translateY(50%);
+  right: 10px;
 }
 
 :root[data-shape="fantasy_parchment"] :is(.oss-cam-tag, [data-oss-pill]) {
@@ -263,12 +288,12 @@
   border-width: 2px;
 }
 
-/* 5. Vintage CRT Monitor: bisel moldeado, scanlines analógicas en contenido e indicador PWR */
+/* 5. Vintage CRT Monitor: carcasa 90s gruesa, scanlines finas y micro-LED físico circular (0 texto) */
 :root[data-shape="vintage_crt_monitor"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
     repeating-linear-gradient(
       0deg,
-      color-mix(in srgb, var(--oss-text) 4%, transparent) 0px,
+      color-mix(in srgb, var(--oss-text) 3.5%, transparent) 0px,
       transparent 1px,
       transparent 4px
     );
@@ -276,30 +301,41 @@
 
 :root[data-shape="vintage_crt_monitor"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
-    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 12%, transparent),
-    inset 0 -4px 0 color-mix(in srgb, var(--oss-bg) 60%, transparent),
-    inset 0 0 18px color-mix(in srgb, var(--oss-bg) 42%, transparent),
+    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 16%, transparent),
+    inset 0 -5px 0 color-mix(in srgb, var(--oss-bg) 68%, transparent),
+    inset 0 0 20px color-mix(in srgb, var(--oss-bg) 48%, transparent),
     var(--oss-shadow),
     var(--oss-glow);
 }
 
+:root[data-shape="vintage_crt_monitor"] [data-oss-surface="panel"] {
+  padding-bottom: 24px;
+}
+
+:root[data-shape="vintage_crt_monitor"] [data-oss-bar] {
+  padding-right: 34px;
+}
+
 :root[data-shape="vintage_crt_monitor"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam])::after {
-  content: "● PWR";
+  content: "";
   position: absolute;
-  bottom: 5px;
-  right: 12px;
-  font-family: var(--oss-font-display);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--oss-accent-2);
+  bottom: 8px;
+  right: 14px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--oss-accent-2);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--oss-bg) 75%, transparent),
+    0 0 7px var(--oss-accent-2);
   pointer-events: none;
   z-index: 4;
 }
 
 :root[data-shape="vintage_crt_monitor"] [data-oss-bar]::after {
-  bottom: 3px;
-  right: 10px;
+  bottom: 50%;
+  transform: translateY(50%);
+  right: 12px;
 }
 
 :root[data-shape="vintage_crt_monitor"] :is(.oss-cam-tag, [data-oss-pill]) {
