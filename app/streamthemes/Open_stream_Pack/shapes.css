@@ -3,87 +3,189 @@
    CERO colores hex literales, CERO !important, CERO textos en content:.
    ==================================================================== */
 
-/* 1. Open Stream Glass: cristal esmerilado flotante con reflejo especular y doble halo vítreo */
+/* 1. Open Stream Glass: VisionOS Liquid Frosted Glass con haz especular prismático */
 :root[data-shape="openstream_glass"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
-    inset 0 1.5px 0 color-mix(in srgb, var(--oss-text) 24%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, var(--oss-accent) 22%, transparent),
-    0 12px 32px color-mix(in srgb, var(--oss-bg) 52%, transparent),
+    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 34%, transparent),
+    inset 0 -1.5px 0 color-mix(in srgb, var(--oss-accent) 28%, transparent),
+    0 16px 38px color-mix(in srgb, var(--oss-bg) 56%, transparent),
     var(--oss-glow);
 }
 
 :root[data-shape="openstream_glass"] :is([data-oss-surface], [data-oss-bar]) {
-  border-top: 2px solid color-mix(in srgb, var(--oss-text) 32%, var(--oss-accent));
+  border-top: 2px solid color-mix(in srgb, var(--oss-text) 42%, var(--oss-accent));
   background-image:
-    linear-gradient(125deg, color-mix(in srgb, var(--oss-text) 12%, transparent) 0%, transparent 42%),
-    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--oss-accent-2) 10%, transparent), transparent 48%);
+    linear-gradient(125deg, color-mix(in srgb, var(--oss-text) 14%, transparent) 0%, transparent 45%),
+    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--oss-accent-2) 14%, transparent), transparent 48%);
 }
 
-/* 2. Open Stream Studio: chasis broadcast TV con banda lateral izquierda + tally LED circular puro */
+:root[data-shape="openstream_glass"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 14%;
+  right: 14%;
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, var(--oss-accent), var(--oss-text), var(--oss-accent-2), transparent);
+  filter: drop-shadow(0 0 8px var(--oss-accent));
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* 2. Open Stream Studio: hardware broadcast TV con pilar 7px y módulo físico Tally On-Air saliente */
+:root[data-shape="openstream_studio"] {
+  --oss-cam-frame-vpad: 24px;
+}
+
 :root[data-shape="openstream_studio"] [data-oss-bar] {
-  border-left: 5px solid var(--oss-accent);
+  border-left: 7px solid var(--oss-accent);
+  border-top: 2px solid color-mix(in srgb, var(--oss-accent-2) 72%, var(--oss-border));
   border-bottom-width: calc(max(1.5px, var(--oss-border-width)) * 1.5);
-  border-bottom-color: color-mix(in srgb, var(--oss-accent-2) 55%, var(--oss-border));
+  border-bottom-color: color-mix(in srgb, var(--oss-border) 80%, transparent);
 }
 
 :root[data-shape="openstream_studio"] :is([data-oss-surface="panel"], [data-oss-cam]) {
-  border-left: 5px solid var(--oss-accent);
-  border-top: 1px solid color-mix(in srgb, var(--oss-accent-2) 55%, var(--oss-border));
+  border-left: 7px solid var(--oss-accent);
+  border-top: 3px solid color-mix(in srgb, var(--oss-accent-2) 75%, var(--oss-border));
 }
 
-/* Tally LED luminoso circular físico (sin texto REC) */
-:root[data-shape="openstream_studio"] [data-oss-cam]::after {
+:root[data-shape="openstream_studio"] :is([data-oss-surface="panel"], [data-oss-bar])::before {
   content: "";
   position: absolute;
-  top: 10px;
-  right: 12px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--oss-accent-2);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--oss-bg) 78%, transparent),
-    0 0 10px var(--oss-accent-2);
-  opacity: 0.92;
+  top: 0;
+  right: 0;
+  width: 24px;
+  height: 3px;
+  background: var(--oss-accent);
   pointer-events: none;
   z-index: 4;
 }
 
-/* 3. Comic Manga Action: tinta gruesa, sombra dura y semitono confinado a las franjas extremas */
+/* Módulo físico Tally Light montado en el borde superior de cámaras */
+:root[data-shape="openstream_studio"] [data-oss-cam]::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: 16px;
+  width: 44px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--oss-border);
+  background:
+    radial-gradient(circle at 12px 50%, var(--oss-accent-2) 0 3.5px, color-mix(in srgb, var(--oss-bg) 80%, transparent) 4.5px),
+    var(--oss-bg);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--oss-accent-2) 65%, transparent);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* 3. Comic Manga Action: tinta gruesa 4.5px, sombra dura 8px, semitono Ben-Day y pestañas sesgadas */
+:root[data-shape="comic_manga_action"] {
+  --oss-cam-frame-vpad: 28px;
+}
+
 :root[data-shape="comic_manga_action"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
-    radial-gradient(color-mix(in srgb, var(--oss-accent) 18%, transparent) 1.5px, transparent 1.5px),
-    radial-gradient(color-mix(in srgb, var(--oss-accent-2) 14%, transparent) 1.5px, transparent 1.5px);
+    radial-gradient(color-mix(in srgb, var(--oss-accent) 24%, transparent) 1.8px, transparent 1.8px),
+    radial-gradient(color-mix(in srgb, var(--oss-accent-2) 20%, transparent) 1.8px, transparent 1.8px);
   background-position: top 0 left 0, bottom 0 left 0;
-  background-size: 10px 28px, 10px 28px;
+  background-size: 9px 26px, 9px 26px;
   background-repeat: repeat-x, repeat-x;
 }
 
 :root[data-shape="comic_manga_action"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
-  filter: drop-shadow(6px 6px 0 var(--oss-border));
+  border-width: 4.5px;
+  box-shadow: 8px 8px 0 var(--oss-border);
 }
 
-/* 4. Pop Synth Neon: corte sesgado, doble borde cromado y horizonte 80s en franja inferior */
+:root[data-shape="comic_manga_action"] :is([data-oss-surface="panel"], [data-oss-cam])::before,
+:root[data-shape="comic_manga_action"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  content: "";
+  position: absolute;
+  width: 34px;
+  height: 11px;
+  border: 2.5px solid var(--oss-border);
+  transform: skewX(-20deg);
+  box-shadow: 3px 3px 0 var(--oss-border);
+  pointer-events: none;
+  z-index: 5;
+}
+
+:root[data-shape="comic_manga_action"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  top: -8px;
+  left: 18px;
+  background: var(--oss-accent);
+}
+
+:root[data-shape="comic_manga_action"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  bottom: -8px;
+  right: 18px;
+  background: var(--oss-accent-2);
+}
+
+/* 4. Pop Synth Neon: cresta solar ochentera rayada saliente, doble tubo neón y rejilla perspectiva láser */
+:root[data-shape="pop_synth_neon"] {
+  --oss-cam-frame-vpad: 30px;
+}
+
 :root[data-shape="pop_synth_neon"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
-  border-top: 2px solid var(--oss-accent);
-  border-bottom: 2px solid var(--oss-accent-2);
+  border-top: 3px solid var(--oss-accent);
+  border-bottom: 3px solid var(--oss-accent-2);
+  box-shadow:
+    0 -3px 14px color-mix(in srgb, var(--oss-accent) 32%, transparent),
+    0 6px 18px color-mix(in srgb, var(--oss-accent-2) 28%, transparent),
+    var(--oss-shadow);
 }
 
-:root[data-shape="pop_synth_neon"] :is([data-oss-bar], .oss-screen-panel, .oss-screen-card) {
+:root[data-shape="pop_synth_neon"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
+    linear-gradient(
+      to right,
+      transparent 0%,
+      color-mix(in srgb, var(--oss-accent) 18%, transparent) 1px,
+      transparent 1px
+    ),
     linear-gradient(
       to bottom,
       transparent 0%,
-      transparent 82%,
-      color-mix(in srgb, var(--oss-accent-2) 18%, transparent) 84%,
-      transparent 87%,
-      color-mix(in srgb, var(--oss-accent) 20%, transparent) 91%,
-      transparent 94%,
-      color-mix(in srgb, var(--oss-accent) 26%, transparent) 97%
+      transparent 74%,
+      color-mix(in srgb, var(--oss-accent-2) 22%, transparent) 77%,
+      transparent 80%,
+      color-mix(in srgb, var(--oss-accent) 26%, transparent) 86%,
+      transparent 90%,
+      color-mix(in srgb, var(--oss-accent-2) 30%, transparent) 95%
     );
+  background-position: bottom 0 left 0, 0 0;
+  background-size: 32px 26%, 100% 100%;
+  background-repeat: repeat-x, no-repeat;
 }
 
-/* 5. Minimal Ghost: transparente puro con hairline luminosa centrada y sombra nítida */
+/* Cresta solar synthwave horizontal rayada saliente arriba */
+:root[data-shape="pop_synth_neon"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 15px;
+  border-radius: 9999px 9999px 0 0;
+  border: 1.5px solid var(--oss-accent);
+  border-bottom: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--oss-accent) 0 2.5px,
+    transparent 2.5px 4.5px,
+    var(--oss-accent-2) 4.5px 7px,
+    transparent 7px 9px
+  );
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--oss-accent) 65%, transparent));
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* 5. Minimal Ghost: ultra limpio con micro-escuadras de precisión y hairline inferior */
 :root[data-shape="minimal_ghost"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   background-color: var(--ov-surface, transparent);
   background-image: none;
@@ -95,19 +197,37 @@
   text-shadow: 0 1px 8px color-mix(in srgb, var(--oss-bg) 88%, transparent);
 }
 
+:root[data-shape="minimal_ghost"] [data-oss-cam]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image:
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent));
+  background-position: top 0 left 0, top 0 left 0, bottom 0 right 0, bottom 0 right 0;
+  background-size: 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px;
+  background-repeat: no-repeat;
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 4;
+}
+
 :root[data-shape="minimal_ghost"] :is([data-oss-bar], [data-oss-cam])::after {
   content: "";
   position: absolute;
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 28%;
+  width: 32%;
   height: 2px;
   border-radius: 9999px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in srgb, var(--oss-accent) 75%, transparent) 50%,
+    color-mix(in srgb, var(--oss-accent) 82%, transparent) 50%,
     transparent 100%
   );
   pointer-events: none;
@@ -121,18 +241,18 @@
 }
 
 :root[data-shape="openstream_studio"] :is(.oss-cam-tag, [data-oss-pill]) {
-  border-radius: 4px;
+  border-radius: 3px;
   border-left: 4px solid var(--oss-accent);
 }
 
 :root[data-shape="comic_manga_action"] :is(.oss-cam-tag, [data-oss-pill]) {
   border-radius: 0px;
-  border-width: 2px;
+  border-width: 2.5px;
   box-shadow: 3px 3px 0 var(--oss-border);
-  transform: skewX(-8deg);
+  transform: skewX(-10deg);
 }
 
-:root[data-shape="comic_manga_action"] [data-oss-cam] .oss-cam-tag {
+:root[data-shape="comic_manga_action"] [data-oss-cam]:not(.oss-podcast-card) > .oss-cam-tag:not(.oss-cam-tag-top) {
   bottom: 18px;
 }
 
@@ -142,7 +262,7 @@
 }
 
 :root[data-shape="pop_synth_neon"] :is(.oss-cam-tag, [data-oss-pill]) {
-  border-radius: 2px;
+  border-radius: 3px;
   border-left: 3px solid var(--oss-accent);
   border-right: 3px solid var(--oss-accent-2);
   transform: skewX(-12deg);

@@ -166,6 +166,35 @@
         white-space: nowrap;
         flex-shrink: 0;
       }
+
+      .oss-chat-callout {
+        position: absolute;
+        bottom: 18px;
+        left: 24px;
+        right: 24px;
+        z-index: 8;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .oss-callout-badge {
+        font-size: 0.74em;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .oss-callout-text {
+        font-size: 0.98em;
+        font-weight: 700;
+        color: var(--oss-text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
     }
   </style>
 </head>
@@ -192,6 +221,10 @@
           <div class="oss-cam-frame oss-cam-16x9" data-oss-cam>
             <div class="oss-cam-hole" data-oss-viewport></div>
             <span class="oss-cam-tag" data-text-key="oss.mainCamLabel">CÁMARA PRINCIPAL</span>
+          </div>
+          <div id="chat-callout" class="oss-chat-callout is-hidden" data-oss-surface="compact">
+            <span id="chat-callout-label" class="oss-callout-badge" data-oss-pill data-text-key="chill.calloutLabel">💬 PREGUNTA EN DIRECTO</span>
+            <span id="chat-callout-text" class="oss-callout-text"></span>
           </div>
         </div>
         <section class="oss-dock-strip oss-editorial-dock" data-oss-surface="compact">
@@ -231,6 +264,19 @@
     const brandCluster = document.getElementById('brand-cluster');
     const livePill = document.getElementById('live-pill');
     const socialChips = document.getElementById('social-chips');
+    const calloutBox = document.getElementById('chat-callout');
+    const calloutLabelEl = document.getElementById('chat-callout-label');
+    const calloutTextEl = document.getElementById('chat-callout-text');
+
+    const applyCallout = (visible, text, label) => {
+      if (!calloutBox || !calloutTextEl) return;
+      const clean = String(text ?? '').trim();
+      calloutTextEl.textContent = clean;
+      if (label !== undefined && calloutLabelEl && String(label).trim() !== '') {
+        calloutLabelEl.textContent = String(label).trim();
+      }
+      calloutBox.classList.toggle('is-hidden', !visible || !clean);
+    };
 
     const esc = (str) => String(str ?? '')
       .replaceAll('&', '&amp;')
@@ -283,6 +329,14 @@
         layout.classList.toggle('is-chat-hidden', !show);
         layout.classList.toggle('is-chat-left', t?.chill?.chatSide === 'left');
         renderSocials(ch.socials);
+        applyCallout(t?.chill?.calloutVisible, t?.chill?.calloutText, t?.chill?.calloutLabel);
+      },
+      onControl(action, params = {}) {
+        if (action === 'show_callout') {
+          applyCallout(true, params?.text ?? '', params?.label);
+        } else if (action === 'hide_callout') {
+          applyCallout(false, '');
+        }
       },
     });
   </script>

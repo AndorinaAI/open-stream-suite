@@ -333,6 +333,16 @@
         renderPhases(pr.currentPhase || '');
       },
       onControl(action, params) {
+        if (action === 'set_progress') {
+          const cur = parseInt(String(pctEl?.textContent || '0'), 10) || 0;
+          const next = params?.progress !== undefined && Number.isFinite(Number(params.progress))
+            ? Number(params.progress)
+            : cur + Number(params?.delta ?? 0);
+          const pct = Math.max(0, Math.min(100, Math.round(next)));
+          if (pctEl) pctEl.textContent = `${pct}%`;
+          if (progressEl) progressEl.style.width = `${pct}%`;
+          return;
+        }
         if (action !== 'next_phase' && action !== 'prev_phase') return;
         if (!phasesList.length) return;
         if (params && params.index !== undefined && params.index !== null && Number.isFinite(Number(params.index))) {

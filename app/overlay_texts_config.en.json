@@ -120,7 +120,20 @@
       "speaking": "🎙️ SPEAKING",
       "muted": "🔇 MUTED"
     },
-    "podcastCameras": 4
+    "podcastCameras": 4,
+    "calloutLabel": "💬 LIVE QUESTION",
+    "calloutText": "",
+    "calloutVisible": false,
+    "spotlightSlot": 0,
+    "vdoNinja": {
+      "enabled": false,
+      "room": "",
+      "password": "",
+      "quality": "1080p",
+      "proAudio": false,
+      "embedSlots": [false, false, false, false, false, false, false, false],
+      "customUrls": ["", "", "", "", "", "", "", ""]
+    }
   },
   "startingSoon": {
     "heroTag": "// LIVE BROADCAST",
@@ -189,6 +202,8 @@
       "shortBreak": "SHORT BREAK",
       "longBreak": "LONG BREAK"
     },
+    "autoAdvance": false,
+    "chimeEnabled": true,
     "tasks": [
       { "text": "Review today's goals", "done": false },
       { "text": "Main deep work block", "done": false },
@@ -214,7 +229,8 @@
     "currentPhase": "LINEART",
     "phases": ["SKETCH", "LINEART", "COLOR", "SHADING", "DETAILS"],
     "detail": "Drawing Tablet · 4K Oil Brush · Pastel Palette",
-    "showChatPanel": true
+    "showChatPanel": true,
+    "paletteColors": ["", "", ""]
   },
   "speedrun": {
     "game": "ELDEN RING",

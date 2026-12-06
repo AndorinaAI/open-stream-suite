@@ -239,7 +239,10 @@
           </div>
         </div>
         <section class="oss-dock-strip oss-speedrun-dock" data-oss-surface="panel">
-          <div id="speedrun-clock" class="oss-countdown-digits oss-speedrun-digits">00:00.0</div>
+          <div style="display:flex;align-items:baseline;gap:12px;">
+            <div id="speedrun-clock" class="oss-countdown-digits oss-speedrun-digits">00:00.0</div>
+            <span id="speedrun-pace-pill" class="oss-split-delta is-hidden" style="font-family:var(--oss-font-display);font-size:1.05em;"></span>
+          </div>
           <div class="oss-speedrun-prog-wrap">
             <div class="oss-speedrun-prog-meta">
               <span id="speedrun-prog-label" class="oss-speedrun-prog-lbl"><span id="speedrun-prog-prefix" data-oss-muted data-text-key="speedrun.splitsLabel">SPLITS</span> <span id="speedrun-prog-count" data-oss-muted>0 / 4</span></span>
@@ -263,6 +266,7 @@
     const sw = mountStopwatch(document.getElementById('speedrun-clock'));
     const splitsEl = document.getElementById('speedrun-splits');
     const attemptEl = document.getElementById('speedrun-attempt');
+    const pacePillEl = document.getElementById('speedrun-pace-pill');
     const attemptPrefixEl = document.getElementById('speedrun-attempt-prefix');
     const attemptNumEl = document.getElementById('speedrun-attempt-num');
     const progFillEl = document.getElementById('speedrun-progress');
@@ -406,6 +410,18 @@
         `;
       }).join('');
       updateProgress();
+      if (pacePillEl) {
+        const lastSplit = [...liveSplits].reverse().find((s) => s.capturedTime && s.capturedTime !== '—' && s.deltaText && s.deltaText !== '—');
+        if (lastSplit) {
+          pacePillEl.textContent = `${lastSplit.deltaState === 'ahead' ? '▼' : '▲'} ${lastSplit.deltaText}`;
+          pacePillEl.classList.remove('is-hidden', 'is-ahead', 'is-behind');
+          if (lastSplit.deltaState === 'ahead') pacePillEl.classList.add('is-ahead');
+          else if (lastSplit.deltaState === 'behind') pacePillEl.classList.add('is-behind');
+        } else {
+          pacePillEl.textContent = '';
+          pacePillEl.classList.add('is-hidden');
+        }
+      }
     };
 
     applyLangFallbacks({});
@@ -517,6 +533,9 @@
           scrollCurrentIntoView();
         } else if (action === 'inc_attempt') {
           attemptCount += 1;
+          drawAttempt();
+        } else if (action === 'dec_attempt') {
+          attemptCount = Math.max(1, attemptCount - 1);
           drawAttempt();
         }
       },

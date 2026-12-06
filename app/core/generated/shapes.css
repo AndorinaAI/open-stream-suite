@@ -22,9 +22,9 @@
 }
 
 :root[data-shape="cozy_soft"] {
-  --sh-radius: 30px;
+  --sh-radius: 28px;
   --sh-clip: none;
-  --sh-border-width: 1.5px;
+  --sh-border-width: 2px;
   --sh-border-style: solid;
   --sh-blur: blur(16px);
   --sh-font-display: 'Outfit', sans-serif;
@@ -32,9 +32,10 @@
 }
 
 :root[data-shape="fantasy_parchment"] {
-  --sh-radius: 4px;
-  --sh-clip: polygon(0 8px, 8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
-  --sh-border-width: 2px;
+  --sh-radius: 6px;
+  --sh-clip: none;
+  --sh-bar-clip: none;
+  --sh-border-width: 2.5px;
   --sh-border-style: solid;
   --sh-blur: blur(12px);
   --sh-font-display: 'Cinzel', 'Georgia', serif;
@@ -42,7 +43,7 @@
 }
 
 :root[data-shape="vintage_crt_monitor"] {
-  --sh-radius: 20px;
+  --sh-radius: 18px;
   --sh-clip: none;
   --sh-border-width: 3.5px;
   --sh-border-style: solid;
@@ -53,8 +54,9 @@
 
 :root[data-shape="gamer_mecha"] {
   --sh-radius: 0px;
-  --sh-clip: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
-  --sh-border-width: 2px;
+  --sh-clip: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+  --sh-bar-clip: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  --sh-border-width: 3px;
   --sh-border-style: solid;
   --sh-blur: blur(12px);
   --sh-font-display: 'Share Tech Mono', monospace;
@@ -62,8 +64,9 @@
 }
 
 :root[data-shape="gamer_tactical_hud"] {
-  --sh-radius: 0px;
-  --sh-clip: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+  --sh-radius: 2px;
+  --sh-clip: none;
+  --sh-bar-clip: none;
   --sh-border-width: 1.5px;
   --sh-border-style: solid;
   --sh-blur: blur(10px);
@@ -72,9 +75,9 @@
 }
 
 :root[data-shape="gamer_stealth"] {
-  --sh-radius: 2px;
+  --sh-radius: 4px;
   --sh-clip: none;
-  --sh-border-width: 1px;
+  --sh-border-width: 1.5px;
   --sh-border-style: solid;
   --sh-blur: blur(14px);
   --sh-font-display: 'Rajdhani', sans-serif;
@@ -83,9 +86,9 @@
 
 :root[data-shape="gamer_hex_shield"] {
   --sh-radius: 0px;
-  --sh-clip: polygon(0 0, 100% 0, 100% calc(100% - 16px), 50% 100%, 0 calc(100% - 16px));
-  --sh-bar-clip: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
-  --sh-border-width: 2px;
+  --sh-clip: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), 50% 100%, 0 calc(100% - 18px), 0 18px);
+  --sh-bar-clip: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+  --sh-border-width: 2.5px;
   --sh-border-style: solid;
   --sh-blur: blur(12px);
   --sh-font-display: 'Orbitron', sans-serif;
@@ -94,9 +97,9 @@
 
 :root[data-shape="gamer_cyber_glitch"] {
   --sh-radius: 0px;
-  --sh-clip: polygon(0 0, calc(100% - 22px) 0, calc(100% - 14px) 8px, 100% 8px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
-  --sh-bar-clip: polygon(0 0, calc(100% - 20px) 0, calc(100% - 14px) 6px, 100% 6px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
-  --sh-border-width: 2px;
+  --sh-clip: polygon(0 0, calc(100% - 26px) 0, calc(100% - 16px) 10px, 100% 10px, 100% 100%, 22px 100%, 12px calc(100% - 10px), 0 calc(100% - 20px));
+  --sh-bar-clip: polygon(0 0, calc(100% - 22px) 0, calc(100% - 14px) 7px, 100% 7px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  --sh-border-width: 2.5px;
   --sh-border-style: solid;
   --sh-blur: blur(10px);
   --sh-font-display: 'Orbitron', sans-serif;
@@ -114,9 +117,10 @@
 }
 
 :root[data-shape="fantasy_runic_stone"] {
-  --sh-radius: 4px;
-  --sh-clip: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
-  --sh-border-width: 2px;
+  --sh-radius: 0px;
+  --sh-clip: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px);
+  --sh-bar-clip: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+  --sh-border-width: 3.5px;
   --sh-border-style: solid;
   --sh-blur: blur(12px);
   --sh-font-display: 'Cinzel', 'Georgia', serif;
@@ -124,9 +128,9 @@
 }
 
 :root[data-shape="gothic_vampire"] {
-  --sh-radius: 0px;
-  --sh-clip: polygon(0 0, 100% 0, 100% calc(100% - 16px), 82% 100%, 18% 100%, 0 calc(100% - 16px));
-  --sh-bar-clip: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+  --sh-radius: 2px;
+  --sh-clip: none;
+  --sh-bar-clip: none;
   --sh-border-width: 4px;
   --sh-border-style: double;
   --sh-blur: blur(14px);
@@ -135,8 +139,9 @@
 }
 
 :root[data-shape="maker_blueprint"] {
-  --sh-radius: 4px;
+  --sh-radius: 0px;
   --sh-clip: none;
+  --sh-bar-clip: none;
   --sh-border-width: 1.5px;
   --sh-border-style: solid;
   --sh-blur: blur(12px);
@@ -147,7 +152,8 @@
 :root[data-shape="maker_workbench"] {
   --sh-radius: 6px;
   --sh-clip: none;
-  --sh-border-width: 1.5px;
+  --sh-bar-clip: none;
+  --sh-border-width: 2px;
   --sh-border-style: solid;
   --sh-blur: blur(14px);
   --sh-font-display: 'JetBrains Mono', monospace;
@@ -166,17 +172,17 @@
 }
 
 :root[data-shape="openstream_glass"] {
-  --sh-radius: 18px;
+  --sh-radius: 20px;
   --sh-clip: none;
   --sh-border-width: 1.5px;
   --sh-border-style: solid;
-  --sh-blur: blur(22px);
+  --sh-blur: blur(24px);
   --sh-font-display: 'Outfit', sans-serif;
   --sh-font-body: 'Inter', sans-serif;
 }
 
 :root[data-shape="openstream_studio"] {
-  --sh-radius: 6px;
+  --sh-radius: 4px;
   --sh-clip: none;
   --sh-border-width: 1.5px;
   --sh-border-style: solid;
@@ -187,9 +193,9 @@
 
 :root[data-shape="comic_manga_action"] {
   --sh-radius: 0px;
-  --sh-clip: polygon(0 0, 100% 0, 100% 100%, 94% 98%, 86% 100%, 78% 98%, 70% 100%, 62% 98%, 54% 100%, 46% 98%, 38% 100%, 30% 98%, 22% 100%, 14% 98%, 6% 100%, 0 98%);
-  --sh-bar-clip: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-  --sh-border-width: 3.5px;
+  --sh-clip: none;
+  --sh-bar-clip: none;
+  --sh-border-width: 4.5px;
   --sh-border-style: solid;
   --sh-blur: none;
   --sh-font-display: 'Impact', 'Arial Black', sans-serif;
@@ -197,8 +203,9 @@
 }
 
 :root[data-shape="pop_synth_neon"] {
-  --sh-radius: 4px;
-  --sh-clip: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  --sh-radius: 6px;
+  --sh-clip: none;
+  --sh-bar-clip: none;
   --sh-border-width: 2px;
   --sh-border-style: solid;
   --sh-blur: blur(14px);
@@ -347,17 +354,26 @@
   border-style: dashed;
 }
 
-/* 2. Cozy Canvas: tejido de lino suave, bastidor interior y doble chincheta metálica 3D */
+/* 2. Cozy Canvas: tejido de lino cálido, ingletes de bastidor en madera y chinchetas metálicas 3D */
+:root[data-shape="cozy_canvas"] {
+  --oss-cam-frame-vpad: 22px;
+}
+
 :root[data-shape="cozy_canvas"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
-    repeating-linear-gradient(0deg, color-mix(in srgb, var(--oss-text) 3.5%, transparent) 0 1px, transparent 1px 7px),
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--oss-text) 3.5%, transparent) 0 1px, transparent 1px 7px);
+    linear-gradient(135deg, color-mix(in srgb, var(--oss-accent-2) 26%, transparent) 0 14px, transparent 14px),
+    linear-gradient(-135deg, color-mix(in srgb, var(--oss-accent-2) 26%, transparent) 0 14px, transparent 14px),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--oss-text) 4%, transparent) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--oss-text) 4%, transparent) 0 1px, transparent 1px 7px);
+  background-position: top left, top right, 0 0, 0 0;
+  background-size: 20px 20px, 20px 20px, auto, auto;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
 }
 
 :root[data-shape="cozy_canvas"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
-    inset 0 0 0 4px color-mix(in srgb, var(--oss-surface-raw) 60%, transparent),
-    inset 0 0 0 5px color-mix(in srgb, var(--oss-border) 35%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--oss-surface-raw) 72%, transparent),
+    inset 0 0 0 6.5px color-mix(in srgb, var(--oss-accent-2) 44%, var(--oss-border)),
     var(--oss-shadow),
     var(--oss-glow);
 }
@@ -367,8 +383,8 @@
   content: "";
   position: absolute;
   top: -7px;
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   background: radial-gradient(
     circle at 35% 30%,
@@ -378,8 +394,8 @@
     var(--oss-bg) 100%
   );
   box-shadow:
-    0 3px 5px color-mix(in srgb, var(--oss-bg) 75%, transparent),
-    inset 0 1px 1px color-mix(in srgb, var(--oss-text) 45%, transparent);
+    0 3px 6px color-mix(in srgb, var(--oss-bg) 78%, transparent),
+    inset 0 1px 1px color-mix(in srgb, var(--oss-text) 48%, transparent);
   pointer-events: none;
   z-index: 5;
 }
@@ -404,127 +420,255 @@
   border-style: dashed;
 }
 
-/* 3. Cozy Soft: cápsula acolchada kawaii con borde inferior 3D grueso y reflejo cremoso */
+/* 3. Cozy Soft: cojín kawaii acolchado con doble orejita/nube saliente, brillo cremoso y borde mullido */
+:root[data-shape="cozy_soft"] {
+  --oss-cam-frame-vpad: 28px;
+}
+
 :root[data-shape="cozy_soft"] :is([data-oss-surface], [data-oss-cam]) {
-  border-bottom-width: 4px;
-  border-bottom-color: color-mix(in srgb, var(--oss-accent-2) 60%, var(--oss-border));
+  border-bottom-width: 7px;
+  border-bottom-color: color-mix(in srgb, var(--oss-accent-2) 66%, var(--oss-border));
   box-shadow:
-    inset 0 3px 0 color-mix(in srgb, var(--oss-text) 16%, transparent),
-    0 8px 20px color-mix(in srgb, var(--oss-bg) 35%, transparent),
+    inset 0 4px 0 color-mix(in srgb, var(--oss-text) 20%, transparent),
+    inset 0 -3px 10px color-mix(in srgb, var(--oss-accent) 16%, transparent),
+    0 10px 24px color-mix(in srgb, var(--oss-bg) 38%, transparent),
     var(--oss-glow);
 }
 
 :root[data-shape="cozy_soft"] [data-oss-bar] {
   border-radius: 9999px;
-  border-bottom-width: 4px;
-  border-bottom-color: color-mix(in srgb, var(--oss-accent-2) 60%, var(--oss-border));
-  padding-inline: 22px;
+  border-bottom-width: 6px;
+  border-bottom-color: color-mix(in srgb, var(--oss-accent-2) 66%, var(--oss-border));
+  padding-inline: 24px;
   box-shadow:
-    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 18%, transparent),
-    0 6px 16px color-mix(in srgb, var(--oss-bg) 30%, transparent),
+    inset 0 3px 0 color-mix(in srgb, var(--oss-text) 22%, transparent),
+    0 7px 18px color-mix(in srgb, var(--oss-bg) 34%, transparent),
     var(--oss-glow);
+}
+
+:root[data-shape="cozy_soft"] :is([data-oss-surface="panel"], [data-oss-cam])::before,
+:root[data-shape="cozy_soft"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 34px;
+  height: 16px;
+  border-radius: 9999px 9999px 4px 4px;
+  border: 2px solid color-mix(in srgb, var(--oss-accent-2) 62%, var(--oss-border));
+  border-bottom: 0;
+  background: radial-gradient(
+    circle at 50% 65%,
+    color-mix(in srgb, var(--oss-accent) 42%, var(--oss-surface-raw)) 0%,
+    var(--oss-surface-raw) 85%
+  );
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--oss-text) 26%, transparent);
+  pointer-events: none;
+  z-index: 4;
+}
+
+:root[data-shape="cozy_soft"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  left: 26px;
+  transform: rotate(-7deg);
+}
+
+:root[data-shape="cozy_soft"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  right: 26px;
+  transform: rotate(7deg);
+}
+
+:root[data-shape="cozy_soft"] [data-oss-cam] .oss-cam-hole {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--oss-text) 16%, transparent);
 }
 
 :root[data-shape="cozy_soft"] :is(.oss-cam-tag, [data-oss-pill]) {
   border-radius: 9999px;
-  border-bottom-width: 2.5px;
+  border-bottom-width: 3px;
 }
 
-/* 4. Fantasy Parchment: textura pergamino, doble filete interior, diamante geométrico y lacre */
+/* 4. Fantasy Parchment: varilla dorada saliente arriba, filete iluminado RPG y sello de lacre 3D exterior */
+:root[data-shape="fantasy_parchment"] {
+  --oss-cam-frame-vpad: 36px;
+}
+
 :root[data-shape="fantasy_parchment"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
-    radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--oss-accent-2) 8%, transparent), transparent 55%),
-    radial-gradient(circle at 80% 75%, color-mix(in srgb, var(--oss-border) 7%, transparent), transparent 55%);
+    radial-gradient(circle at 18% 22%, color-mix(in srgb, var(--oss-accent-2) 11%, transparent), transparent 52%),
+    radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--oss-accent) 9%, transparent), transparent 52%);
 }
 
 :root[data-shape="fantasy_parchment"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+  border-color: color-mix(in srgb, var(--oss-accent-2) 68%, var(--oss-border));
   box-shadow:
     inset 0 0 0 3px var(--oss-bg),
-    inset 0 0 0 4.5px color-mix(in srgb, var(--oss-accent-2) 55%, transparent),
-    var(--oss-shadow),
+    inset 0 0 0 5px color-mix(in srgb, var(--oss-accent-2) 64%, transparent),
+    0 12px 26px color-mix(in srgb, var(--oss-bg) 55%, transparent),
     var(--oss-glow);
 }
 
 :root[data-shape="fantasy_parchment"] [data-oss-surface="panel"] {
+  padding-top: 22px;
   padding-bottom: 28px;
 }
 
 :root[data-shape="fantasy_parchment"] [data-oss-bar] {
-  padding-right: 40px;
+  padding-right: 44px;
 }
 
-/* Diamante puro geométrico CSS en esquina superior izquierda (sin texto) */
-:root[data-shape="fantasy_parchment"] [data-oss-surface="panel"]::before {
+/* Varilla superior tallada con remates sobresalientes */
+:root[data-shape="fantasy_parchment"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
   content: "";
   position: absolute;
-  top: 9px;
-  left: 11px;
-  width: 7px;
-  height: 7px;
-  background: var(--oss-accent-2);
-  transform: rotate(45deg);
-  opacity: 0.78;
+  top: -8px;
+  left: -10px;
+  right: -10px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 1.5px solid color-mix(in srgb, var(--oss-accent-2) 78%, var(--oss-bg));
+  background:
+    radial-gradient(circle at 8px 50%, var(--oss-text) 0, var(--oss-accent-2) 4px, transparent 5px),
+    radial-gradient(circle at calc(100% - 8px) 50%, var(--oss-text) 0, var(--oss-accent-2) 4px, transparent 5px),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--oss-text) 28%, var(--oss-accent-2)) 0%,
+      var(--oss-accent-2) 48%,
+      color-mix(in srgb, var(--oss-bg) 62%, var(--oss-accent-2)) 100%
+    );
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--oss-bg) 70%, transparent);
   pointer-events: none;
-  z-index: 4;
+  z-index: 5;
 }
 
+/* Sello de lacre 3D sobresaliendo en esquina inferior derecha */
 :root[data-shape="fantasy_parchment"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam])::after {
   content: "⚜";
   position: absolute;
-  bottom: 7px;
-  right: 11px;
-  width: 22px;
-  height: 22px;
+  bottom: -11px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--oss-text) 32%, var(--oss-accent));
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 15px;
   color: var(--oss-text);
   background: radial-gradient(
-    circle at 35% 30%,
-    var(--oss-accent-2) 0%,
-    color-mix(in srgb, var(--oss-accent-2) 70%, var(--oss-bg)) 70%,
-    var(--oss-bg) 100%
+    circle at 35% 28%,
+    color-mix(in srgb, var(--oss-text) 28%, var(--oss-accent)) 0%,
+    var(--oss-accent) 48%,
+    color-mix(in srgb, var(--oss-bg) 62%, var(--oss-accent)) 100%
   );
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--oss-bg) 70%, transparent);
+  box-shadow:
+    inset 0 1px 3px color-mix(in srgb, var(--oss-text) 35%, transparent),
+    0 4px 10px color-mix(in srgb, var(--oss-bg) 82%, transparent);
   pointer-events: none;
-  z-index: 4;
+  z-index: 6;
 }
 
 :root[data-shape="fantasy_parchment"] [data-oss-bar]::after {
-  width: 17px;
-  height: 17px;
-  font-size: 9px;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
   bottom: 50%;
   transform: translateY(50%);
-  right: 10px;
+  right: 11px;
 }
 
 :root[data-shape="fantasy_parchment"] :is(.oss-cam-tag, [data-oss-pill]) {
-  border-radius: 2px;
+  border-radius: 3px;
   border-style: double;
-  border-width: 2px;
+  border-width: 2.5px;
 }
 
-/* 5. Vintage CRT Monitor: carcasa 90s gruesa, scanlines finas y micro-LED físico circular (0 texto) */
+/* 5. Vintage CRT Monitor: televisor PVM 90s con carcasa inferior ancha, altavoz, botones y rótulo empotrado */
+:root[data-shape="vintage_crt_monitor"] {
+  --oss-cam-frame-vpad: 52px;
+}
+
 :root[data-shape="vintage_crt_monitor"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
     repeating-linear-gradient(
       0deg,
-      color-mix(in srgb, var(--oss-text) 3.5%, transparent) 0px,
+      color-mix(in srgb, var(--oss-text) 4.5%, transparent) 0px,
       transparent 1px,
       transparent 4px
     );
-}
-
-:root[data-shape="vintage_crt_monitor"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
-    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 16%, transparent),
-    inset 0 -5px 0 color-mix(in srgb, var(--oss-bg) 68%, transparent),
-    inset 0 0 20px color-mix(in srgb, var(--oss-bg) 48%, transparent),
+    inset 0 3px 0 color-mix(in srgb, var(--oss-text) 18%, transparent),
+    inset 0 -7px 0 color-mix(in srgb, var(--oss-bg) 76%, transparent),
+    inset 0 0 22px color-mix(in srgb, var(--oss-bg) 52%, transparent),
     var(--oss-shadow),
     var(--oss-glow);
+}
+
+:root[data-shape="vintage_crt_monitor"] [data-oss-cam] {
+  border-width: 8px;
+  border-bottom-width: 34px;
+  border-color: color-mix(in srgb, var(--oss-surface-raw) 68%, var(--oss-border));
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 22%, transparent),
+    inset 0 -4px 0 color-mix(in srgb, var(--oss-bg) 85%, transparent),
+    0 14px 28px color-mix(in srgb, var(--oss-bg) 62%, transparent),
+    var(--oss-glow);
+}
+
+:root[data-shape="vintage_crt_monitor"] [data-oss-cam] .oss-cam-hole {
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 22px color-mix(in srgb, var(--oss-bg) 72%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, var(--oss-bg) 88%, var(--oss-border));
+}
+
+:root[data-shape="vintage_crt_monitor"] [data-oss-cam]:not(.oss-podcast-card) > .oss-cam-tag:not(.oss-cam-tag-top) {
+  bottom: -29px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 140px);
+  padding: 2px 12px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--oss-bg) 88%, transparent);
+  border-color: color-mix(in srgb, var(--oss-border) 55%, transparent);
+  font-size: 0.74em;
+}
+
+/* Rejilla de altavoz en esquina inferior izquierda del televisor */
+:root[data-shape="vintage_crt_monitor"] [data-oss-cam]::before {
+  content: "";
+  position: absolute;
+  bottom: -23px;
+  left: 10px;
+  width: 34px;
+  height: 11px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--oss-bg) 88%, var(--oss-text)) 0 3px,
+    transparent 3px 6px
+  );
+  opacity: 0.86;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Botonera física + LED de encendido en esquina inferior derecha */
+:root[data-shape="vintage_crt_monitor"] [data-oss-cam]::after {
+  content: "";
+  position: absolute;
+  bottom: -23px;
+  right: 12px;
+  width: 44px;
+  height: 10px;
+  background-image:
+    radial-gradient(circle, var(--oss-accent-2) 0 3.5px, color-mix(in srgb, var(--oss-bg) 85%, transparent) 4px, transparent 5px),
+    linear-gradient(var(--oss-border), var(--oss-border)),
+    linear-gradient(var(--oss-border), var(--oss-border)),
+    linear-gradient(var(--oss-border), var(--oss-border));
+  background-position: right 0 center, left 0 center, left 10px center, left 20px center;
+  background-size: 10px 10px, 7px 7px, 7px 7px, 7px 7px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--oss-accent-2) 55%, transparent));
+  pointer-events: none;
+  z-index: 5;
 }
 
 :root[data-shape="vintage_crt_monitor"] [data-oss-surface="panel"] {
@@ -535,18 +679,18 @@
   padding-right: 34px;
 }
 
-:root[data-shape="vintage_crt_monitor"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam])::after {
+:root[data-shape="vintage_crt_monitor"] :is([data-oss-surface], [data-oss-bar])::after {
   content: "";
   position: absolute;
-  bottom: 8px;
+  bottom: 9px;
   right: 14px;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--oss-accent-2);
   box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--oss-bg) 75%, transparent),
-    0 0 7px var(--oss-accent-2);
+    0 0 0 2px color-mix(in srgb, var(--oss-bg) 78%, transparent),
+    0 0 8px var(--oss-accent-2);
   pointer-events: none;
   z-index: 4;
 }
@@ -558,7 +702,7 @@
 }
 
 :root[data-shape="vintage_crt_monitor"] :is(.oss-cam-tag, [data-oss-pill]) {
-  border-radius: 2px;
+  border-radius: 3px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -569,8 +713,9 @@
    CERO colores hex literales, CERO !important, CERO textos en content:.
    ==================================================================== */
 
-/* 1. Gamer Mecha: chaflanes agresivos 18px + 4 corchetes L gruesos bicolores */
+/* 1. Gamer Mecha: blindaje 24px a 45° + corchetes bicolores gruesos + ventilación angular en hombro */
 :root[data-shape="gamer_mecha"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+  border-width: 3px;
   background-image:
     linear-gradient(var(--oss-accent), var(--oss-accent)),
     linear-gradient(var(--oss-accent), var(--oss-accent)),
@@ -578,98 +723,189 @@
     linear-gradient(var(--oss-accent-2), var(--oss-accent-2));
   background-position:
     top 6px left 6px, top 6px left 6px,
-    bottom 6px right 18px, bottom 6px right 18px;
+    bottom 6px right 22px, bottom 6px right 22px;
   background-size:
-    18px 3px, 3px 18px,
-    18px 3px, 3px 18px;
+    26px 4px, 4px 26px,
+    26px 4px, 4px 26px;
   background-repeat: no-repeat;
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--oss-accent) 22%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, var(--oss-accent) 28%, transparent),
     var(--oss-shadow),
     var(--oss-glow);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--oss-accent) 26%, transparent));
 }
 
-/* 2. Gamer Tactical HUD: rieles laterales 4px, escala superior y 3 barritas de señal CSS (0 texto) */
+:root[data-shape="gamer_mecha"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 26px;
+  width: 58px;
+  height: 7px;
+  background-image: repeating-linear-gradient(
+    -55deg,
+    var(--oss-accent) 0 5px,
+    transparent 5px 10px
+  );
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* 2. Gamer Tactical HUD: visor óptico militar, rieles 5px, doble escala y collarín target-lock */
+:root[data-shape="gamer_tactical_hud"] {
+  --oss-cam-frame-vpad: 26px;
+}
+
 :root[data-shape="gamer_tactical_hud"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
-  border-left: 4px solid var(--oss-accent);
-  border-right: 4px solid var(--oss-accent);
+  border-left: 5px solid var(--oss-accent);
+  border-right: 5px solid var(--oss-accent);
   background-image:
     repeating-linear-gradient(
       90deg,
-      color-mix(in srgb, var(--oss-accent) 50%, transparent) 0 2px,
+      color-mix(in srgb, var(--oss-accent) 62%, transparent) 0 2px,
       transparent 2px 10px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--oss-accent-2) 55%, transparent) 0 2px,
+      transparent 2px 14px
     );
-  background-position: top 4px left 12px;
-  background-size: calc(100% - 42px) 4px;
-  background-repeat: no-repeat;
+  background-position: top 4px left 16px, bottom 4px left 16px;
+  background-size: calc(100% - 48px) 5px, calc(100% - 64px) 4px;
+  background-repeat: no-repeat, no-repeat;
+}
+
+:root[data-shape="gamer_tactical_hud"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72px;
+  height: 7px;
+  border: 2px solid var(--oss-accent);
+  border-bottom: 0;
+  background: color-mix(in srgb, var(--oss-accent) 28%, var(--oss-bg));
+  pointer-events: none;
+  z-index: 5;
 }
 
 :root[data-shape="gamer_tactical_hud"] [data-oss-surface="panel"] {
   padding-bottom: 24px;
 }
 
-/* 3 barritas de señal tácticas CSS puras */
+/* 4 barritas de señal telemétrica tácticas CSS puras */
 :root[data-shape="gamer_tactical_hud"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
   content: "";
   position: absolute;
   bottom: 7px;
   right: 12px;
-  width: 14px;
-  height: 10px;
+  width: 20px;
+  height: 12px;
   background-image:
     linear-gradient(var(--oss-accent), var(--oss-accent)),
     linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent-2), var(--oss-accent-2)),
     linear-gradient(var(--oss-accent-2), var(--oss-accent-2));
-  background-position: left 0 bottom 0, left 5px bottom 0, left 10px bottom 0;
-  background-size: 3px 4px, 3px 7px, 3px 10px;
+  background-position: left 0 bottom 0, left 5px bottom 0, left 10px bottom 0, left 15px bottom 0;
+  background-size: 3px 4px, 3px 7px, 3px 10px, 3px 12px;
   background-repeat: no-repeat;
-  opacity: 0.85;
+  opacity: 0.92;
   pointer-events: none;
   z-index: 4;
 }
 
-/* 3. Gamer Stealth: fibra de carbono micro-damero mate + único filo diagonal de acento en esquina inferior izquierda */
+/* 3. Gamer Stealth: chasis carbono tejido + splitter frontal + alerones aerodinámicos salientes */
+:root[data-shape="gamer_stealth"] {
+  --oss-cam-frame-vpad: 22px;
+}
+
 :root[data-shape="gamer_stealth"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+  border-top: 3px solid var(--oss-accent);
   background-image:
-    linear-gradient(135deg, var(--oss-accent) 0 11px, transparent 11px),
+    linear-gradient(135deg, var(--oss-accent) 0 12px, transparent 12px),
     repeating-linear-gradient(
       45deg,
-      color-mix(in srgb, var(--oss-text) 2.6%, transparent) 0 2px,
-      transparent 2px 8px
+      color-mix(in srgb, var(--oss-text) 5%, transparent) 0 2.5px,
+      transparent 2.5px 7px
     ),
     repeating-linear-gradient(
       -45deg,
-      color-mix(in srgb, var(--oss-text) 2.6%, transparent) 0 2px,
-      transparent 2px 8px
+      color-mix(in srgb, var(--oss-text) 5%, transparent) 0 2.5px,
+      transparent 2.5px 7px
     );
   background-position: bottom 0 left 0, 0 0, 0 0;
   background-size: 16px 16px, auto, auto;
   background-repeat: no-repeat, repeat, repeat;
-  box-shadow: var(--oss-shadow);
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 16%, transparent),
+    var(--oss-shadow);
 }
 
-/* 4. Gamer Hex Shield: malla hexagonal táctica + doble filete interior */
+:root[data-shape="gamer_stealth"] :is([data-oss-surface="panel"], [data-oss-cam])::before,
+:root[data-shape="gamer_stealth"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  content: "";
+  position: absolute;
+  width: 32px;
+  height: 6px;
+  background: var(--oss-accent);
+  transform: skewX(-30deg);
+  pointer-events: none;
+  z-index: 5;
+}
+
+:root[data-shape="gamer_stealth"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  top: -6px;
+  right: 22px;
+}
+
+:root[data-shape="gamer_stealth"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  bottom: -6px;
+  left: 22px;
+  background: var(--oss-accent-2);
+}
+
+/* 4. Gamer Hex Shield: auténtica malla panal 60°/-60° + doble halo de plasma + nodo superior */
 :root[data-shape="gamer_hex_shield"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
-    radial-gradient(color-mix(in srgb, var(--oss-accent) 13%, transparent) 1.25px, transparent 1.25px);
-  background-size: 14px 14px;
+    linear-gradient(30deg, color-mix(in srgb, var(--oss-accent) 13%, transparent) 12%, transparent 12.5%, transparent 87%, color-mix(in srgb, var(--oss-accent) 13%, transparent) 87.5%),
+    linear-gradient(150deg, color-mix(in srgb, var(--oss-accent) 13%, transparent) 12%, transparent 12.5%, transparent 87%, color-mix(in srgb, var(--oss-accent) 13%, transparent) 87.5%),
+    linear-gradient(30deg, color-mix(in srgb, var(--oss-accent-2) 10%, transparent) 12%, transparent 12.5%, transparent 87%, color-mix(in srgb, var(--oss-accent-2) 10%, transparent) 87.5%),
+    linear-gradient(150deg, color-mix(in srgb, var(--oss-accent-2) 10%, transparent) 12%, transparent 12.5%, transparent 87%, color-mix(in srgb, var(--oss-accent-2) 10%, transparent) 87.5%);
+  background-size: 20px 35px;
+  background-position: 0 0, 0 0, 10px 17.5px, 10px 17.5px;
 }
 
 :root[data-shape="gamer_hex_shield"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--oss-accent) 28%, transparent),
-    inset 0 0 0 5px color-mix(in srgb, var(--oss-accent-2) 14%, transparent),
+    inset 0 0 0 2.5px color-mix(in srgb, var(--oss-accent) 44%, transparent),
+    inset 0 0 0 6px color-mix(in srgb, var(--oss-accent-2) 18%, transparent),
     var(--oss-shadow),
     var(--oss-glow);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--oss-accent) 30%, transparent));
 }
 
-/* 5. Gamer Cyber Glitch: silueta escalonada asimétrica + aberración cromática dual recoloreable */
+:root[data-shape="gamer_hex_shield"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--oss-accent), var(--oss-accent-2), transparent);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* 5. Gamer Cyber Glitch: cyberdeck asimétrico + aberración dual +/-4px + tiras glitch neón */
 :root[data-shape="gamer_cyber_glitch"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   filter:
-    drop-shadow(-3px 0 0 color-mix(in srgb, var(--oss-accent) 82%, transparent))
-    drop-shadow(3px 0 0 color-mix(in srgb, var(--oss-accent-2) 82%, transparent));
+    drop-shadow(-4px 0 0 color-mix(in srgb, var(--oss-accent) 85%, transparent))
+    drop-shadow(4px 0 0 color-mix(in srgb, var(--oss-accent-2) 85%, transparent));
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--oss-accent) 36%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, var(--oss-accent) 42%, transparent),
     var(--oss-shadow),
     var(--oss-glow);
 }
@@ -679,59 +915,130 @@
     linear-gradient(
       to bottom,
       transparent 0%,
-      transparent 22%,
-      color-mix(in srgb, var(--oss-accent) 9%, transparent) 24%,
-      transparent 26%,
-      transparent 78%,
-      color-mix(in srgb, var(--oss-accent-2) 11%, transparent) 80%,
-      transparent 82%
+      transparent 19%,
+      color-mix(in srgb, var(--oss-accent) 13%, transparent) 21%,
+      transparent 23%,
+      transparent 75%,
+      color-mix(in srgb, var(--oss-accent-2) 15%, transparent) 78%,
+      transparent 81%
     );
 }
 
-/* 6. Gamer Arcade Retro: marco 8-Bit de 3 niveles + sombra dura escalonada */
+:root[data-shape="gamer_cyber_glitch"] :is([data-oss-surface="panel"], [data-oss-cam])::before,
+:root[data-shape="gamer_cyber_glitch"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  content: "";
+  position: absolute;
+  height: 4px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+:root[data-shape="gamer_cyber_glitch"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  top: 9px;
+  left: 0;
+  width: 48px;
+  background: linear-gradient(90deg, var(--oss-accent), transparent);
+}
+
+:root[data-shape="gamer_cyber_glitch"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  bottom: 9px;
+  right: 0;
+  width: 56px;
+  background: linear-gradient(270deg, var(--oss-accent-2), transparent);
+}
+
+/* 6. Gamer Arcade Retro: cabinet 16-bit triple bisel pixelado + sombra dura + tacos en esquinas */
+:root[data-shape="gamer_arcade_retro"] {
+  --oss-cam-frame-vpad: 26px;
+}
+
 :root[data-shape="gamer_arcade_retro"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
     inset 0 0 0 3px var(--oss-bg),
-    inset 0 0 0 6px color-mix(in srgb, var(--oss-accent-2) 72%, transparent),
-    5px 5px 0 color-mix(in srgb, var(--oss-border) 88%, transparent),
+    inset 0 0 0 7px color-mix(in srgb, var(--oss-accent-2) 82%, transparent),
+    6px 6px 0 color-mix(in srgb, var(--oss-border) 94%, transparent),
     var(--oss-glow);
 }
 
-/* 7. Fantasy Runic Stone: octágono simétrico en 4 esquinas, bisel tallado y marca romboidal CSS (0 texto) */
+:root[data-shape="gamer_arcade_retro"] :is([data-oss-surface="panel"], [data-oss-cam])::before,
+:root[data-shape="gamer_arcade_retro"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--oss-bg);
+  pointer-events: none;
+  z-index: 5;
+}
+
+:root[data-shape="gamer_arcade_retro"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  top: -5px;
+  left: -5px;
+  background: var(--oss-accent);
+}
+
+:root[data-shape="gamer_arcade_retro"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  bottom: -5px;
+  right: -5px;
+  background: var(--oss-accent-2);
+}
+
+/* 7. Fantasy Runic Stone: monolito octagonal tallado 20px, bisel profundo 3D y clave rúnica brillante */
 :root[data-shape="fantasy_runic_stone"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+  border-width: 3.5px;
   box-shadow:
-    inset 0 1.5px 0 color-mix(in srgb, var(--oss-text) 20%, transparent),
-    inset 0 -3px 0 color-mix(in srgb, var(--oss-bg) 72%, transparent),
-    inset 0 0 0 3px color-mix(in srgb, var(--oss-border) 38%, transparent),
+    inset 0 3px 0 color-mix(in srgb, var(--oss-text) 24%, transparent),
+    inset 0 -5px 0 color-mix(in srgb, var(--oss-bg) 78%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--oss-border) 48%, transparent),
     var(--oss-shadow),
     var(--oss-glow);
 }
 
 :root[data-shape="fantasy_runic_stone"] [data-oss-surface="panel"] {
-  padding-top: 24px;
+  padding-top: 26px;
 }
 
 :root[data-shape="fantasy_runic_stone"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  content: "◈";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--oss-accent);
+  text-shadow: 0 0 8px var(--oss-accent);
+  pointer-events: none;
+  z-index: 5;
+}
+
+:root[data-shape="fantasy_runic_stone"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
   content: "";
   position: absolute;
-  top: 8px;
-  right: 18px;
-  width: 7px;
-  height: 7px;
-  background: var(--oss-accent);
-  border: 1px solid var(--oss-accent-2);
+  top: 9px;
+  right: 22px;
+  width: 8px;
+  height: 8px;
+  background: var(--oss-accent-2);
+  border: 1.5px solid var(--oss-text);
   transform: rotate(45deg);
-  opacity: 0.85;
+  opacity: 0.9;
   pointer-events: none;
   z-index: 4;
 }
 
-/* 8. Gothic Vampire: borde doble de 4px, arco ojival y diamante catedralicio centrado arriba */
+/* 8. Gothic Vampire: hierro forjado catedralicio, chapitel superior saliente y remate de daga inferior */
+:root[data-shape="gothic_vampire"] {
+  --oss-cam-frame-vpad: 36px;
+}
+
 :root[data-shape="gothic_vampire"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+  border-color: color-mix(in srgb, var(--oss-accent-2) 64%, var(--oss-border));
   box-shadow:
-    inset 0 0 0 3px color-mix(in srgb, var(--oss-accent-2) 32%, transparent),
-    inset 0 0 0 6px color-mix(in srgb, var(--oss-bg) 65%, transparent),
-    var(--oss-shadow),
+    inset 0 0 0 3px color-mix(in srgb, var(--oss-accent-2) 38%, transparent),
+    inset 0 0 0 7px color-mix(in srgb, var(--oss-bg) 72%, transparent),
+    inset 0 0 24px color-mix(in srgb, var(--oss-accent) 16%, transparent),
+    0 12px 26px color-mix(in srgb, var(--oss-bg) 68%, transparent),
     var(--oss-glow);
 }
 
@@ -740,18 +1047,40 @@
 }
 
 :root[data-shape="gothic_vampire"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
-  content: "";
+  content: "✦";
   position: absolute;
-  top: 7px;
+  top: -13px;
   left: 50%;
-  width: 9px;
-  height: 9px;
-  background: var(--oss-accent-2);
-  border: 1px solid var(--oss-text);
-  transform: translateX(-50%) rotate(45deg);
-  opacity: 0.86;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--oss-accent-2) 78%, var(--oss-border));
+  background: var(--oss-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--oss-accent-2);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--oss-accent-2) 55%, transparent);
   pointer-events: none;
-  z-index: 4;
+  z-index: 6;
+}
+
+:root[data-shape="gothic_vampire"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  content: "❖";
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 10px;
+  border: 1.5px solid color-mix(in srgb, var(--oss-accent-2) 70%, var(--oss-border));
+  background: var(--oss-bg);
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--oss-accent);
+  pointer-events: none;
+  z-index: 6;
 }
 
 /* Adaptación geométrica de etiquetas de cámara y píldoras en formas Gamer / Dark */
@@ -766,8 +1095,8 @@
   border-left: 3px solid var(--oss-accent);
 }
 
-:root[data-shape="gamer_hex_shield"] [data-oss-cam] .oss-cam-tag {
-  bottom: 20px;
+:root[data-shape="gamer_hex_shield"] [data-oss-cam]:not(.oss-podcast-card) > .oss-cam-tag:not(.oss-cam-tag-top) {
+  bottom: 22px;
   left: 16px;
 }
 
@@ -788,11 +1117,10 @@
 :root:is([data-shape="fantasy_runic_stone"], [data-shape="gothic_vampire"]) :is(.oss-cam-tag, [data-oss-pill]) {
   border-radius: 0px;
   border-style: double;
-  border-width: 2px;
+  border-width: 2.5px;
 }
 
-:root[data-shape="fantasy_runic_stone"] [data-oss-cam] .oss-cam-tag,
-:root[data-shape="gothic_vampire"] [data-oss-cam] .oss-cam-tag {
+:root:is([data-shape="fantasy_runic_stone"], [data-shape="gothic_vampire"]) [data-oss-cam]:not(.oss-podcast-card) > .oss-cam-tag:not(.oss-cam-tag-top) {
   bottom: 18px;
 }
 
@@ -809,8 +1137,13 @@
    Todo se pinta mediante var(--oss-*) + color-mix().
    ==================================================================== */
 
-/* 1. Maker Blueprint: cuadrícula milimétrica ultrafina + 4 escuadras CAD + regla superior + cruz geométrica pura */
+/* 1. Maker Blueprint: plano arquitectónico CAD con doble cuadrícula milimétrica, regla y crop-marks salientes */
+:root[data-shape="maker_blueprint"] {
+  --oss-cam-frame-vpad: 24px;
+}
+
 :root[data-shape="maker_blueprint"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+  border-style: dashed;
   background-image:
     linear-gradient(var(--oss-accent), var(--oss-accent)),
     linear-gradient(var(--oss-accent), var(--oss-accent)),
@@ -826,11 +1159,15 @@
     bottom 5px left 5px, bottom 5px left 5px,
     bottom 5px right 5px, bottom 5px right 5px;
   background-size:
-    12px 2px, 2px 12px,
-    12px 2px, 2px 12px,
-    12px 2px, 2px 12px,
-    12px 2px, 2px 12px;
+    14px 2px, 2px 14px,
+    14px 2px, 2px 14px,
+    14px 2px, 2px 14px,
+    14px 2px, 2px 14px;
   background-repeat: no-repeat;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--oss-accent) 28%, transparent),
+    var(--oss-shadow),
+    var(--oss-glow);
 }
 
 :root[data-shape="maker_blueprint"] :is([data-oss-surface], [data-oss-bar]) {
@@ -845,9 +1182,11 @@
     linear-gradient(var(--oss-accent), var(--oss-accent)),
     repeating-linear-gradient(
       90deg,
-      color-mix(in srgb, var(--oss-accent) 42%, transparent) 0 1px,
-      transparent 1px 10px
+      color-mix(in srgb, var(--oss-accent) 62%, transparent) 0 1.5px,
+      transparent 1.5px 12px
     ),
+    linear-gradient(to right, color-mix(in srgb, var(--oss-accent) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--oss-accent) 12%, transparent) 1px, transparent 1px),
     linear-gradient(to right, color-mix(in srgb, var(--oss-accent) 4.5%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in srgb, var(--oss-accent) 4.5%, transparent) 1px, transparent 1px);
   background-position:
@@ -856,37 +1195,61 @@
     bottom 5px left 5px, bottom 5px left 5px,
     bottom 5px right 5px, bottom 5px right 5px,
     top 0 left 24px,
+    0 0, 0 0,
     0 0, 0 0;
   background-size:
-    12px 2px, 2px 12px,
-    12px 2px, 2px 12px,
-    12px 2px, 2px 12px,
-    12px 2px, 2px 12px,
-    calc(100% - 48px) 4px,
-    18px 18px, 18px 18px;
+    14px 2px, 2px 14px,
+    14px 2px, 2px 14px,
+    14px 2px, 2px 14px,
+    14px 2px, 2px 14px,
+    calc(100% - 48px) 6px,
+    64px 64px, 64px 64px,
+    16px 16px, 16px 16px;
   background-repeat:
     no-repeat, no-repeat, no-repeat, no-repeat,
     no-repeat, no-repeat, no-repeat, no-repeat,
     no-repeat,
+    repeat, repeat,
     repeat, repeat;
-  padding-right: 26px;
+  padding-right: 30px;
 }
 
-/* Cruz de registro geométrica pura CSS (sin carácter Unicode) */
+/* Marcas de registro CAD exteriores salientes */
+:root[data-shape="maker_blueprint"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 16px;
+  right: 16px;
+  height: 5px;
+  background-image:
+    linear-gradient(var(--oss-accent-2), var(--oss-accent-2)),
+    linear-gradient(var(--oss-accent-2), var(--oss-accent-2)),
+    linear-gradient(var(--oss-accent), var(--oss-accent));
+  background-position: left center, right center, center center;
+  background-size: 14px 2px, 14px 2px, 28px 2px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Cruz de registro geométrica pura CSS (sin texto) */
 :root[data-shape="maker_blueprint"] :is([data-oss-surface="panel"], [data-oss-bar], [data-oss-cam])::after {
   content: "";
   position: absolute;
   bottom: 7px;
   right: 10px;
-  width: 10px;
-  height: 10px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--oss-accent) 65%, transparent);
   background-image:
     linear-gradient(var(--oss-accent), var(--oss-accent)),
     linear-gradient(var(--oss-accent), var(--oss-accent));
   background-position: center center, center center;
-  background-size: 10px 1.5px, 1.5px 10px;
+  background-size: 12px 1.5px, 1.5px 12px;
   background-repeat: no-repeat;
-  opacity: 0.78;
+  opacity: 0.88;
   pointer-events: none;
   z-index: 4;
 }
@@ -897,49 +1260,81 @@
 }
 
 :root[data-shape="maker_blueprint"] :is(.oss-cam-tag, [data-oss-pill]) {
-  border-radius: 2px;
+  border-radius: 0px;
   border-left: 4px double var(--oss-accent);
   letter-spacing: 0.08em;
 }
 
-/* 2. Maker Workbench: rack modular de taller con rieles laterales gruesos, 4 tornillos y micro-franja superior */
+/* 2. Maker Workbench: flight-case studio con rieles 8px, franja diagonal de peligro y tornillos hex */
+:root[data-shape="maker_workbench"] {
+  --oss-cam-frame-vpad: 26px;
+}
+
 :root[data-shape="maker_workbench"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
-  border-left: 5px solid var(--oss-accent-2);
-  border-right: 5px solid var(--oss-accent-2);
+  border-left: 8px solid color-mix(in srgb, var(--oss-accent-2) 72%, var(--oss-border));
+  border-right: 8px solid color-mix(in srgb, var(--oss-accent-2) 72%, var(--oss-border));
   background-image:
-    radial-gradient(circle, var(--oss-accent-2) 0 1.5px, var(--oss-bg) 2.5px, var(--oss-border) 3.5px, transparent 4.5px),
-    radial-gradient(circle, var(--oss-accent-2) 0 1.5px, var(--oss-bg) 2.5px, var(--oss-border) 3.5px, transparent 4.5px),
-    radial-gradient(circle, var(--oss-accent-2) 0 1.5px, var(--oss-bg) 2.5px, var(--oss-border) 3.5px, transparent 4.5px),
-    radial-gradient(circle, var(--oss-accent-2) 0 1.5px, var(--oss-bg) 2.5px, var(--oss-border) 3.5px, transparent 4.5px),
-    repeating-linear-gradient(
-      -45deg,
-      color-mix(in srgb, var(--oss-accent-2) 48%, transparent) 0 4px,
-      transparent 4px 10px
-    );
+    radial-gradient(circle, var(--oss-accent-2) 0 2px, var(--oss-bg) 3px, var(--oss-border) 4.5px, transparent 5.5px),
+    radial-gradient(circle, var(--oss-accent-2) 0 2px, var(--oss-bg) 3px, var(--oss-border) 4.5px, transparent 5.5px),
+    radial-gradient(circle, var(--oss-accent-2) 0 2px, var(--oss-bg) 3px, var(--oss-border) 4.5px, transparent 5.5px),
+    radial-gradient(circle, var(--oss-accent-2) 0 2px, var(--oss-bg) 3px, var(--oss-border) 4.5px, transparent 5.5px);
   background-position:
     top 6px left 6px,
     top 6px right 6px,
     bottom 6px left 6px,
-    bottom 6px right 6px,
-    top 0 left 22px;
-  background-size: 9px 9px, 9px 9px, 9px 9px, 9px 9px, calc(100% - 44px) 3px;
+    bottom 6px right 6px;
+  background-size: 12px 12px, 12px 12px, 12px 12px, 12px 12px;
   background-repeat: no-repeat;
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 16%, transparent),
+    inset 0 -3px 0 color-mix(in srgb, var(--oss-bg) 75%, transparent),
+    var(--oss-shadow),
+    var(--oss-glow);
 }
 
-:root[data-shape="maker_workbench"] :is([data-oss-surface], [data-oss-bar])::after {
+:root[data-shape="maker_workbench"] :is([data-oss-surface="panel"], [data-oss-bar], [data-oss-cam])::before {
   content: "";
   position: absolute;
-  inset: 2px;
-  border-radius: calc(max(2px, var(--oss-radius) - 2px));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--oss-text) 12%, transparent);
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 6px;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--oss-accent-2) 78%, transparent) 0 6px,
+    color-mix(in srgb, var(--oss-bg) 75%, transparent) 6px 12px
+  );
+  border-bottom: 1px solid color-mix(in srgb, var(--oss-border) 55%, transparent);
   pointer-events: none;
-  z-index: 1;
+  z-index: 4;
+}
+
+:root[data-shape="maker_workbench"] [data-oss-surface="panel"] {
+  padding-top: 22px;
+}
+
+:root[data-shape="maker_workbench"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 24px;
+  right: 24px;
+  height: 5px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--oss-accent) 0 22px,
+    transparent 22px calc(100% - 22px),
+    var(--oss-accent) calc(100% - 22px)
+  );
+  pointer-events: none;
+  z-index: 5;
 }
 
 :root[data-shape="maker_workbench"] :is(.oss-cam-tag, [data-oss-pill]) {
   border-radius: 3px;
-  border-top: 2px solid var(--oss-accent-2);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--oss-text) 15%, transparent);
+  border-top: 2.5px solid var(--oss-accent-2);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--oss-text) 18%, transparent);
 }
 
 /* 3. Maker Circuit PCB: hardware matte silicon minimalista — SIN líneas diagonales ni rejillas de puntos */
@@ -1027,87 +1422,189 @@
    CERO colores hex literales, CERO !important, CERO textos en content:.
    ==================================================================== */
 
-/* 1. Open Stream Glass: cristal esmerilado flotante con reflejo especular y doble halo vítreo */
+/* 1. Open Stream Glass: VisionOS Liquid Frosted Glass con haz especular prismático */
 :root[data-shape="openstream_glass"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
-    inset 0 1.5px 0 color-mix(in srgb, var(--oss-text) 24%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, var(--oss-accent) 22%, transparent),
-    0 12px 32px color-mix(in srgb, var(--oss-bg) 52%, transparent),
+    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 34%, transparent),
+    inset 0 -1.5px 0 color-mix(in srgb, var(--oss-accent) 28%, transparent),
+    0 16px 38px color-mix(in srgb, var(--oss-bg) 56%, transparent),
     var(--oss-glow);
 }
 
 :root[data-shape="openstream_glass"] :is([data-oss-surface], [data-oss-bar]) {
-  border-top: 2px solid color-mix(in srgb, var(--oss-text) 32%, var(--oss-accent));
+  border-top: 2px solid color-mix(in srgb, var(--oss-text) 42%, var(--oss-accent));
   background-image:
-    linear-gradient(125deg, color-mix(in srgb, var(--oss-text) 12%, transparent) 0%, transparent 42%),
-    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--oss-accent-2) 10%, transparent), transparent 48%);
+    linear-gradient(125deg, color-mix(in srgb, var(--oss-text) 14%, transparent) 0%, transparent 45%),
+    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--oss-accent-2) 14%, transparent), transparent 48%);
 }
 
-/* 2. Open Stream Studio: chasis broadcast TV con banda lateral izquierda + tally LED circular puro */
+:root[data-shape="openstream_glass"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 14%;
+  right: 14%;
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, var(--oss-accent), var(--oss-text), var(--oss-accent-2), transparent);
+  filter: drop-shadow(0 0 8px var(--oss-accent));
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* 2. Open Stream Studio: hardware broadcast TV con pilar 7px y módulo físico Tally On-Air saliente */
+:root[data-shape="openstream_studio"] {
+  --oss-cam-frame-vpad: 24px;
+}
+
 :root[data-shape="openstream_studio"] [data-oss-bar] {
-  border-left: 5px solid var(--oss-accent);
+  border-left: 7px solid var(--oss-accent);
+  border-top: 2px solid color-mix(in srgb, var(--oss-accent-2) 72%, var(--oss-border));
   border-bottom-width: calc(max(1.5px, var(--oss-border-width)) * 1.5);
-  border-bottom-color: color-mix(in srgb, var(--oss-accent-2) 55%, var(--oss-border));
+  border-bottom-color: color-mix(in srgb, var(--oss-border) 80%, transparent);
 }
 
 :root[data-shape="openstream_studio"] :is([data-oss-surface="panel"], [data-oss-cam]) {
-  border-left: 5px solid var(--oss-accent);
-  border-top: 1px solid color-mix(in srgb, var(--oss-accent-2) 55%, var(--oss-border));
+  border-left: 7px solid var(--oss-accent);
+  border-top: 3px solid color-mix(in srgb, var(--oss-accent-2) 75%, var(--oss-border));
 }
 
-/* Tally LED luminoso circular físico (sin texto REC) */
-:root[data-shape="openstream_studio"] [data-oss-cam]::after {
+:root[data-shape="openstream_studio"] :is([data-oss-surface="panel"], [data-oss-bar])::before {
   content: "";
   position: absolute;
-  top: 10px;
-  right: 12px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--oss-accent-2);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--oss-bg) 78%, transparent),
-    0 0 10px var(--oss-accent-2);
-  opacity: 0.92;
+  top: 0;
+  right: 0;
+  width: 24px;
+  height: 3px;
+  background: var(--oss-accent);
   pointer-events: none;
   z-index: 4;
 }
 
-/* 3. Comic Manga Action: tinta gruesa, sombra dura y semitono confinado a las franjas extremas */
+/* Módulo físico Tally Light montado en el borde superior de cámaras */
+:root[data-shape="openstream_studio"] [data-oss-cam]::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: 16px;
+  width: 44px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--oss-border);
+  background:
+    radial-gradient(circle at 12px 50%, var(--oss-accent-2) 0 3.5px, color-mix(in srgb, var(--oss-bg) 80%, transparent) 4.5px),
+    var(--oss-bg);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--oss-accent-2) 65%, transparent);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* 3. Comic Manga Action: tinta gruesa 4.5px, sombra dura 8px, semitono Ben-Day y pestañas sesgadas */
+:root[data-shape="comic_manga_action"] {
+  --oss-cam-frame-vpad: 28px;
+}
+
 :root[data-shape="comic_manga_action"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
-    radial-gradient(color-mix(in srgb, var(--oss-accent) 18%, transparent) 1.5px, transparent 1.5px),
-    radial-gradient(color-mix(in srgb, var(--oss-accent-2) 14%, transparent) 1.5px, transparent 1.5px);
+    radial-gradient(color-mix(in srgb, var(--oss-accent) 24%, transparent) 1.8px, transparent 1.8px),
+    radial-gradient(color-mix(in srgb, var(--oss-accent-2) 20%, transparent) 1.8px, transparent 1.8px);
   background-position: top 0 left 0, bottom 0 left 0;
-  background-size: 10px 28px, 10px 28px;
+  background-size: 9px 26px, 9px 26px;
   background-repeat: repeat-x, repeat-x;
 }
 
 :root[data-shape="comic_manga_action"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
-  filter: drop-shadow(6px 6px 0 var(--oss-border));
+  border-width: 4.5px;
+  box-shadow: 8px 8px 0 var(--oss-border);
 }
 
-/* 4. Pop Synth Neon: corte sesgado, doble borde cromado y horizonte 80s en franja inferior */
+:root[data-shape="comic_manga_action"] :is([data-oss-surface="panel"], [data-oss-cam])::before,
+:root[data-shape="comic_manga_action"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  content: "";
+  position: absolute;
+  width: 34px;
+  height: 11px;
+  border: 2.5px solid var(--oss-border);
+  transform: skewX(-20deg);
+  box-shadow: 3px 3px 0 var(--oss-border);
+  pointer-events: none;
+  z-index: 5;
+}
+
+:root[data-shape="comic_manga_action"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  top: -8px;
+  left: 18px;
+  background: var(--oss-accent);
+}
+
+:root[data-shape="comic_manga_action"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  bottom: -8px;
+  right: 18px;
+  background: var(--oss-accent-2);
+}
+
+/* 4. Pop Synth Neon: cresta solar ochentera rayada saliente, doble tubo neón y rejilla perspectiva láser */
+:root[data-shape="pop_synth_neon"] {
+  --oss-cam-frame-vpad: 30px;
+}
+
 :root[data-shape="pop_synth_neon"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
-  border-top: 2px solid var(--oss-accent);
-  border-bottom: 2px solid var(--oss-accent-2);
+  border-top: 3px solid var(--oss-accent);
+  border-bottom: 3px solid var(--oss-accent-2);
+  box-shadow:
+    0 -3px 14px color-mix(in srgb, var(--oss-accent) 32%, transparent),
+    0 6px 18px color-mix(in srgb, var(--oss-accent-2) 28%, transparent),
+    var(--oss-shadow);
 }
 
-:root[data-shape="pop_synth_neon"] :is([data-oss-bar], .oss-screen-panel, .oss-screen-card) {
+:root[data-shape="pop_synth_neon"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
+    linear-gradient(
+      to right,
+      transparent 0%,
+      color-mix(in srgb, var(--oss-accent) 18%, transparent) 1px,
+      transparent 1px
+    ),
     linear-gradient(
       to bottom,
       transparent 0%,
-      transparent 82%,
-      color-mix(in srgb, var(--oss-accent-2) 18%, transparent) 84%,
-      transparent 87%,
-      color-mix(in srgb, var(--oss-accent) 20%, transparent) 91%,
-      transparent 94%,
-      color-mix(in srgb, var(--oss-accent) 26%, transparent) 97%
+      transparent 74%,
+      color-mix(in srgb, var(--oss-accent-2) 22%, transparent) 77%,
+      transparent 80%,
+      color-mix(in srgb, var(--oss-accent) 26%, transparent) 86%,
+      transparent 90%,
+      color-mix(in srgb, var(--oss-accent-2) 30%, transparent) 95%
     );
+  background-position: bottom 0 left 0, 0 0;
+  background-size: 32px 26%, 100% 100%;
+  background-repeat: repeat-x, no-repeat;
 }
 
-/* 5. Minimal Ghost: transparente puro con hairline luminosa centrada y sombra nítida */
+/* Cresta solar synthwave horizontal rayada saliente arriba */
+:root[data-shape="pop_synth_neon"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 15px;
+  border-radius: 9999px 9999px 0 0;
+  border: 1.5px solid var(--oss-accent);
+  border-bottom: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--oss-accent) 0 2.5px,
+    transparent 2.5px 4.5px,
+    var(--oss-accent-2) 4.5px 7px,
+    transparent 7px 9px
+  );
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--oss-accent) 65%, transparent));
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* 5. Minimal Ghost: ultra limpio con micro-escuadras de precisión y hairline inferior */
 :root[data-shape="minimal_ghost"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   background-color: var(--ov-surface, transparent);
   background-image: none;
@@ -1119,19 +1616,37 @@
   text-shadow: 0 1px 8px color-mix(in srgb, var(--oss-bg) 88%, transparent);
 }
 
+:root[data-shape="minimal_ghost"] [data-oss-cam]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image:
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent)),
+    linear-gradient(var(--oss-accent), var(--oss-accent));
+  background-position: top 0 left 0, top 0 left 0, bottom 0 right 0, bottom 0 right 0;
+  background-size: 16px 1.5px, 1.5px 16px, 16px 1.5px, 1.5px 16px;
+  background-repeat: no-repeat;
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 4;
+}
+
 :root[data-shape="minimal_ghost"] :is([data-oss-bar], [data-oss-cam])::after {
   content: "";
   position: absolute;
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 28%;
+  width: 32%;
   height: 2px;
   border-radius: 9999px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in srgb, var(--oss-accent) 75%, transparent) 50%,
+    color-mix(in srgb, var(--oss-accent) 82%, transparent) 50%,
     transparent 100%
   );
   pointer-events: none;
@@ -1145,18 +1660,18 @@
 }
 
 :root[data-shape="openstream_studio"] :is(.oss-cam-tag, [data-oss-pill]) {
-  border-radius: 4px;
+  border-radius: 3px;
   border-left: 4px solid var(--oss-accent);
 }
 
 :root[data-shape="comic_manga_action"] :is(.oss-cam-tag, [data-oss-pill]) {
   border-radius: 0px;
-  border-width: 2px;
+  border-width: 2.5px;
   box-shadow: 3px 3px 0 var(--oss-border);
-  transform: skewX(-8deg);
+  transform: skewX(-10deg);
 }
 
-:root[data-shape="comic_manga_action"] [data-oss-cam] .oss-cam-tag {
+:root[data-shape="comic_manga_action"] [data-oss-cam]:not(.oss-podcast-card) > .oss-cam-tag:not(.oss-cam-tag-top) {
   bottom: 18px;
 }
 
@@ -1166,7 +1681,7 @@
 }
 
 :root[data-shape="pop_synth_neon"] :is(.oss-cam-tag, [data-oss-pill]) {
-  border-radius: 2px;
+  border-radius: 3px;
   border-left: 3px solid var(--oss-accent);
   border-right: 3px solid var(--oss-accent-2);
   transform: skewX(-12deg);

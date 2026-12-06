@@ -128,17 +128,26 @@
   border-style: dashed;
 }
 
-/* 2. Cozy Canvas: tejido de lino suave, bastidor interior y doble chincheta metálica 3D */
+/* 2. Cozy Canvas: tejido de lino cálido, ingletes de bastidor en madera y chinchetas metálicas 3D */
+:root[data-shape="cozy_canvas"] {
+  --oss-cam-frame-vpad: 22px;
+}
+
 :root[data-shape="cozy_canvas"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
-    repeating-linear-gradient(0deg, color-mix(in srgb, var(--oss-text) 3.5%, transparent) 0 1px, transparent 1px 7px),
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--oss-text) 3.5%, transparent) 0 1px, transparent 1px 7px);
+    linear-gradient(135deg, color-mix(in srgb, var(--oss-accent-2) 26%, transparent) 0 14px, transparent 14px),
+    linear-gradient(-135deg, color-mix(in srgb, var(--oss-accent-2) 26%, transparent) 0 14px, transparent 14px),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--oss-text) 4%, transparent) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--oss-text) 4%, transparent) 0 1px, transparent 1px 7px);
+  background-position: top left, top right, 0 0, 0 0;
+  background-size: 20px 20px, 20px 20px, auto, auto;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
 }
 
 :root[data-shape="cozy_canvas"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
-    inset 0 0 0 4px color-mix(in srgb, var(--oss-surface-raw) 60%, transparent),
-    inset 0 0 0 5px color-mix(in srgb, var(--oss-border) 35%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--oss-surface-raw) 72%, transparent),
+    inset 0 0 0 6.5px color-mix(in srgb, var(--oss-accent-2) 44%, var(--oss-border)),
     var(--oss-shadow),
     var(--oss-glow);
 }
@@ -148,8 +157,8 @@
   content: "";
   position: absolute;
   top: -7px;
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   background: radial-gradient(
     circle at 35% 30%,
@@ -159,8 +168,8 @@
     var(--oss-bg) 100%
   );
   box-shadow:
-    0 3px 5px color-mix(in srgb, var(--oss-bg) 75%, transparent),
-    inset 0 1px 1px color-mix(in srgb, var(--oss-text) 45%, transparent);
+    0 3px 6px color-mix(in srgb, var(--oss-bg) 78%, transparent),
+    inset 0 1px 1px color-mix(in srgb, var(--oss-text) 48%, transparent);
   pointer-events: none;
   z-index: 5;
 }
@@ -185,127 +194,255 @@
   border-style: dashed;
 }
 
-/* 3. Cozy Soft: cápsula acolchada kawaii con borde inferior 3D grueso y reflejo cremoso */
+/* 3. Cozy Soft: cojín kawaii acolchado con doble orejita/nube saliente, brillo cremoso y borde mullido */
+:root[data-shape="cozy_soft"] {
+  --oss-cam-frame-vpad: 28px;
+}
+
 :root[data-shape="cozy_soft"] :is([data-oss-surface], [data-oss-cam]) {
-  border-bottom-width: 4px;
-  border-bottom-color: color-mix(in srgb, var(--oss-accent-2) 60%, var(--oss-border));
+  border-bottom-width: 7px;
+  border-bottom-color: color-mix(in srgb, var(--oss-accent-2) 66%, var(--oss-border));
   box-shadow:
-    inset 0 3px 0 color-mix(in srgb, var(--oss-text) 16%, transparent),
-    0 8px 20px color-mix(in srgb, var(--oss-bg) 35%, transparent),
+    inset 0 4px 0 color-mix(in srgb, var(--oss-text) 20%, transparent),
+    inset 0 -3px 10px color-mix(in srgb, var(--oss-accent) 16%, transparent),
+    0 10px 24px color-mix(in srgb, var(--oss-bg) 38%, transparent),
     var(--oss-glow);
 }
 
 :root[data-shape="cozy_soft"] [data-oss-bar] {
   border-radius: 9999px;
-  border-bottom-width: 4px;
-  border-bottom-color: color-mix(in srgb, var(--oss-accent-2) 60%, var(--oss-border));
-  padding-inline: 22px;
+  border-bottom-width: 6px;
+  border-bottom-color: color-mix(in srgb, var(--oss-accent-2) 66%, var(--oss-border));
+  padding-inline: 24px;
   box-shadow:
-    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 18%, transparent),
-    0 6px 16px color-mix(in srgb, var(--oss-bg) 30%, transparent),
+    inset 0 3px 0 color-mix(in srgb, var(--oss-text) 22%, transparent),
+    0 7px 18px color-mix(in srgb, var(--oss-bg) 34%, transparent),
     var(--oss-glow);
+}
+
+:root[data-shape="cozy_soft"] :is([data-oss-surface="panel"], [data-oss-cam])::before,
+:root[data-shape="cozy_soft"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 34px;
+  height: 16px;
+  border-radius: 9999px 9999px 4px 4px;
+  border: 2px solid color-mix(in srgb, var(--oss-accent-2) 62%, var(--oss-border));
+  border-bottom: 0;
+  background: radial-gradient(
+    circle at 50% 65%,
+    color-mix(in srgb, var(--oss-accent) 42%, var(--oss-surface-raw)) 0%,
+    var(--oss-surface-raw) 85%
+  );
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--oss-text) 26%, transparent);
+  pointer-events: none;
+  z-index: 4;
+}
+
+:root[data-shape="cozy_soft"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
+  left: 26px;
+  transform: rotate(-7deg);
+}
+
+:root[data-shape="cozy_soft"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
+  right: 26px;
+  transform: rotate(7deg);
+}
+
+:root[data-shape="cozy_soft"] [data-oss-cam] .oss-cam-hole {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--oss-text) 16%, transparent);
 }
 
 :root[data-shape="cozy_soft"] :is(.oss-cam-tag, [data-oss-pill]) {
   border-radius: 9999px;
-  border-bottom-width: 2.5px;
+  border-bottom-width: 3px;
 }
 
-/* 4. Fantasy Parchment: textura pergamino, doble filete interior, diamante geométrico y lacre */
+/* 4. Fantasy Parchment: varilla dorada saliente arriba, filete iluminado RPG y sello de lacre 3D exterior */
+:root[data-shape="fantasy_parchment"] {
+  --oss-cam-frame-vpad: 36px;
+}
+
 :root[data-shape="fantasy_parchment"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
-    radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--oss-accent-2) 8%, transparent), transparent 55%),
-    radial-gradient(circle at 80% 75%, color-mix(in srgb, var(--oss-border) 7%, transparent), transparent 55%);
+    radial-gradient(circle at 18% 22%, color-mix(in srgb, var(--oss-accent-2) 11%, transparent), transparent 52%),
+    radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--oss-accent) 9%, transparent), transparent 52%);
 }
 
 :root[data-shape="fantasy_parchment"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
+  border-color: color-mix(in srgb, var(--oss-accent-2) 68%, var(--oss-border));
   box-shadow:
     inset 0 0 0 3px var(--oss-bg),
-    inset 0 0 0 4.5px color-mix(in srgb, var(--oss-accent-2) 55%, transparent),
-    var(--oss-shadow),
+    inset 0 0 0 5px color-mix(in srgb, var(--oss-accent-2) 64%, transparent),
+    0 12px 26px color-mix(in srgb, var(--oss-bg) 55%, transparent),
     var(--oss-glow);
 }
 
 :root[data-shape="fantasy_parchment"] [data-oss-surface="panel"] {
+  padding-top: 22px;
   padding-bottom: 28px;
 }
 
 :root[data-shape="fantasy_parchment"] [data-oss-bar] {
-  padding-right: 40px;
+  padding-right: 44px;
 }
 
-/* Diamante puro geométrico CSS en esquina superior izquierda (sin texto) */
-:root[data-shape="fantasy_parchment"] [data-oss-surface="panel"]::before {
+/* Varilla superior tallada con remates sobresalientes */
+:root[data-shape="fantasy_parchment"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
   content: "";
   position: absolute;
-  top: 9px;
-  left: 11px;
-  width: 7px;
-  height: 7px;
-  background: var(--oss-accent-2);
-  transform: rotate(45deg);
-  opacity: 0.78;
+  top: -8px;
+  left: -10px;
+  right: -10px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 1.5px solid color-mix(in srgb, var(--oss-accent-2) 78%, var(--oss-bg));
+  background:
+    radial-gradient(circle at 8px 50%, var(--oss-text) 0, var(--oss-accent-2) 4px, transparent 5px),
+    radial-gradient(circle at calc(100% - 8px) 50%, var(--oss-text) 0, var(--oss-accent-2) 4px, transparent 5px),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--oss-text) 28%, var(--oss-accent-2)) 0%,
+      var(--oss-accent-2) 48%,
+      color-mix(in srgb, var(--oss-bg) 62%, var(--oss-accent-2)) 100%
+    );
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--oss-bg) 70%, transparent);
   pointer-events: none;
-  z-index: 4;
+  z-index: 5;
 }
 
+/* Sello de lacre 3D sobresaliendo en esquina inferior derecha */
 :root[data-shape="fantasy_parchment"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam])::after {
   content: "⚜";
   position: absolute;
-  bottom: 7px;
-  right: 11px;
-  width: 22px;
-  height: 22px;
+  bottom: -11px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--oss-text) 32%, var(--oss-accent));
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 15px;
   color: var(--oss-text);
   background: radial-gradient(
-    circle at 35% 30%,
-    var(--oss-accent-2) 0%,
-    color-mix(in srgb, var(--oss-accent-2) 70%, var(--oss-bg)) 70%,
-    var(--oss-bg) 100%
+    circle at 35% 28%,
+    color-mix(in srgb, var(--oss-text) 28%, var(--oss-accent)) 0%,
+    var(--oss-accent) 48%,
+    color-mix(in srgb, var(--oss-bg) 62%, var(--oss-accent)) 100%
   );
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--oss-bg) 70%, transparent);
+  box-shadow:
+    inset 0 1px 3px color-mix(in srgb, var(--oss-text) 35%, transparent),
+    0 4px 10px color-mix(in srgb, var(--oss-bg) 82%, transparent);
   pointer-events: none;
-  z-index: 4;
+  z-index: 6;
 }
 
 :root[data-shape="fantasy_parchment"] [data-oss-bar]::after {
-  width: 17px;
-  height: 17px;
-  font-size: 9px;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
   bottom: 50%;
   transform: translateY(50%);
-  right: 10px;
+  right: 11px;
 }
 
 :root[data-shape="fantasy_parchment"] :is(.oss-cam-tag, [data-oss-pill]) {
-  border-radius: 2px;
+  border-radius: 3px;
   border-style: double;
-  border-width: 2px;
+  border-width: 2.5px;
 }
 
-/* 5. Vintage CRT Monitor: carcasa 90s gruesa, scanlines finas y micro-LED físico circular (0 texto) */
+/* 5. Vintage CRT Monitor: televisor PVM 90s con carcasa inferior ancha, altavoz, botones y rótulo empotrado */
+:root[data-shape="vintage_crt_monitor"] {
+  --oss-cam-frame-vpad: 52px;
+}
+
 :root[data-shape="vintage_crt_monitor"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
     repeating-linear-gradient(
       0deg,
-      color-mix(in srgb, var(--oss-text) 3.5%, transparent) 0px,
+      color-mix(in srgb, var(--oss-text) 4.5%, transparent) 0px,
       transparent 1px,
       transparent 4px
     );
-}
-
-:root[data-shape="vintage_crt_monitor"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
-    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 16%, transparent),
-    inset 0 -5px 0 color-mix(in srgb, var(--oss-bg) 68%, transparent),
-    inset 0 0 20px color-mix(in srgb, var(--oss-bg) 48%, transparent),
+    inset 0 3px 0 color-mix(in srgb, var(--oss-text) 18%, transparent),
+    inset 0 -7px 0 color-mix(in srgb, var(--oss-bg) 76%, transparent),
+    inset 0 0 22px color-mix(in srgb, var(--oss-bg) 52%, transparent),
     var(--oss-shadow),
     var(--oss-glow);
+}
+
+:root[data-shape="vintage_crt_monitor"] [data-oss-cam] {
+  border-width: 8px;
+  border-bottom-width: 34px;
+  border-color: color-mix(in srgb, var(--oss-surface-raw) 68%, var(--oss-border));
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 22%, transparent),
+    inset 0 -4px 0 color-mix(in srgb, var(--oss-bg) 85%, transparent),
+    0 14px 28px color-mix(in srgb, var(--oss-bg) 62%, transparent),
+    var(--oss-glow);
+}
+
+:root[data-shape="vintage_crt_monitor"] [data-oss-cam] .oss-cam-hole {
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 22px color-mix(in srgb, var(--oss-bg) 72%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, var(--oss-bg) 88%, var(--oss-border));
+}
+
+:root[data-shape="vintage_crt_monitor"] [data-oss-cam]:not(.oss-podcast-card) > .oss-cam-tag:not(.oss-cam-tag-top) {
+  bottom: -29px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 140px);
+  padding: 2px 12px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--oss-bg) 88%, transparent);
+  border-color: color-mix(in srgb, var(--oss-border) 55%, transparent);
+  font-size: 0.74em;
+}
+
+/* Rejilla de altavoz en esquina inferior izquierda del televisor */
+:root[data-shape="vintage_crt_monitor"] [data-oss-cam]::before {
+  content: "";
+  position: absolute;
+  bottom: -23px;
+  left: 10px;
+  width: 34px;
+  height: 11px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--oss-bg) 88%, var(--oss-text)) 0 3px,
+    transparent 3px 6px
+  );
+  opacity: 0.86;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Botonera física + LED de encendido en esquina inferior derecha */
+:root[data-shape="vintage_crt_monitor"] [data-oss-cam]::after {
+  content: "";
+  position: absolute;
+  bottom: -23px;
+  right: 12px;
+  width: 44px;
+  height: 10px;
+  background-image:
+    radial-gradient(circle, var(--oss-accent-2) 0 3.5px, color-mix(in srgb, var(--oss-bg) 85%, transparent) 4px, transparent 5px),
+    linear-gradient(var(--oss-border), var(--oss-border)),
+    linear-gradient(var(--oss-border), var(--oss-border)),
+    linear-gradient(var(--oss-border), var(--oss-border));
+  background-position: right 0 center, left 0 center, left 10px center, left 20px center;
+  background-size: 10px 10px, 7px 7px, 7px 7px, 7px 7px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--oss-accent-2) 55%, transparent));
+  pointer-events: none;
+  z-index: 5;
 }
 
 :root[data-shape="vintage_crt_monitor"] [data-oss-surface="panel"] {
@@ -316,18 +453,18 @@
   padding-right: 34px;
 }
 
-:root[data-shape="vintage_crt_monitor"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam])::after {
+:root[data-shape="vintage_crt_monitor"] :is([data-oss-surface], [data-oss-bar])::after {
   content: "";
   position: absolute;
-  bottom: 8px;
+  bottom: 9px;
   right: 14px;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--oss-accent-2);
   box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--oss-bg) 75%, transparent),
-    0 0 7px var(--oss-accent-2);
+    0 0 0 2px color-mix(in srgb, var(--oss-bg) 78%, transparent),
+    0 0 8px var(--oss-accent-2);
   pointer-events: none;
   z-index: 4;
 }
@@ -339,7 +476,7 @@
 }
 
 :root[data-shape="vintage_crt_monitor"] :is(.oss-cam-tag, [data-oss-pill]) {
-  border-radius: 2px;
+  border-radius: 3px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }

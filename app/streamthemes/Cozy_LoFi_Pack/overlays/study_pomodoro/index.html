@@ -309,6 +309,42 @@
     let lastServerCycle = null;
     let lastServerMode = null;
 
+    const isPreviewMode = () => document.documentElement.dataset.preview === '1'
+      || new URLSearchParams(window.location.search).has('preview');
+
+    const playChime = () => {
+      if (latestPm?.chimeEnabled === false || isPreviewMode()) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.14 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.5);
+        });
+        setTimeout(() => { try { ctx.close(); } catch (_) {} }, 1200);
+      } catch (_) {}
+    };
+
+    const getNextPhaseState = () => {
+      if (curMode === 'focus') {
+        const nextMode = cycleCurrent >= cycleTotal ? 'longBreak' : 'shortBreak';
+        return { mode: nextMode, cycle: cycleCurrent };
+      }
+      const nextCycle = cycleCurrent >= cycleTotal ? 1 : cycleCurrent + 1;
+      return { mode: 'focus', cycle: nextCycle };
+    };
+
     const getModeLabel = (mode, pmObj = latestPm) => {
       const labels = pmObj?.modeLabels;
       if (labels && typeof labels === 'object' && labels[mode]) {
@@ -374,8 +410,18 @@
         }
       },
       onComplete() {
-        cycleCurrent = Math.min(cycleTotal, cycleCurrent + 1);
-        renderCycles();
+        playChime();
+        if (latestPm?.autoAdvance === true) {
+          const nxt = getNextPhaseState();
+          curMode = nxt.mode;
+          cycleCurrent = nxt.cycle;
+          renderCycles();
+          updatePhaseLabel();
+          cd.applySecondsNow(getModeSeconds(curMode, latestPm), { start: true });
+        } else {
+          cycleCurrent = Math.min(cycleTotal, cycleCurrent + 1);
+          renderCycles();
+        }
         if (cardEl && cd) {
           cardEl.classList.toggle('is-running', cd.isRunning());
         }
@@ -455,6 +501,15 @@
         } else if (action === 'prev_cycle') {
           cycleCurrent = Math.max(1, cycleCurrent - 1);
           renderCycles();
+        } else if (action === 'skip_phase') {
+          const wasRunning = cd.isRunning();
+          const nxt = getNextPhaseState();
+          curMode = nxt.mode;
+          cycleCurrent = nxt.cycle;
+          renderCycles();
+          updatePhaseLabel();
+          cd.applySecondsNow(getModeSeconds(curMode, latestPm), { start: wasRunning });
+          if (cardEl) cardEl.classList.toggle('is-running', cd.isRunning());
         }
       },
     });

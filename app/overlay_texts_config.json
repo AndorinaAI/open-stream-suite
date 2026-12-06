@@ -128,7 +128,20 @@
       "guest": "INVITADO"
     },
     "podcastCameras": 3,
-    "chatSide": "right"
+    "chatSide": "right",
+    "calloutLabel": "💬 PREGUNTA EN DIRECTO",
+    "calloutText": "",
+    "calloutVisible": false,
+    "spotlightSlot": 0,
+    "vdoNinja": {
+      "enabled": false,
+      "room": "",
+      "password": "",
+      "quality": "1080p",
+      "proAudio": false,
+      "embedSlots": [false, false, false, false, false, false, false, false],
+      "customUrls": ["", "", "", "", "", "", "", ""]
+    }
   },
   "startingSoon": {
     "title": "EL STREAM EMPIEZA PRONTO",
@@ -197,6 +210,8 @@
       "shortBreak": "DESCANSO CORTO",
       "longBreak": "DESCANSO LARGO"
     },
+    "autoAdvance": false,
+    "chimeEnabled": true,
     "tasks": [
       {
         "text": "Revisar objetivos del día",
@@ -246,7 +261,8 @@
       "DETALLES"
     ],
     "detail": "Tableta Gráfica · Pincel Óleo 4K · Paleta Pastel",
-    "showChatPanel": true
+    "showChatPanel": true,
+    "paletteColors": ["", "", ""]
   },
   "speedrun": {
     "game": "ELDEN RING",

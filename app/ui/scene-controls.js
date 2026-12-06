@@ -94,23 +94,91 @@ function armTwoStepButton(btn, confirmLabel, onConfirmed) {
   });
 }
 
-function renderPipSelector(prefix, corner = 'br', showCam = true) {
+function sanitizeVdoRoom(raw) {
+  return String(raw || '').trim().replace(/[^A-Za-z0-9_-]/g, '');
+}
+
+function buildVdoUrls(vdoCfg = {}, slotIdx = 0, label = '') {
+  const room = sanitizeVdoRoom(vdoCfg.room);
+  if (!room) return { room: '', directorUrl: '', pushUrl: '', viewUrl: '', roomInviteUrl: '' };
+  const pass = vdoCfg.password ? `&password=${encodeURIComponent(String(vdoCfg.password))}` : '';
+  const qParam = vdoCfg.quality === '720p' ? '&quality=1' : '&quality=2';
+  const proParam = vdoCfg.proAudio ? '&proaudio=1' : '';
+  const streamId = slotIdx === 0 ? 'host' : `guest${slotIdx}`;
+  const lblParam = label ? `&label=${encodeURIComponent(String(label).slice(0, 40))}` : '';
+  return {
+    room,
+    directorUrl: `https://vdo.ninja/?director=${encodeURIComponent(room)}${pass}`,
+    roomInviteUrl: `https://vdo.ninja/?room=${encodeURIComponent(room)}${pass}${qParam}${proParam}`,
+    pushUrl: `https://vdo.ninja/?room=${encodeURIComponent(room)}&push=${streamId}${lblParam}${pass}${qParam}${proParam}`,
+    viewUrl: `https://vdo.ninja/?room=${encodeURIComponent(room)}&view=${streamId}&cleanoutput=1&autostart=1&transparent=1${pass}${qParam}${proParam}`,
+  };
+}
+
+async function copyTextWithButtonFeedback(btn, text, toastMsg) {
+  if (!text) return;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    if (btn) {
+      const prev = btn.textContent;
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => { if (btn.isConnected) btn.textContent = prev; }, 1600);
+    }
+    if (toastMsg) showToast(toastMsg);
+  } catch (_) {
+    showToast('No se pudo copiar automáticamente; revisa permisos del portapapeles', 'error');
+  }
+}
+
+function stepFirstInteger(raw, delta) {
+  const str = String(raw ?? '').trim();
+  const match = str.match(/-?\d+/);
+  if (!match) return String(Math.max(0, delta));
+  const cur = parseInt(match[0], 10);
+  const next = Math.max(0, cur + delta);
+  return str.slice(0, match.index) + String(next) + str.slice(match.index + match[0].length);
+}
+
+function renderPipSelector(prefix, corner = 'br', showCam = true, size = 'md') {
   const corners = [
     { id: 'tl', label: '↖ Arriba Izq' },
     { id: 'tr', label: '↗ Arriba Der' },
     { id: 'bl', label: '↙ Abajo Izq' },
     { id: 'br', label: '↘ Abajo Der' },
   ];
+  const sizes = [
+    { id: 'sm', label: 'S' },
+    { id: 'md', label: 'M' },
+    { id: 'lg', label: 'L' },
+  ];
+  const safeSize = ['sm', 'md', 'lg'].includes(size) ? size : 'md';
   return `
     <div class="oss-field">
-      <label class="oss-label">Posición Webcam Flotante (PiP) en vivo</label>
+      <label class="oss-label">Posición y Tamaño Webcam Flotante (PiP) en vivo</label>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         ${corners.map((c) => `
           <button type="button" class="oss-btn oss-btn-sm ${showCam && corner === c.id ? 'oss-btn-primary' : ''}" data-pip-corner="${esc(c.id)}" data-pip-prefix="${esc(prefix)}">${c.label}</button>
         `).join('')}
+        <span style="display:inline-flex;gap:4px;align-items:center;margin-left:4px;">
+          ${sizes.map((sz) => `
+            <button type="button" class="oss-btn oss-btn-sm ${showCam && safeSize === sz.id ? 'oss-btn-primary' : ''}" data-pip-size="${esc(sz.id)}" data-pip-prefix="${esc(prefix)}" title="Tamaño PiP ${sz.label}">${sz.label}</button>
+          `).join('')}
+        </span>
         <button type="button" class="oss-btn oss-btn-sm ${!showCam ? 'oss-btn-primary' : ''}" data-pip-toggle="${esc(prefix)}">${showCam ? '🙈 Ocultar PiP' : '👁️ Mostrar PiP'}</button>
       </div>
       <input type="hidden" name="${esc(prefix)}.camCorner" value="${esc(corner)}">
+      <input type="hidden" name="${esc(prefix)}.camSize" value="${esc(safeSize)}">
       <input type="hidden" name="${esc(prefix)}.showCam" value="${showCam ? 'true' : 'false'}">
     </div>
   `;
@@ -312,10 +380,29 @@ export function mountSceneControls(container, opts = {}) {
           <div class="oss-field"><label class="oss-label">Nombre del Canal</label><input class="oss-input oss-input-sm" name="channel.name" value="${esc(ch.name || 'ANDORINA')}"></div>
           <div class="oss-field"><label class="oss-label">Indicador En Directo</label><input class="oss-input oss-input-sm" name="channel.liveText" value="${esc(ch.liveText || 'EN DIRECTO')}"></div>
           <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Tagline del Canal</label><input class="oss-input oss-input-sm" name="channel.tagline" value="${esc(ch.tagline || '')}"></div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" name="channel.visible"${ch.visible !== false ? ' checked' : ''}>
+            Mostrar marca / nombre del canal
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" name="channel.showLiveIndicator"${ch.showLiveIndicator !== false ? ' checked' : ''}>
+            Mostrar badge En Directo
+          </label>
         </div>
       </details>
     `;
   };
+
+  const renderCalloutLiveHtml = (calloutTextVal = '', placeholder = 'Ej: @usuario pregunta qué micro usas hoy') => `
+    <div class="oss-field" style="border-top:1px solid color-mix(in srgb,var(--ui-border) 55%,transparent);padding-top:8px;margin-top:2px;">
+      <label class="oss-label">💬 Pregunta / Aviso destacado en pantalla (en directo)</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input class="oss-input oss-input-sm" style="flex:1;min-width:200px;" data-callout-input value="${esc(calloutTextVal)}" placeholder="${esc(placeholder)}">
+        <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-callout-show>📢 Mostrar en pantalla</button>
+        <button type="button" class="oss-btn oss-btn-sm" data-callout-hide>✕ Ocultar</button>
+      </div>
+    </div>
+  `;
 
   const renderLiveSectionHtml = () => {
     const cl = curTexts.chill || {};
@@ -331,6 +418,7 @@ export function mountSceneControls(container, opts = {}) {
 
     if (family === 'podcast') {
       const cams = Math.max(1, Math.min(8, Number(cl.podcastCameras || 2)));
+      const spotSlot = Math.max(0, Math.min(8, Number(cl.spotlightSlot || 0)));
       return `
         <div class="oss-field">
           <label class="oss-label">Número de Cámaras en Pantalla (1 a 6+ sin achatar 16:9)</label>
@@ -352,6 +440,16 @@ export function mountSceneControls(container, opts = {}) {
             </div>
           `).join('')}
         </div>
+        <div class="oss-field">
+          <label class="oss-label">⭐ Spotlight / Enfoque de Ponente en directo</label>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="oss-btn oss-btn-sm ${spotSlot === 0 ? 'oss-btn-primary' : ''}" data-spotlight-slot="0">Todos igual</button>
+            ${listDrafts.speakers.slice(0, cams).map((s, idx) => `
+              <button type="button" class="oss-btn oss-btn-sm ${spotSlot === idx + 1 ? 'oss-btn-primary' : ''}" data-spotlight-slot="${idx + 1}">⭐ ${esc(s.isHost ? 'Host' : `Inv.${idx}`)}</button>
+            `).join('')}
+          </div>
+        </div>
+        ${renderCalloutLiveHtml(cl.calloutText || '', 'Ej: Pregunta de @usuario sobre el tema de hoy...')}
       `;
     }
 
@@ -365,6 +463,7 @@ export function mountSceneControls(container, opts = {}) {
           <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="pause">⏸ Pausar</button>
           <button type="button" class="oss-btn oss-btn-sm" data-sc-adj="-60">-1 min</button>
           <button type="button" class="oss-btn oss-btn-sm" data-sc-adj="60">+1 min</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="skip_phase">⏭ Saltar fase</button>
           <button type="button" class="oss-btn oss-btn-sm" data-sc-confirm-ctrl="reset" data-confirm-label="⚠️ ¿Reiniciar reloj?">↺ Reiniciar</button>
         </div>
         <div class="oss-field">
@@ -396,6 +495,7 @@ export function mountSceneControls(container, opts = {}) {
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <span style="font-size:12px;color:var(--ui-text-dim);">Intento actual: <b id="sc-sp-att-lbl">#${att}</b></span>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="dec_attempt">-1 Intento</button>
           <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="inc_attempt">+1 Intento</button>
         </div>
       `;
@@ -416,7 +516,17 @@ export function mountSceneControls(container, opts = {}) {
             </button>
           `).join('')}
         </div>
-        ${skey === 'print-design' ? renderPipSelector('print', pr.camCorner || 'br', pr.showCam !== false) : ''}
+        ${family === 'print' ? `
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span class="oss-label" style="margin:0;">Progreso: <b id="sc-print-pct-lbl">${Math.max(0, Math.min(100, Number(pr.progress ?? 45)))}%</b></span>
+            <button type="button" class="oss-btn oss-btn-sm" data-print-pct-delta="-10">-10%</button>
+            <button type="button" class="oss-btn oss-btn-sm" data-print-pct-delta="10">+10%</button>
+            <button type="button" class="oss-btn oss-btn-sm" data-print-pct-set="100">✓ 100%</button>
+            <span class="oss-label" style="margin:0 0 0 6px;">ETA:</span>
+            ${['15m', '30m', '1h', '2h'].map((e) => `<button type="button" class="oss-btn oss-btn-sm" data-print-eta="${e}">${e}</button>`).join('')}
+          </div>
+        ` : ''}
+        ${skey === 'print-design' ? renderPipSelector('print', pr.camCorner || 'br', pr.showCam !== false, pr.camSize || 'md') : ''}
       `;
     }
 
@@ -428,8 +538,10 @@ export function mountSceneControls(container, opts = {}) {
           <button type="button" class="oss-btn oss-btn-sm" data-sc-ctrl="pause">⏸ Pausar</button>
           <button type="button" class="oss-btn oss-btn-sm" data-sc-adj="-60">-1 min</button>
           <button type="button" class="oss-btn oss-btn-sm" data-sc-adj="60">+1 min</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-sc-adj="300">+5 min</button>
           <button type="button" class="oss-btn oss-btn-sm" data-sc-apply-draft-time="${secName}" title="Requiere 2 clics para evitar reinicios accidentales">⏱️ Fijar tiempo del borrador</button>
           <button type="button" class="oss-btn oss-btn-sm" data-sc-confirm-ctrl="reset" data-confirm-label="⚠️ ¿Reiniciar cuenta atrás?">↺ Reiniciar</button>
+          ${family === 'starting' ? `<button type="button" class="oss-btn oss-btn-sm" data-sc-confirm-zero data-confirm-label="⚠️ ¿Poner a 00:00 ya?">🔥 ¡Arrancamos ya!</button>` : ''}
         </div>
         <div style="font-size:11px;color:var(--ui-text-dim);">🔒 Seguridad: editar textos o minutos abajo <b>NO</b> reinicia el reloj en marcha. Usa <b>⏱️ Fijar tiempo del borrador</b> (2 clics) si quieres aplicarlo ya.</div>
       `;
@@ -444,7 +556,7 @@ export function mountSceneControls(container, opts = {}) {
     }
 
     if (family === 'gameplay') {
-      return renderPipSelector('game', gm.camCorner || (skey === 'game' ? 'br' : 'bl'), gm.showCam !== false);
+      return renderPipSelector('game', gm.camCorner || (skey === 'game' ? 'br' : 'bl'), gm.showCam !== false, gm.camSize || 'md');
     }
 
     if (family === 'desktop') {
@@ -458,7 +570,7 @@ export function mountSceneControls(container, opts = {}) {
           </div>
           <input type="hidden" name="oss.desktopLayout" value="${esc(layout)}">
         </div>
-        ${layout === 'pip' ? renderPipSelector('oss', oss.camCorner || 'br', oss.showCam !== false) : ''}
+        ${layout === 'pip' ? renderPipSelector('oss', oss.camCorner || 'br', oss.showCam !== false, oss.camSize || 'md') : ''}
       `;
     }
 
@@ -474,6 +586,12 @@ export function mountSceneControls(container, opts = {}) {
       const curShow = skey === 'oss_chatting' ? oss.showChatPanel !== false
         : (skey === 'cozy_cafe' ? curTexts.cozy?.showChatPanel !== false : cl.showChatPanel !== false);
       const chatSide = cl.chatSide || 'right';
+      const cafePresets = [
+        { mood: '☕ Café recién hecho', music: '🎵 Lo-Fi Beats' },
+        { mood: '🌧️ Lluvia nocturna', music: '🎧 Chillhop Rain' },
+        { mood: '🍵 Té verde & Charla', music: '🎹 Piano Acústico' },
+        { mood: '🌙 Late Night Café', music: '💿 Synth Chill' },
+      ];
       return `
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <button type="button" class="oss-btn oss-btn-sm ${curShow ? 'oss-btn-primary' : ''}" data-chat-toggle-live>
@@ -483,6 +601,15 @@ export function mountSceneControls(container, opts = {}) {
             ⇄ Chat a la ${chatSide === 'left' ? 'Derecha' : 'Izquierda'}
           </button>
         </div>
+        ${skey === 'cozy_cafe' ? `
+          <div class="oss-field">
+            <label class="oss-label">Presets rápidos Mood &amp; Música</label>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              ${cafePresets.map((p) => `<button type="button" class="oss-btn oss-btn-sm" data-cafe-mood="${esc(p.mood)}" data-cafe-music="${esc(p.music)}">${esc(p.mood)}</button>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+        ${renderCalloutLiveHtml(cl.calloutText || '', 'Ej: ¡Nuevo directo especial este viernes a las 20h!')}
       `;
     }
 
@@ -509,17 +636,92 @@ export function mountSceneControls(container, opts = {}) {
     if (family === 'podcast') {
       const cams = Math.max(1, Math.min(8, Number(cl.podcastCameras || 2)));
       const sl = cl.statusLabels || {};
+      const vdo = cl.vdoNinja || {};
+      const embedArr = Array.isArray(vdo.embedSlots) ? vdo.embedSlots : [];
+      const customUrls = Array.isArray(vdo.customUrls) ? vdo.customUrls : [];
+      const roomUrls = buildVdoUrls(vdo, 0, listDrafts.speakers[0]?.name || 'Host');
       return wrapBody(`
         <input type="hidden" name="chill.podcastCameras" value="${cams}">
+        <input type="hidden" name="chill.spotlightSlot" value="${esc(cl.spotlightSlot || 0)}">
         <div class="oss-grid-2">
           <div class="oss-field"><label class="oss-label">Título del Podcast</label><input class="oss-input oss-input-sm" name="chill.podcastTitle" value="${esc(cl.podcastTitle || '')}"></div>
           <div class="oss-field"><label class="oss-label">Etiqueta Episodio</label><input class="oss-input oss-input-sm" name="chill.episodeBadge" value="${esc(cl.episodeBadge || 'EP. 01')}"></div>
-          <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Tema del Debate (barra inferior)</label><input class="oss-input oss-input-sm" name="chill.episodeTopic" value="${esc(cl.episodeTopic || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Tema del Debate (barra inferior)</label><input class="oss-input oss-input-sm" name="chill.episodeTopic" value="${esc(cl.episodeTopic || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Etiqueta Pregunta en Pantalla</label><input class="oss-input oss-input-sm" name="chill.calloutLabel" value="${esc(cl.calloutLabel || '💬 PREGUNTA EN DIRECTO')}"></div>
         </div>
         <div class="oss-field">
           <label class="oss-label">Participantes (Host + Invitados 1..N)</label>
           <div id="sc-list-speakers" style="display:flex;flex-direction:column;gap:6px;"></div>
           <button type="button" class="oss-btn oss-btn-sm" data-add-item="speakers" style="margin-top:6px;">➕ Añadir participante / cámara</button>
+        </div>
+        <div style="border:1px solid color-mix(in srgb,var(--ui-accent,#57d6c4) 35%,var(--ui-border));border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--ui-surface,#141a24) 60%,transparent);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:12px;">🎥 Estudio VDO.Ninja (Enlaces para Invitados y Director en 1 clic)</strong>
+            <label style="display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer;">
+              <input type="checkbox" name="chill.vdoNinja.enabled"${vdo.enabled ? ' checked' : ''}>
+              Activar integración / embed en tarjetas
+            </label>
+          </div>
+          <div class="oss-grid-2">
+            <div class="oss-field">
+              <label class="oss-label">ID de Sala (Room)</label>
+              <div style="display:flex;gap:5px;">
+                <input class="oss-input oss-input-sm" style="flex:1;" name="chill.vdoNinja.room" value="${esc(vdo.room || '')}" placeholder="ej: oss-pod-2026">
+                <button type="button" class="oss-btn oss-btn-sm" data-vdo-gen-room title="Generar sala aleatoria">🎲</button>
+              </div>
+            </div>
+            <div class="oss-field">
+              <label class="oss-label">Contraseña (opcional)</label>
+              <input class="oss-input oss-input-sm" name="chill.vdoNinja.password" value="${esc(vdo.password || '')}" placeholder="Sin contraseña">
+            </div>
+            <div class="oss-field">
+              <label class="oss-label">Calidad Vídeo</label>
+              <select class="oss-input oss-input-sm" name="chill.vdoNinja.quality">
+                <option value="1080p"${vdo.quality !== '720p' ? ' selected' : ''}>1080p HD (Recomendado)</option>
+                <option value="720p"${vdo.quality === '720p' ? ' selected' : ''}>720p Ligero</option>
+              </select>
+            </div>
+            <div class="oss-field" style="justify-content:flex-end;">
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;margin-top:18px;">
+                <input type="checkbox" name="chill.vdoNinja.proAudio"${vdo.proAudio ? ' checked' : ''}>
+                Pro Audio (Estéreo sin compresión)
+              </label>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-vdo-open-director>🎛️ Abrir Sala Director</button>
+            <button type="button" class="oss-btn oss-btn-sm" data-vdo-copy-url="${esc(roomUrls.roomInviteUrl)}" data-vdo-needs-room>📋 Copiar invitación sala</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            ${listDrafts.speakers.slice(0, cams).map((s, idx) => {
+              const slotUrls = buildVdoUrls(vdo, idx, s.name);
+              const tag = s.isHost ? 'Host' : `Invitado ${idx}`;
+              return `
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:5px 8px;border:1px solid var(--ui-border);border-radius:8px;font-size:11px;">
+                  <span style="font-weight:700;min-width:92px;">${esc(tag)} · ${esc(s.name)}</span>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                    <button type="button" class="oss-btn oss-btn-sm" data-vdo-copy-slot="${idx}" data-vdo-kind="push">📋 ${s.isHost ? 'Enlace Host' : 'Enlace Invitado'}</button>
+                    <button type="button" class="oss-btn oss-btn-sm" data-vdo-copy-slot="${idx}" data-vdo-kind="view" title="Para añadir manualmente como Fuente Navegador en OBS si prefieres">📺 URL OBS</button>
+                    <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Incrustar vídeo VDO.Ninja directamente dentro de este marco en el overlay">
+                      <input type="checkbox" name="chill.vdoNinja.embedSlots.${idx}"${embedArr[idx] ? ' checked' : ''}>
+                      Embeber aquí
+                    </label>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <details style="font-size:11px;">
+            <summary style="cursor:pointer;color:var(--ui-text-dim);">🔗 URLs personalizadas de VDO.Ninja por hueco (opcional)</summary>
+            <div style="display:flex;flex-direction:column;gap:5px;margin-top:6px;">
+              ${listDrafts.speakers.slice(0, cams).map((s, idx) => `
+                <div class="oss-field">
+                  <label class="oss-label">URL vista personalizada (${s.isHost ? 'Host' : `Invitado ${idx}`})</label>
+                  <input class="oss-input oss-input-sm" name="chill.vdoNinja.customUrls.${idx}" value="${esc(customUrls[idx] || '')}" placeholder="https://vdo.ninja/?view=...">
+                </div>
+              `).join('')}
+            </div>
+          </details>
         </div>
         <details style="border:1px solid var(--ui-border);border-radius:8px;padding:8px 10px;">
           <summary style="cursor:pointer;font-size:12px;font-weight:700;">🏷️ Etiquetas de estado y contador</summary>
@@ -553,10 +755,18 @@ export function mountSceneControls(container, opts = {}) {
           <div class="oss-field"><label class="oss-label">Título Panel Reloj</label><input class="oss-input oss-input-sm" name="pomodoro.panelTitle" value="${esc(pm.panelTitle || 'SESIÓN POMODORO')}"></div>
           <div class="oss-field"><label class="oss-label">Subtítulo Topbar</label><input class="oss-input oss-input-sm" name="pomodoro.subtitle" value="${esc(pm.subtitle || '')}"></div>
           <div class="oss-field"><label class="oss-label">Rótulo Cámara</label><input class="oss-input oss-input-sm" name="cozy.studyCamLabel" value="${esc(cozy.studyCamLabel || '')}"></div>
-          <div class="oss-field" style="grid-column:1/-1;">
-            <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;margin-top:4px;">
+          <div class="oss-field" style="grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
               <input type="checkbox" name="pomodoro.showChatPanel"${pm.showChatPanel !== false ? ' checked' : ''}>
               Mostrar Chat debajo del Pomodoro
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+              <input type="checkbox" name="pomodoro.autoAdvance"${pm.autoAdvance ? ' checked' : ''}>
+              Avance automático al llegar a 00:00
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+              <input type="checkbox" name="pomodoro.chimeEnabled"${pm.chimeEnabled !== false ? ' checked' : ''}>
+              Campanilla suave al terminar fase
             </label>
           </div>
         </div>
@@ -635,7 +845,7 @@ export function mountSceneControls(container, opts = {}) {
             <div class="oss-field"><label class="oss-label">Tiempo Restante / ETA</label><input class="oss-input oss-input-sm" name="print.eta" value="${esc(pr.eta || '')}"></div>
             <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Parámetros (Boquilla / Capa / Velocidad)</label><input class="oss-input oss-input-sm" name="print.settings" value="${esc(pr.settings || '')}"></div>
           ` : ''}
-          ${!isDesign ? `<div class="oss-field"><label class="oss-label">Título del Panel</label><input class="oss-input oss-input-sm" name="${sec}.panelTitle" value="${esc(curObj.panelTitle || '')}"></div>` : ''}
+          <div class="oss-field"><label class="oss-label">Título del Panel</label><input class="oss-input oss-input-sm" name="${sec}.panelTitle" value="${esc(curObj.panelTitle || '')}"></div>
           ${family === 'art' ? `
             <div class="oss-field"><label class="oss-label">Rótulo Lienzo</label><input class="oss-input oss-input-sm" name="art.canvasLabel" value="${esc(art.canvasLabel || '')}"></div>
             <div class="oss-field"><label class="oss-label">Rótulo Artista</label><input class="oss-input oss-input-sm" name="art.faceLabel" value="${esc(art.faceLabel || '')}"></div>
@@ -665,6 +875,24 @@ export function mountSceneControls(container, opts = {}) {
           </details>
         ` : ''}
         ${family === 'art' ? `
+          <div class="oss-field">
+            <label class="oss-label">🎨 Paleta de tu obra (3 muestras opcionales en el dock)</label>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              ${[0, 1, 2].map((i) => {
+                const pal = Array.isArray(art.paletteColors) ? art.paletteColors : [];
+                const val = String(pal[i] || '').trim();
+                const isHex = /^#[0-9a-fA-F]{6}$/.test(val);
+                return `
+                  <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 8px;border:1px solid var(--ui-border);border-radius:8px;cursor:pointer;">
+                    <span>Color ${i + 1}</span>
+                    <input type="color" data-art-swatch="${i}" value="${esc(isHex ? val : ['#f472b6', '#38bdf8', '#facc15'][i])}" style="width:26px;height:22px;padding:0;border:0;background:transparent;cursor:pointer;">
+                    <input type="hidden" name="art.paletteColors.${i}" value="${esc(isHex ? val : '')}">
+                  </label>
+                `;
+              }).join('')}
+              <button type="button" class="oss-btn oss-btn-sm" data-art-palette-reset>↺ Usar colores del tema</button>
+            </div>
+          </div>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
             <input type="checkbox" name="art.showChatPanel"${art.showChatPanel !== false ? ' checked' : ''}>
             Mostrar mini-chat en barra lateral
@@ -868,8 +1096,12 @@ export function mountSceneControls(container, opts = {}) {
           <div class="oss-field"><label class="oss-label">Estado Conexión Chat</label><input class="oss-input oss-input-sm" name="chill.chatStatus" value="${esc(cl.chatStatus || '')}"></div>
           <div class="oss-field"><label class="oss-label">Rótulo Cámara Principal</label><input class="oss-input oss-input-sm" name="${isOss ? 'oss.mainCamLabel' : (isCafe ? 'cozy.cafeCamLabel' : 'chill.frames.main')}" value="${esc(isOss ? (oss.mainCamLabel || '') : (isCafe ? (cozy.cafeCamLabel || '') : (cl.frames?.main || '')))}"></div>
           <div class="oss-field"><label class="oss-label">Badge / Titular</label><input class="oss-input oss-input-sm" name="${isOss ? 'oss.newsHeadline' : (isCafe ? 'cozy.cafeBadge' : 'chill.footerBadge')}" value="${esc(isOss ? (oss.newsHeadline || '') : (isCafe ? (cozy.cafeBadge || '') : (cl.footerBadge || '')))}"></div>
-          ${isOss ? `<div class="oss-field"><label class="oss-label">Etiqueta Tema (Badge)</label><input class="oss-input oss-input-sm" name="oss.topicBadge" value="${esc(oss.topicBadge || 'TEMA')}"></div>` : ''}
+          ${isOss ? `
+            <div class="oss-field"><label class="oss-label">Etiqueta Tema (Badge)</label><input class="oss-input oss-input-sm" name="oss.topicBadge" value="${esc(oss.topicBadge || 'TEMA')}"></div>
+            <div class="oss-field"><label class="oss-label">Píldora Cabecera (Topbar)</label><input class="oss-input oss-input-sm" name="chill.footerBadge" value="${esc(cl.footerBadge || 'CHARLA EN DIRECTO')}"></div>
+          ` : ''}
           <div class="oss-field"><label class="oss-label">Subtítulo Cabecera (Topbar)</label><input class="oss-input oss-input-sm" name="chill.subtitle" value="${esc(cl.subtitle || '')}"></div>
+          <div class="oss-field"><label class="oss-label">Etiqueta Pregunta en Pantalla</label><input class="oss-input oss-input-sm" name="chill.calloutLabel" value="${esc(cl.calloutLabel || '💬 PREGUNTA EN DIRECTO')}"></div>
           <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Tema Actual / Agenda</label><input class="oss-input oss-input-sm" name="chill.topic" value="${esc(cl.topic || '')}"></div>
           ${isCafe ? `
             <div class="oss-field"><label class="oss-label">Mood / Bebida</label><input class="oss-input oss-input-sm" name="cozy.moodText" value="${esc(cozy.moodText || '')}"></div>
@@ -964,10 +1196,14 @@ export function mountSceneControls(container, opts = {}) {
     const chTagline = fd.get('channel.tagline');
     const chLive = fd.get('channel.liveText');
     if (chName !== null || chTagline !== null || chLive !== null) {
+      const visChk = form.querySelector('[name="channel.visible"]');
+      const liveChk = form.querySelector('[name="channel.showLiveIndicator"]');
       patch.channel = {
         ...(chName !== null ? { name: String(chName) } : {}),
         ...(chTagline !== null ? { tagline: String(chTagline) } : {}),
         ...(chLive !== null ? { liveText: String(chLive) } : {}),
+        ...(visChk ? { visible: visChk.checked !== false } : {}),
+        ...(liveChk ? { showLiveIndicator: liveChk.checked !== false } : {}),
       };
     }
 
@@ -987,12 +1223,25 @@ export function mountSceneControls(container, opts = {}) {
       const cams = Math.max(1, Math.min(8, Number(fd.get('chill.podcastCameras') || 2)));
       const host = listDrafts.speakers[0] || { name: 'HOST // PRESENTADOR', state: 'normal' };
       const guests = listDrafts.speakers.slice(1);
+      const prevVdo = curTexts.chill?.vdoNinja || {};
+      const prevEmbeds = Array.isArray(prevVdo.embedSlots) ? prevVdo.embedSlots : [];
+      const prevUrls = Array.isArray(prevVdo.customUrls) ? prevVdo.customUrls : [];
+      const embedSlots = Array.from({ length: 8 }, (_, idx) => {
+        const chk = form.querySelector(`[name="chill.vdoNinja.embedSlots.${idx}"]`);
+        return chk ? Boolean(chk.checked) : Boolean(prevEmbeds[idx]);
+      });
+      const customUrls = Array.from({ length: 8 }, (_, idx) => {
+        const val = fd.get(`chill.vdoNinja.customUrls.${idx}`);
+        return val !== null ? String(val).trim() : String(prevUrls[idx] || '');
+      });
       patch.oss = { mainCamLabel: host.name };
       patch.chill = {
         podcastCameras: cams,
         podcastTitle: String(fd.get('chill.podcastTitle') || ''),
         episodeBadge: String(fd.get('chill.episodeBadge') || 'EP. 01'),
         episodeTopic: String(fd.get('chill.episodeTopic') || ''),
+        calloutLabel: String(fd.get('chill.calloutLabel') || '💬 PREGUNTA EN DIRECTO'),
+        spotlightSlot: Math.max(0, Math.min(8, Number(fd.get('chill.spotlightSlot') || 0))),
         camCountSingular: String(fd.get('chill.camCountSingular') || 'CÁMARA'),
         camCountLabel: String(fd.get('chill.camCountLabel') || 'CÁMARAS'),
         statusLabels: {
@@ -1003,6 +1252,15 @@ export function mountSceneControls(container, opts = {}) {
         guestNameplates: guests.map((g) => g.name),
         guestRoles: guests.map((g) => g.role),
         speakerStates: listDrafts.speakers.map((s) => s.state || 'normal'),
+        vdoNinja: {
+          enabled: Boolean(form.querySelector('[name="chill.vdoNinja.enabled"]')?.checked),
+          room: sanitizeVdoRoom(fd.get('chill.vdoNinja.room')),
+          password: String(fd.get('chill.vdoNinja.password') || ''),
+          quality: fd.get('chill.vdoNinja.quality') === '720p' ? '720p' : '1080p',
+          proAudio: Boolean(form.querySelector('[name="chill.vdoNinja.proAudio"]')?.checked),
+          embedSlots,
+          customUrls,
+        },
       };
     } else if (family === 'pomodoro') {
       patch.cozy = {
@@ -1015,6 +1273,8 @@ export function mountSceneControls(container, opts = {}) {
         subtitle: String(fd.get('pomodoro.subtitle') || ''),
         cycleTotal: Math.max(1, Math.min(12, Number(fd.get('pomodoro.cycleTotal') || 4))),
         showChatPanel: form.querySelector('[name="pomodoro.showChatPanel"]')?.checked !== false,
+        autoAdvance: Boolean(form.querySelector('[name="pomodoro.autoAdvance"]')?.checked),
+        chimeEnabled: form.querySelector('[name="pomodoro.chimeEnabled"]')?.checked !== false,
         tasks: listDrafts.tasks.map((t) => ({ text: t.text, done: Boolean(t.done) })),
         ...(fd.get('pomodoro.modeLabels.focus') !== null ? {
           modeLabels: {
@@ -1066,6 +1326,7 @@ export function mountSceneControls(container, opts = {}) {
         patch.print.settings = String(fd.get('print.settings') || '');
         if (skey === 'print-design') {
           patch.print.camCorner = String(fd.get('print.camCorner') || curTexts.print?.camCorner || 'br');
+          patch.print.camSize = String(fd.get('print.camSize') || curTexts.print?.camSize || 'md');
           patch.print.showCam = fd.get('print.showCam') !== null ? fd.get('print.showCam') !== 'false' : (curTexts.print?.showCam !== false);
         } else {
           patch.print.showAuxView = form.querySelector('[name="print.showAuxView"]')?.checked !== false;
@@ -1096,6 +1357,7 @@ export function mountSceneControls(container, opts = {}) {
         patch.art.canvasLabel = String(fd.get('art.canvasLabel') || '');
         patch.art.faceLabel = String(fd.get('art.faceLabel') || '');
         patch.art.showChatPanel = form.querySelector('[name="art.showChatPanel"]')?.checked !== false;
+        patch.art.paletteColors = [0, 1, 2].map((i) => String(fd.get(`art.paletteColors.${i}`) || '').trim());
       }
     } else if (family === 'starting') {
       patch.startingSoon = {
@@ -1151,6 +1413,7 @@ export function mountSceneControls(container, opts = {}) {
         chatStatus: String(fd.get('chill.chatStatus') || ''),
         subtitle: String(fd.get('chill.subtitle') || ''),
         topic: String(fd.get('chill.topic') || ''),
+        calloutLabel: String(fd.get('chill.calloutLabel') || '💬 PREGUNTA EN DIRECTO'),
         chatSide: side,
       };
       if (skey === 'oss_chatting') {
@@ -1161,6 +1424,7 @@ export function mountSceneControls(container, opts = {}) {
           topicBadge: String(fd.get('oss.topicBadge') || 'TEMA'),
         };
         patch.chill.chatTitle = String(fd.get('chill.chatTitle') || '');
+        patch.chill.footerBadge = String(fd.get('chill.footerBadge') || 'CHARLA EN DIRECTO');
       } else if (skey === 'cozy_cafe') {
         patch.cozy = {
           showChatPanel: showChat,
@@ -1180,6 +1444,7 @@ export function mountSceneControls(container, opts = {}) {
       patch.oss = {
         desktopLayout: String(fd.get('oss.desktopLayout') || curTexts.oss?.desktopLayout || 'pip'),
         camCorner: String(fd.get('oss.camCorner') || curTexts.oss?.camCorner || 'br'),
+        camSize: String(fd.get('oss.camSize') || curTexts.oss?.camSize || 'md'),
         showCam: fd.get('oss.showCam') !== null ? fd.get('oss.showCam') !== 'false' : (curTexts.oss?.showCam !== false),
         screenCamLabel: String(fd.get('oss.screenCamLabel') || ''),
         desktopCam: String(fd.get('oss.desktopCam') || ''),
@@ -1193,6 +1458,7 @@ export function mountSceneControls(container, opts = {}) {
         badgeText: String(fd.get('game.badgeText') || ''),
         camLabel: String(fd.get('game.camLabel') || ''),
         camCorner: String(fd.get('game.camCorner') || curTexts.game?.camCorner || (skey === 'game' ? 'br' : 'bl')),
+        camSize: String(fd.get('game.camSize') || curTexts.game?.camSize || 'md'),
         showCam: fd.get('game.showCam') !== null ? fd.get('game.showCam') !== 'false' : (curTexts.game?.showCam !== false),
       };
       if (skey === 'gamer_gameplay') {
@@ -1340,6 +1606,8 @@ export function mountSceneControls(container, opts = {}) {
         <div style="display:flex;gap:5px;align-items:center;">
           <input class="oss-input oss-input-sm" style="flex:1;" data-stat-field="label" data-idx="${i}" value="${esc(stItem.label)}" placeholder="Etiqueta (ej: RANGO)">
           <input class="oss-input oss-input-sm" style="flex:1;" data-stat-field="value" data-idx="${i}" value="${esc(stItem.value)}" placeholder="Valor (ej: ORO II)">
+          <button type="button" class="oss-btn oss-btn-sm" data-stat-step="-1" data-idx="${i}" title="Restar 1 al primer número">-1</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-stat-step="1" data-idx="${i}" title="Sumar 1 al primer número">+1</button>
           <button type="button" class="oss-btn oss-btn-sm" data-list-del="stats" data-idx="${i}">🗑️</button>
         </div>
       `).join('');
@@ -1348,6 +1616,17 @@ export function mountSceneControls(container, opts = {}) {
           listDrafts.stats[Number(inp.dataset.idx)][inp.dataset.statField] = inp.value;
           markDirty();
           sendPreview(buildPatchFromForm(form, { previewSafe: true }));
+        });
+      });
+      statsEl.querySelectorAll('[data-stat-step]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const i = Number(btn.dataset.idx);
+          const delta = Number(btn.dataset.statStep || 1);
+          const nextVal = stepFirstInteger(listDrafts.stats[i]?.value || '0', delta);
+          listDrafts.stats[i].value = nextVal;
+          const inp = statsEl.querySelector(`[data-stat-field="value"][data-idx="${i}"]`);
+          if (inp) inp.value = nextVal;
+          await persistPatch(buildPatchFromForm(form), `📊 ${listDrafts.stats[i].label || 'Dato'}: ${nextVal}`);
         });
       });
     }
@@ -1493,10 +1772,11 @@ export function mountSceneControls(container, opts = {}) {
             const lbl = liveZone.querySelector('#sc-pomo-cycle-lbl');
             if (lbl) lbl.textContent = `${nxt} / ${cycTot}`;
           }
-        } else if (family === 'speedrun' && act === 'inc_attempt') {
+        } else if (family === 'speedrun' && (act === 'inc_attempt' || act === 'dec_attempt')) {
           const attInp = form.querySelector('input[name="speedrun.attemptNumber"]');
           if (attInp) {
-            const nextAtt = Math.max(1, Number(attInp.value || 1) + 1);
+            const delta = act === 'dec_attempt' ? -1 : 1;
+            const nextAtt = Math.max(1, Number(attInp.value || 1) + delta);
             attInp.value = String(nextAtt);
             if (!curTexts.speedrun) curTexts.speedrun = {};
             curTexts.speedrun.attemptNumber = nextAtt;
@@ -1522,6 +1802,92 @@ export function mountSceneControls(container, opts = {}) {
         const act = btn.dataset.scConfirmCtrl;
         sendControl(act, {});
         showToast(`↺ Acción confirmada en OBS: ${act}`);
+      });
+    });
+
+    liveZone.querySelectorAll('[data-sc-confirm-zero]').forEach((btn) => {
+      armTwoStepButton(btn, btn.dataset.confirmLabel || '⚠️ ¿Poner a 00:00?', () => {
+        sendControl('set_time', { seconds: 0 });
+        showToast('🔥 ¡Cuenta atrás llevada a 00:00!');
+      });
+    });
+
+    // Spotlight Podcast en directo
+    liveZone.querySelectorAll('[data-spotlight-slot]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const slot = Number(btn.dataset.spotlightSlot || 0);
+        const inp = form.querySelector('input[name="chill.spotlightSlot"]');
+        if (inp) inp.value = String(slot);
+        sendControl('set_spotlight', { slot });
+        await persistPatch({ chill: { spotlightSlot: slot } }, slot ? `⭐ Spotlight en ponente #${slot}` : '⭐ Spotlight desactivado');
+        render();
+      });
+    });
+
+    // Callout / Pregunta en pantalla en directo (Podcast & Chat)
+    const calloutInp = liveZone.querySelector('[data-callout-input]');
+    const calloutShowBtn = liveZone.querySelector('[data-callout-show]');
+    const calloutHideBtn = liveZone.querySelector('[data-callout-hide]');
+    if (calloutShowBtn && calloutInp) {
+      calloutShowBtn.addEventListener('click', async () => {
+        const text = String(calloutInp.value || '').trim();
+        const label = String(form.querySelector('input[name="chill.calloutLabel"]')?.value || '💬 PREGUNTA EN DIRECTO');
+        if (!text) {
+          showToast('Escribe primero una pregunta o aviso para mostrar en pantalla', 'error');
+          calloutInp.focus();
+          return;
+        }
+        sendControl('show_callout', { text, label });
+        await persistPatch({ chill: { calloutVisible: true, calloutText: text, calloutLabel: label } }, '📢 Pregunta mostrada en pantalla');
+      });
+    }
+    if (calloutHideBtn) {
+      calloutHideBtn.addEventListener('click', async () => {
+        sendControl('hide_callout', {});
+        await persistPatch({ chill: { calloutVisible: false } }, '✕ Aviso ocultado');
+      });
+    }
+
+    // Progreso y ETA rápidos de Print
+    const applyPrintPct = async (nextPct) => {
+      const pct = Math.max(0, Math.min(100, Math.round(nextPct)));
+      const inp = form.querySelector('input[name="print.progress"]');
+      if (inp) inp.value = String(pct);
+      const lbl = liveZone.querySelector('#sc-print-pct-lbl');
+      if (lbl) lbl.textContent = `${pct}%`;
+      sendControl('set_progress', { progress: pct });
+      await persistPatch({ print: { progress: pct } }, `🖨️ Progreso: ${pct}%`);
+    };
+    liveZone.querySelectorAll('[data-print-pct-delta]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const cur = Number(form.querySelector('input[name="print.progress"]')?.value || 0);
+        await applyPrintPct(cur + Number(btn.dataset.printPctDelta || 0));
+      });
+    });
+    liveZone.querySelectorAll('[data-print-pct-set]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await applyPrintPct(Number(btn.dataset.printPctSet || 100));
+      });
+    });
+    liveZone.querySelectorAll('[data-print-eta]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const eta = btn.dataset.printEta;
+        const inp = form.querySelector('input[name="print.eta"]');
+        if (inp) inp.value = eta;
+        await persistPatch(buildPatchFromForm(form), `⏱️ ETA ajustado a ${eta}`);
+      });
+    });
+
+    // Presets Mood & Música en Cozy Café
+    liveZone.querySelectorAll('[data-cafe-mood]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const mood = btn.dataset.cafeMood;
+        const music = btn.dataset.cafeMusic;
+        const mInp = form.querySelector('input[name="cozy.moodText"]');
+        const muInp = form.querySelector('input[name="cozy.musicLabel"]');
+        if (mInp) mInp.value = mood;
+        if (muInp) muInp.value = music;
+        await persistPatch(buildPatchFromForm(form), `☕ Ambiente: ${mood}`);
       });
     });
 
@@ -1595,6 +1961,20 @@ export function mountSceneControls(container, opts = {}) {
       });
     });
 
+    liveZone.querySelectorAll('[data-pip-size]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const size = btn.dataset.pipSize;
+        const prefix = btn.dataset.pipPrefix;
+        const szInp = liveZone.querySelector(`input[name="${prefix}.camSize"]`);
+        const sInp = liveZone.querySelector(`input[name="${prefix}.showCam"]`);
+        if (szInp) szInp.value = size;
+        if (sInp) sInp.value = 'true';
+        sendControl('set_cam_layout', { size, showCam: true });
+        await persistPatch({ [prefix]: { camSize: size, showCam: true } }, `📐 Tamaño PiP: ${size.toUpperCase()}`);
+        render();
+      });
+    });
+
     liveZone.querySelectorAll('[data-pip-toggle]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const prefix = btn.dataset.pipToggle;
@@ -1660,6 +2040,94 @@ export function mountSceneControls(container, opts = {}) {
         render();
       });
     });
+
+    // VDO.Ninja Studio (Podcast)
+    const getLiveVdoCfg = () => ({
+      enabled: Boolean(form.querySelector('[name="chill.vdoNinja.enabled"]')?.checked),
+      room: sanitizeVdoRoom(form.querySelector('[name="chill.vdoNinja.room"]')?.value),
+      password: String(form.querySelector('[name="chill.vdoNinja.password"]')?.value || ''),
+      quality: form.querySelector('[name="chill.vdoNinja.quality"]')?.value === '720p' ? '720p' : '1080p',
+      proAudio: Boolean(form.querySelector('[name="chill.vdoNinja.proAudio"]')?.checked),
+    });
+
+    const ensureRoomSlug = () => {
+      const inp = form.querySelector('[name="chill.vdoNinja.room"]');
+      let slug = sanitizeVdoRoom(inp?.value);
+      if (!slug && inp) {
+        slug = `oss-pod-${Math.random().toString(36).slice(2, 7)}`;
+        inp.value = slug;
+        markDirty();
+      }
+      return slug;
+    };
+
+    const genRoomBtn = form.querySelector('[data-vdo-gen-room]');
+    if (genRoomBtn) {
+      genRoomBtn.addEventListener('click', async () => {
+        const inp = form.querySelector('[name="chill.vdoNinja.room"]');
+        const slug = `oss-pod-${Math.random().toString(36).slice(2, 8)}`;
+        if (inp) inp.value = slug;
+        await persistPatch(buildPatchFromForm(form), `🎲 Sala VDO.Ninja generada: ${slug}`);
+        render();
+      });
+    }
+
+    const dirBtn = form.querySelector('[data-vdo-open-director]');
+    if (dirBtn) {
+      dirBtn.addEventListener('click', () => {
+        ensureRoomSlug();
+        const urls = buildVdoUrls(getLiveVdoCfg(), 0);
+        if (urls.directorUrl) window.open(urls.directorUrl, '_blank', 'noopener,noreferrer');
+      });
+    }
+
+    form.querySelectorAll('[data-vdo-copy-url]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ensureRoomSlug();
+        const urls = buildVdoUrls(getLiveVdoCfg(), 0);
+        copyTextWithButtonFeedback(btn, urls.roomInviteUrl, '📋 Enlace general de sala VDO.Ninja copiado');
+      });
+    });
+
+    form.querySelectorAll('[data-vdo-copy-slot]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.vdoCopySlot || 0);
+        const kind = btn.dataset.vdoKind === 'view' ? 'view' : 'push';
+        ensureRoomSlug();
+        const cfg = getLiveVdoCfg();
+        const label = listDrafts.speakers[idx]?.name || (idx === 0 ? 'Host' : `Invitado ${idx}`);
+        const urls = buildVdoUrls(cfg, idx, label);
+        const url = kind === 'view' ? urls.viewUrl : urls.pushUrl;
+        copyTextWithButtonFeedback(
+          btn,
+          url,
+          kind === 'view' ? `📺 URL OBS copiada (${label})` : `📋 Enlace de invitación copiado (${label})`,
+        );
+      });
+    });
+
+    // Art Studio 3-color palette pickers
+    form.querySelectorAll('[data-art-swatch]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const idx = Number(inp.dataset.artSwatch);
+        const hidden = form.querySelector(`input[name="art.paletteColors.${idx}"]`);
+        if (hidden) hidden.value = inp.value;
+        markDirty();
+        sendPreview(buildPatchFromForm(form, { previewSafe: true }));
+      });
+    });
+
+    const artResetBtn = form.querySelector('[data-art-palette-reset]');
+    if (artResetBtn) {
+      artResetBtn.addEventListener('click', async () => {
+        [0, 1, 2].forEach((i) => {
+          const h = form.querySelector(`input[name="art.paletteColors.${i}"]`);
+          if (h) h.value = '';
+        });
+        await persistPatch(buildPatchFromForm(form), '🎨 Paleta sincronizada con el tema activo');
+        render();
+      });
+    }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();

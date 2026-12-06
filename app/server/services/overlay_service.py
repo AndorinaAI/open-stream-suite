@@ -135,7 +135,20 @@ DEFAULT_OVERLAY_TEXTS = {
             "normal",
             "normal",
             "normal"
-        ]
+        ],
+        "calloutLabel": "💬 PREGUNTA EN DIRECTO",
+        "calloutText": "",
+        "calloutVisible": False,
+        "spotlightSlot": 0,
+        "vdoNinja": {
+            "enabled": False,
+            "room": "",
+            "password": "",
+            "quality": "1080p",
+            "proAudio": False,
+            "embedSlots": [False, False, False, False, False, False, False, False],
+            "customUrls": ["", "", "", "", "", "", "", ""]
+        }
     },
     "startingSoon": {
         "title": "EL STREAM EMPIEZA PRONTO",
@@ -203,6 +216,8 @@ DEFAULT_OVERLAY_TEXTS = {
             "shortBreak": "DESCANSO CORTO",
             "longBreak": "DESCANSO LARGO"
         },
+        "autoAdvance": False,
+        "chimeEnabled": True,
         "tasks": [
             {"text": "Revisar objetivos de la sesión", "done": False},
             {"text": "Bloque principal de trabajo", "done": False},
@@ -249,7 +264,8 @@ DEFAULT_OVERLAY_TEXTS = {
         "currentPhase": "BOCETO",
         "phases": ["BOCETO", "LINEART", "COLOR", "SOMBRAS", "DETALLES"],
         "detail": "Tinta · Acuarela · Trazo",
-        "showChatPanel": True
+        "showChatPanel": True,
+        "paletteColors": ["", "", ""]
     },
     "oss": {
         "mainCamLabel": "CÁMARA PRINCIPAL",

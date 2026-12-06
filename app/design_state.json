@@ -2,7 +2,7 @@
   "version": 5,
   "global": {
     "theme": "pcb_classic",
-    "shape": "maker_blueprint",
+    "shape": "maker_circuit_pcb",
     "overrides": {},
     "backdrop": {
       "mode": "none",

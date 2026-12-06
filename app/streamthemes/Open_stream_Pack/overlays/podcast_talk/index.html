@@ -83,6 +83,62 @@
         font-size: 0.85em;
         letter-spacing: 0.05em;
       }
+
+      .oss-vdo-frame {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: transparent;
+        z-index: 2;
+      }
+
+      .oss-podcast-card {
+        transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .oss-podcast-card.is-spotlight {
+        transform: scale(1.024);
+        z-index: 4;
+        border-color: var(--oss-accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--oss-accent) 55%, transparent), var(--oss-shadow);
+      }
+
+      .oss-podcast-card.is-dimmed {
+        opacity: 0.68;
+        filter: saturate(0.75);
+      }
+
+      .oss-podcast-callout {
+        position: fixed;
+        left: 50%;
+        bottom: 84px;
+        transform: translateX(-50%);
+        z-index: 9;
+        width: min(92vw, 1180px);
+        padding: 10px 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .oss-callout-badge {
+        font-size: 0.74em;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .oss-callout-text {
+        font-size: 1em;
+        font-weight: 700;
+        color: var(--oss-text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
     }
   </style>
 </head>
@@ -147,6 +203,10 @@
         </div>
       </div>
     </main>
+    <div id="podcast-callout" class="oss-podcast-callout is-hidden" data-oss-surface="compact">
+      <span id="podcast-callout-label" class="oss-callout-badge" data-oss-pill data-text-key="chill.calloutLabel">💬 PREGUNTA EN DIRECTO</span>
+      <span id="podcast-callout-text" class="oss-callout-text"></span>
+    </div>
     <footer class="oss-bottombar" data-oss-bar>
       <span class="oss-bar-truncate oss-podcast-topic" data-oss-badge data-text-key="chill.episodeTopic">Mesa redonda con la comunidad</span>
       <span id="podcast-cam-count" class="oss-podcast-count" data-oss-muted><span id="podcast-cam-num">2</span> <span id="podcast-cam-unit" data-text-key="chill.camCountLabel">CÁMARAS</span></span>
@@ -160,12 +220,88 @@
     const grid = document.getElementById('podcast-grid');
     const camNumEl = document.getElementById('podcast-cam-num');
     const camUnitEl = document.getElementById('podcast-cam-unit');
+    const calloutBox = document.getElementById('podcast-callout');
+    const calloutLabelEl = document.getElementById('podcast-callout-label');
+    const calloutTextEl = document.getElementById('podcast-callout-text');
     const speakerStates = ['normal', 'normal', 'normal', 'normal', 'normal', 'normal', 'normal', 'normal'];
+    let spotlightSlot = 0;
 
     let statusLabelsConfig = {};
     let camCountConfig = { singular: '', plural: '' };
 
     const isEn = () => String(document.documentElement.lang || '').toLowerCase().startsWith('en');
+
+    const sanitizeRoomSlug = (raw) => String(raw || '').trim().replace(/[^A-Za-z0-9_-]/g, '');
+
+    const buildVdoViewUrl = (cfg, slotIdx, cams) => {
+      if (!cfg || cfg.enabled !== true || slotIdx >= cams) return '';
+      const embedSlots = Array.isArray(cfg.embedSlots) ? cfg.embedSlots : [];
+      if (embedSlots[slotIdx] !== true) return '';
+      const customRaw = Array.isArray(cfg.customUrls) ? String(cfg.customUrls[slotIdx] || '').trim() : '';
+      if (customRaw && /^https:\/\/[a-zA-Z0-9.-]+/.test(customRaw)) {
+        return customRaw;
+      }
+      const room = sanitizeRoomSlug(cfg.room);
+      if (!room) return '';
+      const streamId = slotIdx === 0 ? 'host' : `guest${slotIdx}`;
+      const params = new URLSearchParams({
+        room,
+        view: streamId,
+        cleanoutput: '1',
+        autostart: '1',
+        transparent: '1',
+      });
+      if (cfg.password) params.set('password', String(cfg.password));
+      params.set('quality', cfg.quality === '720p' ? '1' : '2');
+      if (cfg.proAudio === true) params.set('proaudio', '1');
+      return `https://vdo.ninja/?${params.toString()}`;
+    };
+
+    const syncVdoIframes = (cfg, cams) => {
+      for (let slotIdx = 0; slotIdx < 8; slotIdx += 1) {
+        const card = grid.querySelector(`[data-cam-slot="${slotIdx + 1}"]`);
+        const hole = card?.querySelector('.oss-cam-hole');
+        if (!hole) continue;
+        const targetUrl = buildVdoViewUrl(cfg, slotIdx, cams);
+        let iframe = hole.querySelector('iframe.oss-vdo-frame');
+        if (!targetUrl) {
+          if (iframe) iframe.remove();
+          continue;
+        }
+        if (!iframe) {
+          iframe = document.createElement('iframe');
+          iframe.className = 'oss-vdo-frame';
+          iframe.allow = 'camera; microphone; autoplay; fullscreen; display-capture';
+          iframe.title = slotIdx === 0 ? 'VDO.Ninja Host' : `VDO.Ninja Guest ${slotIdx}`;
+          hole.appendChild(iframe);
+        }
+        if (iframe.dataset.vdoUrl !== targetUrl) {
+          iframe.dataset.vdoUrl = targetUrl;
+          iframe.src = targetUrl;
+        }
+      }
+    };
+
+    const applySpotlight = (slotNum) => {
+      spotlightSlot = Math.max(0, Math.min(8, Math.round(Number(slotNum) || 0)));
+      grid.querySelectorAll('.oss-podcast-card').forEach((card) => {
+        const cardSlot = Number(card.dataset.camSlot || 0);
+        const hidden = card.classList.contains('is-hidden');
+        card.classList.toggle('is-spotlight', !hidden && spotlightSlot > 0 && cardSlot === spotlightSlot);
+        card.classList.toggle('is-dimmed', !hidden && spotlightSlot > 0 && cardSlot !== spotlightSlot);
+      });
+    };
+
+    const applyCallout = (visible, text, label) => {
+      if (!calloutBox || !calloutTextEl) return;
+      const clean = String(text ?? '').trim();
+      const show = Boolean(visible) && clean !== '';
+      calloutTextEl.textContent = clean;
+      if (label !== undefined && calloutLabelEl && String(label).trim() !== '') {
+        calloutLabelEl.textContent = String(label).trim();
+      }
+      calloutBox.classList.toggle('is-hidden', !show);
+    };
 
     const statusLabel = (st) => {
       const configured = statusLabelsConfig?.[st];
@@ -268,8 +404,12 @@
           }
           applySpeakerState(idx);
         }
+
+        syncVdoIframes(cl.vdoNinja, cams);
+        applySpotlight(cl.spotlightSlot);
+        applyCallout(cl.calloutVisible, cl.calloutText, cl.calloutLabel);
       },
-      onControl(action, params) {
+      onControl(action, params = {}) {
         if (action === 'set_speaker_state') {
           const idx = Number(params?.slotIndex);
           const st = params?.state;
@@ -277,6 +417,12 @@
             speakerStates[idx] = st;
             applySpeakerState(idx);
           }
+        } else if (action === 'set_spotlight') {
+          applySpotlight(params?.slot);
+        } else if (action === 'show_callout') {
+          applyCallout(true, params?.text ?? '', params?.label);
+        } else if (action === 'hide_callout') {
+          applyCallout(false, '');
         }
       },
     });

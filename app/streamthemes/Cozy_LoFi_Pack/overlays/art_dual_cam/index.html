@@ -217,6 +217,20 @@
     const curPhasePillEl = document.getElementById('art-current-phase');
     const chatColEl = document.getElementById('art-chat-col');
     const livePillEl = document.getElementById('art-live-pill');
+    const swatchEls = [
+      document.querySelector('.art-swatch-1'),
+      document.querySelector('.art-swatch-2'),
+      document.querySelector('.art-swatch-3'),
+    ];
+
+    const applySwatches = (colors) => {
+      const list = Array.isArray(colors) ? colors : [];
+      swatchEls.forEach((el, idx) => {
+        if (!el) return;
+        const val = String(list[idx] ?? '').trim();
+        el.style.background = /^#[0-9a-fA-F]{6}$/.test(val) ? val : '';
+      });
+    };
 
     let phases = ['BOCETO', 'LINEART', 'COLOR', 'SOMBRAS', 'DETALLES'];
     let curIdx = 0;
@@ -287,6 +301,7 @@
         }
 
         renderPhases();
+        applySwatches(art.paletteColors);
       },
       onControl(action, params = {}) {
         if (!phases.length) return;
