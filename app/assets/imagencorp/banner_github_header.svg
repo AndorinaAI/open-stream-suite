@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400">
   <defs>
-    <!-- Gradientes principales -->
+    <!-- Primary gradients -->
     <linearGradient id="bCyan" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#38BDF8"/>
       <stop offset="100%" stop-color="#57D6C4"/>
@@ -18,7 +18,7 @@
       <stop offset="100%" stop-color="#FF783F" stop-opacity="0"/>
     </linearGradient>
 
-    <!-- Fondo con gradiente sutil -->
+    <!-- Subtle obsidian radial background -->
     <radialGradient id="bBg" cx="50%" cy="30%" r="70%">
       <stop offset="0%" stop-color="#141922"/>
       <stop offset="60%" stop-color="#0B0E14"/>
@@ -26,14 +26,14 @@
     </radialGradient>
   </defs>
 
-  <!-- Fondo Obsidian -->
+  <!-- Obsidian Canvas -->
   <rect width="1280" height="400" fill="url(#bBg)"/>
 
-  <!-- Línea decorativa superior sutil -->
+  <!-- Top hairline accent -->
   <rect x="0" y="0" width="1280" height="2" fill="url(#bTopLine)"/>
 
-  <!-- Trama de puntos muy sutil (Matrix / Tech Grid) -->
-  <g opacity="0.08" fill="#57D6C4">
+  <!-- Subtle corner registration dots -->
+  <g opacity="0.10" fill="#57D6C4">
     <circle cx="160" cy="80" r="1.5"/><circle cx="240" cy="80" r="1.5"/><circle cx="320" cy="80" r="1.5"/>
     <circle cx="960" cy="80" r="1.5"/><circle cx="1040" cy="80" r="1.5"/><circle cx="1120" cy="80" r="1.5"/>
     <circle cx="160" cy="160" r="1.5"/><circle cx="240" cy="160" r="1.5"/><circle cx="320" cy="160" r="1.5"/>
@@ -44,84 +44,82 @@
     <circle cx="960" cy="320" r="1.5"/><circle cx="1040" cy="320" r="1.5"/><circle cx="1120" cy="320" r="1.5"/>
   </g>
 
-  <!-- ISOTIPO CENTRAL -->
-  <g transform="translate(640, 110)">
-    <!-- Glow sutil de fondo -->
-    <circle cx="0" cy="0" r="90" fill="#57D6C4" opacity="0.05" filter="blur(20px)"/>
+  <!-- CENTRAL ISOTYPE (scaled cleanly to leave breathing room above title) -->
+  <g transform="translate(640, 102) scale(0.76)">
+    <circle cx="0" cy="0" r="90" fill="#57D6C4" opacity="0.06"/>
 
-    <!-- Arco exterior 1: Broadcast ring (Cian) -->
-    <path d="M -78,-44 A 90,90 0 1,1 -78,44" 
-          fill="none" 
-          stroke="url(#bCyan)" 
-          stroke-width="18" 
+    <!-- Outer Broadcast Ring -->
+    <path d="M -78,-44 A 90,90 0 1,1 -78,44"
+          fill="none"
+          stroke="url(#bCyan)"
+          stroke-width="18"
           stroke-linecap="round"/>
 
-    <!-- Arco interior 2: Señal de transmisión (Coral) -->
-    <path d="M -48,-28 A 56,56 0 1,1 -48,28" 
-          fill="none" 
-          stroke="url(#bCoral)" 
-          stroke-width="14" 
+    <!-- Inner Signal Arc -->
+    <path d="M -48,-28 A 56,56 0 1,1 -48,28"
+          fill="none"
+          stroke="url(#bCoral)"
+          stroke-width="14"
           stroke-linecap="round"/>
 
-    <!-- Núcleo central: Triángulo Play / Emisor de Stream (Blanco puro) -->
-    <path d="M -13,-24 L 32,0 L -13,24 Z" 
-          fill="#FFFFFF" 
-          stroke="#FFFFFF" 
-          stroke-width="8" 
-          stroke-linejoin="round" 
+    <!-- Center Play / Trigger Prism -->
+    <path d="M -13,-24 L 32,0 L -13,24 Z"
+          fill="#FFFFFF"
+          stroke="#FFFFFF"
+          stroke-width="8"
+          stroke-linejoin="round"
           stroke-linecap="round"/>
   </g>
 
-  <!-- TÍTULO PRINCIPAL (CENTRADO) -->
-  <text x="640" y="235" 
+  <!-- MAIN TITLE -->
+  <text x="640" y="244"
         text-anchor="middle"
-        font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" 
-        font-size="46" 
-        font-weight="800" 
+        font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+        font-size="44"
+        font-weight="800"
         letter-spacing="2">
     <tspan fill="#F0F6FC">OPEN </tspan>
     <tspan fill="url(#bCyan)">STREAM </tspan>
     <tspan fill="#F0F6FC">SUITE</tspan>
   </text>
 
-  <!-- SUBTÍTULO / PROPÓSITO -->
-  <text x="640" y="275" 
+  <!-- SUBTITLE (ENGLISH) -->
+  <text x="640" y="282"
         text-anchor="middle"
-        font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" 
-        font-size="16" 
-        font-weight="500" 
-        letter-spacing="1" 
+        font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+        font-size="16"
+        font-weight="500"
+        letter-spacing="0.8"
         fill="#8B949E">
-    Suite de Control, Alertas, Overlays Modulares y Plugins de Decks para OBS Studio
+    Modular Overlays, Alerts, Live Controls &amp; Deck Plugins for OBS Studio
   </text>
 
-  <!-- BADGES Y METADATOS (CENTRADO) -->
-  <g transform="translate(640, 310)">
-    <!-- Grupo de badges centrado (total ancho aprox: 560px, desplazado -280) -->
-    <g transform="translate(-275, 0)">
-      <!-- Badge Versión -->
+  <!-- CENTERED METADATA BADGES (total width: 604px, centered via -302) -->
+  <g transform="translate(640, 314)">
+    <g transform="translate(-302, 0)">
+      <!-- Version Badge -->
       <g transform="translate(0, 0)">
-        <rect x="0" y="0" width="100" height="26" rx="6" fill="#161B22" stroke="#30363D" stroke-width="1"/>
-        <circle cx="14" cy="13" r="3.5" fill="#3FB950"/>
-        <text x="24" y="17" font-family="monospace" font-size="11" fill="#F0F6FC" font-weight="700">v1.0.4-α</text>
+        <rect x="0" y="0" width="108" height="28" rx="6" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+        <circle cx="16" cy="14" r="3.5" fill="#3FB950"/>
+        <text x="61" y="18" text-anchor="middle" font-family="monospace" font-size="11" fill="#F0F6FC" font-weight="700">v1.0.4-α</text>
       </g>
 
-      <!-- Badge 100% Local -->
-      <g transform="translate(110, 0)">
-        <rect x="0" y="0" width="105" height="26" rx="6" fill="#161B22" stroke="#30363D" stroke-width="1"/>
-        <text x="14" y="17" font-family="monospace" font-size="11" fill="#57D6C4" font-weight="700">100% LOCAL</text>
+      <!-- 100% Local Badge -->
+      <g transform="translate(120, 0)">
+        <rect x="0" y="0" width="112" height="28" rx="6" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+        <text x="56" y="18" text-anchor="middle" font-family="monospace" font-size="11" fill="#57D6C4" font-weight="700">100% LOCAL</text>
       </g>
 
-      <!-- Badge Decks Hardware -->
-      <g transform="translate(225, 0)">
-        <rect x="0" y="0" width="180" height="26" rx="6" fill="#161B22" stroke="#30363D" stroke-width="1"/>
-        <text x="14" y="17" font-family="monospace" font-size="11" fill="#FF9E3B" font-weight="700">AJAZZ · ELGATO · OPENDECK</text>
+      <!-- Hardware Decks Badge -->
+      <g transform="translate(244, 0)">
+        <rect x="0" y="0" width="224" height="28" rx="6" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+        <text x="112" y="18" text-anchor="middle" font-family="monospace" font-size="11" fill="#FF9E3B" font-weight="700">AJAZZ · ELGATO · OPENDECK</text>
       </g>
 
-      <!-- Badge Cero Nube -->
-      <g transform="translate(415, 0)">
-        <rect x="0" y="0" width="135" height="26" rx="6" fill="#161B22" stroke="#30363D" stroke-width="1"/>
-        <text x="14" y="17" font-family="monospace" font-size="11" fill="#A78BFA" font-weight="700">PRIVACIDAD TOTAL</text>
+      <!-- Zero Cloud Badge -->
+      <g transform="translate(480, 0)">
+        <rect x="0" y="0" width="124" height="28" rx="6" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+        <text x="62" y="18" text-anchor="middle" font-family="monospace" font-size="11" fill="#A78BFA" font-weight="700">ZERO CLOUD</text>
       </g>
     </g>
   </g>

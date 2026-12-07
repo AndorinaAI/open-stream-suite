@@ -42,8 +42,8 @@ El logotipo de **Open Stream Suite** ha sido diseñado bajo los principios del d
 Todos los archivos vectoriales SVG son matemáticamente precisos y se escalan a cualquier resolución sin pérdida de calidad.
 
 ### A. Cabeceras y Banners
-* **[banner_github_header.svg](./banner_github_header.svg)** (1280 × 400 px): Banner principal para la cabecera del `README.md` de GitHub, con fondo obsidian, isotipo central y badges oficiales.
-* **[banner_github_header.png](./banner_github_header.png)**: Renderizado rasterizado de alta definición listo para previsualización social o GitHub Releases.
+* **[banner_github_header.svg](./banner_github_header.svg)** / **[banner_github_header.png](./banner_github_header.png)** (1280 × 400 px): Banner principal en inglés para `README.md`, social previews y GitHub Releases.
+* **[banner_github_header.es.svg](./banner_github_header.es.svg)** / **[banner_github_header.es.png](./banner_github_header.es.png)** (1280 × 400 px): Versión en español para `README.es.md`.
 
 ### B. Logotipos Horizontales
 * **[logos/logo_horizontal.svg](./logos/logo_horizontal.svg)** (840 × 220 px): Isotipo + Tipografía "OPEN STREAM SUITE" + descriptor "MODULAR BROADCAST & OVERLAYS" + badges.
@@ -77,10 +77,10 @@ Capturas de pantalla reales en alta resolución (1920 × 1080 px) del software e
 
 ## 💡 5. Ejemplos de Inclusión en Markdown de GitHub
 
-### Añadir el Banner de Cabecera:
+### Añadir el Banner de Cabecera (ES):
 ```markdown
 <p align="center">
-  <img src="banner_github_header.png" alt="Open Stream Suite" width="100%">
+  <img src="banner_github_header.es.png" alt="Open Stream Suite" width="100%">
 </p>
 ```
 

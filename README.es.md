@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/assets/imagencorp/banner_github_header.png" alt="Open Stream Suite" width="100%">
+  <img src="app/assets/imagencorp/banner_github_header.es.png" alt="Open Stream Suite" width="100%">
 </p>
 
 <p align="center">

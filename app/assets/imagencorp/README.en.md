@@ -42,8 +42,8 @@ The **Open Stream Suite** logo is designed following contemporary software desig
 All SVG files are mathematically clean vectors that scale to any resolution without pixelation.
 
 ### A. Headers & Banners
-* **[banner_github_header.svg](./banner_github_header.svg)** (1280 × 400 px): Main banner for the GitHub `README.md` header with obsidian background and official badges.
-* **[banner_github_header.png](./banner_github_header.png)**: High-resolution raster rendering for social previews and GitHub Releases.
+* **[banner_github_header.svg](./banner_github_header.svg)** / **[banner_github_header.png](./banner_github_header.png)** (1280 × 400 px): English header banner for `README.md`, social previews, and GitHub Releases.
+* **[banner_github_header.es.svg](./banner_github_header.es.svg)** / **[banner_github_header.es.png](./banner_github_header.es.png)** (1280 × 400 px): Spanish header banner for `README.es.md`.
 
 ### B. Horizontal Logos
 * **[logos/logo_horizontal.svg](./logos/logo_horizontal.svg)** (840 × 220 px): Mark + Typography "OPEN STREAM SUITE" + subtitle "MODULAR BROADCAST & OVERLAYS" + badges.

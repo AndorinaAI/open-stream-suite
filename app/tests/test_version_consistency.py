@@ -75,9 +75,10 @@ class TestVersionConsistency(unittest.TestCase):
         Regresión: el banner decía «v1.0.0-α» y las guías «v1.0.2-alpha» con el
         proyecto ya en 1.0.3.
         """
-        banner = (APP / "assets" / "imagencorp" / "banner_github_header.svg").read_text(encoding="utf-8")
-        self.assertIn(f"v{VERSION.replace('-alpha', '-α')}", banner,
-                      "el banner de marca muestra una versión distinta a version.py")
+        for svg_name in ("banner_github_header.svg", "banner_github_header.es.svg"):
+            banner = (APP / "assets" / "imagencorp" / svg_name).read_text(encoding="utf-8")
+            self.assertIn(f"v{VERSION.replace('-alpha', '-α')}", banner,
+                          f"{svg_name} muestra una versión distinta a version.py")
         for name in ("INSTALACION_E_INICIO.md", "INSTALLATION_AND_STARTUP.md"):
             txt = (APP / "docs" / name).read_text(encoding="utf-8")
             self.assertIn(f"v{VERSION}", txt, f"{name}: el mockup del launcher muestra otra versión")
