@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, v5-dev]
   pull_request:
-    branches: [main, dev]
+    branches: [main, dev, v5-dev]
 
 permissions:
   contents: read
@@ -38,26 +38,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Regenerar el motor de apariencia
+      - name: Instalar dependencias
         working-directory: app
-        run: python scripts/build_theme_engine.py
-      - name: Los generados deben coincidir con el manifiesto
         run: |
-          if [ -n "$(git status --porcelain -- app/common/generated)" ]; then
-            echo "::error::app/common/generated esta desactualizado respecto al manifiesto."
-            echo "Ejecuta: cd app && python scripts/build_theme_engine.py"
-            git --no-pager diff -- app/common/generated
+          python -m pip install --upgrade pip
+          pip install aiohttp websockets requests Pillow
+      - name: Build and validate v5 generated CSS
+        working-directory: app
+        run: |
+          python -c "from server.services import design_service; res = design_service.build_assets(strict=True); assert not res['problems'], res['problems']"
+      - name: Ensure core/generated is up to date
+        run: |
+          if [ -n "$(git status --porcelain -- app/core/generated)" ]; then
+            echo "::error::app/core/generated is out of date relative to pack manifests."
+            git --no-pager diff -- app/core/generated
             exit 1
           fi
-      - name: El CSS de los temas debe salir de theme.json
-        working-directory: app
-        run: python scripts/regenerate_themes.py --check
-      - name: Todas las vistas cargan el mismo bloque de CSS
-        working-directory: app
-        run: python scripts/normalize_view_links.py --check
-      - name: Los presets de widget no llevan aspecto
-        working-directory: app
-        run: python scripts/migrate_theme_unification.py --check
 
   json-lint:
     runs-on: ubuntu-latest
