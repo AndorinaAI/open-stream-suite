@@ -42,7 +42,7 @@ The **Open Stream Suite** logo is designed following contemporary software desig
 All SVG files are mathematically clean vectors that scale to any resolution without pixelation.
 
 ### A. Headers & Banners
-* **[banner_github_header.svg](./banner_github_header.svg)** / **[banner_github_header.png](./banner_github_header.png)** (1280 × 400 px): English header banner for `README.md`, social previews, and GitHub Releases.
+* **[banner_github_header.en.svg](./banner_github_header.en.svg)** / **[banner_github_header.en.png](./banner_github_header.en.png)** (1280 × 400 px): English header banner for `README.md` and `README.en.md` (with `banner_github_header.{svg,png}` kept updated as alias).
 * **[banner_github_header.es.svg](./banner_github_header.es.svg)** / **[banner_github_header.es.png](./banner_github_header.es.png)** (1280 × 400 px): Spanish header banner for `README.es.md`.
 
 ### B. Horizontal Logos
@@ -80,7 +80,7 @@ Real high-resolution screenshots (1920 × 1080 px) of the software in action:
 ### Adding Header Banner:
 ```markdown
 <p align="center">
-  <img src="banner_github_header.png" alt="Open Stream Suite" width="100%">
+  <img src="banner_github_header.en.png" alt="Open Stream Suite" width="100%">
 </p>
 ```
 

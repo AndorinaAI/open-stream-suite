@@ -42,7 +42,7 @@ El logotipo de **Open Stream Suite** ha sido diseñado bajo los principios del d
 Todos los archivos vectoriales SVG son matemáticamente precisos y se escalan a cualquier resolución sin pérdida de calidad.
 
 ### A. Cabeceras y Banners
-* **[banner_github_header.svg](./banner_github_header.svg)** / **[banner_github_header.png](./banner_github_header.png)** (1280 × 400 px): Banner principal en inglés para `README.md`, social previews y GitHub Releases.
+* **[banner_github_header.en.svg](./banner_github_header.en.svg)** / **[banner_github_header.en.png](./banner_github_header.en.png)** (1280 × 400 px): Banner en inglés para `README.md` y `README.en.md` (con `banner_github_header.{svg,png}` mantenido como alias).
 * **[banner_github_header.es.svg](./banner_github_header.es.svg)** / **[banner_github_header.es.png](./banner_github_header.es.png)** (1280 × 400 px): Versión en español para `README.es.md`.
 
 ### B. Logotipos Horizontales
