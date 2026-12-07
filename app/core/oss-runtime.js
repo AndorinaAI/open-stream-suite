@@ -191,6 +191,30 @@ export async function initDesign({ target, onUpdate, connectWs = true, root = do
   let currentState = null;
   let previewActive = false;
   let lastOverrides = {};
+  let lastServerBootId = null;
+  let lastAssetsVersion = null;
+  let hasConnectedOnce = false;
+
+  const hotReloadCoreStylesheets = (version) => {
+    const v = String(version || Date.now());
+    document.querySelectorAll('link[rel="stylesheet"]').forEach((link) => {
+      const rawHref = link.getAttribute('href') || '';
+      if (!rawHref.includes('/core/oss-core.css') && !rawHref.includes('/core/generated/')) return;
+      try {
+        const u = new URL(link.href, window.location.origin);
+        u.searchParams.set('v', v);
+        const nextLink = link.cloneNode();
+        nextLink.href = u.toString();
+        const cleanup = () => {
+          if (link.parentNode) link.remove();
+        };
+        nextLink.addEventListener('load', cleanup, { once: true });
+        nextLink.addEventListener('error', cleanup, { once: true });
+        setTimeout(cleanup, 4000);
+        link.after(nextLink);
+      } catch (_) {}
+    });
+  };
 
   // Registrar preview antes del fetch inicial para evitar carreras durante la carga del iframe
   window.addEventListener('message', (ev) => {
@@ -220,6 +244,12 @@ export async function initDesign({ target, onUpdate, connectWs = true, root = do
       const res = await fetch('/api/design/state', { cache: 'no-store' });
       if (!res.ok) return null;
       const data = await res.json();
+      if (data.assetsVersion) {
+        if (lastAssetsVersion && lastAssetsVersion !== data.assetsVersion) {
+          hotReloadCoreStylesheets(data.assetsVersion);
+        }
+        lastAssetsVersion = data.assetsVersion;
+      }
       currentState = data.state || data;
       const eff = resolveEffectiveForTarget(currentState, target);
       if (queryTheme && !isPreview) eff.theme = queryTheme;
@@ -249,12 +279,42 @@ export async function initDesign({ target, onUpdate, connectWs = true, root = do
       } catch (_) {
         return;
       }
-      ws.onopen = () => { retry = 0; };
+      ws.onopen = () => {
+        retry = 0;
+        if (hasConnectedOnce && !previewActive) syncFromServer();
+        hasConnectedOnce = true;
+      };
       ws.onmessage = (ev) => {
         try {
           const msg = JSON.parse(ev.data);
-          if (msg.type === 'design_update') {
+          if (msg.type === 'system_status') {
+            if (msg.serverBootId) {
+              if (lastServerBootId && lastServerBootId !== msg.serverBootId && !isPreview) {
+                window.location.reload();
+                return;
+              }
+              lastServerBootId = msg.serverBootId;
+            }
+            if (msg.assetsVersion) {
+              if (lastAssetsVersion && lastAssetsVersion !== msg.assetsVersion) {
+                hotReloadCoreStylesheets(msg.assetsVersion);
+              }
+              lastAssetsVersion = msg.assetsVersion;
+            }
+          } else if (msg.type === 'design_assets_updated') {
+            if (msg.assetsVersion && msg.assetsVersion !== lastAssetsVersion) {
+              lastAssetsVersion = msg.assetsVersion;
+              hotReloadCoreStylesheets(msg.assetsVersion);
+            }
+            syncFromServer();
+          } else if (msg.type === 'design_update') {
             previewActive = false;
+            if (msg.assetsVersion) {
+              if (lastAssetsVersion && lastAssetsVersion !== msg.assetsVersion) {
+                hotReloadCoreStylesheets(msg.assetsVersion);
+              }
+              lastAssetsVersion = msg.assetsVersion;
+            }
             if (msg.state) {
               currentState = msg.state;
               const eff = resolveEffectiveForTarget(currentState, target);

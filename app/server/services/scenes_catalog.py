@@ -192,7 +192,9 @@ def _discover_pack_scenes(base_scenes: list[dict], alias_map: dict, def_themes: 
                 rel_dir,
                 f"{pack_id}/{rel_dir}",
             ]))
-            base_scenes.append({
+            entry_family = str(entry.get("family") or "").strip().lower()
+            entry_def_shape = str(entry.get("defaultShape") or "").strip()
+            scene_obj = {
                 "key": key,
                 "packId": pack_id,
                 "category": category,
@@ -201,7 +203,12 @@ def _discover_pack_scenes(base_scenes: list[dict], alias_map: dict, def_themes: 
                 "path": web_path,
                 "badge": badge,
                 "aliases": aliases,
-            })
+            }
+            if entry_family and _SAFE_KEY_RE.match(entry_family):
+                scene_obj["family"] = entry_family
+            if entry_def_shape and _SAFE_KEY_RE.match(entry_def_shape):
+                scene_obj["defaultShape"] = entry_def_shape
+            base_scenes.append(scene_obj)
             existing_paths.add(web_path)
             _register_aliases(key, aliases)
             entry_theme = str(entry.get("defaultTheme") or "").strip()
@@ -239,6 +246,9 @@ def _discover_pack_scenes(base_scenes: list[dict], alias_map: dict, def_themes: 
             raw_title = re.split(r"\s+[—|]\s+Open Stream Suite", raw_title, maxsplit=1)[0]
             name = _clean_scene_text(raw_title, fallback_title, 80)
 
+            m_family = re.search(r'<meta[^>]+name\s*=\s*["\']oss-scene-family["\'][^>]+content\s*=\s*["\']([a-zA-Z0-9_-]{1,32})["\']', head, re.I)
+            meta_family = m_family.group(1).lower() if m_family else ""
+
             category = rel_dir.split("/", 1)[0] if "/" in rel_dir else "custom"
             aliases = list(dict.fromkeys([
                 key,
@@ -247,7 +257,7 @@ def _discover_pack_scenes(base_scenes: list[dict], alias_map: dict, def_themes: 
                 rel_dir,
                 f"{pack_id}/{rel_dir}",
             ]))
-            base_scenes.append({
+            disc_obj = {
                 "key": key,
                 "packId": pack_id,
                 "category": _clean_scene_text(category, "custom", 32),
@@ -256,7 +266,10 @@ def _discover_pack_scenes(base_scenes: list[dict], alias_map: dict, def_themes: 
                 "path": web_path,
                 "badge": _clean_scene_text(key.upper(), "CUSTOM", 48),
                 "aliases": aliases,
-            })
+            }
+            if meta_family and _SAFE_KEY_RE.match(meta_family):
+                disc_obj["family"] = meta_family
+            base_scenes.append(disc_obj)
             existing_paths.add(web_path)
             _register_aliases(key, aliases)
             if pack_default_theme:

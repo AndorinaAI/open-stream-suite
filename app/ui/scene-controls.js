@@ -4,9 +4,14 @@
  * destructivas) de "📝 Configuración y Textos (Borrador)" (editar jamás reinicia relojes ni borra splits).
  */
 import { OverlayTextsAPI, esc, showToast } from './api-client.js';
+import { getObsPresence } from './obs-presence.js';
 
 export function detectSceneFamily(scene) {
   if (!scene) return 'custom';
+  const explicit = String(scene.family || '').trim().toLowerCase();
+  if (explicit && Object.prototype.hasOwnProperty.call(FAMILY_META, explicit)) {
+    return explicit;
+  }
   const k = String(scene.key || '').toLowerCase();
   const p = String(scene.path || '').toLowerCase();
   if (k.includes('podcast') || p.includes('podcast_talk')) return 'podcast';
@@ -26,7 +31,7 @@ export function detectSceneFamily(scene) {
 }
 
 const FAMILY_META = {
-  podcast: { title: '🎙️ Controles de Podcast / Entrevista', badge: '1-6+ CÁMARAS' },
+  podcast: { title: '🎙️ Controles de Podcast / Entrevista', badge: '1-8 CÁMARAS' },
   pomodoro: { title: '⏱️ Controles de Estudio Pomodoro', badge: 'LIVE-SAFE' },
   speedrun: { title: '🏁 Controles de Speedrun & Splits', badge: 'CRONO + SPLITS' },
   maker: { title: '🛠️ Controles de Taller Maker', badge: 'FASES DINÁMICAS' },
@@ -96,6 +101,25 @@ function armTwoStepButton(btn, confirmLabel, onConfirmed) {
 
 function sanitizeVdoRoom(raw) {
   return String(raw || '').trim().replace(/[^A-Za-z0-9_-]/g, '');
+}
+
+function speakerShortLabel(spk, idx) {
+  const clean = String(spk?.name || '').trim();
+  if (spk?.isHost || idx === 0) {
+    if (!clean || /^host(\s*\/\/.*)?$/i.test(clean) || /^c[aá]mara principal$/i.test(clean)) return 'Host';
+    return clean.slice(0, 14);
+  }
+  if (!clean) return `Inv.${idx}`;
+  return clean.slice(0, 14);
+}
+
+function speakerVdoLabel(spk, idx) {
+  const clean = String(spk?.name || '').trim();
+  if (spk?.isHost || idx === 0) {
+    if (!clean || /^host$/i.test(clean)) return 'Host (#1)';
+    return `Host · ${clean}`;
+  }
+  return `#${idx + 1} · ${clean || `Invitado ${idx}`}`;
 }
 
 function buildVdoUrls(vdoCfg = {}, slotIdx = 0, label = '') {
@@ -206,6 +230,7 @@ export function mountSceneControls(container, opts = {}) {
   let destroyed = false;
   let curTexts = JSON.parse(JSON.stringify(overlayTexts || {}));
   let customDiscoveredFields = [];
+  let customDiscoveredControls = [];
   let previewDebounceTimer = null;
   let dirty = false;
 
@@ -240,24 +265,23 @@ export function mountSceneControls(container, opts = {}) {
     const brb = curTexts.beRightBack || {};
     const ed = curTexts.ending || {};
 
-    const guests = Array.isArray(cl.guestNameplates) ? cl.guestNameplates : ['INVITADO 1', 'INVITADO 2', 'INVITADO 3', 'INVITADO 4'];
+    const guests = Array.isArray(cl.guestNameplates) ? cl.guestNameplates : [];
     const roles = Array.isArray(cl.guestRoles) ? cl.guestRoles : [];
     const states = Array.isArray(cl.speakerStates) ? cl.speakerStates : [];
     const camCount = Math.max(1, Math.min(8, Number(cl.podcastCameras || 2)));
+    const slotCount = Math.max(8, guests.length + 1, camCount);
     listDrafts.speakers = [
       {
         name: oss.mainCamLabel || 'HOST // PRESENTADOR',
         role: 'HOST',
         state: states[0] || 'normal',
         isHost: true,
-        active: true,
       },
-      ...Array.from({ length: Math.max(guests.length, camCount - 1, 5) }, (_, i) => ({
+      ...Array.from({ length: slotCount - 1 }, (_, i) => ({
         name: guests[i] ?? `INVITADO ${i + 1}`,
-        role: roles[i] ?? 'INVITADO',
+        role: roles[i] ?? '',
         state: states[i + 1] || 'normal',
         isHost: false,
-        active: i < camCount - 1,
       })),
     ];
 
@@ -326,16 +350,24 @@ export function mountSceneControls(container, opts = {}) {
     if (dBadge) dBadge.hidden = false;
   };
 
-  // Descubrir campos dinámicamente para escenas personalizadas / terceros
+  // Descubrir campos y controles declarativos dinámicamente para escenas personalizadas / terceros
   const onFieldReply = (ev) => {
     const m = ev?.data;
     if (destroyed || !m || m.type !== 'oss:scene-fields' || (m.sceneKey && m.sceneKey !== skey)) return;
     const keys = Array.isArray(m.fields) ? m.fields : [];
-    if (keys.length && family === 'custom') {
-      const prevStr = JSON.stringify(customDiscoveredFields.map((f) => f.key));
-      const nextStr = JSON.stringify(keys.map((f) => f.key));
+    const ctrls = Array.isArray(m.controls) ? m.controls : [];
+    if (family === 'custom' && (keys.length || ctrls.length)) {
+      const prevStr = JSON.stringify({
+        f: customDiscoveredFields.map((f) => [f.key, f.label || '']),
+        c: customDiscoveredControls.map((c) => c.action),
+      });
+      const nextStr = JSON.stringify({
+        f: keys.map((f) => [f.key, f.label || '']),
+        c: ctrls.map((c) => c.action),
+      });
       if (prevStr !== nextStr) {
         customDiscoveredFields = keys;
+        customDiscoveredControls = ctrls;
         render();
       }
     }
@@ -419,11 +451,12 @@ export function mountSceneControls(container, opts = {}) {
     if (family === 'podcast') {
       const cams = Math.max(1, Math.min(8, Number(cl.podcastCameras || 2)));
       const spotSlot = Math.max(0, Math.min(8, Number(cl.spotlightSlot || 0)));
+      const activeSpeakers = listDrafts.speakers.slice(0, cams);
       return `
         <div class="oss-field">
-          <label class="oss-label">Número de Cámaras en Pantalla (1 a 6+ sin achatar 16:9)</label>
+          <label class="oss-label">Número de Cámaras en Pantalla (1 a 8 sin deformar 16:9)</label>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${[1, 2, 3, 4, 5, 6].map((n) => `
+            ${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `
               <button type="button" class="oss-btn oss-btn-sm ${cams === n ? 'oss-btn-primary' : ''}" data-sc-cams="${n}">
                 🎙️ ${n} ${n === 1 ? 'Solo' : 'Cams'}
               </button>
@@ -431,9 +464,9 @@ export function mountSceneControls(container, opts = {}) {
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          ${listDrafts.speakers.slice(0, cams).map((s, idx) => `
+          ${activeSpeakers.map((s, idx) => `
             <div style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid var(--ui-border);border-radius:8px;font-size:11px;">
-              <b>${esc(s.isHost ? 'Host' : `Inv.${idx}`)}:</b>
+              <b data-spk-label="${idx}">${esc(speakerShortLabel(s, idx))}</b>
               <button type="button" class="oss-btn oss-btn-sm ${s.state === 'speaking' ? 'oss-btn-primary' : ''}" data-spk-state="speaking" data-spk-idx="${idx}" title="Resaltar hablando">🎙️</button>
               <button type="button" class="oss-btn oss-btn-sm ${s.state === 'muted' ? 'oss-btn-danger' : ''}" data-spk-state="muted" data-spk-idx="${idx}" title="Marcar mute">🔇</button>
               <button type="button" class="oss-btn oss-btn-sm ${s.state === 'normal' ? 'oss-btn-primary' : ''}" data-spk-state="normal" data-spk-idx="${idx}" title="Estado normal">●</button>
@@ -441,11 +474,11 @@ export function mountSceneControls(container, opts = {}) {
           `).join('')}
         </div>
         <div class="oss-field">
-          <label class="oss-label">⭐ Spotlight / Enfoque de Ponente en directo</label>
+          <label class="oss-label">⭐ Spotlight / Enfoque de Ponente en directo (${cams} activos)</label>
           <div style="display:flex;gap:5px;flex-wrap:wrap;">
             <button type="button" class="oss-btn oss-btn-sm ${spotSlot === 0 ? 'oss-btn-primary' : ''}" data-spotlight-slot="0">Todos igual</button>
-            ${listDrafts.speakers.slice(0, cams).map((s, idx) => `
-              <button type="button" class="oss-btn oss-btn-sm ${spotSlot === idx + 1 ? 'oss-btn-primary' : ''}" data-spotlight-slot="${idx + 1}">⭐ ${esc(s.isHost ? 'Host' : `Inv.${idx}`)}</button>
+            ${activeSpeakers.map((s, idx) => `
+              <button type="button" class="oss-btn oss-btn-sm ${spotSlot === idx + 1 ? 'oss-btn-primary' : ''}" data-spotlight-slot="${idx + 1}">⭐ <span data-spot-label="${idx}">${esc(speakerShortLabel(s, idx))}</span></button>
             `).join('')}
           </div>
         </div>
@@ -518,11 +551,13 @@ export function mountSceneControls(container, opts = {}) {
         </div>
         ${family === 'print' ? `
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <span class="oss-label" style="margin:0;">Progreso: <b id="sc-print-pct-lbl">${Math.max(0, Math.min(100, Number(pr.progress ?? 45)))}%</b></span>
-            <button type="button" class="oss-btn oss-btn-sm" data-print-pct-delta="-10">-10%</button>
-            <button type="button" class="oss-btn oss-btn-sm" data-print-pct-delta="10">+10%</button>
-            <button type="button" class="oss-btn oss-btn-sm" data-print-pct-set="100">✓ 100%</button>
-            <span class="oss-label" style="margin:0 0 0 6px;">ETA:</span>
+            ${skey === 'print-machine' ? `
+              <span class="oss-label" style="margin:0;">Progreso: <b id="sc-print-pct-lbl">${Math.max(0, Math.min(100, Number(pr.progress ?? 45)))}%</b></span>
+              <button type="button" class="oss-btn oss-btn-sm" data-print-pct-delta="-10">-10%</button>
+              <button type="button" class="oss-btn oss-btn-sm" data-print-pct-delta="10">+10%</button>
+              <button type="button" class="oss-btn oss-btn-sm" data-print-pct-set="100">✓ 100%</button>
+              <span class="oss-label" style="margin:0 0 0 6px;">ETA:</span>
+            ` : '<span class="oss-label" style="margin:0;">ETA rápido:</span>'}
             ${['15m', '30m', '1h', '2h'].map((e) => `<button type="button" class="oss-btn oss-btn-sm" data-print-eta="${e}">${e}</button>`).join('')}
           </div>
         ` : ''}
@@ -532,6 +567,7 @@ export function mountSceneControls(container, opts = {}) {
 
     if (family === 'starting' || family === 'brb') {
       const secName = family === 'starting' ? 'startingSoon' : 'beRightBack';
+      const autoSwitchOn = family === 'starting' && st.autoSwitchObsScene === true && String(st.targetObsScene || '').trim() !== '';
       return `
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <button type="button" class="oss-btn oss-btn-primary oss-btn-sm" data-sc-ctrl="start">▶ Iniciar reloj</button>
@@ -543,6 +579,7 @@ export function mountSceneControls(container, opts = {}) {
           <button type="button" class="oss-btn oss-btn-sm" data-sc-confirm-ctrl="reset" data-confirm-label="⚠️ ¿Reiniciar cuenta atrás?">↺ Reiniciar</button>
           ${family === 'starting' ? `<button type="button" class="oss-btn oss-btn-sm" data-sc-confirm-zero data-confirm-label="⚠️ ¿Poner a 00:00 ya?">🔥 ¡Arrancamos ya!</button>` : ''}
         </div>
+        ${autoSwitchOn ? `<div style="font-size:11px;color:var(--ui-accent,#57d6c4);">🎬 Al llegar a <b>00:00</b> saltará automáticamente a la escena OBS: <b>${esc(String(st.targetObsScene || '').trim())}</b> (+${Math.max(0, Math.min(30, Number(st.autoSwitchDelaySeconds ?? 2) || 0))}s)</div>` : ''}
         <div style="font-size:11px;color:var(--ui-text-dim);">🔒 Seguridad: editar textos o minutos abajo <b>NO</b> reinicia el reloj en marcha. Usa <b>⏱️ Fijar tiempo del borrador</b> (2 clics) si quieres aplicarlo ya.</div>
       `;
     }
@@ -613,7 +650,19 @@ export function mountSceneControls(container, opts = {}) {
       `;
     }
 
-    return `<div style="font-size:12px;color:var(--ui-text-dim);">Esta escena personalizada escucha automáticamente sus campos de texto debajo.</div>`;
+    if (customDiscoveredControls.length) {
+      return `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          ${customDiscoveredControls.map((c, idx) => `
+            <button type="button" class="oss-btn oss-btn-sm ${idx === 0 ? 'oss-btn-primary' : ''}" data-custom-ctrl="${esc(c.action)}" data-custom-confirm="${esc(c.confirmLabel || '')}">
+              ${esc(c.icon || '⚡')} ${esc(c.label || c.action)}
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    return `<div style="font-size:12px;color:var(--ui-text-dim);">Esta escena personalizada escucha automáticamente sus campos <code>data-text-key</code> y acciones declaradas en <code>initScene({ controls })</code>.</div>`;
   };
 
   const renderDraftSectionHtml = () => {
@@ -650,9 +699,17 @@ export function mountSceneControls(container, opts = {}) {
           <div class="oss-field"><label class="oss-label">Etiqueta Pregunta en Pantalla</label><input class="oss-input oss-input-sm" name="chill.calloutLabel" value="${esc(cl.calloutLabel || '💬 PREGUNTA EN DIRECTO')}"></div>
         </div>
         <div class="oss-field">
-          <label class="oss-label">Participantes (Host + Invitados 1..N)</label>
+          <label class="oss-label">Participantes activos (${cams} de 8 cámaras)</label>
+          <div style="font-size:11px;color:var(--ui-text-dim);margin-bottom:6px;">
+            En pantalla se muestra: <b>Nombre · Etiqueta opcional</b> (ej. <i>Ana · Co-Host</i>). Deja la etiqueta vacía si solo quieres mostrar su nombre.
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;font-size:10px;font-weight:700;color:var(--ui-text-dim);letter-spacing:0.04em;margin-bottom:4px;padding:0 2px;">
+            <span style="min-width:46px;text-align:center;">CÁM</span>
+            <span style="flex:1.4;">NOMBRE EN PANTALLA</span>
+            <span style="flex:0.9;">ETIQUETA / CARGO (OPCIONAL)</span>
+          </div>
           <div id="sc-list-speakers" style="display:flex;flex-direction:column;gap:6px;"></div>
-          <button type="button" class="oss-btn oss-btn-sm" data-add-item="speakers" style="margin-top:6px;">➕ Añadir participante / cámara</button>
+          <button type="button" class="oss-btn oss-btn-sm" data-add-item="speakers" style="margin-top:6px;${cams >= 8 ? 'display:none;' : ''}">➕ Añadir cámara (${cams}/8)</button>
         </div>
         <div style="border:1px solid color-mix(in srgb,var(--ui-accent,#57d6c4) 35%,var(--ui-border));border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--ui-surface,#141a24) 60%,transparent);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -694,11 +751,9 @@ export function mountSceneControls(container, opts = {}) {
           </div>
           <div style="display:flex;flex-direction:column;gap:5px;">
             ${listDrafts.speakers.slice(0, cams).map((s, idx) => {
-              const slotUrls = buildVdoUrls(vdo, idx, s.name);
-              const tag = s.isHost ? 'Host' : `Invitado ${idx}`;
               return `
                 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:5px 8px;border:1px solid var(--ui-border);border-radius:8px;font-size:11px;">
-                  <span style="font-weight:700;min-width:92px;">${esc(tag)} · ${esc(s.name)}</span>
+                  <span style="font-weight:700;min-width:110px;" data-vdo-slot-label="${idx}">${esc(speakerVdoLabel(s, idx))}</span>
                   <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
                     <button type="button" class="oss-btn oss-btn-sm" data-vdo-copy-slot="${idx}" data-vdo-kind="push">📋 ${s.isHost ? 'Enlace Host' : 'Enlace Invitado'}</button>
                     <button type="button" class="oss-btn oss-btn-sm" data-vdo-copy-slot="${idx}" data-vdo-kind="view" title="Para añadir manualmente como Fuente Navegador en OBS si prefieres">📺 URL OBS</button>
@@ -716,7 +771,7 @@ export function mountSceneControls(container, opts = {}) {
             <div style="display:flex;flex-direction:column;gap:5px;margin-top:6px;">
               ${listDrafts.speakers.slice(0, cams).map((s, idx) => `
                 <div class="oss-field">
-                  <label class="oss-label">URL vista personalizada (${s.isHost ? 'Host' : `Invitado ${idx}`})</label>
+                  <label class="oss-label">URL vista personalizada (${esc(speakerVdoLabel(s, idx))})</label>
                   <input class="oss-input oss-input-sm" name="chill.vdoNinja.customUrls.${idx}" value="${esc(customUrls[idx] || '')}" placeholder="https://vdo.ninja/?view=...">
                 </div>
               `).join('')}
@@ -841,9 +896,11 @@ export function mountSceneControls(container, opts = {}) {
             <div class="oss-field"><label class="oss-label">ETA / Estado breve</label><input class="oss-input oss-input-sm" name="maker.eta" value="${esc(mk.eta || '')}"></div>
           ` : ''}
           ${family === 'print' ? `
-            <div class="oss-field"><label class="oss-label">Progreso Fabricación (%)</label><input type="number" min="0" max="100" class="oss-input oss-input-sm" name="print.progress" value="${esc(pr.progress ?? 45)}"></div>
             <div class="oss-field"><label class="oss-label">Tiempo Restante / ETA</label><input class="oss-input oss-input-sm" name="print.eta" value="${esc(pr.eta || '')}"></div>
-            <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Parámetros (Boquilla / Capa / Velocidad)</label><input class="oss-input oss-input-sm" name="print.settings" value="${esc(pr.settings || '')}"></div>
+            ${isMachine ? `
+              <div class="oss-field"><label class="oss-label">Progreso Fabricación (%)</label><input type="number" min="0" max="100" class="oss-input oss-input-sm" name="print.progress" value="${esc(pr.progress ?? 45)}"></div>
+              <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Parámetros (Boquilla / Capa / Velocidad)</label><input class="oss-input oss-input-sm" name="print.settings" value="${esc(pr.settings || '')}"></div>
+            ` : ''}
           ` : ''}
           <div class="oss-field"><label class="oss-label">Título del Panel</label><input class="oss-input oss-input-sm" name="${sec}.panelTitle" value="${esc(curObj.panelTitle || '')}"></div>
           ${family === 'art' ? `
@@ -915,6 +972,18 @@ export function mountSceneControls(container, opts = {}) {
 
     if (family === 'starting') {
       const mins = Math.max(1, Math.round((st.countdownSeconds || 300) / 60));
+      const pres = getObsPresence();
+      const obsScenes = Array.isArray(pres?.obsScenes) ? pres.obsScenes : [];
+      const obsConn = (pres?.connected || []).find((c) => c.sceneKey === skey && c.source === 'obs');
+      const lvl = typeof obsConn?.controlLevel === 'number' ? obsConn.controlLevel : null;
+      const delaySecs = Number.isFinite(Number(st.autoSwitchDelaySeconds))
+        ? Math.max(0, Math.min(30, Number(st.autoSwitchDelaySeconds)))
+        : 2;
+      const permNotice = lvl !== null && lvl >= 3
+        ? `<div style="font-size:11px;color:#86efac;">✅ Permisos de OBS listos (Nivel ${lvl}) — cambio automático operativo.</div>`
+        : (lvl !== null && lvl < 3
+          ? `<div style="font-size:11px;color:#fcd34d;">⚠️ Permiso insuficiente en OBS (Nivel ${lvl}/3): abre <i>Propiedades</i> de esta fuente en OBS → <i>Permisos de página</i> → <b>Acceso básico a OBS</b>.</div>`
+          : `<div style="font-size:11px;color:var(--ui-text-dim);">ℹ️ En OBS: clic derecho en esta fuente → <i>Propiedades</i> → <i>Permisos de página</i> → elige <b>Acceso básico a OBS</b> (sin plugins). Solo se dispara si esta escena está EN AIRE.</div>`);
       const ctxHtml = skey === 'cozy_starting' ? `
         <div class="oss-field"><label class="oss-label">Mood / Bebida</label><input class="oss-input oss-input-sm" name="cozy.moodText" value="${esc(cozy.moodText || '')}"></div>
         <div class="oss-field"><label class="oss-label">Música Lo-Fi sonando</label><input class="oss-input oss-input-sm" name="cozy.musicLabel" value="${esc(cozy.musicLabel || '')}"></div>
@@ -923,6 +992,8 @@ export function mountSceneControls(container, opts = {}) {
       ` : (skey === 'gamer_starting' ? `
         <div class="oss-field"><label class="oss-label">Juego / Título</label><input class="oss-input oss-input-sm" name="game.runTitle" value="${esc(gm.runTitle || '')}"></div>
         <div class="oss-field"><label class="oss-label">Categoría / Modo</label><input class="oss-input oss-input-sm" name="game.runCategory" value="${esc(gm.runCategory || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Título Chat</label><input class="oss-input oss-input-sm" name="chill.chatTitle" value="${esc(cl.chatTitle || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Estado Chat</label><input class="oss-input oss-input-sm" name="chill.chatStatus" value="${esc(cl.chatStatus || '')}"></div>
       ` : (skey === 'startingSoon' ? `
         <div class="oss-field"><label class="oss-label">Prefijo Proyecto</label><input class="oss-input oss-input-sm" name="maker.projectPrefix" value="${esc(mk.projectPrefix || 'PROYECTO:')}"></div>
         <div class="oss-field"><label class="oss-label">Nombre Proyecto</label><input class="oss-input oss-input-sm" name="maker.projectName" value="${esc(mk.projectName || '')}"></div>
@@ -956,6 +1027,38 @@ export function mountSceneControls(container, opts = {}) {
           <input type="checkbox" name="startingSoon.showChatPanel"${st.showChatPanel ? ' checked' : ''}>
           Mostrar chat embebido en el bloque de agenda
         </label>
+        <div style="border:1px solid color-mix(in srgb,var(--ui-accent,#57d6c4) 35%,var(--ui-border));border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--ui-surface,#141a24) 60%,transparent);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:12px;">🎬 Salto automático de escena en OBS al llegar a 00:00</strong>
+            <button type="button" class="oss-btn oss-btn-sm" data-test-obs-switch title="Prueba el salto en 2 clics">🎬 Probar cambio en OBS</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" name="startingSoon.autoSwitchObsScene"${st.autoSwitchObsScene ? ' checked' : ''}>
+            Al terminar el contador, cambiar automáticamente a otra escena de OBS
+          </label>
+          <div class="oss-grid-2">
+            <div class="oss-field">
+              <label class="oss-label">Escena destino en OBS (nombre exacto)</label>
+              <input class="oss-input oss-input-sm" list="oss-obs-scenes-list" name="startingSoon.targetObsScene" value="${esc(st.targetObsScene || '')}" placeholder="Ej: Charla / Just Chatting">
+              ${obsScenes.length ? `
+                <datalist id="oss-obs-scenes-list">
+                  ${obsScenes.map((sc) => `<option value="${esc(sc)}"></option>`).join('')}
+                </datalist>
+              ` : ''}
+            </div>
+            <div class="oss-field">
+              <label class="oss-label">Espera antes de cambiar (seg)</label>
+              <input type="number" min="0" max="30" class="oss-input oss-input-sm" name="startingSoon.autoSwitchDelaySeconds" value="${esc(delaySecs)}">
+            </div>
+          </div>
+          ${obsScenes.length ? `
+            <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+              <span style="font-size:11px;color:var(--ui-text-dim);">Escenas detectadas en tu OBS:</span>
+              ${obsScenes.map((sc) => `<button type="button" class="oss-btn oss-btn-sm" data-pick-obs-scene="${esc(sc)}">${esc(sc)}</button>`).join('')}
+            </div>
+          ` : ''}
+          ${permNotice}
+        </div>
         <div class="oss-field">
           <label class="oss-label">Puntos de la Agenda de Hoy</label>
           <div id="sc-list-agenda" style="display:flex;flex-direction:column;gap:6px;"></div>
@@ -988,6 +1091,8 @@ export function mountSceneControls(container, opts = {}) {
         <div class="oss-field"><label class="oss-label">Categoría / Modo</label><input class="oss-input oss-input-sm" name="game.runCategory" value="${esc(gm.runCategory || '')}"></div>
         <div class="oss-field"><label class="oss-label">Subtítulo Gameplay</label><input class="oss-input oss-input-sm" name="game.tagline" value="${esc(gm.tagline || '')}"></div>
         <div class="oss-field"><label class="oss-label">Badge Modo Juego</label><input class="oss-input oss-input-sm" name="game.badgeText" value="${esc(gm.badgeText || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Título Chat</label><input class="oss-input oss-input-sm" name="chill.chatTitle" value="${esc(cl.chatTitle || '')}"></div>
+        <div class="oss-field"><label class="oss-label">Estado Chat</label><input class="oss-input oss-input-sm" name="chill.chatStatus" value="${esc(cl.chatStatus || '')}"></div>
       ` : `
         <div class="oss-field"><label class="oss-label">Título Panel Proyecto</label><input class="oss-input oss-input-sm" name="maker.panelTitle" value="${esc(mk.panelTitle || '')}"></div>
         <div class="oss-field"><label class="oss-label">Nombre Proyecto</label><input class="oss-input oss-input-sm" name="maker.projectName" value="${esc(mk.projectName || '')}"></div>
@@ -1055,7 +1160,11 @@ export function mountSceneControls(container, opts = {}) {
           <div class="oss-field"><label class="oss-label">Música Lo-Fi sonando</label><input class="oss-input oss-input-sm" name="cozy.musicLabel" value="${esc(cozy.musicLabel || '')}"></div>
         ` : ''}
         ${isGamerEnd ? `
-          <div class="oss-field"><label class="oss-label">Juego del Resumen</label><input class="oss-input oss-input-sm" name="game.runTitle" value="${esc(gm.runTitle || '')}"></div>
+          <div class="oss-grid-2">
+            <div class="oss-field"><label class="oss-label">Juego del Resumen</label><input class="oss-input oss-input-sm" name="game.runTitle" value="${esc(gm.runTitle || '')}"></div>
+            <div class="oss-field"><label class="oss-label">Categoría / Modo</label><input class="oss-input oss-input-sm" name="game.runCategory" value="${esc(gm.runCategory || '')}"></div>
+            <div class="oss-field" style="grid-column:1/-1;"><label class="oss-label">Etiqueta Tarjeta Juego</label><input class="oss-input oss-input-sm" name="game.badgeText" value="${esc(gm.badgeText || '')}"></div>
+          </div>
           <div class="oss-field">
             <label class="oss-label">Tarjetas KPI Post-Stream (Scoreboard)</label>
             <div id="sc-list-stats" style="display:flex;flex-direction:column;gap:6px;"></div>
@@ -1108,7 +1217,7 @@ export function mountSceneControls(container, opts = {}) {
             <div class="oss-field"><label class="oss-label">Música Lo-Fi sonando</label><input class="oss-input oss-input-sm" name="cozy.musicLabel" value="${esc(cozy.musicLabel || '')}"></div>
           ` : ''}
         </div>
-        ${renderSocialsFields()}
+        ${!isCafe ? renderSocialsFields() : ''}
       `);
     }
 
@@ -1176,7 +1285,7 @@ export function mountSceneControls(container, opts = {}) {
             const curV = getByPath(curTexts, f.key);
             return `
               <div class="oss-field">
-                <label class="oss-label">${esc(f.key)}</label>
+                <label class="oss-label">${esc(f.label || f.key)}</label>
                 <input class="oss-input oss-input-sm" data-custom-key="${esc(f.key)}" value="${esc(curV !== undefined ? curV : f.value)}">
               </div>
             `;
@@ -1322,8 +1431,12 @@ export function mountSceneControls(container, opts = {}) {
       if (family === 'print') {
         patch.print.material = String(fd.get('print.material') || '');
         patch.print.eta = String(fd.get('print.eta') || '');
-        patch.print.progress = Math.max(0, Math.min(100, Number(fd.get('print.progress') || 0)));
-        patch.print.settings = String(fd.get('print.settings') || '');
+        if (fd.get('print.progress') !== null) {
+          patch.print.progress = Math.max(0, Math.min(100, Number(fd.get('print.progress') || 0)));
+        }
+        if (fd.get('print.settings') !== null) {
+          patch.print.settings = String(fd.get('print.settings') || '');
+        }
         if (skey === 'print-design') {
           patch.print.camCorner = String(fd.get('print.camCorner') || curTexts.print?.camCorner || 'br');
           patch.print.camSize = String(fd.get('print.camSize') || curTexts.print?.camSize || 'md');
@@ -1371,6 +1484,9 @@ export function mountSceneControls(container, opts = {}) {
         agendaTitle: String(fd.get('startingSoon.agendaTitle') || ''),
         agendaItems: listDrafts.agenda.filter((x) => x.trim() !== ''),
         showChatPanel: Boolean(form.querySelector('[name="startingSoon.showChatPanel"]')?.checked),
+        autoSwitchObsScene: Boolean(form.querySelector('[name="startingSoon.autoSwitchObsScene"]')?.checked),
+        targetObsScene: String(fd.get('startingSoon.targetObsScene') || '').trim(),
+        autoSwitchDelaySeconds: Math.max(0, Math.min(30, Number(fd.get('startingSoon.autoSwitchDelaySeconds') ?? 2) || 0)),
         ...(!previewSafe ? { countdownSeconds: Math.max(60, Number(fd.get('startingSoon.minutes') || 5) * 60) } : {}),
       };
     } else if (family === 'brb') {
@@ -1509,17 +1625,47 @@ export function mountSceneControls(container, opts = {}) {
 
     const speakersEl = form.querySelector('#sc-list-speakers');
     if (speakersEl) {
-      speakersEl.innerHTML = listDrafts.speakers.map((s, i) => `
+      const curCams = Math.max(1, Math.min(8, Number(form.querySelector('input[name="chill.podcastCameras"]')?.value || 2)));
+      const activeList = listDrafts.speakers.slice(0, curCams);
+      speakersEl.innerHTML = activeList.map((s, i) => `
         <div style="display:flex;gap:6px;align-items:center;">
           <span class="oss-badge" style="min-width:46px;text-align:center;">${s.isHost ? 'HOST' : `#${i + 1}`}</span>
-          <input class="oss-input oss-input-sm" style="flex:1.4;" data-spk-field="name" data-idx="${i}" value="${esc(s.name)}" placeholder="Nombre / Rótulo">
-          ${s.isHost ? '' : `<input class="oss-input oss-input-sm" style="flex:0.8;" data-spk-field="role" data-idx="${i}" value="${esc(s.role)}" placeholder="Rol (ej: Co-Host)">`}
-          ${i > 1 ? `<button type="button" class="oss-btn oss-btn-sm" data-list-del="speakers" data-idx="${i}">🗑️</button>` : ''}
+          <input class="oss-input oss-input-sm" style="flex:1.4;" data-spk-field="name" data-idx="${i}" value="${esc(s.name)}" placeholder="Nombre en pantalla">
+          ${s.isHost
+            ? `<span style="flex:0.9;font-size:11px;color:var(--ui-text-dim);padding:0 6px;">Presentador principal</span>`
+            : `<span style="color:var(--ui-text-dim);font-weight:700;" aria-hidden="true">·</span>
+               <div style="flex:0.9;display:flex;gap:4px;align-items:center;">
+                 <input class="oss-input oss-input-sm" style="flex:1;" data-spk-field="role" data-idx="${i}" value="${esc(s.role)}" placeholder="Opcional (ej: @usuario, Co-Host)">
+                 ${String(s.role || '').trim() ? `<button type="button" class="oss-btn oss-btn-sm" data-clear-spk-role="${i}" title="Quitar etiqueta opcional">✕</button>` : ''}
+               </div>`}
+          ${!s.isHost && curCams > 1 ? `<button type="button" class="oss-btn oss-btn-sm" data-list-del="speakers" data-idx="${i}" title="Quitar cámara #${i + 1}">🗑️</button>` : ''}
         </div>
       `).join('');
+      speakersEl.querySelectorAll('[data-clear-spk-role]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.clearSpkRole);
+          if (listDrafts.speakers[idx]) listDrafts.speakers[idx].role = '';
+          markDirty();
+          renderDynamicLists(form);
+          sendPreview(buildPatchFromForm(form, { previewSafe: true }));
+        });
+      });
       speakersEl.querySelectorAll('[data-spk-field]').forEach((inp) => {
         inp.addEventListener('input', () => {
-          listDrafts.speakers[Number(inp.dataset.idx)][inp.dataset.spkField] = inp.value;
+          const idx = Number(inp.dataset.idx);
+          const field = inp.dataset.spkField;
+          const spk = listDrafts.speakers[idx];
+          if (spk) spk[field] = inp.value;
+          if (field === 'name' && spk) {
+            const shortTxt = speakerShortLabel(spk, idx);
+            const vdoTxt = speakerVdoLabel(spk, idx);
+            const spkLbl = container.querySelector(`[data-spk-label="${idx}"]`);
+            const spotLbl = container.querySelector(`[data-spot-label="${idx}"]`);
+            const vdoLbl = container.querySelector(`[data-vdo-slot-label="${idx}"]`);
+            if (spkLbl) spkLbl.textContent = shortTxt;
+            if (spotLbl) spotLbl.textContent = shortTxt;
+            if (vdoLbl) vdoLbl.textContent = vdoTxt;
+          }
           markDirty();
           sendPreview(buildPatchFromForm(form, { previewSafe: true }));
         });
@@ -1662,9 +1808,55 @@ export function mountSceneControls(container, opts = {}) {
       });
     });
     form.querySelectorAll('[data-list-del]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const key = btn.dataset.listDel;
-        listDrafts[key].splice(Number(btn.dataset.idx), 1);
+        const idx = Number(btn.dataset.idx);
+        if (key === 'speakers') {
+          const camInp = form.querySelector('input[name="chill.podcastCameras"]');
+          const curCams = Math.max(1, Math.min(8, Number(camInp?.value || 2)));
+          if (idx < 1 || curCams <= 1) return;
+          listDrafts.speakers.splice(idx, 1);
+          while (listDrafts.speakers.length < 8) {
+            listDrafts.speakers.push({
+              name: `INVITADO ${listDrafts.speakers.length}`,
+              role: '',
+              state: 'normal',
+              isHost: false,
+            });
+          }
+          const nextCams = Math.max(1, curCams - 1);
+          if (camInp) camInp.value = String(nextCams);
+
+          const spotInp = form.querySelector('input[name="chill.spotlightSlot"]');
+          const curSpot = Number(spotInp?.value || 0);
+          if (curSpot === idx + 1) {
+            if (spotInp) spotInp.value = '0';
+            sendControl('set_spotlight', { slot: 0 });
+          } else if (curSpot > idx + 1) {
+            const shiftedSpot = curSpot - 1;
+            if (spotInp) spotInp.value = String(shiftedSpot);
+            sendControl('set_spotlight', { slot: shiftedSpot });
+          }
+
+          // Realign per-slot VDO settings after removing slot idx
+          for (let j = idx; j < 7; j += 1) {
+            const curChk = form.querySelector(`[name="chill.vdoNinja.embedSlots.${j}"]`);
+            const nxtChk = form.querySelector(`[name="chill.vdoNinja.embedSlots.${j + 1}"]`);
+            if (curChk) curChk.checked = nxtChk ? nxtChk.checked : false;
+            const curUrl = form.querySelector(`[name="chill.vdoNinja.customUrls.${j}"]`);
+            const nxtUrl = form.querySelector(`[name="chill.vdoNinja.customUrls.${j + 1}"]`);
+            if (curUrl) curUrl.value = nxtUrl ? nxtUrl.value : '';
+          }
+          const lastChk = form.querySelector('[name="chill.vdoNinja.embedSlots.7"]');
+          const lastUrl = form.querySelector('[name="chill.vdoNinja.customUrls.7"]');
+          if (lastChk) lastChk.checked = false;
+          if (lastUrl) lastUrl.value = '';
+
+          await persistPatch(buildPatchFromForm(form), `🎙️ Participante #${idx + 1} quitado (${nextCams}/8 cámaras)`);
+          render();
+          return;
+        }
+        listDrafts[key].splice(idx, 1);
         markDirty();
         renderDynamicLists(form);
         if (key !== 'splits') sendPreview(buildPatchFromForm(form, { previewSafe: true }));
@@ -1688,7 +1880,7 @@ export function mountSceneControls(container, opts = {}) {
           </div>
         </div>
 
-        <form id="oss-scene-controls-form" style="display:flex;flex-direction:column;gap:12px;">
+        <form id="oss-scene-controls-form" class="oss-sc-form">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <span style="font-size:11px;font-weight:800;letter-spacing:0.06em;color:var(--ui-text-dim);">📝 CONFIGURACIÓN Y TEXTOS (BORRADOR SEGURO)</span>
             <span class="oss-badge" id="oss-sc-dirty-badge"${dirty ? '' : ' hidden'}>● Cambios sin guardar</span>
@@ -1721,10 +1913,30 @@ export function mountSceneControls(container, opts = {}) {
     });
 
     form.querySelectorAll('[data-add-item]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const key = btn.dataset.addItem;
-        if (key === 'speakers') listDrafts.speakers.push({ name: `INVITADO ${listDrafts.speakers.length}`, role: 'INVITADO', state: 'normal', isHost: false, active: true });
-        else if (key === 'phases') listDrafts.phases.push(`FASE ${listDrafts.phases.length + 1}`);
+        if (key === 'speakers') {
+          const camInp = form.querySelector('input[name="chill.podcastCameras"]');
+          const curCams = Math.max(1, Math.min(8, Number(camInp?.value || 2)));
+          if (curCams >= 8) {
+            showToast('Máximo de 8 cámaras alcanzado', 'error');
+            return;
+          }
+          const nextCams = curCams + 1;
+          while (listDrafts.speakers.length < nextCams) {
+            listDrafts.speakers.push({
+              name: `INVITADO ${listDrafts.speakers.length}`,
+              role: '',
+              state: 'normal',
+              isHost: false,
+            });
+          }
+          if (camInp) camInp.value = String(nextCams);
+          await persistPatch(buildPatchFromForm(form), `🎙️ Cámara #${nextCams} añadida (${nextCams}/8)`);
+          render();
+          return;
+        }
+        if (key === 'phases') listDrafts.phases.push(`FASE ${listDrafts.phases.length + 1}`);
         else if (key === 'splits') listDrafts.splits.push({ name: `${listDrafts.splits.length + 1}. Nuevo Split`, time: '00:00' });
         else if (key === 'tasks') listDrafts.tasks.push({ text: 'Nuevo objetivo', done: false });
         else if (key === 'stats') listDrafts.stats.push({ label: 'DATO', value: '0' });
@@ -1740,8 +1952,13 @@ export function mountSceneControls(container, opts = {}) {
     // Botones Live (sin confirmación destructiva)
     liveZone.querySelectorAll('[data-sc-cams]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        const cams = Number(btn.dataset.scCams || 2);
+        const cams = Math.max(1, Math.min(8, Number(btn.dataset.scCams || 2)));
         form.querySelector('input[name="chill.podcastCameras"]').value = String(cams);
+        const spotInp = form.querySelector('input[name="chill.spotlightSlot"]');
+        if (spotInp && Number(spotInp.value || 0) > cams) {
+          spotInp.value = '0';
+          sendControl('set_spotlight', { slot: 0 });
+        }
         await persistPatch(buildPatchFromForm(form), `🎙️ Podcast ajustado a ${cams} cámara(s)`);
         render();
       });
@@ -1769,6 +1986,7 @@ export function mountSceneControls(container, opts = {}) {
             const curV = Number(cycInp.value || 1);
             const nxt = Math.max(1, Math.min(cycTot, curV + (act === 'next_cycle' ? 1 : -1)));
             cycInp.value = String(nxt);
+            curTexts.pomodoro = { ...(curTexts.pomodoro || {}), cycleCurrent: nxt };
             const lbl = liveZone.querySelector('#sc-pomo-cycle-lbl');
             if (lbl) lbl.textContent = `${nxt} / ${cycTot}`;
           }
@@ -1811,6 +2029,49 @@ export function mountSceneControls(container, opts = {}) {
         showToast('🔥 ¡Cuenta atrás llevada a 00:00!');
       });
     });
+
+    liveZone.querySelectorAll('[data-custom-ctrl]').forEach((btn) => {
+      const act = btn.dataset.customCtrl;
+      const confirmLbl = btn.dataset.customConfirm;
+      if (confirmLbl) {
+        armTwoStepButton(btn, confirmLbl, () => {
+          sendControl(act, {});
+          showToast(`⚡ Comando enviado a OBS: ${act}`);
+        });
+      } else {
+        btn.addEventListener('click', () => {
+          sendControl(act, {});
+          showToast(`⚡ Comando enviado a OBS: ${act}`);
+        });
+      }
+    });
+
+    form.querySelectorAll('[data-pick-obs-scene]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inp = form.querySelector('input[name="startingSoon.targetObsScene"]');
+        const chk = form.querySelector('input[name="startingSoon.autoSwitchObsScene"]');
+        const name = btn.dataset.pickObsScene || '';
+        if (inp) inp.value = name;
+        if (chk && !chk.checked) chk.checked = true;
+        markDirty();
+        showToast(`🎬 Escena destino seleccionada: ${name}`);
+      });
+    });
+
+    const testObsSwitchBtn = form.querySelector('[data-test-obs-switch]');
+    if (testObsSwitchBtn) {
+      armTwoStepButton(testObsSwitchBtn, '⚠️ ¿Cambiar escena en OBS ya?', () => {
+        const inp = form.querySelector('input[name="startingSoon.targetObsScene"]');
+        const sceneName = String(inp?.value || '').trim();
+        if (!sceneName) {
+          showToast('Escribe o elige primero el nombre de la escena de OBS', 'error');
+          inp?.focus();
+          return;
+        }
+        sendControl('switch_obs_scene', { sceneName, force: true });
+        showToast(`🎬 Orden de salto enviada a OBS → ${sceneName}`);
+      });
+    }
 
     // Spotlight Podcast en directo
     liveZone.querySelectorAll('[data-spotlight-slot]').forEach((btn) => {

@@ -38,6 +38,12 @@ class TestDesignEngineV5Static(unittest.TestCase):
         self.assertNotIn("!important", clean_themes)
         self.assertNotIn("!important", clean_shapes)
         self.assertNotIn("*:not(", clean_shapes)
+        backdrops_css = (APP / "core" / "generated" / "backdrops.css").read_text(encoding="utf-8")
+        clean_backdrops = re.sub(r"/\*.*?\*/", "", backdrops_css, flags=re.S)
+        self.assertIn(".oss-backdrop-preset-studio_slate", clean_backdrops)
+        self.assertNotIn("!important", clean_backdrops)
+        oss_core = (APP / "core" / "oss-core.css").read_text(encoding="utf-8")
+        self.assertNotIn("minimal_ghost", oss_core, "oss-core.css no debe acoplarse a minimal_ghost")
 
         # Ni shapes.css ni los archivos core usan !important
         for fname in ("reset.css", "design-tokens.css", "surface.css", "oss-core.css"):
@@ -98,6 +104,17 @@ class TestDesignEngineV5Static(unittest.TestCase):
         m_bar = re.search(r"\[data-oss-bar\]\s*\{([^}]+)\}", surface)
         self.assertIsNotNone(m_bar)
         self.assertIn("clip-path: var(--oss-bar-clip);", m_bar.group(1))
+
+    def test_3_clean_backdrops_without_pinstripes_or_dots(self):
+        design_service.build_assets(strict=True)
+        bd_css = (APP / "core" / "generated" / "backdrops.css").read_text(encoding="utf-8")
+        for cls in ("pcb_traces", "studio_slate", "cyber_grid", "minimal_vignette"):
+            m = re.search(rf"\.oss-backdrop-preset-{cls}\s*\{{([^}}]+)\}}", bd_css)
+            self.assertIsNotNone(m, f"Falta bloque .oss-backdrop-preset-{cls}")
+            block = m.group(1)
+            self.assertNotIn("repeating-linear-gradient(0deg", block, f"{cls} no debe llevar rayas horizontales finas")
+            self.assertNotIn("48px 48px", block, f"{cls} no debe llevar trama de puntos densa 48px")
+            self.assertNotIn("18px 18px", block, f"{cls} no debe llevar trama de puntos densa 18px")
 
 
 class TestDesignEngineV5API(AioHTTPTestCase):
@@ -211,7 +228,7 @@ class TestDesignEngineV5API(AioHTTPTestCase):
         self.assertEqual("neon_streamer", eff_goal["theme"])
         self.assertEqual("maker_circuit_pcb", eff_goal["shape"])
 
-    def _build_pack_zip(self, pack_id: str, *, pack_meta: dict, theme_id: str = "demo_amber", shapes_css: str = "", shapes: list = None, include_scene: bool = True) -> bytes:
+    def _build_pack_zip(self, pack_id: str, *, pack_meta: dict, theme_id: str = "demo_amber", shapes_css: str = "", shapes: list = None, backdrops: list = None, backdrops_css: str = "", include_scene: bool = True) -> bytes:
         buf = io.BytesIO()
         shapes_list = shapes if shapes is not None else [
             {
@@ -286,6 +303,10 @@ class TestDesignEngineV5API(AioHTTPTestCase):
             zf.writestr(f"{pack_id}/styles/{theme_id}/theme.json", json.dumps(theme_doc, ensure_ascii=False, indent=2))
             zf.writestr(f"{pack_id}/shapes.json", json.dumps({"shapes": shapes_list}, ensure_ascii=False, indent=2))
             zf.writestr(f"{pack_id}/shapes.css", css)
+            if backdrops is not None:
+                zf.writestr(f"{pack_id}/backdrops.json", json.dumps({"backdrops": backdrops}, ensure_ascii=False, indent=2))
+            if backdrops_css:
+                zf.writestr(f"{pack_id}/backdrops.css", backdrops_css)
             if include_scene:
                 zf.writestr(f"{pack_id}/overlays/demo_interview/index.html", scene_html)
         return buf.getvalue()
@@ -304,7 +325,7 @@ class TestDesignEngineV5API(AioHTTPTestCase):
         self.assertTrue(validation_utils.is_valid_shape_id("created_plugin_pack_frame"))
         self.assertEqual([], design_service.build_assets(strict=True)["problems"])
 
-        # 2. Importar pack completo de terceros con 1 tema, 2 formas y 1 escena nueva en overlays/
+        # 2. Importar pack completo de terceros con 1 tema, 2 formas, 1 fondo propio y 1 escena declarada en overlays/
         good_zip = self._build_pack_zip(
             "Demo_ThirdParty_Pack",
             pack_meta={
@@ -314,7 +335,19 @@ class TestDesignEngineV5API(AioHTTPTestCase):
                 "description": "Pack externo independiente",
                 "defaultTheme": "demo_amber",
                 "defaultShape": "demo_tape_alt",
+                "scenes": [
+                    {
+                        "key": "demo_interview",
+                        "name": "Entrevista Demo Terceros",
+                        "path": "/streamthemes/Demo_ThirdParty_Pack/overlays/demo_interview/index.html",
+                        "family": "custom",
+                    }
+                ],
             },
+            backdrops=[
+                {"id": "demo_horizon", "name": "Horizonte Demo", "icon": "🏜️", "description": "Fondo externo del pack"}
+            ],
+            backdrops_css='.oss-backdrop-preset-demo_horizon { background: linear-gradient(180deg, var(--oss-bg), var(--oss-accent)); }\n',
         )
         fd = aiohttp.FormData()
         fd.add_field("file", good_zip, filename="Demo_ThirdParty_Pack.zip", content_type="application/zip")
@@ -333,7 +366,10 @@ class TestDesignEngineV5API(AioHTTPTestCase):
         tp_pack = next((p for p in cat["packs"] if p["id"] == "Demo_ThirdParty_Pack"), None)
         self.assertIsNotNone(tp_pack)
         self.assertEqual(["demo_tape_alt", "demo_frame_box"], [s["id"] for s in tp_pack["shapes"]])
-        self.assertTrue(any(sc["key"] == "demo_interview" and sc["packId"] == "Demo_ThirdParty_Pack" for sc in cat["scenes"]))
+        self.assertEqual(["demo_horizon"], [b["id"] for b in tp_pack.get("backdrops", [])])
+        self.assertTrue(any(b["id"] == "demo_horizon" and b.get("packId") == "Demo_ThirdParty_Pack" for b in cat["backdrops"]))
+        self.assertIn(".oss-backdrop-preset-demo_horizon", (APP / "core" / "generated" / "backdrops.css").read_text(encoding="utf-8"))
+        self.assertTrue(any(sc["key"] == "demo_interview" and sc["packId"] == "Demo_ThirdParty_Pack" and sc.get("family") == "custom" for sc in cat["scenes"]))
         self.assertTrue(scenes_catalog.is_known_scene("demo_interview"))
         self.assertTrue(validation_utils.is_valid_shape_id("demo_frame_box"))
 
@@ -387,6 +423,22 @@ class TestDesignEngineV5API(AioHTTPTestCase):
         fd_hex.add_field("file", hex_zip, filename="Bad_Hex_Pack.zip", content_type="application/zip")
         r_hex = await self.client.post("/api/design/import", headers=self._headers(), data=fd_hex)
         self.assertEqual(400, r_hex.status)
+        self.assertFalse((design_service.STREAMTHEMES_DIR / "Bad_Hex_Pack").exists())
+
+        bd_hex_zip = self._build_pack_zip(
+            "Bad_Hex_Pack",
+            pack_meta={"id": "Bad_Hex_Pack", "name": "Bad Backdrop Hex"},
+            theme_id="bad_bd_th",
+            shapes=[],
+            shapes_css="/* ok */\n",
+            backdrops=[{"id": "bad_bd", "name": "Bad", "icon": "✖️"}],
+            backdrops_css=".oss-backdrop-preset-bad_bd { background: #ff0000; }\n",
+            include_scene=False,
+        )
+        fd_bd_hex = aiohttp.FormData()
+        fd_bd_hex.add_field("file", bd_hex_zip, filename="Bad_Hex_Pack.zip", content_type="application/zip")
+        r_bd_hex = await self.client.post("/api/design/import", headers=self._headers(), data=fd_bd_hex)
+        self.assertEqual(400, r_bd_hex.status)
         self.assertFalse((design_service.STREAMTHEMES_DIR / "Bad_Hex_Pack").exists())
 
     async def test_4_independent_user_palettes_create_edit_and_delete(self):
@@ -545,6 +597,42 @@ class TestDesignEngineV5API(AioHTTPTestCase):
         )
         self.assertEqual(200, r_txt.status)
         self.assertEqual("GG WP TEST", (await r_txt.json())["texts"]["victory"]["badgeText"])
+
+    async def test_6_live_sync_versions_and_clear_scene_backdrops(self):
+        r_st = await self.client.get("/api/design/state")
+        self.assertEqual(200, r_st.status)
+        d_st = await r_st.json()
+        self.assertTrue(bool(d_st.get("assetsVersion")), f"Falta assetsVersion en /api/design/state: {d_st.keys()}")
+
+        # Fondo propio en una escena bloquea herencia hasta usar clearSceneBackdrops
+        r_scene = await self.client.post(
+            "/api/design/target/scene:oss_starting",
+            headers=self._headers(),
+            json={"backdrop": {"mode": "preset", "preset": "aurora_glow", "opacity": 100, "blur": 0, "dimmer": 0}},
+        )
+        self.assertEqual(200, r_scene.status)
+
+        r_glob = await self.client.post(
+            "/api/design/global",
+            headers=self._headers(),
+            json={
+                "theme": "pcb_classic",
+                "backdrop": {"mode": "preset", "preset": "pcb_traces", "opacity": 100, "blur": 0, "dimmer": 0},
+                "clearSceneBackdrops": True,
+            },
+        )
+        self.assertEqual(200, r_glob.status, await r_glob.text())
+        d_glob = await r_glob.json()
+        self.assertTrue(bool(d_glob.get("assetsVersion")))
+        eff_start = design_service.resolve_effective(d_glob["state"], "scene:oss_starting")
+        self.assertEqual("pcb_traces", eff_start["backdrop"]["preset"])
+
+        # WebSocket inicial incluye serverBootId y assetsVersion
+        async with self.client.ws_connect("/ws", headers={"Origin": "http://localhost:8080"}) as ws:
+            msg = await ws.receive_json(timeout=3)
+            self.assertEqual("system_status", msg.get("type"))
+            self.assertTrue(bool(msg.get("serverBootId")), f"Falta serverBootId en system_status: {msg}")
+            self.assertTrue(bool(msg.get("assetsVersion")), f"Falta assetsVersion en system_status: {msg}")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,13 @@
 import json
+import secrets
 import aiohttp
 from aiohttp import web
 from server.config import logger
 from server.state import system
 from server.security import is_websocket_allowed
+from server.services import design_service, presence_service
+
+SERVER_BOOT_ID = secrets.token_hex(6)
 
 async def handle_ws(request):
     """Punto de conexión WebSocket para la fuente de OBS y el panel."""
@@ -15,11 +19,17 @@ async def handle_ws(request):
     system.connected_clients.add(ws)
     logger.info(f"Cliente conectado al WebSocket local (Total: {len(system.connected_clients)})")
 
-    # Enviar estado actual al conectarse
+    # Enviar estado actual y presencia OBS al conectarse
     await ws.send_json({
         "type": "system_status",
         "twitch_connected": bool(system.user_info),
-        "user_name": system.user_info["display_name"] if system.user_info else None
+        "user_name": system.user_info["display_name"] if system.user_info else None,
+        "serverBootId": SERVER_BOOT_ID,
+        "assetsVersion": design_service.get_assets_version(),
+    })
+    await ws.send_json({
+        "type": "obs_presence_update",
+        "presence": presence_service.get_presence_snapshot()
     })
 
     try:
@@ -29,6 +39,14 @@ async def handle_ws(request):
                     data = json.loads(msg.data) if msg.data else {}
                 except Exception:
                     data = {}
+                if data.get("type") == "client_presence" or data.get("action") == "presence":
+                    changed, snap = presence_service.register_presence(ws, data)
+                    if changed:
+                        await system.broadcast({
+                            "type": "obs_presence_update",
+                            "presence": snap,
+                        })
+                    continue
                 # Pruebas manuales desde el panel y control desde OpenDeck / Stream Deck
                 action = data.get("action")
                 if action == "test":
@@ -73,6 +91,12 @@ async def handle_ws(request):
                         await ws.send_json({"status": "ok", "action": "alert", "alert": alert_data})
     finally:
         system.connected_clients.discard(ws)
+        removed, snap = presence_service.unregister_presence(ws)
+        if removed and system.connected_clients:
+            await system.broadcast({
+                "type": "obs_presence_update",
+                "presence": snap,
+            })
         logger.info(f"Cliente desconectado del WebSocket (Restantes: {len(system.connected_clients)})")
 
     return ws

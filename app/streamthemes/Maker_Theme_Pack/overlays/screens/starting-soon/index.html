@@ -406,17 +406,21 @@
 
     let bootstrapped = false;
     let userControlled = false;
+    let sceneApi = null;
+    let autoSwitchCfg = { enabled: false, targetScene: '', delaySeconds: 2 };
 
     const cd = mountCountdown(timerEl, 300, {
       autoStart: false,
       onTick(remaining, baseSeconds) {
         updateProgress(remaining, baseSeconds);
+        if (remaining > 0) sceneApi?.cancelObsSceneSwitch();
       },
       onComplete() {
         setHighlightVisible(true);
         progressEl.style.width = '100%';
         timerEl.classList.add('is-complete');
         topbarDotEl.classList.remove('is-paused');
+        sceneApi?.scheduleObsSceneSwitch(autoSwitchCfg);
       },
     });
 
@@ -439,6 +443,13 @@
         specsChipEl.classList.toggle('is-hidden', !String(mk.specs ?? '').trim());
 
         const st = t.startingSoon || {};
+        autoSwitchCfg = {
+          enabled: st.autoSwitchObsScene === true,
+          targetScene: String(st.targetObsScene || '').trim(),
+          delaySeconds: Number.isFinite(Number(st.autoSwitchDelaySeconds))
+            ? Math.max(0, Math.min(30, Number(st.autoSwitchDelaySeconds)))
+            : 2,
+        };
         const secs = Number(st.countdownSeconds);
         if (Number.isFinite(secs) && secs >= 0) {
           cd.setDefaultSeconds(secs);
@@ -470,8 +481,10 @@
         if (action === 'start') {
           cd.start();
         } else if (action === 'pause') {
+          sceneApi?.cancelObsSceneSwitch();
           cd.pause();
         } else if (action === 'reset') {
+          sceneApi?.cancelObsSceneSwitch();
           setHighlightVisible(false);
           timerEl.classList.remove('is-complete');
           cd.reset(params?.seconds);
@@ -480,14 +493,16 @@
             setHighlightVisible(false);
             timerEl.classList.remove('is-complete');
             const secs = Math.max(0, Number(params.seconds) || 0);
+            if (secs > 0) sceneApi?.cancelObsSceneSwitch();
             const cfg = typeof params.start === 'boolean' ? { start: params.start } : {};
+            if (secs === 0) cfg.triggerComplete = true;
             cd.applySecondsNow(secs, cfg);
           }
         } else if (action === 'adjust') {
           cd.adjustSeconds(params?.delta ?? 0);
         }
       },
-    });
+    }).then((api) => { sceneApi = api; });
   </script>
 </body>
 </html>

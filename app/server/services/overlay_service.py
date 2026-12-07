@@ -119,16 +119,22 @@ DEFAULT_OVERLAY_TEXTS = {
             "INVITADO 2",
             "INVITADO 3",
             "INVITADO 4",
-            "INVITADO 5"
+            "INVITADO 5",
+            "INVITADO 6",
+            "INVITADO 7"
         ],
         "guestRoles": [
-            "INVITADO",
-            "INVITADO",
-            "INVITADO",
-            "INVITADO",
-            "INVITADO"
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
         ],
         "speakerStates": [
+            "normal",
+            "normal",
             "normal",
             "normal",
             "normal",
@@ -165,7 +171,10 @@ DEFAULT_OVERLAY_TEXTS = {
             "Bloque principal de hoy",
             "Preguntas y comunidad"
         ],
-        "showChatPanel": False
+        "showChatPanel": False,
+        "autoSwitchObsScene": False,
+        "targetObsScene": "",
+        "autoSwitchDelaySeconds": 2
     },
     "beRightBack": {
         "title": "YA VUELVO",

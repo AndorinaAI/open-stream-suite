@@ -34,6 +34,9 @@
     overflow: hidden;
     display: none;
     opacity: calc(var(--oss-bd-opacity, 100) / 100);
+  }
+
+  .oss-backdrop-layer.has-aperture-mask {
     mask: url(#oss-aperture-mask);
     -webkit-mask: url(#oss-aperture-mask);
   }
@@ -67,69 +70,6 @@
     background: rgba(0, 0, 0, calc(var(--oss-bd-dimmer, 0) / 100));
     pointer-events: none;
     z-index: 2;
-  }
-
-  .oss-backdrop-preset-studio_slate {
-    background:
-      radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--oss-accent) 22%, transparent), transparent 55%),
-      radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--oss-accent-2) 18%, transparent), transparent 50%),
-      var(--oss-bg);
-  }
-
-  .oss-backdrop-preset-carbon_mesh {
-    background-color: var(--oss-bg);
-    background-image:
-      linear-gradient(45deg, color-mix(in srgb, var(--oss-border) 9%, transparent) 25%, transparent 25%),
-      linear-gradient(-45deg, color-mix(in srgb, var(--oss-border) 9%, transparent) 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--oss-accent) 7%, transparent) 75%),
-      linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--oss-accent) 7%, transparent) 75%);
-    background-size: 28px 28px;
-  }
-
-  .oss-backdrop-preset-cyber_grid {
-    background-color: var(--oss-bg);
-    background-image:
-      radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--oss-accent) 16%, transparent), transparent 58%),
-      linear-gradient(to right, color-mix(in srgb, var(--oss-accent) 14%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in srgb, var(--oss-accent-2) 12%, transparent) 1px, transparent 1px);
-    background-size: 100% 100%, 48px 48px, 48px 48px;
-  }
-
-  .oss-backdrop-preset-warm_paper {
-    background:
-      radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--oss-surface-raw) 68%, var(--oss-bg)), var(--oss-bg));
-  }
-
-  .oss-backdrop-preset-pcb_traces {
-    background-color: var(--oss-bg);
-    background-image:
-      radial-gradient(circle at 14% 84%, color-mix(in srgb, var(--oss-accent) 18%, transparent), transparent 46%),
-      radial-gradient(circle at 86% 18%, color-mix(in srgb, var(--oss-accent-2) 14%, transparent), transparent 44%),
-      linear-gradient(to right, color-mix(in srgb, var(--oss-border) 10%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in srgb, var(--oss-border) 10%, transparent) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 96px 96px, 96px 96px;
-  }
-
-  .oss-backdrop-preset-aurora_glow {
-    background:
-      radial-gradient(ellipse at 18% 82%, color-mix(in srgb, var(--oss-accent) 28%, transparent), transparent 55%),
-      radial-gradient(ellipse at 85% 18%, color-mix(in srgb, var(--oss-accent-2) 26%, transparent), transparent 52%),
-      radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--oss-surface-raw) 55%, var(--oss-bg)), var(--oss-bg));
-  }
-
-  .oss-backdrop-preset-lofi_sunset {
-    background:
-      linear-gradient(
-        160deg,
-        color-mix(in srgb, var(--oss-accent-2) 22%, var(--oss-bg)) 0%,
-        color-mix(in srgb, var(--oss-surface-raw) 70%, var(--oss-bg)) 48%,
-        color-mix(in srgb, var(--oss-accent) 18%, var(--oss-bg)) 100%
-      );
-  }
-
-  .oss-backdrop-preset-minimal_vignette {
-    background:
-      radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--oss-surface-raw) 40%, var(--oss-bg)) 0%, var(--oss-bg) 82%);
   }
 
   .oss-scene {

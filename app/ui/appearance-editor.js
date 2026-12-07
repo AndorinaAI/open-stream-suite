@@ -140,6 +140,20 @@ export function mountAppearanceEditor(container, opts = {}) {
     return {};
   };
 
+  const getDefaultThemeId = () => {
+    for (const p of curCatalog?.packs || []) {
+      if ((p.themes || []).length) return p.themes[0].id;
+    }
+    return curState?.global?.theme || '';
+  };
+
+  const getDefaultShapeId = () => {
+    for (const p of curCatalog?.packs || []) {
+      if ((p.shapes || []).length) return p.shapes[0].id;
+    }
+    return curState?.global?.shape || '';
+  };
+
   const findShapeMeta = (shapeId) => {
     for (const p of curCatalog?.packs || []) {
       const s = (p.shapes || []).find((x) => x.id === shapeId);
@@ -149,12 +163,14 @@ export function mountAppearanceEditor(container, opts = {}) {
   };
 
   const hydrateDraft = () => {
-    const g = curState?.global || { theme: 'maker', shape: 'maker_blueprint', overrides: {} };
+    const defT = getDefaultThemeId();
+    const defS = getDefaultShapeId();
+    const g = curState?.global || { theme: defT, shape: defS, overrides: {} };
     if (isGlobal) {
       draft = {
         inherit: false,
-        theme: g.theme || 'maker',
-        shape: g.shape || 'maker_blueprint',
+        theme: g.theme || defT,
+        shape: g.shape || defS,
         overrides: { ...(g.overrides || {}) },
       };
       return;
@@ -163,8 +179,8 @@ export function mountAppearanceEditor(container, opts = {}) {
     const inherit = !rawT || rawT.inherit !== false;
     draft = {
       inherit,
-      theme: (rawT && rawT.theme) || g.theme || 'maker',
-      shape: (rawT && rawT.shape) || g.shape || 'maker_blueprint',
+      theme: (rawT && rawT.theme) || g.theme || defT,
+      shape: (rawT && rawT.shape) || g.shape || defS,
       overrides: inherit ? { ...(g.overrides || {}) } : { ...((rawT && rawT.overrides) || {}) },
     };
   };
@@ -233,8 +249,10 @@ export function mountAppearanceEditor(container, opts = {}) {
   const render = () => {
     if (destroyed || !curCatalog || !draft) return;
     const g = curState?.global || {};
-    const activeThemeId = (draft.inherit && !isGlobal) ? (g.theme || 'maker') : (draft.theme || 'maker');
-    const activeShapeId = (draft.inherit && !isGlobal) ? (g.shape || 'maker_blueprint') : (draft.shape || 'maker_blueprint');
+    const defT = getDefaultThemeId();
+    const defS = getDefaultShapeId();
+    const activeThemeId = (draft.inherit && !isGlobal) ? (g.theme || defT) : (draft.theme || defT);
+    const activeShapeId = (draft.inherit && !isGlobal) ? (g.shape || defS) : (draft.shape || defS);
     const themeColors = findThemeColors(activeThemeId);
     const shapeMeta = findShapeMeta(activeShapeId);
     const ov = draft.overrides || {};
@@ -456,8 +474,8 @@ export function mountAppearanceEditor(container, opts = {}) {
           draft.inherit = false;
           const curG = curState?.global || {};
           const rawT = (curState?.targets || {})[targetId];
-          draft.theme = (rawT && rawT.theme) || curG.theme || 'maker';
-          draft.shape = (rawT && rawT.shape) || curG.shape || 'maker_blueprint';
+          draft.theme = (rawT && rawT.theme) || curG.theme || getDefaultThemeId();
+          draft.shape = (rawT && rawT.shape) || curG.shape || getDefaultShapeId();
           draft.overrides = (rawT && rawT.overrides && Object.keys(rawT.overrides).length)
             ? { ...rawT.overrides }
             : { ...(curG.overrides || {}) };
@@ -636,22 +654,25 @@ export function mountAppearanceEditor(container, opts = {}) {
     },
     getDraft() {
       const g = curState?.global || {};
+      const defT = getDefaultThemeId();
+      const defS = getDefaultShapeId();
       if (draft?.inherit && !isGlobal) {
         return {
-          theme: g.theme || 'maker',
-          shape: g.shape || 'maker_blueprint',
+          theme: g.theme || defT,
+          shape: g.shape || defS,
           overrides: { ...(g.overrides || {}) },
         };
       }
       return {
-        theme: draft?.theme || 'maker',
-        shape: draft?.shape || 'maker_blueprint',
+        theme: draft?.theme || defT,
+        shape: draft?.shape || defS,
         overrides: { ...(draft?.overrides || {}) },
       };
     },
     getActiveColors() {
       const g = curState?.global || {};
-      const activeThemeId = (draft?.inherit && !isGlobal) ? (g.theme || 'maker') : (draft?.theme || 'maker');
+      const defT = getDefaultThemeId();
+      const activeThemeId = (draft?.inherit && !isGlobal) ? (g.theme || defT) : (draft?.theme || defT);
       const themeColors = findThemeColors(activeThemeId);
       const ov = (draft?.inherit && !isGlobal) ? (g.overrides || {}) : (draft?.overrides || {});
       return {

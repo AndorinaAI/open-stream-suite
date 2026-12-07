@@ -30,17 +30,17 @@
 }
 
 :root[data-theme="matcha_bamboo"] {
-  --th-bg: #19221B;
-  --th-surface: #26322A;
-  --th-bar-bg: #26322A;
-  --th-cam-bg: #26322A;
-  --th-text: #F4F7F2;
-  --th-text-muted: #9FAEA2;
-  --th-accent: #6D8B74;
-  --th-accent-2: #D4A373;
-  --th-border: #6D8B74;
+  --th-bg: #F4F1E8;
+  --th-surface: #FCFBF7;
+  --th-bar-bg: #F8F6EF;
+  --th-cam-bg: #FCFBF7;
+  --th-text: #202C23;
+  --th-text-muted: #596B5D;
+  --th-accent: #2E6041;
+  --th-accent-2: #A66335;
+  --th-border: #C5D0C1;
   --th-glow: 0 0 0 transparent;
-  --th-shadow: 0 12px 28px rgba(24, 16, 12, 0.22);
+  --th-shadow: 0 12px 26px rgba(32, 44, 35, 0.12);
 }
 
 :root[data-theme="nordic_twilight"] {
@@ -58,45 +58,45 @@
 }
 
 :root[data-theme="sakura_sunset"] {
-  --th-bg: #241A1A;
-  --th-surface: #342626;
-  --th-bar-bg: #342626;
-  --th-cam-bg: #342626;
-  --th-text: #FDF7F4;
-  --th-text-muted: #BDA6A6;
-  --th-accent: #E5989B;
-  --th-accent-2: #C86D51;
-  --th-border: #E5989B;
+  --th-bg: #FAF3F0;
+  --th-surface: #FFFDFB;
+  --th-bar-bg: #FDF8F6;
+  --th-cam-bg: #FFFDFB;
+  --th-text: #352323;
+  --th-text-muted: #7A605E;
+  --th-accent: #B83B5E;
+  --th-accent-2: #C26D4A;
+  --th-border: #DFC2BE;
   --th-glow: 0 0 0 transparent;
-  --th-shadow: 0 12px 28px rgba(24, 16, 12, 0.22);
+  --th-shadow: 0 12px 26px rgba(68, 38, 34, 0.12);
 }
 
 :root[data-theme="crimson_esport"] {
-  --th-bg: #0B0C10;
-  --th-surface: #1A171E;
-  --th-bar-bg: #1A171E;
-  --th-cam-bg: #1A171E;
+  --th-bg: #0D0E12;
+  --th-surface: #181A22;
+  --th-bar-bg: #13151B;
+  --th-cam-bg: #181A22;
   --th-text: #F8FAFC;
   --th-text-muted: #94A3B8;
-  --th-accent: #EF4444;
-  --th-accent-2: #EAB308;
-  --th-border: #EF4444;
+  --th-accent: #DC2626;
+  --th-accent-2: #FBBF24;
+  --th-border: #404656;
   --th-glow: 0 0 0 transparent;
-  --th-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  --th-shadow: 0 14px 30px rgba(0, 0, 0, 0.50);
 }
 
 :root[data-theme="cyber_glitch"] {
-  --th-bg: #060A14;
-  --th-surface: #0E182A;
-  --th-bar-bg: #0E182A;
-  --th-cam-bg: #0E182A;
-  --th-text: #F0FDF4;
-  --th-text-muted: #8295AD;
-  --th-accent: #06B6D4;
-  --th-accent-2: #EC4899;
-  --th-border: #06B6D4;
-  --th-glow: 0 0 12px rgba(6, 182, 212, 0.30);
-  --th-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
+  --th-bg: #090B12;
+  --th-surface: #121726;
+  --th-bar-bg: #0E121E;
+  --th-cam-bg: #121726;
+  --th-text: #F1F5F9;
+  --th-text-muted: #8896AE;
+  --th-accent: #22D3EE;
+  --th-accent-2: #F43F5E;
+  --th-border: #2D3B55;
+  --th-glow: 0 0 0 transparent;
+  --th-shadow: 0 14px 32px rgba(4, 6, 12, 0.55);
 }
 
 :root[data-theme="golden_glory"] {
@@ -128,17 +128,17 @@
 }
 
 :root[data-theme="toxic_rad"] {
-  --th-bg: #080F0A;
-  --th-surface: #112014;
-  --th-bar-bg: #112014;
-  --th-cam-bg: #112014;
-  --th-text: #F0FDF4;
-  --th-text-muted: #86A38B;
-  --th-accent: #22C55E;
-  --th-accent-2: #84CC16;
-  --th-border: #22C55E;
-  --th-glow: 0 0 12px rgba(34, 197, 94, 0.30);
-  --th-shadow: 0 0 22px rgba(132, 204, 22, 0.4);
+  --th-bg: #0A100D;
+  --th-surface: #142019;
+  --th-bar-bg: #101A14;
+  --th-cam-bg: #142019;
+  --th-text: #EEF7F1;
+  --th-text-muted: #8AA394;
+  --th-accent: #4ADE80;
+  --th-accent-2: #EAB308;
+  --th-border: #2F4E3C;
+  --th-glow: 0 0 0 transparent;
+  --th-shadow: 0 14px 30px rgba(4, 10, 6, 0.50);
 }
 
 :root[data-theme="chill"] {
@@ -240,71 +240,71 @@
 }
 
 :root[data-theme="clean_minimal"] {
-  --th-bg: #0B1120;
-  --th-surface: #1E293B;
-  --th-bar-bg: #1E293B;
-  --th-cam-bg: #1E293B;
-  --th-text: #F8FAFC;
-  --th-text-muted: #94A3B8;
-  --th-accent: #38BDF8;
-  --th-accent-2: #F1F5F9;
-  --th-border: #38BDF8;
+  --th-bg: #F4F1EA;
+  --th-surface: #FFFFFF;
+  --th-bar-bg: #FDFBF7;
+  --th-cam-bg: #FAF8F3;
+  --th-text: #17191E;
+  --th-text-muted: #525866;
+  --th-accent: #1D4ED8;
+  --th-accent-2: #C2410C;
+  --th-border: #CBD5E1;
   --th-glow: 0 0 0 transparent;
-  --th-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  --th-shadow: 0 12px 28px rgba(23, 25, 30, 0.12);
 }
 
 :root[data-theme="crimson_pulse"] {
-  --th-bg: #150B10;
-  --th-surface: #26131D;
-  --th-bar-bg: #26131D;
-  --th-cam-bg: #26131D;
-  --th-text: #FFF1F2;
-  --th-text-muted: #A68896;
-  --th-accent: #F43F5E;
-  --th-accent-2: #FB7185;
-  --th-border: #F43F5E;
+  --th-bg: #150F12;
+  --th-surface: #22181D;
+  --th-bar-bg: #1C1317;
+  --th-cam-bg: #22181D;
+  --th-text: #FAF4F0;
+  --th-text-muted: #BCA6AB;
+  --th-accent: #E11D48;
+  --th-accent-2: #E5B84B;
+  --th-border: #6B3847;
   --th-glow: 0 0 0 transparent;
-  --th-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  --th-shadow: 0 14px 30px rgba(10, 6, 8, 0.50);
 }
 
 :root[data-theme="emerald_matrix"] {
-  --th-bg: #091410;
-  --th-surface: #13241D;
-  --th-bar-bg: #13241D;
-  --th-cam-bg: #13241D;
-  --th-text: #ECFDF5;
-  --th-text-muted: #8EAA9E;
-  --th-accent: #10B981;
-  --th-accent-2: #A3E635;
-  --th-border: #10B981;
+  --th-bg: #0D1614;
+  --th-surface: #162420;
+  --th-bar-bg: #121E1B;
+  --th-cam-bg: #162420;
+  --th-text: #F2F6F3;
+  --th-text-muted: #94ABA3;
+  --th-accent: #34D399;
+  --th-accent-2: #E2C290;
+  --th-border: #2F5246;
   --th-glow: 0 0 0 transparent;
-  --th-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  --th-shadow: 0 14px 30px rgba(6, 12, 10, 0.48);
 }
 
 :root[data-theme="neon_streamer"] {
-  --th-bg: #0D0C1D;
-  --th-surface: #16152B;
-  --th-bar-bg: #16152B;
-  --th-cam-bg: #16152B;
-  --th-text: #F8FAFC;
+  --th-bg: #0D131D;
+  --th-surface: #16202F;
+  --th-bar-bg: #121A27;
+  --th-cam-bg: #16202F;
+  --th-text: #F3F5F8;
   --th-text-muted: #94A3B8;
-  --th-accent: #00DFD8;
-  --th-accent-2: #7928CA;
-  --th-border: #00DFD8;
-  --th-glow: 0 0 12px rgba(0, 223, 216, 0.28);
-  --th-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  --th-accent: #3B82F6;
+  --th-accent-2: #F97316;
+  --th-border: #3B4D66;
+  --th-glow: 0 0 0 transparent;
+  --th-shadow: 0 14px 32px rgba(6, 10, 18, 0.48);
 }
 
 :root[data-theme="sunset_glow"] {
-  --th-bg: #181216;
-  --th-surface: #261922;
-  --th-bar-bg: #261922;
-  --th-cam-bg: #261922;
-  --th-text: #FFF1F2;
-  --th-text-muted: #A89BA2;
-  --th-accent: #FF5E62;
-  --th-accent-2: #FFD97D;
-  --th-border: #FF5E62;
+  --th-bg: #1A1315;
+  --th-surface: #281D20;
+  --th-bar-bg: #21171A;
+  --th-cam-bg: #281D20;
+  --th-text: #FDF6F1;
+  --th-text-muted: #C4AEB2;
+  --th-accent: #F06A5B;
+  --th-accent-2: #F5B942;
+  --th-border: #6E4449;
   --th-glow: 0 0 0 transparent;
-  --th-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  --th-shadow: 0 14px 30px rgba(14, 9, 10, 0.48);
 }

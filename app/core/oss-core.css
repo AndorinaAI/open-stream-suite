@@ -17,6 +17,7 @@
 @import url('./generated/themes.css') layer(theme);
 @import url('./surface.css') layer(surface);
 @import url('./generated/shapes.css') layer(shape);
+@import url('./generated/backdrops.css') layer(shape);
 
 @property --oss-radius {
   syntax: "<length>";
@@ -39,15 +40,5 @@
 @layer base {
   [data-oss-cam] {
     position: relative;
-  }
-}
-
-@layer override {
-  /* Cuando se fija un fondo explícito sobre Minimal Ghost, debe prevalecer sin tapar cámaras */
-  :root[data-shape="minimal_ghost"][data-ov-surface] [data-oss-surface] {
-    background-color: var(--oss-surface);
-  }
-  :root[data-shape="minimal_ghost"][data-ov-surface] [data-oss-bar] {
-    background-color: var(--oss-bar-bg);
   }
 }

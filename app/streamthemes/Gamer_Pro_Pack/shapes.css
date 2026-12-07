@@ -3,9 +3,9 @@
    CERO colores hex literales, CERO !important, CERO textos en content:.
    ==================================================================== */
 
-/* 1. Gamer Mecha: blindaje 24px a 45° + corchetes bicolores gruesos + ventilación angular en hombro */
+/* 1. Gamer Mecha: placa motorsport/broadcast de precisión con chaflán 45°, junta mecanizada y lengüeta dual */
 :root[data-shape="gamer_mecha"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
-  border-width: 3px;
+  border-width: 2px;
   background-image:
     linear-gradient(var(--oss-accent), var(--oss-accent)),
     linear-gradient(var(--oss-accent), var(--oss-accent)),
@@ -15,74 +15,64 @@
     top 6px left 6px, top 6px left 6px,
     bottom 6px right 22px, bottom 6px right 22px;
   background-size:
-    26px 4px, 4px 26px,
-    26px 4px, 4px 26px;
+    20px 3px, 3px 20px,
+    20px 3px, 3px 20px;
   background-repeat: no-repeat;
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--oss-accent) 28%, transparent),
-    var(--oss-shadow),
+    inset 0 1px 0 color-mix(in srgb, var(--oss-text) 14%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--oss-border) 60%, transparent),
+    0 14px 32px color-mix(in srgb, var(--oss-bg) 52%, transparent),
     var(--oss-glow);
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--oss-accent) 26%, transparent));
 }
 
 :root[data-shape="gamer_mecha"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
   content: "";
   position: absolute;
-  top: 5px;
-  right: 26px;
-  width: 58px;
-  height: 7px;
-  background-image: repeating-linear-gradient(
-    -55deg,
-    var(--oss-accent) 0 5px,
-    transparent 5px 10px
-  );
-  opacity: 0.85;
+  top: 0;
+  left: 34px;
+  width: 64px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--oss-accent) 0 72%, var(--oss-accent-2) 72% 100%);
   pointer-events: none;
   z-index: 4;
 }
 
-/* 2. Gamer Tactical HUD: visor óptico militar, rieles 5px, doble escala y collarín target-lock */
+/* 2. Gamer Tactical HUD: visor óptico de precisión con retículas finas y escala de calibración limpia */
 :root[data-shape="gamer_tactical_hud"] {
-  --oss-cam-frame-vpad: 26px;
+  --oss-cam-frame-vpad: 22px;
 }
 
 :root[data-shape="gamer_tactical_hud"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
-  border-left: 5px solid var(--oss-accent);
-  border-right: 5px solid var(--oss-accent);
+  border-left: 3px solid var(--oss-accent);
+  border-right: 3px solid color-mix(in srgb, var(--oss-border) 80%, transparent);
   background-image:
     repeating-linear-gradient(
       90deg,
-      color-mix(in srgb, var(--oss-accent) 62%, transparent) 0 2px,
-      transparent 2px 10px
+      color-mix(in srgb, var(--oss-accent) 48%, transparent) 0 1.5px,
+      transparent 1.5px 12px
     ),
-    repeating-linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--oss-accent-2) 55%, transparent) 0 2px,
-      transparent 2px 14px
-    );
-  background-position: top 4px left 16px, bottom 4px left 16px;
-  background-size: calc(100% - 48px) 5px, calc(100% - 64px) 4px;
+    linear-gradient(to right, color-mix(in srgb, var(--oss-accent-2) 45%, transparent), transparent 45%);
+  background-position: top 4px left 14px, bottom 0 left 0;
+  background-size: calc(100% - 40px) 4px, 100% 2px;
   background-repeat: no-repeat, no-repeat;
 }
 
 :root[data-shape="gamer_tactical_hud"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
   content: "";
   position: absolute;
-  top: -7px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 72px;
-  height: 7px;
-  border: 2px solid var(--oss-accent);
+  top: -5px;
+  left: 24px;
+  width: 44px;
+  height: 5px;
+  border: 1.5px solid var(--oss-accent);
   border-bottom: 0;
-  background: color-mix(in srgb, var(--oss-accent) 28%, var(--oss-bg));
+  background: var(--oss-bg);
   pointer-events: none;
   z-index: 5;
 }
 
 :root[data-shape="gamer_tactical_hud"] [data-oss-surface="panel"] {
-  padding-bottom: 24px;
+  padding-bottom: 22px;
 }
 
 /* 4 barritas de señal telemétrica tácticas CSS puras */
@@ -101,79 +91,72 @@
   background-position: left 0 bottom 0, left 5px bottom 0, left 10px bottom 0, left 15px bottom 0;
   background-size: 3px 4px, 3px 7px, 3px 10px, 3px 12px;
   background-repeat: no-repeat;
-  opacity: 0.92;
+  opacity: 0.9;
   pointer-events: none;
   z-index: 4;
 }
 
-/* 3. Gamer Stealth: chasis carbono tejido + splitter frontal + alerones aerodinámicos salientes */
+/* 3. Gamer Stealth: monolito arquitectónico mate en titanio/carbono cepillado con bisel empotrado */
 :root[data-shape="gamer_stealth"] {
-  --oss-cam-frame-vpad: 22px;
+  --oss-cam-frame-vpad: 20px;
 }
 
 :root[data-shape="gamer_stealth"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
-  border-top: 3px solid var(--oss-accent);
+  border-top: 2px solid color-mix(in srgb, var(--oss-text) 28%, var(--oss-accent));
   background-image:
-    linear-gradient(135deg, var(--oss-accent) 0 12px, transparent 12px),
+    linear-gradient(90deg, var(--oss-accent) 0 4px, transparent 4px),
     repeating-linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--oss-text) 5%, transparent) 0 2.5px,
-      transparent 2.5px 7px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      color-mix(in srgb, var(--oss-text) 5%, transparent) 0 2.5px,
-      transparent 2.5px 7px
+      90deg,
+      color-mix(in srgb, var(--oss-text) 2.8%, transparent) 0 1px,
+      transparent 1px 4px
     );
-  background-position: bottom 0 left 0, 0 0, 0 0;
-  background-size: 16px 16px, auto, auto;
-  background-repeat: no-repeat, repeat, repeat;
+  background-position: 0 0, 0 0;
+  background-size: 100% 100%, auto;
+  background-repeat: no-repeat, repeat;
   box-shadow:
-    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 16%, transparent),
-    var(--oss-shadow);
+    inset 0 1px 0 color-mix(in srgb, var(--oss-text) 14%, transparent),
+    inset 0 -2px 0 color-mix(in srgb, var(--oss-bg) 70%, transparent),
+    0 14px 30px color-mix(in srgb, var(--oss-bg) 56%, transparent);
 }
 
 :root[data-shape="gamer_stealth"] :is([data-oss-surface="panel"], [data-oss-cam])::before,
 :root[data-shape="gamer_stealth"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
   content: "";
   position: absolute;
-  width: 32px;
-  height: 6px;
-  background: var(--oss-accent);
-  transform: skewX(-30deg);
+  height: 2px;
   pointer-events: none;
   z-index: 5;
 }
 
 :root[data-shape="gamer_stealth"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
-  top: -6px;
-  right: 22px;
+  top: 7px;
+  right: 14px;
+  width: 28px;
+  background: var(--oss-accent);
 }
 
 :root[data-shape="gamer_stealth"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
-  bottom: -6px;
-  left: 22px;
+  bottom: 7px;
+  left: 14px;
+  width: 28px;
   background: var(--oss-accent-2);
 }
 
-/* 4. Gamer Hex Shield: auténtica malla panal 60°/-60° + doble halo de plasma + nodo superior */
+/* 4. Gamer Hex Shield: blindaje hexagonal limpio de doble chaflán sin halo neón difuso */
 :root[data-shape="gamer_hex_shield"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
-    linear-gradient(30deg, color-mix(in srgb, var(--oss-accent) 13%, transparent) 12%, transparent 12.5%, transparent 87%, color-mix(in srgb, var(--oss-accent) 13%, transparent) 87.5%),
-    linear-gradient(150deg, color-mix(in srgb, var(--oss-accent) 13%, transparent) 12%, transparent 12.5%, transparent 87%, color-mix(in srgb, var(--oss-accent) 13%, transparent) 87.5%),
-    linear-gradient(30deg, color-mix(in srgb, var(--oss-accent-2) 10%, transparent) 12%, transparent 12.5%, transparent 87%, color-mix(in srgb, var(--oss-accent-2) 10%, transparent) 87.5%),
-    linear-gradient(150deg, color-mix(in srgb, var(--oss-accent-2) 10%, transparent) 12%, transparent 12.5%, transparent 87%, color-mix(in srgb, var(--oss-accent-2) 10%, transparent) 87.5%);
-  background-size: 20px 35px;
-  background-position: 0 0, 0 0, 10px 17.5px, 10px 17.5px;
+    linear-gradient(30deg, color-mix(in srgb, var(--oss-accent) 9%, transparent) 12%, transparent 12.5%, transparent 87%, color-mix(in srgb, var(--oss-accent) 9%, transparent) 87.5%),
+    linear-gradient(150deg, color-mix(in srgb, var(--oss-accent) 9%, transparent) 12%, transparent 12.5%, transparent 87%, color-mix(in srgb, var(--oss-accent) 9%, transparent) 87.5%);
+  background-size: 22px 38px;
+  background-position: 0 0, 11px 19px;
 }
 
 :root[data-shape="gamer_hex_shield"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
-    inset 0 0 0 2.5px color-mix(in srgb, var(--oss-accent) 44%, transparent),
-    inset 0 0 0 6px color-mix(in srgb, var(--oss-accent-2) 18%, transparent),
-    var(--oss-shadow),
+    inset 0 0 0 2px color-mix(in srgb, var(--oss-accent) 52%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--oss-bg) 65%, transparent),
+    0 14px 28px color-mix(in srgb, var(--oss-bg) 52%, transparent),
     var(--oss-glow);
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--oss-accent) 30%, transparent));
 }
 
 :root[data-shape="gamer_hex_shield"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
@@ -182,59 +165,51 @@
   top: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 56px;
-  height: 4px;
+  width: 52px;
+  height: 3px;
   background: linear-gradient(90deg, transparent, var(--oss-accent), var(--oss-accent-2), transparent);
   pointer-events: none;
   z-index: 4;
 }
 
-/* 5. Gamer Cyber Glitch: cyberdeck asimétrico + aberración dual +/-4px + tiras glitch neón */
+/* 5. Gamer Cyber Glitch: diseño editorial Neo-Tokyo de doble desplazamiento rígido (zero neón difuso) */
 :root[data-shape="gamer_cyber_glitch"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   filter:
-    drop-shadow(-4px 0 0 color-mix(in srgb, var(--oss-accent) 85%, transparent))
-    drop-shadow(4px 0 0 color-mix(in srgb, var(--oss-accent-2) 85%, transparent));
+    drop-shadow(-3px 0 0 color-mix(in srgb, var(--oss-accent) 90%, transparent))
+    drop-shadow(3px 0 0 color-mix(in srgb, var(--oss-accent-2) 90%, transparent));
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--oss-accent) 42%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, var(--oss-border) 78%, transparent),
     var(--oss-shadow),
     var(--oss-glow);
 }
 
 :root[data-shape="gamer_cyber_glitch"] :is([data-oss-surface], [data-oss-bar]) {
   background-image:
-    linear-gradient(
-      to bottom,
-      transparent 0%,
-      transparent 19%,
-      color-mix(in srgb, var(--oss-accent) 13%, transparent) 21%,
-      transparent 23%,
-      transparent 75%,
-      color-mix(in srgb, var(--oss-accent-2) 15%, transparent) 78%,
-      transparent 81%
-    );
+    linear-gradient(90deg, var(--oss-accent) 0 4px, transparent 4px),
+    linear-gradient(270deg, var(--oss-accent-2) 0 4px, transparent 4px);
 }
 
 :root[data-shape="gamer_cyber_glitch"] :is([data-oss-surface="panel"], [data-oss-cam])::before,
 :root[data-shape="gamer_cyber_glitch"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
   content: "";
   position: absolute;
-  height: 4px;
+  height: 3px;
   pointer-events: none;
   z-index: 5;
 }
 
 :root[data-shape="gamer_cyber_glitch"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
-  top: 9px;
-  left: 0;
-  width: 48px;
-  background: linear-gradient(90deg, var(--oss-accent), transparent);
+  top: 8px;
+  left: 12px;
+  width: 40px;
+  background: var(--oss-accent);
 }
 
 :root[data-shape="gamer_cyber_glitch"] :is([data-oss-surface="panel"], [data-oss-cam])::after {
-  bottom: 9px;
-  right: 0;
-  width: 56px;
-  background: linear-gradient(270deg, var(--oss-accent-2), transparent);
+  bottom: 8px;
+  right: 12px;
+  width: 40px;
+  background: var(--oss-accent-2);
 }
 
 /* 6. Gamer Arcade Retro: cabinet 16-bit triple bisel pixelado + sombra dura + tacos en esquinas */

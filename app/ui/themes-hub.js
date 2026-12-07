@@ -6,6 +6,7 @@ import { buildStylePresets, mountAppearanceEditor } from './appearance-editor.js
 import { describeBackdrop, mountBackdropEditor } from './backdrop-editor.js';
 import { mountSceneControls } from './scene-controls.js';
 import { openMediaPicker } from './media-picker.js';
+import { getObsPresence, togglePinScene } from './obs-presence.js';
 
 export function fitIframeInStage(stageEl, iframeEl, logicalW = 1920, logicalH = 1080) {
   if (!stageEl || !iframeEl) return;
@@ -132,7 +133,28 @@ export function initThemesHub(rootEl) {
     }
     const knownPackIds = new Set((catalog.packs || []).map((p) => p.id));
     const orphanScenes = (catalog.scenes || []).filter((s) => !knownPackIds.has(s.packId));
+    const pres = getObsPresence();
+    const obsKeysOrdered = [];
+    const obsKeySeen = new Set();
+    const pushObsKey = (k) => {
+      if (!k || obsKeySeen.has(k)) return;
+      if (!(catalog.scenes || []).some((s) => s.key === k)) return;
+      obsKeySeen.add(k);
+      obsKeysOrdered.push(k);
+    };
+    if (pres.activeSceneKey) pushObsKey(pres.activeSceneKey);
+    for (const c of pres.connected || []) pushObsKey(c.sceneKey);
+    for (const k of pres.pinned || []) pushObsKey(k);
+    for (const k of pres.recentObs || []) pushObsKey(k);
+    const obsGroupHtml = obsKeysOrdered.length
+      ? `<optgroup label="🟢 En tu OBS / Fijadas">${obsKeysOrdered.map((k) => {
+          const s = (catalog.scenes || []).find((item) => item.key === k);
+          const tag = pres.activeSceneKey === k ? '🔴 ' : '';
+          return `<option value="${esc(s.path)}"${previewScenePath === s.path ? ' selected' : ''}>${tag}${esc(s.icon)} ${esc(s.name)}</option>`;
+        }).join('')}</optgroup>`
+      : '';
     const sceneOptGroups = [
+      obsGroupHtml,
       ...(catalog.packs || []).map((p) => {
         const list = scenesByPack.get(p.id) || [];
         if (!list.length) return '';
@@ -150,6 +172,11 @@ export function initThemesHub(rootEl) {
     const globalBd = state.global?.backdrop || { mode: 'none' };
     const activeTargetCfg = activePreviewScene ? state.targets?.[`scene:${activePreviewScene.key}`] : null;
     const previewHasCustomStyle = Boolean(activeTargetCfg && activeTargetCfg.inherit === false);
+    const previewHasCustomBackdrop = Boolean(activeTargetCfg?.backdrop && !activeTargetCfg.backdrop.inherit);
+    const customReason = [
+      previewHasCustomStyle ? `estilo propio (<b>${esc(activeTargetCfg.theme || state.global.theme)}</b> · <b>${esc(activeTargetCfg.shape || state.global.shape)}</b>)` : '',
+      previewHasCustomBackdrop ? `fondo propio (<b>${esc(describeBackdrop(activeTargetCfg.backdrop))}</b>)` : '',
+    ].filter(Boolean).join(' y ');
 
     body.innerHTML = `
       <div class="oss-split">
@@ -173,9 +200,9 @@ export function initThemesHub(rootEl) {
                 </div>
               </div>
             </div>
-            ${previewHasCustomStyle ? `
+            ${(previewHasCustomStyle || previewHasCustomBackdrop) ? `
               <div id="oss-global-custom-scene-notice" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;border-radius:8px;border:1px solid var(--ui-accent);background:rgba(245,158,11,0.12);font-size:12px;">
-                <span>⚠️ Esta escena tiene estilo propio (<b>${esc(activeTargetCfg.theme || state.global.theme)}</b> · <b>${esc(activeTargetCfg.shape || state.global.shape)}</b>), por eso no refleja tus cambios Globales.</span>
+                <span>⚠️ Esta escena tiene ${customReason}, por eso no refleja todos los cambios Globales.</span>
                 <button type="button" class="oss-btn oss-btn-sm" data-reset-preview-scene="${esc(activePreviewScene.key)}">↺ Hacer que herede el Global</button>
               </div>
             ` : ''}
@@ -448,8 +475,15 @@ export function initThemesHub(rootEl) {
 
   const renderScenesTab = (body) => {
     const presets = buildStylePresets(catalog);
+    const pres = getObsPresence();
+    const obsConnMap = new Map((pres.connected || []).map((c) => [c.sceneKey, c]));
+    const obsPinnedSet = new Set(pres.pinned || []);
+    const obsRecentSet = new Set(pres.recentObs || []);
+    const isMyObsScene = (key) => pres.activeSceneKey === key || obsConnMap.has(key) || obsPinnedSet.has(key) || obsRecentSet.has(key);
+
     const scenes = (catalog.scenes || []).filter((s) => {
-      if (scenePackFilter !== 'all' && s.packId !== scenePackFilter) return false;
+      if (scenePackFilter === '__obs__' && !isMyObsScene(s.key)) return false;
+      else if (scenePackFilter !== 'all' && scenePackFilter !== '__obs__' && s.packId !== scenePackFilter) return false;
       if (sceneSearch && !`${s.name} ${s.key} ${s.category || ''}`.toLowerCase().includes(sceneSearch.toLowerCase())) return false;
       return true;
     });
@@ -462,8 +496,9 @@ export function initThemesHub(rootEl) {
       </div>
 
       <div class="oss-card" style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <select class="oss-select" style="width:240px;" id="oss-scenes-pack-filter">
+        <select class="oss-select" style="width:260px;" id="oss-scenes-pack-filter">
           <option value="all"${scenePackFilter === 'all' ? ' selected' : ''}>Todos los Packs (${(catalog.scenes || []).length} escenas)</option>
+          <option value="__obs__"${scenePackFilter === '__obs__' ? ' selected' : ''}>🟢 En tu OBS / Fijadas</option>
           ${(catalog.packs || []).map((p) => `<option value="${esc(p.id)}"${scenePackFilter === p.id ? ' selected' : ''}>${esc(p.icon)} ${esc(p.name)}</option>`).join('')}
         </select>
         <input type="text" class="oss-input" style="flex:1;min-width:200px;" placeholder="Buscar escena (ej: podcast, chatting, desk, speedrun...)" value="${esc(sceneSearch)}" id="oss-scenes-search">
@@ -480,14 +515,20 @@ export function initThemesHub(rootEl) {
           const matchedPreset = isCustom ? presets.find((p) => p.theme === effTheme && p.shape === effShape) : null;
           const bdLabel = describeBackdrop(tState?.backdrop, state.global?.backdrop);
           const fullUrl = `${window.location.origin}${s.path}`;
+          const connInfo = obsConnMap.get(s.key);
+          const isOnAir = pres.activeSceneKey === s.key;
+          const isPinned = obsPinnedSet.has(s.key);
           return `
             <div class="oss-scene-card">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
                 <div>
-                  <div style="font-size:14px;font-weight:700;">${esc(s.icon)} ${esc(s.name)}</div>
+                  <div style="font-size:14px;font-weight:700;">${esc(s.icon)} ${esc(s.name)} ${isOnAir ? '<span class="oss-chip-state is-air">🔴 EN AIRE</span>' : (connInfo?.source === 'obs' ? '<span class="oss-chip-state is-obs">🟢 OBS</span>' : '')}</div>
                   <div style="font-size:11px;color:var(--ui-text-dim);margin-top:2px;">Layout de ${esc(s.packId)} · Fondo: ${esc(bdLabel)}</div>
                 </div>
-                <span class="oss-badge">${isCustom ? `🎯 ${esc(effTheme)} · ${esc(shInfo.icon)} ${esc(shInfo.name)}` : `🌐 Global (${esc(gShapeInfo.icon)} ${esc(gShapeInfo.name)})`}</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button type="button" class="oss-chip-pin ${isPinned ? 'is-pinned' : ''}" data-pin-scene="${esc(s.key)}" title="${isPinned ? 'Quitar de En Directo' : 'Fijar en Directo'}">${isPinned ? '★' : '☆'}</button>
+                  <span class="oss-badge">${isCustom ? `🎯 ${esc(effTheme)} · ${esc(shInfo.icon)} ${esc(shInfo.name)}` : `🌐 Global (${esc(gShapeInfo.icon)} ${esc(gShapeInfo.name)})`}</span>
+                </div>
               </div>
               <div class="oss-field">
                 <label class="oss-label">Estilo visual aplicado a esta escena</label>
@@ -558,6 +599,16 @@ export function initThemesHub(rootEl) {
     });
     body.querySelectorAll('[data-edit-scene-bd]').forEach((btn) => {
       btn.addEventListener('click', () => openSceneModal(btn.dataset.editSceneBd, 'backdrop'));
+    });
+    body.querySelectorAll('[data-pin-scene]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await togglePinScene(btn.dataset.pinScene);
+          renderScenesTab(body);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
     });
   };
 
@@ -898,5 +949,15 @@ export function initThemesHub(rootEl) {
   };
 
   renderRoot();
-  return { refresh: renderRoot };
+  return {
+    refresh: renderRoot,
+    async selectScene(sceneKey) {
+      if (!catalog) await loadAll();
+      const s = (catalog?.scenes || []).find((item) => item.key === sceneKey);
+      if (!s) return;
+      previewScenePath = s.path;
+      activeTab = 'global';
+      await renderRoot();
+    },
+  };
 }

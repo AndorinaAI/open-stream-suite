@@ -24,6 +24,7 @@ function initObsWidgetUrls() {
 function updateSidebarSceneCount() {
   const el = document.getElementById('sidebar-obs-active');
   if (!el) return;
+  if (el.dataset.livePresenceOwned === '1') return;
   const count = Array.isArray(window.OSS_SCENES) ? window.OSS_SCENES.length : 27;
   const lang = (document.documentElement.lang || 'es').toLowerCase();
   el.textContent = lang.startsWith('en')
@@ -41,6 +42,11 @@ function showSection(secId) {
   const btn = Array.from(document.querySelectorAll('.nav-item')).find(b => b.getAttribute('onclick')?.includes(secId));
   if (btn) btn.classList.add('active');
 
+  if (secId === 'sec-live') {
+    if (window.OSSUI && typeof window.OSSUI.onSectionShown === 'function') {
+      window.OSSUI.onSectionShown('sec-live');
+    }
+  }
   if (secId === 'sec-alerts') {
     if (window.OSSUI && typeof window.OSSUI.onSectionShown === 'function') {
       window.OSSUI.onSectionShown('sec-alerts');

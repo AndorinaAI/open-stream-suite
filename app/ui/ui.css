@@ -306,6 +306,161 @@
   }
 }
 
+/* Consola En Directo (OBS) + Modo Browser Dock (?dock=1) */
+.oss-live-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.oss-live-follow-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-bg-input);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.oss-live-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.oss-live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-bg-input);
+  color: var(--ui-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 100%;
+  transition: border-color 0.15s, background-color 0.15s, transform 0.12s;
+}
+
+.oss-live-chip:hover {
+  border-color: var(--ui-accent);
+}
+
+.oss-live-chip.is-selected {
+  border-color: var(--ui-accent);
+  background: rgba(87, 214, 196, 0.14);
+}
+
+.oss-live-chip.is-onair {
+  border-color: rgba(248, 113, 113, 0.72);
+  box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.25);
+}
+
+.oss-chip-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oss-chip-state {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  white-space: nowrap;
+  background: rgba(148, 163, 184, 0.15);
+}
+
+.oss-chip-state.is-air {
+  background: rgba(248, 113, 113, 0.22);
+  color: #fecaca;
+}
+
+.oss-chip-state.is-obs {
+  background: rgba(52, 211, 153, 0.2);
+  color: #a7f3d0;
+}
+
+.oss-chip-state.is-web {
+  background: rgba(56, 189, 248, 0.2);
+  color: #bae6fd;
+}
+
+.oss-chip-pin {
+  background: none;
+  border: 0;
+  color: var(--ui-text-dim);
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.oss-chip-pin.is-pinned,
+.oss-chip-pin:hover {
+  color: #fbbf24;
+}
+
+.oss-sc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.oss-dock-hide-draft #oss-scene-controls-form {
+  display: none;
+}
+
+body.panel-page {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 100vh;
+  overflow-x: hidden;
+  user-select: auto;
+}
+
+body.panel-page .main-content {
+  min-width: 0;
+}
+
+body.panel-page.oss-dock-mode {
+  display: block;
+}
+
+body.oss-dock-mode .sidebar {
+  display: none;
+}
+
+body.oss-dock-mode .main-content {
+  margin-left: 0;
+  width: 100%;
+  max-width: 100%;
+  padding: 10px;
+}
+
+body.oss-dock-mode .oss-grid-2,
+body.oss-dock-mode .oss-grid-3 {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 480px) {
+  .oss-live-deck.is-dock .oss-live-chip {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+}
+
 /* AppearanceEditor específico */
 .oss-ae-modebar {
   display: flex;
@@ -530,4 +685,29 @@
   font-size: 12px;
   color: var(--ui-text);
   margin-bottom: 14px;
+}
+
+.oss-bd-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 7px;
+  text-align: left;
+}
+
+.oss-bd-swatch {
+  display: block;
+  width: 100%;
+  height: 46px;
+  border-radius: 6px;
+  border: 1px solid var(--ui-border);
+  overflow: hidden;
+  flex-shrink: 0;
+  --oss-bg: var(--ui-bg-input, #0b1116);
+  --oss-surface-raw: var(--ui-bg-card, #141c24);
+  --oss-text: var(--ui-text, #f1f5f9);
+  --oss-accent: var(--ui-accent, #57d6c4);
+  --oss-accent-2: #ff783f;
+  --oss-border: var(--ui-border-strong, #334155);
 }

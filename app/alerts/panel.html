@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="../common/styles.css">
   <link rel="stylesheet" href="../common/components.css">
   <link rel="stylesheet" href="css/panel.css">
+  <link rel="stylesheet" href="/core/generated/backdrops.css">
   <link rel="stylesheet" href="/ui/ui.css">
   <script src="/common/i18n.js"></script>
 </head>
@@ -61,6 +62,11 @@
 
       <!-- Menú de secciones -->
       <nav class="sidebar-nav">
+        <button id="nav-btn-live" class="nav-item" onclick="showSection('sec-live')">
+          <span class="nav-icon">🎛️</span>
+          <span>En Directo (OBS)</span>
+        </button>
+
         <button id="nav-btn-triggers" class="nav-item active" onclick="showSection('sec-triggers')">
           <span class="nav-icon">⚡</span>
           <span data-i18n="nav.triggers">Triggers & Memes</span>
@@ -90,10 +96,10 @@
 
     <!-- Pie del sidebar -->
     <div class="sidebar-footer">
-      <div
-        style="font-family: var(--font-tech); font-size: 10px; color: var(--color-accent-cyan); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-        <span style="display:inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3FB950;"></span>
-        <span id="sidebar-obs-active">OBS STUDIO · 27 ESCENAS ACTIVAS</span>
+      <div onclick="showSection('sec-live')" title="Ir a Controles En Directo (OBS)"
+        style="font-family: var(--font-tech); font-size: 10px; color: var(--color-accent-cyan); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+        <span id="sidebar-obs-dot" style="display:inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3FB950; flex-shrink: 0;"></span>
+        <span id="sidebar-obs-active">OBS STUDIO · CONECTANDO...</span>
       </div>
 
       <a id="link-doc-themes" href="../docs/GUIA_CREAR_TEMAS_Y_ESCENAS_DESDE_CERO.md" target="_blank"
@@ -1789,6 +1795,13 @@
     </div>
 
 
+
+    <!-- ============================================================== -->
+    <!-- SECCIÓN 0: EN DIRECTO (OBS PRESENCE & DOCK)                    -->
+    <!-- ============================================================== -->
+    <div id="sec-live" class="section-view">
+      <div id="app-live-root"></div>
+    </div>
 
     <!-- ============================================================== -->
     <!-- SECCIÓN 6: TEMAS Y ESTILOS                                     -->

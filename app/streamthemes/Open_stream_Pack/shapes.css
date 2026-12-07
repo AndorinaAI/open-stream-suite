@@ -3,32 +3,30 @@
    CERO colores hex literales, CERO !important, CERO textos en content:.
    ==================================================================== */
 
-/* 1. Open Stream Glass: VisionOS Liquid Frosted Glass con haz especular prismático */
+/* 1. Open Stream Glass: Swiss Frosted Glass arquitectónico con bisel especular nítido (sin glow neón) */
 :root[data-shape="openstream_glass"] :is([data-oss-surface], [data-oss-bar], [data-oss-cam]) {
   box-shadow:
-    inset 0 2px 0 color-mix(in srgb, var(--oss-text) 34%, transparent),
-    inset 0 -1.5px 0 color-mix(in srgb, var(--oss-accent) 28%, transparent),
-    0 16px 38px color-mix(in srgb, var(--oss-bg) 56%, transparent),
-    var(--oss-glow);
+    inset 0 1px 0 color-mix(in srgb, var(--oss-text) 28%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--oss-text) 8%, transparent),
+    0 18px 40px color-mix(in srgb, var(--oss-bg) 42%, transparent);
 }
 
 :root[data-shape="openstream_glass"] :is([data-oss-surface], [data-oss-bar]) {
-  border-top: 2px solid color-mix(in srgb, var(--oss-text) 42%, var(--oss-accent));
+  border-top: 1.5px solid color-mix(in srgb, var(--oss-text) 34%, var(--oss-border));
   background-image:
-    linear-gradient(125deg, color-mix(in srgb, var(--oss-text) 14%, transparent) 0%, transparent 45%),
-    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--oss-accent-2) 14%, transparent), transparent 48%);
+    linear-gradient(132deg, color-mix(in srgb, var(--oss-text) 10%, transparent) 0%, transparent 38%),
+    linear-gradient(180deg, color-mix(in srgb, var(--oss-surface-raw) 24%, transparent) 0%, transparent 100%);
 }
 
 :root[data-shape="openstream_glass"] :is([data-oss-surface="panel"], [data-oss-cam])::before {
   content: "";
   position: absolute;
-  top: -2px;
-  left: 14%;
-  right: 14%;
-  height: 3px;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 1.5px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, transparent, var(--oss-accent), var(--oss-text), var(--oss-accent-2), transparent);
-  filter: drop-shadow(0 0 8px var(--oss-accent));
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--oss-text) 62%, transparent), transparent);
   pointer-events: none;
   z-index: 5;
 }
@@ -191,6 +189,15 @@
   background-image: none;
   border-color: var(--ov-border, transparent);
   box-shadow: var(--ov-glow, none);
+}
+
+/* Si el usuario fija fondo explícito sobre Minimal Ghost desde overrides, respeta opacidad del panel */
+:root[data-shape="minimal_ghost"][data-ov-surface] [data-oss-surface] {
+  background-color: var(--oss-surface);
+}
+
+:root[data-shape="minimal_ghost"][data-ov-surface] [data-oss-bar] {
+  background-color: var(--oss-bar-bg);
 }
 
 :root[data-shape="minimal_ghost"] :is([data-oss-surface], [data-oss-bar], .oss-cam-tag) {

@@ -577,3 +577,25 @@ En la lista de fuentes de OBS, el orden de arriba a abajo determina qué capa ta
 ### ❓ ¿Cómo abro una escena en pantalla completa sin entrar en OBS?
 En el panel, haz clic en el botón **`🖥️ Ver Pantalla Completa / ✏️ Editar Textos`** de cualquier escena. Se abrirá en una pestaña de tu navegador a resolución nativa 1920×1080 con todos los controles activos.
 
+---
+
+## 9. Packs 100 % Autónomos (Sin Conocer Otros Packs ni Tocar el Core)
+
+En Open Stream Suite v5, cada carpeta dentro de `app/streamthemes/<Tu_Pack>/` se autodescubre y se compila de forma independiente. No necesitas tocar archivos de `server/`, `core/`, `ui/` ni conocer otros packs:
+
+```text
+app/streamthemes/Mi_Pack/
+├── pack.json                  # Metadatos, defaultTheme, defaultShape, presets y scenes opcionales
+├── styles/<mi_tema>/theme.json
+├── shapes.json                # Formas geométricas (--sh-*)
+├── shapes.css                 # Reglas CSS puras con var(--oss-*), cero hex y cero !important
+├── backdrops.json             # (Opcional) Fondos propios del pack: { "backdrops": [{ id, name, icon, description }] }
+├── backdrops.css              # (Opcional) Clases .oss-backdrop-preset-<id> recoloreables con var(--oss-*)
+└── overlays/<escena>/index.html
+```
+
+- **Fondos propios del pack (`backdrops.json` + `backdrops.css`)**: definen `.oss-backdrop-preset-<id>` usando solo `var(--oss-*)` (cero hex, cero `!important`). El backend los valida y compila automáticamente en `core/generated/backdrops.css`, y el editor de fondos muestra sus miniaturas en vivo.
+- **Escenas y controles automáticos**:
+  - En `pack.json["scenes"]` puedes indicar `"family"` (opcional: `podcast`, `pomodoro`, `speedrun`, `maker`, `print`, `art`, `starting`, `brb`, `ending`, `chat`, `gameplay`, `desktop`, `victory` o `custom`), o en HTML añadir `<meta name="oss-scene-family" content="custom">`.
+  - Si es una escena nueva propia (`family: "custom"` o sin familia), declara etiquetas amigables con `data-text-key="miPack.titulo"` + `data-text-label="Título principal"` y botones en vivo mediante `initScene({ sceneKey, controls: [{ action, label, icon, confirmLabel }], onTexts, onControl })`: el panel los descubrirá automáticamente sin escribir una sola línea en `ui/scene-controls.js`.
+

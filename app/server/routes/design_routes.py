@@ -9,6 +9,7 @@ from server.routes.errors import (
     read_json_object,
 )
 from server.services import design_service
+from server.state import system
 
 
 async def handle_get_catalog(request):
@@ -30,6 +31,7 @@ async def handle_save_global(request):
             overrides=body.get("overrides"),
             replace_overrides=bool(body.get("replaceOverrides", False)),
             backdrop=body.get("backdrop") if "backdrop" in body else design_service._UNSET,
+            clear_scene_backdrops=bool(body.get("clearSceneBackdrops", False)),
         )
         return web.json_response({"status": "ok", **res})
     except ValueError as exc:
@@ -69,7 +71,11 @@ async def handle_save_theme(request):
         return invalid_json_response(with_status_key=True)
     try:
         meta = design_service.save_custom_theme(body.get("packId") or design_service.USER_PALETTES_PACK_ID, body)
-        return web.json_response({"status": "ok", "theme": meta})
+        await system.broadcast({
+            "type": "design_assets_updated",
+            "assetsVersion": design_service.get_assets_version(),
+        })
+        return web.json_response({"status": "ok", "theme": meta, "assetsVersion": design_service.get_assets_version()})
     except ValueError as exc:
         return web.json_response({"status": "error", "error": str(exc)}, status=400)
     except Exception as exc:
@@ -94,7 +100,11 @@ async def handle_create_pack(request):
         return invalid_json_response(with_status_key=True)
     try:
         meta = design_service.create_pack(body)
-        return web.json_response({"status": "ok", "pack": meta})
+        await system.broadcast({
+            "type": "design_assets_updated",
+            "assetsVersion": design_service.get_assets_version(),
+        })
+        return web.json_response({"status": "ok", "pack": meta, "assetsVersion": design_service.get_assets_version()})
     except ValueError as exc:
         return web.json_response({"status": "error", "error": str(exc)}, status=400)
     except Exception as exc:
@@ -124,7 +134,11 @@ async def handle_import_pack(request):
             return web.json_response({"status": "error", "error": "Falta archivo .zip"}, status=400)
         data = await field.read(decode=False)
         res = design_service.import_pack_zip(data)
-        return web.json_response({"status": "ok", **res})
+        await system.broadcast({
+            "type": "design_assets_updated",
+            "assetsVersion": design_service.get_assets_version(),
+        })
+        return web.json_response({"status": "ok", **res, "assetsVersion": design_service.get_assets_version()})
     except ValueError as exc:
         return web.json_response({"status": "error", "error": str(exc)}, status=400)
     except Exception as exc:

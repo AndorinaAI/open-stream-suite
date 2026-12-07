@@ -49,6 +49,7 @@ backups/
 # La app arranca con los defaults de app/widgets/<widget>/config.json.
 app/widgets_config.json
 app/appearance_state.json
+app/obs_presence_state.json
 
 # Planes y notas de desarrollo asistido por IA: local, no se publican.
 # La documentacion tecnica que SI se versiona vive en app/docs/.

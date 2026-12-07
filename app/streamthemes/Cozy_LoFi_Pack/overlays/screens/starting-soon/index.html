@@ -442,6 +442,8 @@
 
     let bootstrapped = false;
     let userControlled = false;
+    let sceneApi = null;
+    let autoSwitchCfg = { enabled: false, targetScene: '', delaySeconds: 2 };
 
     const cd = mountCountdown(timerEl, 300, {
       autoStart: false,
@@ -452,11 +454,13 @@
         }
         if (remaining > 0) {
           setHighlightVisible(false);
+          sceneApi?.cancelObsSceneSwitch();
         }
       },
       onComplete() {
         if (progressEl) progressEl.style.width = '100%';
         setHighlightVisible(true);
+        sceneApi?.scheduleObsSceneSwitch(autoSwitchCfg);
       },
     });
 
@@ -472,6 +476,13 @@
       onTexts(t, meta) {
         const ch = t?.channel || {};
         const st = t?.startingSoon || {};
+        autoSwitchCfg = {
+          enabled: st.autoSwitchObsScene === true,
+          targetScene: String(st.targetObsScene || '').trim(),
+          delaySeconds: Number.isFinite(Number(st.autoSwitchDelaySeconds))
+            ? Math.max(0, Math.min(30, Number(st.autoSwitchDelaySeconds)))
+            : 2,
+        };
 
         if (brandNameEl) brandNameEl.style.display = ch.visible === false ? 'none' : '';
         if (brandTaglineEl) brandTaglineEl.style.display = ch.visible === false ? 'none' : '';
@@ -514,18 +525,22 @@
         if (action === 'start') {
           cd.start();
         } else if (action === 'pause') {
+          sceneApi?.cancelObsSceneSwitch();
           cd.pause();
         } else if (action === 'reset') {
+          sceneApi?.cancelObsSceneSwitch();
           cd.reset(params?.seconds !== undefined ? Number(params.seconds) : undefined);
         } else if (action === 'set_time') {
           if (params?.seconds !== undefined) {
-            cd.applySecondsNow(Number(params.seconds));
+            const secs = Math.max(0, Number(params.seconds) || 0);
+            if (secs > 0) sceneApi?.cancelObsSceneSwitch();
+            cd.applySecondsNow(secs, secs === 0 ? { triggerComplete: true } : {});
           }
         } else if (action === 'adjust') {
           cd.adjustSeconds(Number(params?.delta ?? 0));
         }
       },
-    });
+    }).then((api) => { sceneApi = api; });
   </script>
 </body>
 </html>

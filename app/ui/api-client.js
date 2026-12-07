@@ -32,14 +32,22 @@ export async function apiGet(url) {
 }
 
 export async function apiPost(url, body = {}) {
-  const token = await ensureLocalToken();
-  const headers = { 'Content-Type': 'application/json' };
-  if (token) headers['X-Local-Token'] = token;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-  });
+  const send = async () => {
+    const token = await ensureLocalToken();
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['X-Local-Token'] = token;
+    return fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+    });
+  };
+  let res = await send();
+  if (res.status === 403) {
+    cachedLocalToken = null;
+    window.__LOCAL_AUTH_TOKEN__ = '';
+    res = await send();
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.error || data.message || `HTTP ${res.status}`);
@@ -48,10 +56,18 @@ export async function apiPost(url, body = {}) {
 }
 
 export async function apiDelete(url) {
-  const token = await ensureLocalToken();
-  const headers = {};
-  if (token) headers['X-Local-Token'] = token;
-  const res = await fetch(url, { method: 'DELETE', headers });
+  const send = async () => {
+    const token = await ensureLocalToken();
+    const headers = {};
+    if (token) headers['X-Local-Token'] = token;
+    return fetch(url, { method: 'DELETE', headers });
+  };
+  let res = await send();
+  if (res.status === 403) {
+    cachedLocalToken = null;
+    window.__LOCAL_AUTH_TOKEN__ = '';
+    res = await send();
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.error || data.message || `HTTP ${res.status}`);
@@ -169,6 +185,16 @@ export const OverlayTextsAPI = {
   save: (texts) => apiPost('/api/overlays/texts', { texts }),
   reset: (section = 'all', sceneKey = null) => apiPost('/api/overlays/texts/reset', { section, sceneKey }),
   control: (sceneKey, action, params = {}) => apiPost('/api/overlays/control', { sceneKey, action, params }),
+};
+
+export const ObsPresenceAPI = {
+  get: () => apiGet('/api/obs/presence'),
+  ping: () => apiPost('/api/obs/presence/ping', {}),
+  togglePin: (sceneKey, pinned) => apiPost(
+    '/api/obs/presence/pin',
+    pinned === undefined ? { sceneKey } : { sceneKey, pinned },
+  ),
+  clearRecent: () => apiPost('/api/obs/presence/clear-recent', {}),
 };
 
 export const WidgetsAPI = {

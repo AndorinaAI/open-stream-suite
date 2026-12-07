@@ -12,6 +12,7 @@ Fuente única de verdad para:
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import re
@@ -35,6 +36,7 @@ DESIGN_STATE_FILE = BASE_DIR / "design_state.json"
 CORE_GENERATED_DIR = BASE_DIR / "core" / "generated"
 THEMES_CSS_OUT = CORE_GENERATED_DIR / "themes.css"
 SHAPES_CSS_OUT = CORE_GENERATED_DIR / "shapes.css"
+BACKDROPS_CSS_OUT = CORE_GENERATED_DIR / "backdrops.css"
 USER_PALETTES_PACK_ID = "Mis_Paletas"
 
 SAFE_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
@@ -61,15 +63,101 @@ ALERT_DEFS = [
 
 BACKDROP_PRESETS = [
     {"id": "none", "name": "Sin fondo (Transparente OBS)", "icon": "🚫"},
-    {"id": "studio_slate", "name": "Estudio Pizarra Suave", "icon": "🎙️"},
-    {"id": "carbon_mesh", "name": "Malla de Carbono Táctica", "icon": "🕸️"},
-    {"id": "cyber_grid", "name": "Rejilla Neón Perspectiva", "icon": "🌆"},
-    {"id": "warm_paper", "name": "Papel Cálido Artesanal", "icon": "📜"},
-    {"id": "pcb_traces", "name": "Matriz de Circuito PCB", "icon": "📟"},
-    {"id": "aurora_glow", "name": "Aurora Suave Dual", "icon": "🌌"},
-    {"id": "lofi_sunset", "name": "Atardecer Lo-Fi", "icon": "🌅"},
-    {"id": "minimal_vignette", "name": "Viñeta Minimal Estudio", "icon": "🎬"},
+    {"id": "studio_slate", "name": "Plató & Focos de Estudio", "icon": "🎙️"},
+    {"id": "carbon_mesh", "name": "Fibra de Carbono 3D", "icon": "🕸️"},
+    {"id": "cyber_grid", "name": "Horizonte Retro & Rejilla", "icon": "🌆"},
+    {"id": "warm_paper", "name": "Cuaderno Rayado Artesanal", "icon": "📜"},
+    {"id": "pcb_traces", "name": "Pistas y Vías PCB", "icon": "📟"},
+    {"id": "aurora_glow", "name": "Aurora Boreal Estrellada", "icon": "🌌"},
+    {"id": "lofi_sunset", "name": "Ventana Atardecer Lo-Fi", "icon": "🌅"},
+    {"id": "minimal_vignette", "name": "Galería Editorial Semitono", "icon": "🎬"},
 ]
+
+CORE_BACKDROPS_CSS = """/* Fondos Base de Estudio — Recoloreables con var(--oss-*) sin colores hex */
+.oss-backdrop-preset-studio_slate {
+  background-color: var(--oss-bg);
+  background-image:
+    conic-gradient(from 155deg at 18% -8%, color-mix(in srgb, var(--oss-accent) 28%, transparent) 0deg, transparent 54deg),
+    conic-gradient(from 205deg at 82% -8%, color-mix(in srgb, var(--oss-accent-2) 24%, transparent) 0deg, transparent 54deg),
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--oss-surface-raw) 68%, transparent) 0%, transparent 64%);
+}
+
+.oss-backdrop-preset-carbon_mesh {
+  background-color: var(--oss-bg);
+  background-image:
+    linear-gradient(125deg, color-mix(in srgb, var(--oss-accent) 16%, transparent) 0%, transparent 48%),
+    linear-gradient(27deg, color-mix(in srgb, var(--oss-surface-raw) 78%, var(--oss-bg)) 5px, transparent 5px),
+    linear-gradient(207deg, color-mix(in srgb, var(--oss-surface-raw) 78%, var(--oss-bg)) 5px, transparent 5px),
+    linear-gradient(27deg, color-mix(in srgb, var(--oss-accent-2) 22%, transparent) 5px, transparent 5px),
+    linear-gradient(207deg, color-mix(in srgb, var(--oss-accent) 22%, transparent) 5px, transparent 5px);
+  background-position: 0 0, 0 0, 10px 5px, 0 1px, 10px 6px;
+  background-size: 100% 100%, 20px 10px, 20px 10px, 20px 10px, 20px 10px;
+}
+
+.oss-backdrop-preset-cyber_grid {
+  background-color: var(--oss-bg);
+  background-image:
+    radial-gradient(ellipse 68% 28% at 50% 56%, color-mix(in srgb, var(--oss-accent-2) 44%, transparent) 0%, transparent 72%),
+    linear-gradient(180deg, transparent 0%, transparent 55%, color-mix(in srgb, var(--oss-accent-2) 78%, transparent) 56%, color-mix(in srgb, var(--oss-accent) 42%, transparent) 58%, transparent 60%),
+    linear-gradient(to right, color-mix(in srgb, var(--oss-accent) 30%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--oss-accent-2) 24%, transparent) 1px, transparent 1px);
+  background-position: 0 0, 0 0, 0 56%, 0 56%;
+  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+}
+
+.oss-backdrop-preset-warm_paper {
+  background-color: color-mix(in srgb, var(--oss-surface-raw) 64%, var(--oss-bg));
+  background-image:
+    radial-gradient(circle at 78% 18%, color-mix(in srgb, var(--oss-accent-2) 24%, transparent) 0%, transparent 52%),
+    linear-gradient(90deg, transparent 0, transparent 74px, color-mix(in srgb, var(--oss-accent-2) 38%, transparent) 74px, color-mix(in srgb, var(--oss-accent-2) 38%, transparent) 76px, transparent 76px, transparent 81px, color-mix(in srgb, var(--oss-accent-2) 22%, transparent) 81px, color-mix(in srgb, var(--oss-accent-2) 22%, transparent) 82px, transparent 82px),
+    repeating-linear-gradient(0deg, transparent 0, transparent 35px, color-mix(in srgb, var(--oss-accent) 18%, transparent) 35px, color-mix(in srgb, var(--oss-accent) 18%, transparent) 36px),
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--oss-text) 3%, transparent) 0 2px, transparent 2px 6px);
+}
+
+.oss-backdrop-preset-pcb_traces {
+  background-color: var(--oss-bg);
+  background-image:
+    radial-gradient(ellipse at 18% 14%, color-mix(in srgb, var(--oss-accent-2) 18%, transparent) 0%, transparent 48%),
+    radial-gradient(ellipse at 86% 84%, color-mix(in srgb, var(--oss-accent) 16%, transparent) 0%, transparent 52%),
+    radial-gradient(circle, var(--oss-bg) 0 5px, var(--oss-accent-2) 5.5px, var(--oss-accent-2) 8px, transparent 8.5px),
+    radial-gradient(circle, var(--oss-bg) 0 5px, var(--oss-accent) 5.5px, var(--oss-accent) 8px, transparent 8.5px),
+    linear-gradient(135deg, transparent 48.2%, color-mix(in srgb, var(--oss-accent) 28%, transparent) 48.8%, color-mix(in srgb, var(--oss-accent) 28%, transparent) 50.2%, transparent 50.8%),
+    linear-gradient(45deg, transparent 48.4%, color-mix(in srgb, var(--oss-accent-2) 22%, transparent) 49%, color-mix(in srgb, var(--oss-accent-2) 22%, transparent) 50.2%, transparent 50.8%);
+  background-position: 0 0, 0 0, 64px 64px, 194px 194px, 0 0, 0 0;
+  background-size: 100% 100%, 100% 100%, 260px 260px, 260px 260px, 260px 260px, 260px 260px;
+}
+
+.oss-backdrop-preset-aurora_glow {
+  background-color: var(--oss-bg);
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--oss-text) 55%, transparent) 1.2px, transparent 1.6px),
+    radial-gradient(circle, color-mix(in srgb, var(--oss-accent) 55%, transparent) 1px, transparent 1.4px),
+    conic-gradient(from 215deg at 22% 88%, color-mix(in srgb, var(--oss-accent) 38%, transparent) 0deg, transparent 62deg, color-mix(in srgb, var(--oss-accent-2) 34%, transparent) 115deg, transparent 180deg),
+    linear-gradient(122deg, transparent 18%, color-mix(in srgb, var(--oss-accent) 30%, transparent) 42%, color-mix(in srgb, var(--oss-accent-2) 28%, transparent) 64%, transparent 86%);
+  background-position: 0 0, 34px 28px, 0 0, 0 0;
+  background-size: 92px 92px, 138px 138px, 100% 100%, 100% 100%;
+}
+
+.oss-backdrop-preset-lofi_sunset {
+  background-color: var(--oss-bg);
+  background-image:
+    repeating-linear-gradient(128deg, transparent 0 42px, color-mix(in srgb, var(--oss-bg) 42%, transparent) 42px 58px),
+    radial-gradient(circle at 72% 46%, color-mix(in srgb, var(--oss-accent-2) 62%, var(--oss-accent)) 0, color-mix(in srgb, var(--oss-accent) 52%, transparent) 15%, transparent 15.5%),
+    repeating-linear-gradient(0deg, transparent 0 11px, color-mix(in srgb, var(--oss-bg) 34%, transparent) 11px 15px),
+    linear-gradient(175deg, color-mix(in srgb, var(--oss-accent-2) 32%, var(--oss-bg)) 0%, color-mix(in srgb, var(--oss-surface-raw) 76%, var(--oss-bg)) 52%, color-mix(in srgb, var(--oss-accent) 28%, var(--oss-bg)) 100%);
+}
+
+.oss-backdrop-preset-minimal_vignette {
+  background-color: var(--oss-bg);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--oss-border) 42%, transparent) 0, color-mix(in srgb, var(--oss-border) 42%, transparent) 100%),
+    radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--oss-surface-raw) 82%, var(--oss-bg)) 0%, transparent 68%),
+    linear-gradient(135deg, color-mix(in srgb, var(--oss-accent) 12%, transparent) 0%, transparent 45%, color-mix(in srgb, var(--oss-accent-2) 10%, transparent) 100%);
+  background-position: center 22px, 0 0, 0 0;
+  background-size: calc(100% - 72px) 1px, 100% 100%, 100% 100%;
+  background-repeat: no-repeat, no-repeat, no-repeat;
+}
+"""
 
 _UNSET = object()
 
@@ -336,6 +424,30 @@ def load_packs() -> list[dict]:
                 "shape": pshape,
             })
 
+        # Fondos declarativos opcionales del pack en backdrops.json o pack.json["backdrops"]
+        bd_doc = _read_json(pack_dir / "backdrops.json")
+        raw_backdrops = (bd_doc.get("backdrops") if isinstance(bd_doc, dict) else None) or meta.get("backdrops") or []
+        backdrops: list[dict] = []
+        for rb in raw_backdrops:
+            if not isinstance(rb, dict):
+                continue
+            bid = str(rb.get("id") or "").strip()
+            if not bid or bid == "none" or not SAFE_ID_RE.match(bid):
+                continue
+            try:
+                bname = sanitize_metadata_text(rb.get("name") or bid, "Nombre de fondo", max_length=METADATA_NAME_MAX, default=bid)
+                bicon = sanitize_metadata_text(rb.get("icon") or "✨", "Icono de fondo", max_length=8, default="✨")
+                bdesc = sanitize_metadata_text(rb.get("description") or "", "Descripción de fondo", max_length=METADATA_DESC_MAX, default="")
+            except ValueError:
+                continue
+            backdrops.append({
+                "id": bid,
+                "packId": pack_id,
+                "name": bname,
+                "icon": bicon,
+                "description": bdesc,
+            })
+
         packs.append({
             "id": pack_id,
             "name": str(meta.get("name") or pack_id),
@@ -344,10 +456,11 @@ def load_packs() -> list[dict]:
             "description": str(meta.get("description") or ""),
             "version": str(meta.get("version") or "5.0.0"),
             "author": str(meta.get("author") or "Open Stream Suite"),
-            "defaultTheme": str(meta.get("defaultTheme") or (themes[0]["id"] if themes else "maker")),
-            "defaultShape": str(meta.get("defaultShape") or (shapes[0]["id"] if shapes else "openstream_glass")),
+            "defaultTheme": str(meta.get("defaultTheme") or (themes[0]["id"] if themes else "")),
+            "defaultShape": str(meta.get("defaultShape") or (shapes[0]["id"] if shapes else "")),
             "themes": themes,
             "shapes": shapes,
+            "backdrops": backdrops,
             "presets": presets,
             "dir": str(pack_dir),
         })
@@ -414,22 +527,68 @@ def build_shapes_css(packs: list[dict]) -> tuple[str, list[str]]:
     return "\n".join(parts), problems
 
 
+def build_backdrops_css(packs: list[dict]) -> tuple[str, list[str]]:
+    parts = [
+        "/* GENERADO AUTOMÁTICAMENTE POR design_service.py — NO EDITAR A MANO */",
+        "/* Fondos Base + Fondos declarativos de cada Pack (100% recoloreables con var(--oss-*)). */\n",
+        CORE_BACKDROPS_CSS.strip() + "\n",
+    ]
+    problems: list[str] = validate_shape_css(CORE_BACKDROPS_CSS, "CORE_BACKDROPS_CSS")
+
+    for pack in packs:
+        bd_file = Path(pack["dir"]) / "backdrops.css"
+        if not bd_file.is_file():
+            continue
+        css_body = bd_file.read_text(encoding="utf-8").strip()
+        if not css_body:
+            continue
+        problems.extend(validate_shape_css(css_body, f"{pack['id']}/backdrops.css"))
+        parts.append(f"/* === Pack Backdrops: {pack['id']} === */")
+        parts.append(css_body + "\n")
+
+    return "\n".join(parts), problems
+
+
+_ASSETS_VERSION: str = ""
+
+
+def _compute_assets_version() -> str:
+    h = hashlib.sha1()
+    for path in (THEMES_CSS_OUT, SHAPES_CSS_OUT, BACKDROPS_CSS_OUT):
+        if path.is_file():
+            h.update(path.read_bytes())
+    return h.hexdigest()[:12]
+
+
+def get_assets_version() -> str:
+    global _ASSETS_VERSION
+    if not _ASSETS_VERSION:
+        _ASSETS_VERSION = _compute_assets_version()
+    return _ASSETS_VERSION
+
+
 def build_assets(*, strict: bool = False) -> dict:
-    """Compila `app/core/generated/{themes.css, shapes.css}` y valida contratos."""
+    """Compila `app/core/generated/{themes, shapes, backdrops}.css` y valida contratos."""
     packs = load_packs()
     CORE_GENERATED_DIR.mkdir(parents=True, exist_ok=True)
 
     themes_css = build_themes_css(packs)
     shapes_css, problems = build_shapes_css(packs)
+    backdrops_css, bd_problems = build_backdrops_css(packs)
+    problems.extend(bd_problems)
 
     if strict and problems:
         raise ValueError("; ".join(problems))
     if problems:
         for p in problems:
-            logger.warning(f"[design_service] Validación forma: {p}")
+            logger.warning(f"[design_service] Validación estética: {p}")
 
     changed = False
-    for out_path, content in ((THEMES_CSS_OUT, themes_css), (SHAPES_CSS_OUT, shapes_css)):
+    for out_path, content in (
+        (THEMES_CSS_OUT, themes_css),
+        (SHAPES_CSS_OUT, shapes_css),
+        (BACKDROPS_CSS_OUT, backdrops_css),
+    ):
         prev = out_path.read_text(encoding="utf-8") if out_path.is_file() else None
         if prev != content:
             tmp = out_path.with_suffix(".tmp")
@@ -437,11 +596,14 @@ def build_assets(*, strict: bool = False) -> dict:
             tmp.replace(out_path)
             changed = True
 
+    globals()["_ASSETS_VERSION"] = _compute_assets_version()
+
     return {
         "changed": changed,
         "packs": len(packs),
         "themes": sum(len(p["themes"]) for p in packs),
         "shapes": sum(len(p["shapes"]) for p in packs),
+        "backdrops": len(BACKDROP_PRESETS) - 1 + sum(len(p.get("backdrops", [])) for p in packs),
         "problems": problems,
     }
 
@@ -451,7 +613,7 @@ def _latest_manifest_mtime() -> float:
     if not STREAMTHEMES_DIR.is_dir():
         return latest
     for p in STREAMTHEMES_DIR.rglob("*"):
-        if p.name in ("pack.json", "shapes.json", "shapes.css", "theme.json") and p.is_file():
+        if p.name in ("pack.json", "shapes.json", "shapes.css", "backdrops.json", "backdrops.css", "theme.json") and p.is_file():
             mt = p.stat().st_mtime
             if mt > latest:
                 latest = mt
@@ -459,9 +621,13 @@ def _latest_manifest_mtime() -> float:
 
 
 def sync_if_stale() -> bool:
-    if not THEMES_CSS_OUT.is_file() or not SHAPES_CSS_OUT.is_file():
+    if not THEMES_CSS_OUT.is_file() or not SHAPES_CSS_OUT.is_file() or not BACKDROPS_CSS_OUT.is_file():
         return build_assets()["changed"]
-    gen_mtime = min(THEMES_CSS_OUT.stat().st_mtime, SHAPES_CSS_OUT.stat().st_mtime)
+    gen_mtime = min(
+        THEMES_CSS_OUT.stat().st_mtime,
+        SHAPES_CSS_OUT.stat().st_mtime,
+        BACKDROPS_CSS_OUT.stat().st_mtime,
+    )
     if _latest_manifest_mtime() > gen_mtime:
         return build_assets()["changed"]
     return False
@@ -592,12 +758,22 @@ def sanitize_backdrop(raw: Any) -> Optional[dict]:
     return out
 
 
+def _fallback_defaults(packs: Optional[list[dict]] = None) -> tuple[str, str]:
+    loaded = packs if packs is not None else load_packs()
+    has_maker = any(t["id"] == "maker" for p in loaded for t in p.get("themes", []))
+    has_bp = any(s["id"] == "maker_blueprint" for p in loaded for s in p.get("shapes", []))
+    first_theme = next((t["id"] for p in loaded for t in p.get("themes", [])), "maker")
+    first_shape = next((s["id"] for p in loaded for s in p.get("shapes", [])), "maker_blueprint")
+    return ("maker" if has_maker else first_theme, "maker_blueprint" if has_bp else first_shape)
+
+
 def _default_state() -> dict:
+    def_theme, def_shape = _fallback_defaults()
     return {
         "version": 5,
         "global": {
-            "theme": "maker",
-            "shape": "maker_blueprint",
+            "theme": def_theme,
+            "shape": def_shape,
             "overrides": {},
             "backdrop": dict(DEFAULT_GLOBAL_BACKDROP),
         },
@@ -607,6 +783,7 @@ def _default_state() -> dict:
 
 
 def load_state() -> dict:
+    def_theme, def_shape = _fallback_defaults()
     with lock_for(DESIGN_STATE_FILE):
         if DESIGN_STATE_FILE.is_file():
             try:
@@ -615,8 +792,8 @@ def load_state() -> dict:
                     data.setdefault("version", 5)
                     data.setdefault("targets", {})
                     data.setdefault("fusions", {})
-                    data["global"].setdefault("theme", "maker")
-                    data["global"].setdefault("shape", "maker_blueprint")
+                    data["global"].setdefault("theme", def_theme)
+                    data["global"].setdefault("shape", def_shape)
                     data["global"].setdefault("overrides", {})
                     if not isinstance(data["global"].get("backdrop"), dict):
                         data["global"]["backdrop"] = dict(DEFAULT_GLOBAL_BACKDROP)
@@ -705,6 +882,7 @@ def resolve_effective(state: dict, target_id: str) -> dict:
 
 
 def get_state_payload() -> dict:
+    sync_if_stale()
     state = load_state()
     effective: dict[str, dict] = {"global": resolve_effective(state, "global")}
     for w in WIDGET_DEFS:
@@ -715,13 +893,20 @@ def get_state_payload() -> dict:
     for tid in list((state.get("targets") or {}).keys()):
         if tid not in effective:
             effective[tid] = resolve_effective(state, tid)
-    return {"state": state, "effective": effective}
+    return {"state": state, "effective": effective, "assetsVersion": get_assets_version()}
 
 
 def get_catalog_payload() -> dict:
     sync_if_stale()
     packs = load_packs()
     scenes = scenes_catalog.get_scenes()
+    merged_backdrops = [dict(b) for b in BACKDROP_PRESETS]
+    seen_bd = {b["id"] for b in merged_backdrops}
+    for p in packs:
+        for b in p.get("backdrops") or []:
+            if b["id"] not in seen_bd:
+                seen_bd.add(b["id"])
+                merged_backdrops.append(dict(b))
     return {
         "packs": [
             {
@@ -736,6 +921,7 @@ def get_catalog_payload() -> dict:
                 "defaultShape": p["defaultShape"],
                 "themes": p["themes"],
                 "shapes": p["shapes"],
+                "backdrops": p.get("backdrops", []),
                 "presets": p.get("presets", []),
             }
             for p in packs
@@ -743,7 +929,7 @@ def get_catalog_payload() -> dict:
         "scenes": scenes,
         "widgets": WIDGET_DEFS,
         "alerts": ALERT_DEFS,
-        "backdrops": BACKDROP_PRESETS,
+        "backdrops": merged_backdrops,
         "fonts": OFFLINE_FONTS,
     }
 
@@ -755,6 +941,7 @@ async def set_global_design(
     overrides: Optional[dict] = None,
     replace_overrides: bool = False,
     backdrop: Any = _UNSET,
+    clear_scene_backdrops: bool = False,
 ) -> dict:
     state = load_state()
     g = state["global"]
@@ -785,6 +972,10 @@ async def set_global_design(
             g["backdrop"] = dict(DEFAULT_GLOBAL_BACKDROP)
         else:
             g["backdrop"] = bd
+    if clear_scene_backdrops:
+        for tid, cfg_t in list((state.get("targets") or {}).items()):
+            if isinstance(tid, str) and tid.startswith("scene:") and isinstance(cfg_t, dict):
+                cfg_t["backdrop"] = None
 
     save_state(state)
     payload = get_state_payload()
@@ -1156,12 +1347,12 @@ def import_pack_zip(zip_bytes: bytes) -> dict:
                 raise ValueError(f"Entrada ZIP insegura: {info.filename}")
             if rel_path.suffix.lower() not in allowed_ext:
                 raise ValueError(f"Extensión no permitida en pack: {info.filename}")
-            if rel_path.name == "shapes.css":
+            if rel_path.name in ("shapes.css", "backdrops.css"):
                 css_text = zf.read(info).decode("utf-8", errors="replace")
                 probs = validate_shape_css(css_text, info.filename)
                 if probs:
                     raise ValueError("; ".join(probs))
-            elif rel_path.name in ("pack.json", "theme.json", "shapes.json"):
+            elif rel_path.name in ("pack.json", "theme.json", "shapes.json", "backdrops.json"):
                 try:
                     doc = json.loads(zf.read(info).decode("utf-8"))
                 except Exception as exc:
@@ -1178,6 +1369,12 @@ def import_pack_zip(zip_bytes: bytes) -> dict:
                             for k, max_len in (("name", METADATA_NAME_MAX), ("presetLabel", METADATA_NAME_MAX), ("description", METADATA_DESC_MAX), ("icon", 8)):
                                 if k in sh and sh[k] is not None:
                                     sanitize_metadata_text(sh[k], f"shapes.json.{k}", max_length=max_len)
+                elif rel_path.name == "backdrops.json":
+                    for bd in doc.get("backdrops") or []:
+                        if isinstance(bd, dict):
+                            for k, max_len in (("name", METADATA_NAME_MAX), ("description", METADATA_DESC_MAX), ("icon", 8)):
+                                if k in bd and bd[k] is not None:
+                                    sanitize_metadata_text(bd[k], f"backdrops.json.{k}", max_length=max_len)
 
         dest_root.mkdir(parents=True, exist_ok=True)
         for info in infos:

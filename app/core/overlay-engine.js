@@ -90,12 +90,14 @@ export class ApertureManager {
 
   setEnabled(enabled) {
     this.active = Boolean(enabled);
+    const layer = document.getElementById('oss-backdrop-layer');
     if (this.active) {
       this._attachObservers();
       this.scheduleUpdate();
     } else {
       this.mask.innerHTML = '';
       this.svg.setAttribute('data-cutout-count', '0');
+      if (layer) layer.classList.remove('has-aperture-mask');
     }
   }
 
@@ -177,6 +179,8 @@ export class ApertureManager {
     this.mask.innerHTML = '';
     this.mask.appendChild(frag);
     this.svg.setAttribute('data-cutout-count', String(count));
+    const layer = document.getElementById('oss-backdrop-layer');
+    if (layer) layer.classList.toggle('has-aperture-mask', this.active && count > 0);
   }
 }
 
@@ -253,6 +257,14 @@ function applyBackdrop(backdrop, aperture) {
     vid.muted = true;
     vid.playsInline = true;
     layer.appendChild(vid);
+  } else if (mode === 'image' && !backdrop.url) {
+    layer.classList.remove('is-active', 'has-aperture-mask');
+    aperture.setEnabled(false);
+    return;
+  } else if (mode === 'video' && !backdrop.url) {
+    layer.classList.remove('is-active', 'has-aperture-mask');
+    aperture.setEnabled(false);
+    return;
   } else {
     const bgDiv = document.createElement('div');
     bgDiv.className = 'oss-backdrop-media oss-backdrop-preset-studio_slate';
@@ -266,6 +278,7 @@ function applyBackdrop(backdrop, aperture) {
   }
 
   aperture.setEnabled(true);
+  aperture.updateNow();
 }
 
 function applyDeclarativeTexts(texts) {
@@ -410,10 +423,20 @@ export function mountCountdown(el, totalSeconds = 300, opts = {}) {
       completed = false;
       if (typeof cfg.start === 'boolean') running = cfg.start;
       draw();
+      if (next === 0 && cfg.triggerComplete === true && !completed) {
+        completed = true;
+        if (onComplete) onComplete();
+      }
     },
     adjustSeconds(delta) {
+      const wasPositive = remaining > 0;
       remaining = Math.max(0, remaining + (Number(delta) || 0));
-      if (remaining > 0) completed = false;
+      if (remaining > 0) {
+        completed = false;
+      } else if (wasPositive && remaining === 0 && !completed) {
+        completed = true;
+        if (onComplete) onComplete();
+      }
       draw();
     },
     start() { running = true; draw(); },
@@ -548,7 +571,7 @@ export function mountPhraseRotator(el, phrases = [], intervalSeconds = 5) {
   };
 }
 
-export async function initScene({ sceneKey, onTexts, onDesign, onControl } = {}) {
+export async function initScene({ sceneKey, onTexts, onDesign, onControl, controls = [] } = {}) {
   const params = new URLSearchParams(window.location.search);
   const isPreview = params.get('preview') === '1' || params.get('preview') === 'true';
   if (isPreview) document.documentElement.dataset.preview = '1';
@@ -560,6 +583,92 @@ export async function initScene({ sceneKey, onTexts, onDesign, onControl } = {})
   let currentTexts = {};
   let previewTextsPatch = null;
   let currentBackdrop = null;
+
+  const isObsClient = typeof window.obsstudio !== 'undefined';
+  let obsVisible = document.visibilityState !== 'hidden';
+  let obsActive = obsVisible;
+  let obsControlLevel = null;
+  let obsScenes = [];
+  let autoSwitchTimer = null;
+  let activeTextWs = null;
+
+  const cancelObsSceneSwitch = () => {
+    if (autoSwitchTimer) {
+      clearTimeout(autoSwitchTimer);
+      autoSwitchTimer = null;
+    }
+  };
+
+  const switchObsScene = (sceneName, { force = false } = {}) => {
+    const target = String(sceneName || '').trim();
+    if (!target || isPreview) return false;
+    if (typeof window.obsstudio?.setCurrentScene !== 'function') return false;
+    if (!force && !obsActive) return false;
+    try {
+      window.obsstudio.setCurrentScene(target);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  const scheduleObsSceneSwitch = ({ enabled, targetScene, delaySeconds = 2 } = {}) => {
+    cancelObsSceneSwitch();
+    const target = String(targetScene || '').trim();
+    if (!enabled || !target || isPreview || !isObsClient || !obsActive) return false;
+    const delayMs = Math.max(0, Math.min(30, Number(delaySeconds) || 0)) * 1000;
+    if (delayMs === 0) {
+      return switchObsScene(target);
+    }
+    autoSwitchTimer = setTimeout(() => {
+      autoSwitchTimer = null;
+      switchObsScene(target);
+    }, delayMs);
+    return true;
+  };
+
+  const sendPresence = () => {
+    if (isPreview || !sceneKey) return;
+    if (!activeTextWs || activeTextWs.readyState !== WebSocket.OPEN) return;
+    try {
+      const payload = {
+        type: 'client_presence',
+        sceneKey,
+        path: window.location.pathname,
+        source: isObsClient ? 'obs' : 'browser',
+        active: Boolean(obsActive),
+        visible: Boolean(obsVisible),
+      };
+      if (isObsClient && typeof obsControlLevel === 'number') {
+        payload.controlLevel = obsControlLevel;
+      }
+      if (isObsClient && obsScenes.length) {
+        payload.obsScenes = obsScenes;
+      }
+      activeTextWs.send(JSON.stringify(payload));
+    } catch (_) {}
+  };
+
+  const refreshObsCapabilities = () => {
+    if (isPreview || !isObsClient) return;
+    try {
+      if (typeof window.obsstudio?.getControlLevel === 'function') {
+        window.obsstudio.getControlLevel((lvl) => {
+          const parsed = Number(lvl);
+          obsControlLevel = Number.isFinite(parsed) ? parsed : null;
+          sendPresence();
+        });
+      }
+      if (typeof window.obsstudio?.getScenes === 'function') {
+        window.obsstudio.getScenes((scenes) => {
+          if (Array.isArray(scenes)) {
+            obsScenes = scenes.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 100);
+            sendPresence();
+          }
+        });
+      }
+    } catch (_) {}
+  };
 
   const applyAllTexts = (texts, meta = { isPreview: false, changedSections: null }) => {
     currentTexts = texts || {};
@@ -573,7 +682,7 @@ export async function initScene({ sceneKey, onTexts, onDesign, onControl } = {})
 
   const seenControlIds = [];
   const dispatchControl = (action, rawParams) => {
-    if (!action || typeof onControl !== 'function') return;
+    if (!action) return;
     const cid = rawParams && rawParams._cid ? String(rawParams._cid) : '';
     if (cid) {
       if (seenControlIds.includes(cid)) return;
@@ -582,6 +691,11 @@ export async function initScene({ sceneKey, onTexts, onDesign, onControl } = {})
     }
     const cleanParams = rawParams && typeof rawParams === 'object' ? { ...rawParams } : {};
     if ('_cid' in cleanParams) delete cleanParams._cid;
+    if (action === 'switch_obs_scene') {
+      switchObsScene(cleanParams.sceneName, { force: Boolean(cleanParams.force) });
+      return;
+    }
+    if (typeof onControl !== 'function') return;
     onControl(action, cleanParams);
   };
 
@@ -606,11 +720,26 @@ export async function initScene({ sceneKey, onTexts, onDesign, onControl } = {})
         const key = el.dataset.textKey;
         if (key && !seen.has(key)) {
           seen.add(key);
-          fields.push({ key, value: el.textContent || '' });
+          fields.push({
+            key,
+            label: el.dataset.textLabel ? String(el.dataset.textLabel).slice(0, 80) : '',
+            value: el.textContent || '',
+          });
         }
       });
+      const safeControls = Array.isArray(controls)
+        ? controls
+          .filter((c) => c && typeof c.action === 'string' && c.action.trim() !== '')
+          .slice(0, 24)
+          .map((c) => ({
+            action: String(c.action).trim().slice(0, 64),
+            label: String(c.label || c.action).trim().slice(0, 64),
+            icon: String(c.icon || '⚡').trim().slice(0, 8),
+            confirmLabel: c.confirmLabel ? String(c.confirmLabel).trim().slice(0, 64) : '',
+          }))
+        : [];
       try {
-        ev.source?.postMessage({ type: 'oss:scene-fields', sceneKey, fields }, ev.origin || '*');
+        ev.source?.postMessage({ type: 'oss:scene-fields', sceneKey, fields, controls: safeControls }, ev.origin || '*');
       } catch (_) {}
     }
   });
@@ -642,11 +771,70 @@ export async function initScene({ sceneKey, onTexts, onDesign, onControl } = {})
     }
   } catch (_) {}
 
-  // Escucha WebSocket propia para overlay_texts_update y scene_control (sin colisión con initDesign)
+  // Escucha WebSocket propia para overlay_texts_update, scene_control y presencia OBS en tiempo real
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+
+  if (!isPreview && sceneKey) {
+    window.addEventListener('obsSourceActiveChanged', (ev) => {
+      obsActive = Boolean(ev?.detail?.active);
+      if (obsActive) obsVisible = true;
+      else cancelObsSceneSwitch();
+      sendPresence();
+    });
+    window.addEventListener('obsSourceVisibleChanged', (ev) => {
+      obsVisible = Boolean(ev?.detail?.visible);
+      if (!obsVisible) {
+        obsActive = false;
+        cancelObsSceneSwitch();
+      }
+      sendPresence();
+    });
+    document.addEventListener('visibilitychange', () => {
+      const vis = document.visibilityState !== 'hidden';
+      obsVisible = vis;
+      if (!isObsClient) obsActive = vis;
+      else if (!vis) {
+        obsActive = false;
+        cancelObsSceneSwitch();
+      }
+      sendPresence();
+    });
+    try {
+      if (isObsClient && typeof window.obsstudio?.getStatus === 'function') {
+        window.obsstudio.getStatus((status) => {
+          if (status && typeof status === 'object') {
+            if (typeof status.showing === 'boolean') obsVisible = status.showing;
+            if (typeof status.active === 'boolean') obsActive = status.active;
+            sendPresence();
+          }
+        });
+      }
+    } catch (_) {}
+    refreshObsCapabilities();
+  }
+
+  let hasTextWsConnectedOnce = false;
   const connectTextWs = () => {
     let ws;
     try { ws = new WebSocket(`${proto}//${window.location.host}/ws`); } catch (_) { return; }
+    activeTextWs = ws;
+    ws.onopen = () => {
+      sendPresence();
+      if (hasTextWsConnectedOnce) {
+        fetch(textsUrl, { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (d?.texts) {
+              applyAllTexts(
+                previewTextsPatch ? deepMerge(d.texts, previewTextsPatch) : d.texts,
+                { isPreview: false, changedSections: null },
+              );
+            }
+          })
+          .catch(() => {});
+      }
+      hasTextWsConnectedOnce = true;
+    };
     ws.onmessage = (ev) => {
       try {
         const msg = JSON.parse(ev.data);
@@ -665,10 +853,16 @@ export async function initScene({ sceneKey, onTexts, onDesign, onControl } = {})
           if (!msg.sceneKey || msg.sceneKey === sceneKey || msg.sceneKey === '*') {
             dispatchControl(msg.action, msg.params || {});
           }
+        } else if (msg.type === 'request_presence') {
+          refreshObsCapabilities();
+          sendPresence();
         }
       } catch (_) {}
     };
-    ws.onclose = () => setTimeout(connectTextWs, 3000);
+    ws.onclose = () => {
+      if (activeTextWs === ws) activeTextWs = null;
+      setTimeout(connectTextWs, 3000);
+    };
   };
   connectTextWs();
 
@@ -678,13 +872,31 @@ export async function initScene({ sceneKey, onTexts, onDesign, onControl } = {})
     sceneKey,
     refreshApertures: () => aperture.updateNow(),
     getTexts: () => currentTexts,
-    control: (action, p = {}) => { if (typeof onControl === 'function') onControl(action, p); },
+    control: (action, p = {}) => dispatchControl(action, p),
+    switchObsScene,
+    scheduleObsSceneSwitch,
+    cancelObsSceneSwitch,
+    getObsCapabilities: () => ({
+      isObs: isObsClient,
+      active: obsActive,
+      controlLevel: obsControlLevel,
+      scenes: [...obsScenes],
+    }),
   };
 
   return {
     aperture,
     getTexts: () => currentTexts,
     applyTexts: applyAllTexts,
-    control: (action, p = {}) => { if (typeof onControl === 'function') onControl(action, p); },
+    control: (action, p = {}) => dispatchControl(action, p),
+    switchObsScene,
+    scheduleObsSceneSwitch,
+    cancelObsSceneSwitch,
+    getObsCapabilities: () => ({
+      isObs: isObsClient,
+      active: obsActive,
+      controlLevel: obsControlLevel,
+      scenes: [...obsScenes],
+    }),
   };
 }

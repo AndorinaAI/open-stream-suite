@@ -1,0 +1,87 @@
+/* GENERADO AUTOMÁTICAMENTE POR design_service.py — NO EDITAR A MANO */
+/* Fondos Base + Fondos declarativos de cada Pack (100% recoloreables con var(--oss-*)). */
+
+/* Fondos Base de Estudio — Recoloreables con var(--oss-*) sin colores hex */
+.oss-backdrop-preset-studio_slate {
+  background-color: var(--oss-bg);
+  background-image:
+    conic-gradient(from 155deg at 18% -8%, color-mix(in srgb, var(--oss-accent) 28%, transparent) 0deg, transparent 54deg),
+    conic-gradient(from 205deg at 82% -8%, color-mix(in srgb, var(--oss-accent-2) 24%, transparent) 0deg, transparent 54deg),
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--oss-surface-raw) 68%, transparent) 0%, transparent 64%);
+}
+
+.oss-backdrop-preset-carbon_mesh {
+  background-color: var(--oss-bg);
+  background-image:
+    linear-gradient(125deg, color-mix(in srgb, var(--oss-accent) 16%, transparent) 0%, transparent 48%),
+    linear-gradient(27deg, color-mix(in srgb, var(--oss-surface-raw) 78%, var(--oss-bg)) 5px, transparent 5px),
+    linear-gradient(207deg, color-mix(in srgb, var(--oss-surface-raw) 78%, var(--oss-bg)) 5px, transparent 5px),
+    linear-gradient(27deg, color-mix(in srgb, var(--oss-accent-2) 22%, transparent) 5px, transparent 5px),
+    linear-gradient(207deg, color-mix(in srgb, var(--oss-accent) 22%, transparent) 5px, transparent 5px);
+  background-position: 0 0, 0 0, 10px 5px, 0 1px, 10px 6px;
+  background-size: 100% 100%, 20px 10px, 20px 10px, 20px 10px, 20px 10px;
+}
+
+.oss-backdrop-preset-cyber_grid {
+  background-color: var(--oss-bg);
+  background-image:
+    radial-gradient(ellipse 68% 28% at 50% 56%, color-mix(in srgb, var(--oss-accent-2) 44%, transparent) 0%, transparent 72%),
+    linear-gradient(180deg, transparent 0%, transparent 55%, color-mix(in srgb, var(--oss-accent-2) 78%, transparent) 56%, color-mix(in srgb, var(--oss-accent) 42%, transparent) 58%, transparent 60%),
+    linear-gradient(to right, color-mix(in srgb, var(--oss-accent) 30%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--oss-accent-2) 24%, transparent) 1px, transparent 1px);
+  background-position: 0 0, 0 0, 0 56%, 0 56%;
+  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+}
+
+.oss-backdrop-preset-warm_paper {
+  background-color: color-mix(in srgb, var(--oss-surface-raw) 64%, var(--oss-bg));
+  background-image:
+    radial-gradient(circle at 78% 18%, color-mix(in srgb, var(--oss-accent-2) 24%, transparent) 0%, transparent 52%),
+    linear-gradient(90deg, transparent 0, transparent 74px, color-mix(in srgb, var(--oss-accent-2) 38%, transparent) 74px, color-mix(in srgb, var(--oss-accent-2) 38%, transparent) 76px, transparent 76px, transparent 81px, color-mix(in srgb, var(--oss-accent-2) 22%, transparent) 81px, color-mix(in srgb, var(--oss-accent-2) 22%, transparent) 82px, transparent 82px),
+    repeating-linear-gradient(0deg, transparent 0, transparent 35px, color-mix(in srgb, var(--oss-accent) 18%, transparent) 35px, color-mix(in srgb, var(--oss-accent) 18%, transparent) 36px),
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--oss-text) 3%, transparent) 0 2px, transparent 2px 6px);
+}
+
+.oss-backdrop-preset-pcb_traces {
+  background-color: var(--oss-bg);
+  background-image:
+    radial-gradient(ellipse at 18% 14%, color-mix(in srgb, var(--oss-accent-2) 18%, transparent) 0%, transparent 48%),
+    radial-gradient(ellipse at 86% 84%, color-mix(in srgb, var(--oss-accent) 16%, transparent) 0%, transparent 52%),
+    radial-gradient(circle, var(--oss-bg) 0 5px, var(--oss-accent-2) 5.5px, var(--oss-accent-2) 8px, transparent 8.5px),
+    radial-gradient(circle, var(--oss-bg) 0 5px, var(--oss-accent) 5.5px, var(--oss-accent) 8px, transparent 8.5px),
+    linear-gradient(135deg, transparent 48.2%, color-mix(in srgb, var(--oss-accent) 28%, transparent) 48.8%, color-mix(in srgb, var(--oss-accent) 28%, transparent) 50.2%, transparent 50.8%),
+    linear-gradient(45deg, transparent 48.4%, color-mix(in srgb, var(--oss-accent-2) 22%, transparent) 49%, color-mix(in srgb, var(--oss-accent-2) 22%, transparent) 50.2%, transparent 50.8%);
+  background-position: 0 0, 0 0, 64px 64px, 194px 194px, 0 0, 0 0;
+  background-size: 100% 100%, 100% 100%, 260px 260px, 260px 260px, 260px 260px, 260px 260px;
+}
+
+.oss-backdrop-preset-aurora_glow {
+  background-color: var(--oss-bg);
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--oss-text) 55%, transparent) 1.2px, transparent 1.6px),
+    radial-gradient(circle, color-mix(in srgb, var(--oss-accent) 55%, transparent) 1px, transparent 1.4px),
+    conic-gradient(from 215deg at 22% 88%, color-mix(in srgb, var(--oss-accent) 38%, transparent) 0deg, transparent 62deg, color-mix(in srgb, var(--oss-accent-2) 34%, transparent) 115deg, transparent 180deg),
+    linear-gradient(122deg, transparent 18%, color-mix(in srgb, var(--oss-accent) 30%, transparent) 42%, color-mix(in srgb, var(--oss-accent-2) 28%, transparent) 64%, transparent 86%);
+  background-position: 0 0, 34px 28px, 0 0, 0 0;
+  background-size: 92px 92px, 138px 138px, 100% 100%, 100% 100%;
+}
+
+.oss-backdrop-preset-lofi_sunset {
+  background-color: var(--oss-bg);
+  background-image:
+    repeating-linear-gradient(128deg, transparent 0 42px, color-mix(in srgb, var(--oss-bg) 42%, transparent) 42px 58px),
+    radial-gradient(circle at 72% 46%, color-mix(in srgb, var(--oss-accent-2) 62%, var(--oss-accent)) 0, color-mix(in srgb, var(--oss-accent) 52%, transparent) 15%, transparent 15.5%),
+    repeating-linear-gradient(0deg, transparent 0 11px, color-mix(in srgb, var(--oss-bg) 34%, transparent) 11px 15px),
+    linear-gradient(175deg, color-mix(in srgb, var(--oss-accent-2) 32%, var(--oss-bg)) 0%, color-mix(in srgb, var(--oss-surface-raw) 76%, var(--oss-bg)) 52%, color-mix(in srgb, var(--oss-accent) 28%, var(--oss-bg)) 100%);
+}
+
+.oss-backdrop-preset-minimal_vignette {
+  background-color: var(--oss-bg);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--oss-border) 42%, transparent) 0, color-mix(in srgb, var(--oss-border) 42%, transparent) 100%),
+    radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--oss-surface-raw) 82%, var(--oss-bg)) 0%, transparent 68%),
+    linear-gradient(135deg, color-mix(in srgb, var(--oss-accent) 12%, transparent) 0%, transparent 45%, color-mix(in srgb, var(--oss-accent-2) 10%, transparent) 100%);
+  background-position: center 22px, 0 0, 0 0;
+  background-size: calc(100% - 72px) 1px, 100% 100%, 100% 100%;
+  background-repeat: no-repeat, no-repeat, no-repeat;
+}

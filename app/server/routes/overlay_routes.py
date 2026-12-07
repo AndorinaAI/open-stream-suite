@@ -6,6 +6,7 @@ from aiohttp import web
 from server.config import logger
 from server.state import system
 from server.routes.errors import read_json_object
+from server.services import presence_service
 from server.services.overlay_service import (
     OVERLAY_TEXTS_FILE,
     CONFIG_JS_FILE,
@@ -91,6 +92,49 @@ async def handle_scene_control(request):
     return web.json_response({"status": "ok", "event": event})
 
 
+async def handle_get_obs_presence(request):
+    """Devuelve las escenas actualmente conectadas/activas en OBS, recientes y fijadas."""
+    return web.json_response({
+        "status": "ok",
+        "totalWsClients": len(system.connected_clients),
+        "presence": presence_service.get_presence_snapshot(),
+    })
+
+
+async def handle_ping_obs_presence(request):
+    """Solicita a todos los overlays conectados que reenvíen su estado de presencia OBS."""
+    await system.broadcast({"type": "request_presence"})
+    return web.json_response({
+        "status": "ok",
+        "totalWsClients": len(system.connected_clients),
+        "presence": presence_service.get_presence_snapshot(),
+    })
+
+
+async def handle_pin_obs_scene(request):
+    """Fija o desfija una escena favorita en el acceso rápido de directo."""
+    body = await read_json_object(request)
+    if body is None:
+        return web.json_response({"error": "Payload JSON inválido"}, status=400)
+    scene_key = str(body.get("sceneKey") or "").strip()
+    if not scene_key:
+        return web.json_response({"error": "Falta 'sceneKey'"}, status=400)
+    pinned = body.get("pinned") if "pinned" in body and body.get("pinned") is not None else None
+    try:
+        snap = presence_service.set_pin(scene_key, pinned=pinned)
+    except ValueError as exc:
+        return web.json_response({"error": str(exc)}, status=400)
+    await system.broadcast({"type": "obs_presence_update", "presence": snap})
+    return web.json_response({"status": "ok", "presence": snap})
+
+
+async def handle_clear_obs_recent(request):
+    """Limpia el historial reciente de escenas vistas en OBS."""
+    snap = presence_service.clear_recent()
+    await system.broadcast({"type": "obs_presence_update", "presence": snap})
+    return web.json_response({"status": "ok", "presence": snap})
+
+
 def register_overlay_routes(app):
     """Registra los endpoints para gestión de textos de overlays y escenas"""
     # Inicializar archivo si no existe
@@ -101,3 +145,7 @@ def register_overlay_routes(app):
     app.router.add_post("/api/overlays/texts", handle_save_overlay_texts)
     app.router.add_post("/api/overlays/texts/reset", handle_reset_overlay_texts)
     app.router.add_post("/api/overlays/control", handle_scene_control)
+    app.router.add_get("/api/obs/presence", handle_get_obs_presence)
+    app.router.add_post("/api/obs/presence/ping", handle_ping_obs_presence)
+    app.router.add_post("/api/obs/presence/pin", handle_pin_obs_scene)
+    app.router.add_post("/api/obs/presence/clear-recent", handle_clear_obs_recent)

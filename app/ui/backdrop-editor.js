@@ -45,6 +45,7 @@ export function mountBackdropEditor(container, opts = {}) {
   let syncStatus = 'synced';
   let boundIframe = null;
   const presets = (catalog.backdrops || []).filter((b) => b.id !== 'none');
+  const defaultPresetId = presets[0]?.id || 'studio_slate';
 
   const SYNC_LABELS = {
     synced: '● Auto-guardado en OBS',
@@ -68,7 +69,7 @@ export function mountBackdropEditor(container, opts = {}) {
       return {
         inherit: true,
         mode: 'none',
-        preset: 'studio_slate',
+        preset: defaultPresetId,
         color: '#0B0E14',
         gradient: { type: 'linear', angle: 135, from: '#0F172A', to: '#1E1B4B' },
         url: '',
@@ -82,7 +83,7 @@ export function mountBackdropEditor(container, opts = {}) {
     return {
       inherit: false,
       mode: src.mode || 'none',
-      preset: src.preset || 'studio_slate',
+      preset: src.preset || defaultPresetId,
       color: src.color || '#0B0E14',
       gradient: {
         type: g.type === 'radial' ? 'radial' : 'linear',
@@ -185,6 +186,11 @@ export function mountBackdropEditor(container, opts = {}) {
     const isInherited = !isGlobal && draft.inherit;
     const mode = draft.mode || 'none';
     const gDesc = describeBackdrop(curState?.global?.backdrop);
+    const customSceneKeys = isGlobal
+      ? Object.entries(curState?.targets || {})
+        .filter(([k, v]) => k.startsWith('scene:') && v && v.backdrop && !v.backdrop.inherit)
+        .map(([k]) => k.slice(6))
+      : [];
 
     container.innerHTML = `
       <div class="oss-card" style="display:flex;flex-direction:column;gap:12px;">
@@ -199,6 +205,13 @@ export function mountBackdropEditor(container, opts = {}) {
         <p style="font-size:12px;color:var(--ui-text-dim);margin:0;">
           En OBS las escenas son <b>transparentes</b> por defecto para ver tu juego o cámara debajo. Activa un fondo aquí si quieres imagen, vídeo, degradado o estudio — las cámaras con hueco automático seguirán dejando ver tu fuente limpia.
         </p>
+
+        ${customSceneKeys.length > 0 ? `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:8px;border:1px solid var(--ui-accent);background:rgba(245,158,11,0.12);font-size:12px;">
+            <span>⚠️ <b>${customSceneKeys.length} escena(s)</b> tienen fondo propio y no heredan este Global (<code>${esc(customSceneKeys.join(', '))}</code>).</span>
+            <button type="button" class="oss-btn oss-btn-sm" data-bd-apply-all>↺ Aplicar este Fondo Global a todas las escenas</button>
+          </div>
+        ` : ''}
 
         ${!isGlobal ? `
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
@@ -230,10 +243,11 @@ export function mountBackdropEditor(container, opts = {}) {
           ${mode === 'preset' ? `
             <div class="oss-field">
               <label class="oss-label">Preset de Estudio (reacciona a tu paleta de colores)</label>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
                 ${presets.map((p) => `
-                  <button type="button" class="oss-btn oss-btn-sm ${draft.preset === p.id ? 'oss-btn-primary' : ''}" data-bd-preset="${esc(p.id)}">
-                    ${esc(p.icon || '✨')} ${esc(p.name)}
+                  <button type="button" class="oss-btn oss-btn-sm oss-bd-preset-btn ${draft.preset === p.id ? 'oss-btn-primary' : ''}" data-bd-preset="${esc(p.id)}" title="${esc(p.description || p.name)}">
+                    <span class="oss-bd-swatch oss-backdrop-preset-${esc(p.id)}" aria-hidden="true"></span>
+                    <span>${esc(p.icon || '✨')} ${esc(p.name)}</span>
                   </button>
                 `).join('')}
               </div>
@@ -454,6 +468,33 @@ export function mountBackdropEditor(container, opts = {}) {
     const saveBtn = container.querySelector('[data-bd-save]');
     if (saveBtn) {
       saveBtn.addEventListener('click', () => persistPayload(isGlobal ? '✓ Fondo Global aplicado en OBS' : '✓ Fondo de escena aplicado en OBS'));
+    }
+
+    const applyAllBtn = container.querySelector('[data-bd-apply-all]');
+    if (applyAllBtn) {
+      applyAllBtn.addEventListener('click', async () => {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        pendingSave = false;
+        const backdrop = buildPayload();
+        setSyncBadge('saving');
+        try {
+          const res = await DesignAPI.saveGlobal({ backdrop, clearSceneBackdrops: true });
+          if (res?.state) curState = res.state;
+          if (!destroyed) {
+            setSyncBadge('synced');
+            render();
+            sendPreview();
+          }
+          if (typeof onSaved === 'function') onSaved(res);
+          showToast('↺ Fondo Global aplicado a todas las escenas en OBS');
+        } catch (err) {
+          if (!destroyed) {
+            setSyncBadge('error');
+            showToast(err.message, 'error');
+          }
+        }
+      });
     }
   };
 

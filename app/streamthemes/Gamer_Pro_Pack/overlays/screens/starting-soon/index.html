@@ -512,14 +512,18 @@
 
     let bootstrapped = false;
     let userControlled = false;
+    let sceneApi = null;
+    let autoSwitchCfg = { enabled: false, targetScene: '', delaySeconds: 2 };
 
     const cd = mountCountdown(timerEl, 300, {
       autoStart: false,
       onTick(remaining, base) {
         syncTimerVisuals(remaining, base);
+        if (remaining > 0) sceneApi?.cancelObsSceneSwitch();
       },
       onComplete() {
         syncTimerVisuals(0, cd.getBaseSeconds());
+        sceneApi?.scheduleObsSceneSwitch(autoSwitchCfg);
       },
     });
 
@@ -535,6 +539,13 @@
       onTexts(t, meta) {
         const ch = t?.channel || {};
         const st = t?.startingSoon || {};
+        autoSwitchCfg = {
+          enabled: st.autoSwitchObsScene === true,
+          targetScene: String(st.targetObsScene || '').trim(),
+          delaySeconds: Number.isFinite(Number(st.autoSwitchDelaySeconds))
+            ? Math.max(0, Math.min(30, Number(st.autoSwitchDelaySeconds)))
+            : 2,
+        };
 
         if (brandNameEl) brandNameEl.classList.toggle('is-hidden', ch.visible === false);
         if (brandTagEl) brandTagEl.classList.toggle('is-hidden', ch.visible === false);
@@ -564,17 +575,23 @@
         userControlled = true;
         bootstrapped = true;
         if (action === 'start') cd.start();
-        else if (action === 'pause') cd.pause();
-        else if (action === 'reset') cd.reset(params?.seconds);
-        else if (action === 'set_time') {
+        else if (action === 'pause') {
+          sceneApi?.cancelObsSceneSwitch();
+          cd.pause();
+        } else if (action === 'reset') {
+          sceneApi?.cancelObsSceneSwitch();
+          cd.reset(params?.seconds);
+        } else if (action === 'set_time') {
           const secs = Math.max(0, Number(params?.seconds) || 0);
+          if (secs > 0) sceneApi?.cancelObsSceneSwitch();
           const cfg = typeof params?.start === 'boolean' ? { start: params.start } : {};
+          if (secs === 0) cfg.triggerComplete = true;
           cd.applySecondsNow(secs, cfg);
         } else if (action === 'adjust') {
           cd.adjustSeconds(Number(params?.delta) || 0);
         }
       },
-    });
+    }).then((api) => { sceneApi = api; });
   </script>
 </body>
 </html>

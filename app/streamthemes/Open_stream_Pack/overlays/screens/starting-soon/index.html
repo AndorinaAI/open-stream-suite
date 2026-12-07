@@ -340,6 +340,8 @@
 
     let bootstrapped = false;
     let userControlled = false;
+    let sceneApi = null;
+    let autoSwitchCfg = { enabled: false, targetScene: '', delaySeconds: 2 };
 
     const cd = mountCountdown(timerEl, 300, {
       autoStart: false,
@@ -348,6 +350,7 @@
         if (progressEl) progressEl.style.width = `${pct.toFixed(1)}%`;
         if (remaining > 0) {
           setHighlightVisible(false);
+          sceneApi?.cancelObsSceneSwitch();
           if (timerEl) timerEl.classList.remove('is-complete');
           if (topbarDot) topbarDot.classList.add('is-paused');
         }
@@ -357,6 +360,7 @@
         setHighlightVisible(true);
         if (timerEl) timerEl.classList.add('is-complete');
         if (topbarDot) topbarDot.classList.remove('is-paused');
+        sceneApi?.scheduleObsSceneSwitch(autoSwitchCfg);
       },
     });
 
@@ -375,6 +379,13 @@
         if (topbarDot) topbarDot.classList.toggle('is-hidden', ch.showLiveIndicator === false);
 
         const st = t?.startingSoon || {};
+        autoSwitchCfg = {
+          enabled: st.autoSwitchObsScene === true,
+          targetScene: String(st.targetObsScene || '').trim(),
+          delaySeconds: Number.isFinite(Number(st.autoSwitchDelaySeconds))
+            ? Math.max(0, Math.min(30, Number(st.autoSwitchDelaySeconds)))
+            : 2,
+        };
         if (st.countdownSeconds !== undefined) {
           const rawSecs = Number(st.countdownSeconds);
           const secs = Number.isFinite(rawSecs) && rawSecs >= 0 ? rawSecs : 300;
@@ -412,14 +423,18 @@
         if (action === 'start') {
           cd.start();
         } else if (action === 'pause') {
+          sceneApi?.cancelObsSceneSwitch();
           cd.pause();
         } else if (action === 'reset') {
+          sceneApi?.cancelObsSceneSwitch();
           const sec = params?.seconds !== undefined ? Number(params.seconds) : cd.getBaseSeconds();
           if (Number.isFinite(sec)) cd.reset(sec);
           if (cd.getRemaining() > 0) setHighlightVisible(false);
         } else if (action === 'set_time') {
           const sec = Number(params?.seconds);
           const cfg = typeof params?.start === 'boolean' ? { start: params.start } : {};
+          if (sec === 0) cfg.triggerComplete = true;
+          else if (sec > 0) sceneApi?.cancelObsSceneSwitch();
           if (Number.isFinite(sec)) cd.applySecondsNow(sec, cfg);
           if (cd.getRemaining() > 0) setHighlightVisible(false);
         } else if (action === 'adjust') {
@@ -428,7 +443,7 @@
           if (cd.getRemaining() > 0) setHighlightVisible(false);
         }
       },
-    });
+    }).then((api) => { sceneApi = api; });
   </script>
 </body>
 </html>

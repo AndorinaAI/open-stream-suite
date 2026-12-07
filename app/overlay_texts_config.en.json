@@ -92,16 +92,22 @@
       "GUEST 2",
       "GUEST 3",
       "GUEST 4",
-      "GUEST 5"
+      "GUEST 5",
+      "GUEST 6",
+      "GUEST 7"
     ],
     "guestRoles": [
-      "GUEST",
-      "GUEST",
-      "GUEST",
-      "GUEST",
-      "GUEST"
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
     ],
     "speakerStates": [
+      "normal",
+      "normal",
       "normal",
       "normal",
       "normal",
@@ -150,7 +156,10 @@
       "Today's main project",
       "Q&A and hangout"
     ],
-    "showChatPanel": false
+    "showChatPanel": false,
+    "autoSwitchObsScene": false,
+    "targetObsScene": "",
+    "autoSwitchDelaySeconds": 2
   },
   "beRightBack": {
     "title": "BE RIGHT BACK",

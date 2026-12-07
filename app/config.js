@@ -26,10 +26,10 @@ window.OSS_CONFIG = {
     "badgeText": "MODO JUEGO",
     "tagline": "MODO JUEGO / GAMEPLAY",
     "runTitle": "SUPER MARIO 64",
-    "camLabel": "STREAMER",
-    "fps": "60 FPS",
     "runCategory": "16 ESTRELLAS · N64",
     "personalBest": "16:15.00",
+    "fps": "60 FPS",
+    "camLabel": "STREAMER",
     "camCorner": "tl",
     "showCam": true,
     "stats": [
@@ -100,19 +100,12 @@ window.OSS_CONFIG = {
     "episodeBadge": "EP. 14",
     "episodeTopic": "Mesa redonda y proyectos de la semana",
     "footerBadge": "CHARLA EN DIRECTO",
-    "podcastCameras": 3,
     "camCountSingular": "CÁMARA",
     "camCountLabel": "CÁMARAS",
     "statusLabels": {
       "normal": "● EN VIVO",
       "speaking": "🎙️ HABLANDO",
       "muted": "🔇 MUTE"
-    },
-    "showChatPanel": true,
-    "topic": "Preguntas, proyectos de la semana y comunidad",
-    "frames": {
-      "main": "CÁMARA PRINCIPAL",
-      "guest": "INVITADO"
     },
     "guestNameplates": [
       "INVITADO 1",
@@ -122,20 +115,30 @@ window.OSS_CONFIG = {
       "INVITADO 5"
     ],
     "guestRoles": [
-      "INVITADO",
-      "INVITADO",
-      "INVITADO",
-      "INVITADO",
-      "INVITADO"
+      "",
+      "",
+      "",
+      "",
+      ""
     ],
     "speakerStates": [
       "normal",
       "normal",
       "normal",
       "normal",
-      "muted",
+      "normal",
+      "normal",
+      "normal",
       "normal"
     ],
+    "showChatPanel": true,
+    "topic": "Preguntas, proyectos de la semana y comunidad",
+    "frames": {
+      "main": "CÁMARA PRINCIPAL",
+      "guest": "INVITADO"
+    },
+    "podcastCameras": 4,
+    "chatSide": "right",
     "calloutLabel": "💬 PREGUNTA EN DIRECTO",
     "calloutText": "",
     "calloutVisible": false,
@@ -166,8 +169,7 @@ window.OSS_CONFIG = {
         "",
         ""
       ]
-    },
-    "chatSide": "right"
+    }
   },
   "startingSoon": {
     "title": "EL STREAM EMPIEZA PRONTO",
@@ -194,40 +196,40 @@ window.OSS_CONFIG = {
     "liveStatusText": "PAUSA TÉCNICA",
     "showTimer": true,
     "showChatPanel": false,
-    "footerNote": "EL DIRECTO CONTINÚA EN BREVES INSTANTES",
     "statusPhrases": [
       "TOMANDO UN CAFÉ...",
       "PREPARANDO LA SIGUIENTE ESCENA...",
       "AJUSTANDO EL TALLER...",
       "VOLVEMOS ENSEGUIDA"
     ],
-    "phraseIntervalSeconds": 6
+    "phraseIntervalSeconds": 6,
+    "footerNote": "EL DIRECTO CONTINÚA EN BREVES INSTANTES"
   },
   "ending": {
     "title": "GRACIAS POR PASARTE",
     "subtitle": "NOS VEMOS EN EL PRÓXIMO DIRECTO",
     "badgeText": "OFFLINE",
     "liveStatusText": "FIN DE TRANSMISIÓN",
-    "farewellTag": "// HASTA LA PRÓXIMA",
-    "farewellMessage": "¡Gracias por acompañar el stream! Recuerda seguir el canal para no perderte el próximo directo.",
-    "footerNote": "ANDORINA · TRANSMISIÓN FINALIZADA",
-    "nextStream": "PRÓXIMO DIRECTO · MUY PRONTO",
-    "creditsTitle": "CRÉDITOS & COMUNIDAD",
-    "showSocials": true,
     "credits": [
       "Gracias por el apoyo a todos los suscriptores y VIPs",
       "Gracias a toda la comunidad por estar ahí",
       "¡Nos vemos en el próximo directo!"
-    ]
+    ],
+    "farewellMessage": "¡Gracias por acompañar el stream! Recuerda seguir el canal para no perderte el próximo directo.",
+    "farewellTag": "// HASTA LA PRÓXIMA",
+    "footerNote": "ANDORINA · TRANSMISIÓN FINALIZADA",
+    "nextStream": "PRÓXIMO DIRECTO · MUY PRONTO",
+    "creditsTitle": "CRÉDITOS & COMUNIDAD",
+    "showSocials": true
   },
   "pomodoro": {
     "taskName": "SESIÓN DE CONCENTRACIÓN & ESTUDIO",
     "subtitle": "Enfoque tranquilo con Lo-Fi y objetivos",
     "panelTitle": "CICLO POMODORO",
-    "mode": "focus",
     "focusSeconds": 1500,
     "shortBreakSeconds": 300,
     "longBreakSeconds": 900,
+    "mode": "focus",
     "cycleCurrent": 1,
     "cycleTotal": 4,
     "showChatPanel": true,
@@ -250,39 +252,6 @@ window.OSS_CONFIG = {
       {
         "text": "Repaso y notas finales",
         "done": false
-      }
-    ]
-  },
-  "speedrun": {
-    "game": "ELDEN RING",
-    "category": "ANY% GLITCHLESS · INTENTO DE RÉCORD",
-    "runnerCam": "RUNNER EN VIVO",
-    "captureLabel": "GAMEPLAY",
-    "personalBest": "42:18",
-    "pbLabel": "PB OBJETIVO",
-    "attemptPrefix": "INTENTO",
-    "colSplit": "SEGMENTO",
-    "colDelta": "DELTA",
-    "colTime": "TIEMPO",
-    "splitsLabel": "SPLITS",
-    "attemptNumber": 12,
-    "currentSplit": 0,
-    "splits": [
-      {
-        "name": "1. Prólogo / Intro",
-        "time": "04:12"
-      },
-      {
-        "name": "2. Sector Central",
-        "time": "16:40"
-      },
-      {
-        "name": "3. Jefes Finales",
-        "time": "34:05"
-      },
-      {
-        "name": "4. Meta Final",
-        "time": "42:18"
       }
     ]
   },
@@ -327,6 +296,39 @@ window.OSS_CONFIG = {
       ""
     ]
   },
+  "speedrun": {
+    "game": "ELDEN RING",
+    "category": "ANY% GLITCHLESS · INTENTO DE RÉCORD",
+    "runnerCam": "RUNNER EN VIVO",
+    "captureLabel": "GAMEPLAY",
+    "personalBest": "42:18",
+    "pbLabel": "PB OBJETIVO",
+    "attemptPrefix": "INTENTO",
+    "colSplit": "SEGMENTO",
+    "colDelta": "DELTA",
+    "colTime": "TIEMPO",
+    "splitsLabel": "SPLITS",
+    "attemptNumber": 12,
+    "currentSplit": 0,
+    "splits": [
+      {
+        "name": "1. Prólogo / Intro",
+        "time": "04:12"
+      },
+      {
+        "name": "2. Sector Central",
+        "time": "16:40"
+      },
+      {
+        "name": "3. Jefes Finales",
+        "time": "34:05"
+      },
+      {
+        "name": "4. Meta Final",
+        "time": "42:18"
+      }
+    ]
+  },
   "oss": {
     "mainCamLabel": "CÁMARA PRINCIPAL // PRESENTADOR",
     "screenCamLabel": "PANTALLA COMPARTIDA",
@@ -339,7 +341,7 @@ window.OSS_CONFIG = {
     "podcastHost": "HOST // PRESENTADOR",
     "podcastGuest": "INVITADO // CO-HOST",
     "desktopCam": "STREAMER // WEBCAM",
-    "showChatPanel": true
+    "showChatPanel": false
   },
   "cozy": {
     "cafeCamLabel": "☕ Café & Charla Tranquila",
@@ -355,14 +357,14 @@ window.OSS_CONFIG = {
     "enableAnimations": true
   },
   "activeTheme": "pcb_classic",
-  "activeShape": "maker_blueprint",
+  "activeShape": "maker_circuit_pcb",
   "globalThemeActive": true,
   "designState": {
     "state": {
       "version": 5,
       "global": {
         "theme": "pcb_classic",
-        "shape": "maker_blueprint",
+        "shape": "maker_circuit_pcb",
         "overrides": {},
         "backdrop": {
           "mode": "none",
@@ -422,6 +424,20 @@ window.OSS_CONFIG = {
           "shape": "maker_circuit_pcb",
           "overrides": {},
           "backdrop": null
+        },
+        "scene:startingSoon": {
+          "inherit": true,
+          "theme": null,
+          "shape": null,
+          "overrides": {},
+          "backdrop": {
+            "mode": "preset",
+            "opacity": 100,
+            "blur": 0,
+            "dimmer": 0,
+            "fit": "cover",
+            "preset": "studio_slate"
+          }
         }
       },
       "fusions": {}
@@ -430,7 +446,7 @@ window.OSS_CONFIG = {
       "global": {
         "inherit": false,
         "theme": "pcb_classic",
-        "shape": "maker_blueprint",
+        "shape": "maker_circuit_pcb",
         "overrides": {},
         "backdrop": {
           "mode": "none",
@@ -462,7 +478,7 @@ window.OSS_CONFIG = {
       "widget:goal": {
         "inherit": true,
         "theme": "pcb_classic",
-        "shape": "maker_blueprint",
+        "shape": "maker_circuit_pcb",
         "overrides": {},
         "backdrop": null
       },
@@ -480,14 +496,14 @@ window.OSS_CONFIG = {
       "widget:shoutout": {
         "inherit": true,
         "theme": "pcb_classic",
-        "shape": "maker_blueprint",
+        "shape": "maker_circuit_pcb",
         "overrides": {},
         "backdrop": null
       },
       "widget:promo": {
         "inherit": true,
         "theme": "pcb_classic",
-        "shape": "maker_blueprint",
+        "shape": "maker_circuit_pcb",
         "overrides": {},
         "backdrop": null
       },
@@ -516,6 +532,20 @@ window.OSS_CONFIG = {
           "blur": 0,
           "dimmer": 0,
           "fit": "cover"
+        }
+      },
+      "scene:startingSoon": {
+        "inherit": true,
+        "theme": "pcb_classic",
+        "shape": "maker_circuit_pcb",
+        "overrides": {},
+        "backdrop": {
+          "mode": "preset",
+          "opacity": 100,
+          "blur": 0,
+          "dimmer": 0,
+          "fit": "cover",
+          "preset": "studio_slate"
         }
       }
     }

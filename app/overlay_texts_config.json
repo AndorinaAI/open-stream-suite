@@ -107,18 +107,20 @@
       "INVITADO 5"
     ],
     "guestRoles": [
-      "INVITADO",
-      "INVITADO",
-      "INVITADO",
-      "INVITADO",
-      "INVITADO"
+      "",
+      "",
+      "",
+      "",
+      ""
     ],
     "speakerStates": [
       "normal",
       "normal",
       "normal",
       "normal",
-      "muted",
+      "normal",
+      "normal",
+      "normal",
       "normal"
     ],
     "showChatPanel": true,
@@ -127,7 +129,7 @@
       "main": "CÁMARA PRINCIPAL",
       "guest": "INVITADO"
     },
-    "podcastCameras": 3,
+    "podcastCameras": 4,
     "chatSide": "right",
     "calloutLabel": "💬 PREGUNTA EN DIRECTO",
     "calloutText": "",
@@ -139,8 +141,26 @@
       "password": "",
       "quality": "1080p",
       "proAudio": false,
-      "embedSlots": [false, false, false, false, false, false, false, false],
-      "customUrls": ["", "", "", "", "", "", "", ""]
+      "embedSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "customUrls": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
     }
   },
   "startingSoon": {
@@ -262,7 +282,11 @@
     ],
     "detail": "Tableta Gráfica · Pincel Óleo 4K · Paleta Pastel",
     "showChatPanel": true,
-    "paletteColors": ["", "", ""]
+    "paletteColors": [
+      "",
+      "",
+      ""
+    ]
   },
   "speedrun": {
     "game": "ELDEN RING",
@@ -309,7 +333,7 @@
     "podcastHost": "HOST // PRESENTADOR",
     "podcastGuest": "INVITADO // CO-HOST",
     "desktopCam": "STREAMER // WEBCAM",
-    "showChatPanel": true
+    "showChatPanel": false
   },
   "cozy": {
     "cafeCamLabel": "☕ Café & Charla Tranquila",
